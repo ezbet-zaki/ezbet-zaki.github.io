@@ -108,7 +108,10 @@ WX_JS = '''
 })();
 </script>'''
 
-def shell(title, desc, active, body, og='photo-mahatta-1.jpg'):
+OG_BRAND = 'og-brand.jpg'
+
+def shell(title, desc, active, body, og=None):
+    og = og or OG_BRAND
     wtop = ''
     if W:
         wtop = f'''<span class="topbar__item">{ic('cloud')}<b id="ttemp">{W['t']}°</b></span>
@@ -124,6 +127,10 @@ def shell(title, desc, active, body, og='photo-mahatta-1.jpg'):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="https://ezbet-zaki.github.io/{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:image" content="https://ezbet-zaki.github.io/{og}">
 <meta property="og:url" content="https://ezbet-zaki.github.io/">
 <meta property="og:site_name" content="عزبة زكي">
 <meta name="twitter:card" content="summary_large_image">
@@ -366,7 +373,8 @@ def story(s):
   <div class="src">النص والصور منشورة على صفحة عزبة زكي — {e(s['date'])}.</div>
 </article>'''
     open(os.path.join(OUT, f'news-{s["id"]}.html'), 'w', encoding='utf-8').write(
-        shell(f"{s['title']} — عزبة زكي", s['excerpt'], s['section'], body, s['cover']))
+        shell(f"{s['title']} — عزبة زكي", s['excerpt'], s['section'], body,
+              s['cover'] if s['cover'].startswith('photo-') else OG_BRAND))
 
 
 def page(name, title, desc, active, inner):
