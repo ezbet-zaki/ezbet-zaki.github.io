@@ -26,14 +26,15 @@ p,li{text-align:start}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ================= top bar ================= */
-.topbar{background:#f5f7fa;color:var(--ink);font-size:12.5px;border-bottom:1px solid #e0e5ee}
+.topbar{background:var(--navy-deep);color:#e9eff8;font-size:12.5px}
 .topbar__in{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:35px;flex-wrap:wrap}
 .topbar__side{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .topbar__item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.topbar__item svg{width:14px;height:14px;color:var(--ink)}
+.topbar__item svg{width:14px;height:14px;color:var(--gold-2)}
 .topbar__item b{font-weight:700}
-.topbar__tag{color:var(--ink);font-weight:700}
-.topbar__tag b{color:#b8860b}
+.topbar__tag{color:#fff;font-weight:700}
+.topbar__tag b{color:var(--gold-2)}
+.topbar__sep{opacity:.45}
 .topbar__social{display:inline-flex;gap:6px}
 .topbar__social a{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;color:#fff}
 .topbar__social svg{width:12px;height:12px}
@@ -219,7 +220,7 @@ p,li{text-align:start}
 /* ================= desktop ================= */
 @media (min-width:900px){
   .grid{grid-template-columns:252px 1fr 258px;align-items:start}
-  .bottom{grid-template-columns:repeat(4,1fr)}
+  .bottom{grid-template-columns:repeat(3,1fr)}
   .cats a{min-height:82px}
   .archive{grid-template-columns:1fr 1fr}
 }
