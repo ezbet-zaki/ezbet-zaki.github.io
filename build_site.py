@@ -4,7 +4,12 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = ROOT
 FB = 'https://www.facebook.com/share/1Qpw6sFY4F/'
 
-_DATA = json.load(open(os.path.join(ROOT, 'news.json'), encoding='utf-8'))
+_NEWS = os.path.join(ROOT, 'news.json')
+try:
+    _DATA = json.load(open(_NEWS, encoding='utf-8'))
+    shutil.copy2(_NEWS, os.path.join(ROOT, 'news.backup.json'))
+except Exception as _e:
+    raise SystemExit('news.json فيه غلط ومش هينبني: %s\nالنسخة السليمة الأخيرة في news.backup.json' % _e)
 TODAY = _DATA['today']
 STORIES = _DATA['stories']
 
