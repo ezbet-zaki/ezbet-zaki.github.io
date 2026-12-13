@@ -38,7 +38,7 @@
       <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="zztime">--:--</span></span>
     </div>
     <div class="topbar__side">
-      <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="11" r="3.2"/><path d="M10 17h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6-1.3"/><path d="M6 20l-1 2M11 20l-1 2M16 20l-1 2"/></svg><b>14°</b></span>
+      <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="11" r="3.2"/><path d="M10 17h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6-1.3"/><path d="M6 20l-1 2M11 20l-1 2M16 20l-1 2"/></svg><b id="ttemp">14°</b></span>
       <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>شربين</span>
     </div>
   </div>
@@ -91,6 +91,31 @@
     if(t) t.textContent=n.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
   }
   tick(); setInterval(tick,15000);
+})();
+</script>
+
+<script>
+(function(){
+  var g=function(i){return document.getElementById(i)};
+  var t=g('wtemp'),x=g('wmax'),n=g('wmin'),d=g('wdesc'),u=g('wupd'),tb=g('ttemp');
+  if(!t&&!tb) return;
+  var C={0:'صافي',1:'مشمس جزئياً',2:'مشمس جزئياً',3:'غائم',45:'شبورة',48:'شبورة',51:'رذاذ',53:'رذاذ',55:'رذاذ',61:'مطر خفيف',63:'مطر',65:'مطر غزير',80:'زخات مطر',81:'زخات مطر',82:'زخات غزيرة',95:'عاصفة رعدية',96:'عاصفة رعدية'};
+  function paint(j){
+    var c=j.current,dl=j.daily;
+    var T=Math.round(c.temperature_2m),MX=Math.round(dl.temperature_2m_max[0]),MN=Math.round(dl.temperature_2m_min[0]);
+    if(t)t.textContent=T+'°C';
+    if(tb)tb.textContent=T+'°';
+    if(x)x.textContent=MX+'°';
+    if(n)n.textContent=MN+'°';
+    if(d)d.textContent=C[c.weather_code]||'أجواء متقلبة';
+    if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  }
+  function load(){
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=31.19&longitude=31.53&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1',{cache:'no-store'})
+      .then(function(r){return r.json()}).then(paint).catch(function(){});
+  }
+  load(); setInterval(load,300000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
 })();
 </script>
 </body>
