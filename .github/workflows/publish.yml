@@ -1,0 +1,27 @@
+name: publish
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'news.json'
+      - 'static3.css'
+      - 'build_site.py'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+      - run: python build_site.py
+      - name: commit rebuilt pages
+        run: |
+          git config user.name "ezbet-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "auto: rebuild site from news.json"
+          git push

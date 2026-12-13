@@ -1,0 +1,429 @@
+import json, os, shutil, html, urllib.request, datetime
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = ROOT
+FB = 'https://www.facebook.com/share/1Qpw6sFY4F/'
+
+_DATA = json.load(open(os.path.join(ROOT, 'news.json'), encoding='utf-8'))
+TODAY = _DATA['today']
+STORIES = _DATA['stories']
+
+SECS = [('ezba', 'أخبار العزبة', 'h-navy'), ('sherbin', 'أخبار شربين', 'h-navy'),
+        ('dakahlia', 'أخبار الدقهلية', 'h-navy'), ('accidents', 'الحوادث', 'h-red'),
+        ('sports', 'الرياضة', 'h-red'), ('variety', 'المنوعات', 'h-gold')]
+SEC_LABEL = {k: v for k, v, _ in SECS}
+SEC_COLOR = {k: c for k, _, c in SECS}
+
+PHOTO_FILES = sorted({s['cover'] for s in STORIES} | {g for s in STORIES for g in s.get('gallery', [])})
+
+I = {
+ 'home': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+ 'pin': '<path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+ 'city': '<path d="M3 21h18"/><path d="M5 21V8l5-3v16"/><path d="M10 21V11h9v10"/><path d="M13 14h3M13 17h3"/>',
+ 'alert': '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1"/>',
+ 'ball': '<circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/>',
+ 'star': '<path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17.8 6.4 20l1.2-6.2L3 9.5l6.3-.8L12 3Z"/>',
+ 'cloud': '<circle cx="9" cy="11" r="3.2"/><path d="M10 17h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6-1.3"/><path d="M6 20l-1 2M11 20l-1 2M16 20l-1 2"/>',
+ 'phone': '<path d="M6 3h3l2 5-2 2a12 12 0 0 0 5 5l2-2 5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2Z"/>',
+ 'fb': '<path d="M14 8h3V4h-3a5 5 0 0 0-5 5v3H6v4h3v6h4v-6h3l1-4h-4V9a1 1 0 0 1 1-1Z"/>',
+ 'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ 'cal': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ 'users': '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 6a3 3 0 0 1 0 6"/><path d="M17 20a6 6 0 0 0-2-4.5"/>',
+ 'arrow': '<path d="M15 5l-7 7 7 7"/>',
+ 'send': '<path d="M21 3 3 10.5l7 2.5 2.5 7L21 3Z"/>',
+ 'yt': '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3V9Z"/>',
+ 'wa': '<path d="M20 12a8 8 0 0 1-12 7L4 20l1-4a8 8 0 1 1 15-4Z"/><path d="M9 9c0 4 3 6 6 6"/>',
+ 'tg': '<path d="M21 4 3 11l6 2 2 6 3-4 5 3 2-14Z"/>',
+ 'news': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h6M7 16h4"/><path d="M16 8h2M16 12h2"/>',
+ 'map': '<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/>',
+}
+
+def ic(n, cls=''):
+    return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{I[n]}</svg>'
+
+def e(t):
+    return html.escape(str(t), quote=True)
+
+def weather():
+    url = ('https://api.open-meteo.com/v1/forecast?latitude=31.19&longitude=31.53'
+           '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min'
+           '&timezone=Africa%2FCairo&forecast_days=1')
+    try:
+        j = json.load(urllib.request.urlopen(url, timeout=15))
+        c = j['current']; d = j['daily']
+        return {'t': round(c['temperature_2m']), 'code': c['weather_code'],
+                'max': round(d['temperature_2m_max'][0]), 'min': round(d['temperature_2m_min'][0]),
+                'at': datetime.datetime.now().strftime('%H:%M')}
+    except Exception as ex:
+        print('weather failed:', ex); return None
+
+W = weather()
+WCODE = {0: 'صافي', 1: 'مشمس جزئياً', 2: 'مشمس جزئياً', 3: 'غائم', 45: 'شبورة', 48: 'شبورة',
+         51: 'رذاذ', 53: 'رذاذ', 55: 'رذاذ', 61: 'مطر خفيف', 63: 'مطر', 65: 'مطر غزير',
+         80: 'زخات مطر', 81: 'زخات مطر', 82: 'زخات غزيرة', 95: 'عاصفة رعدية', 96: 'عاصفة رعدية'}
+def wdesc(c):
+    return WCODE.get(c, 'أجواء متقلبة')
+
+def nav(active):
+    items = [('index.html', 'home', 'الرئيسية', 'home')]
+    for slug, label, _ in SECS:
+        items.append((f'section-{slug}.html', slug, label, TILE_ICON[slug]))
+    items.append(('about.html', 'about', 'من نحن', 'users'))
+    items.append(('contact.html', 'contact', 'اتصل بنا', 'phone'))
+    out = []
+    for href, key, label, ico in items:
+        cur = ' aria-current="page"' if active == key else ''
+        out.append(f'<a href="{href}"{cur}>{ic(ico)}{label}</a>')
+    return '\n'.join(out)
+
+WX_JS = '''
+<script>
+(function(){
+  var g=function(i){return document.getElementById(i)};
+  var t=g('wtemp'),x=g('wmax'),n=g('wmin'),d=g('wdesc'),u=g('wupd'),tb=g('ttemp');
+  if(!t&&!tb) return;
+  var C={0:'صافي',1:'مشمس جزئياً',2:'مشمس جزئياً',3:'غائم',45:'شبورة',48:'شبورة',51:'رذاذ',53:'رذاذ',55:'رذاذ',61:'مطر خفيف',63:'مطر',65:'مطر غزير',80:'زخات مطر',81:'زخات مطر',82:'زخات غزيرة',95:'عاصفة رعدية',96:'عاصفة رعدية'};
+  function paint(j){
+    var c=j.current,dl=j.daily;
+    var T=Math.round(c.temperature_2m),MX=Math.round(dl.temperature_2m_max[0]),MN=Math.round(dl.temperature_2m_min[0]);
+    if(t)t.textContent=T+'\u00b0C';
+    if(tb)tb.textContent=T+'\u00b0';
+    if(x)x.textContent=MX+'\u00b0';
+    if(n)n.textContent=MN+'\u00b0';
+    if(d)d.textContent=C[c.weather_code]||'أجواء متقلبة';
+    if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  }
+  function load(){
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=31.19&longitude=31.53&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1',{cache:'no-store'})
+      .then(function(r){return r.json()}).then(paint).catch(function(){});
+  }
+  load(); setInterval(load,300000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+})();
+</script>'''
+
+def shell(title, desc, active, body, og='photo-mahatta-1.jpg'):
+    wtop = ''
+    if W:
+        wtop = f'''<span class="topbar__item">{ic('cloud')}<b id="ttemp">{W['t']}°</b></span>
+      <span class="topbar__item">{ic('pin')}شربين</span>'''
+    return f'''<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="https://ezbet-zaki.github.io/{og}">
+<meta property="og:url" content="https://ezbet-zaki.github.io/">
+<meta property="og:site_name" content="عزبة زكي">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#001a3f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap topbar__in">
+    <div class="topbar__side">
+      <a class="topbar__item" href="about.html">من نحن</a>
+      <span class="topbar__sep">|</span>
+      <a class="topbar__item" href="contact.html">اتصل بنا</a>
+      <span class="topbar__social">
+        <a class="s-fb" href="{FB}" target="_blank" rel="noopener" aria-label="فيسبوك">{ic('fb')}</a>
+        <a class="s-yt" href="contact.html" aria-label="يوتيوب">{ic('yt')}</a>
+        <a class="s-wa" href="contact.html" aria-label="واتساب">{ic('wa')}</a>
+        <a class="s-tg" href="contact.html" aria-label="تيليجرام">{ic('tg')}</a>
+      </span>
+    </div>
+    <div class="topbar__side topbar__side--mid">
+      <span class="topbar__item">{ic('cal')}<span id="zzdate">{e(TODAY)}</span></span>
+      <span class="topbar__item">{ic('clock')}<span id="zztime">--:--</span></span>
+    </div>
+    <div class="topbar__side">
+      {wtop}
+    </div>
+  </div>
+</div>
+<header class="header">
+  <h1 class="sr">عزبة زكي — الموقع الإخباري</h1>
+  <picture>
+    <source media="(max-width:899px)" srcset="header-m.jpg">
+    <img class="header__img" src="header.jpg" alt="عزبة زكي — الموقع الإخباري الرسمي — كفر الترعة الجديد، مركز شربين، دقهلية">
+  </picture>
+  <img class="header__logo" src="logo.png" alt="شعار صفحة عزبة زكي">
+</header>
+<nav class="nav" aria-label="أقسام الموقع">
+  <div class="wrap nav__in">
+{nav(active)}
+  </div>
+</nav>
+<main class="wrap main">
+{body}
+</main>
+<footer class="footer">
+  <div class="wrap footer__in">
+    <div class="footer__links">
+      <a href="privacy.html">سياسة الخصوصية</a>
+      <a href="terms.html">شروط الاستخدام</a>
+      <a href="contact.html">اتصل بنا</a>
+    </div>
+    <div class="footer__tag">معاً.. نبني مجتمعنا</div>
+    <div>موقع عزبة زكي الإخباري — {e(TODAY)}</div>
+  </div>
+</footer>
+<script>
+(function(){{
+  var d=document.getElementById('zzdate'), t=document.getElementById('zztime');
+  function tick(){{
+    var n=new Date();
+    try{{ if(d) d.textContent=n.toLocaleDateString('ar-EG',{{weekday:'long',day:'numeric',month:'long',year:'numeric'}}); }}catch(x){{}}
+    if(t) t.textContent=n.toLocaleTimeString('ar-EG',{{hour:'2-digit',minute:'2-digit'}});
+  }}
+  tick(); setInterval(tick,15000);
+}})();
+</script>
+{WX_JS}
+</body>
+</html>
+'''
+
+TILE_COLOR = {'ezba': '#0d2a4a', 'sherbin': '#c8102e', 'dakahlia': '#1f5fa8',
+              'accidents': '#d00000', 'sports': '#1f7a4d', 'variety': '#d19a12'}
+TILE_ICON = {'ezba': 'news', 'sherbin': 'pin', 'dakahlia': 'map',
+             'accidents': 'alert', 'sports': 'ball', 'variety': 'star'}
+
+def by_sec(slug):
+    return [s for s in STORIES if s['section'] == slug]
+
+def img_for(s):
+    return 'thumb-' + s['cover'] if s['cover'].startswith('poster-') else s['cover']
+
+def mostread_row(i, s):
+    return f'''<a href="news-{s['id']}.html">
+  <span class="n">{i}</span>
+  <span class="t">{e(s['title'])}</span>
+  <img src="{img_for(s)}" alt="" loading="lazy">
+</a>'''
+
+def scard(slug):
+    label = SEC_LABEL[slug]
+    items = by_sec(slug)
+    head = f'<div class="scard__head {SEC_COLOR[slug]}"><span>{label}{ic(TILE_ICON[slug])}</span></div>'
+    if not items:
+        return f'<section class="scard">{head}<div class="empty">مفيش أخبار جديدة في القسم ده.</div></section>'
+    s = items[0]
+    return f'''<section class="scard">{head}
+  <div class="scard__body">
+    <a class="scard__img" href="news-{s['id']}.html"><img src="{img_for(s)}" alt="{e(s['title'])}" loading="lazy"></a>
+    <div class="scard__txt"><h4><a href="news-{s['id']}.html">{e(s['title'])}</a></h4>
+      <a class="scard__more" href="news-{s['id']}.html">{ic('arrow')}اقرأ المزيد</a></div>
+  </div>
+</section>'''
+
+def weather_card():
+    if not W:
+        return ''
+    return f'''<section class="wcard">
+  <div class="wcard__head"><span>الطقس في شربين</span>{ic('cloud')}</div>
+  <div class="wcard__body">
+    <div class="wcard__main">
+      <div class="wcard__now"><div class="wcard__temp" id="wtemp">{W['t']}°C</div><div class="wcard__desc" id="wdesc">{wdesc(W['code'])}</div></div>
+      <div class="wcard__rows">
+        <div class="wcard__row"><b id="wmax">{W['max']}°</b><span>العظمى</span></div>
+        <div class="wcard__row"><b id="wmin">{W['min']}°</b><span>الصغرى</span></div>
+      </div>
+    </div>
+    <span class="wcard__btn">{ic('cloud')}تفاصيل الطقس</span>
+    <div class="wcard__upd" id="wupd">آخر تحديث {W['at']}</div>
+  </div>
+</section>'''
+
+def home():
+    slides = []
+    for i, s in enumerate(STORIES[:4]):
+        cls = 'slide is-active' if i == 0 else 'slide'
+        if s['cover'].startswith('cover-') or s['cover'].startswith('poster-'):
+            cls += ' slide--poster'
+        _w = s['title'].split()
+        if len(_w) > 5:
+            _h = (_w.index('..') + 1) if '..' in _w else (len(_w) + 1) // 2
+            t = '<span>' + e(' '.join(_w[:_h])) + '</span> ' + e(' '.join(_w[_h:]))
+        else:
+            t = e(s['title'])
+        slides.append(f'''<div class="{cls}">
+  <img src="{s['cover']}" alt="{e(s['title'])}">
+  <span class="slide__kicker">{ic('pin')}{e(SEC_LABEL[s['section']])}</span>
+  <div class="slide__cap"><h2 class="slide__title">{t}</h2></div>
+</div>''')
+    dots = ''.join(f'<button type="button" aria-selected="{"true" if i==0 else "false"}" aria-label="{i+1}"></button>' for i in range(len(slides)))
+    tiles = ''.join(
+        f'<a href="section-{k}.html"><span style="color:{TILE_COLOR[k]}">{ic(TILE_ICON[k])}</span>{label}</a>'
+        for k, label, _ in SECS)
+    most = ''.join(mostread_row(i + 1, x) for i, x in enumerate(STORIES[:5]))
+    body = f'''<div class="grid">
+  <div class="panel">
+    <div class="panel__head"><span>أقسام الموقع{ic('city')}</span></div>
+    <div class="cats">{tiles}</div>
+    <a class="sendbtn" href="contact.html">{ic('send')}<span>ابعت خبر</span></a>
+  </div>
+  <div class="slider">
+    <div class="slider__track">
+{''.join(slides)}
+    </div>
+    <button class="slider__nav slider__nav--prev" type="button" aria-label="السابق">›</button>
+    <button class="slider__nav slider__nav--next" type="button" aria-label="التالي">‹</button>
+    <div class="slider__dots">{dots}</div>
+  </div>
+  <div class="panel">
+    <div class="panel__head"><span>الأكثر قراءة{ic('star')}</span></div>
+    <div class="mostread">{most}</div>
+  </div>
+</div>
+<div class="bottom">
+{scard('sherbin')}
+{scard('accidents')}
+{scard('sports')}
+{weather_card()}
+</div>
+<script>
+(function(){{
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var dots=[].slice.call(document.querySelectorAll('.slider__dots button'));
+  if(!slides.length) return;
+  var i=0, timer;
+  function go(k){{
+    i=(k+slides.length)%slides.length;
+    slides.forEach(function(s,j){{ s.classList.toggle('is-active', j===i); }});
+    dots.forEach(function(b,j){{ b.setAttribute('aria-selected', j===i ? 'true':'false'); }});
+  }}
+  function auto(){{ clearInterval(timer); timer=setInterval(function(){{ go(i+1); }}, 6000); }}
+  dots.forEach(function(b,j){{ b.addEventListener('click', function(){{ go(j); auto(); }}); }});
+  var p=document.querySelector('.slider__nav--prev'), n=document.querySelector('.slider__nav--next');
+  if(p) p.addEventListener('click', function(){{ go(i-1); auto(); }});
+  if(n) n.addEventListener('click', function(){{ go(i+1); auto(); }});
+  auto();
+}})();
+</script>'''
+    open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(
+        shell('عزبة زكي — الموقع الإخباري', 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.', 'home', body))
+
+
+def section_page(slug, label):
+    items = by_sec(slug)
+    if items:
+        inner = '<div class="archive">' + ''.join(
+            f'<a class="arch" href="news-{s["id"]}.html"><img class="{"portrait" if s["cover"].startswith(("cover-","poster-")) else ""}" src="{s["cover"]}" alt="{e(s["title"])}" loading="lazy">'
+            f'<div><h3>{e(s["title"])}</h3><time>{e(s["date"])}</time><p>{e(s["excerpt"])}</p></div></a>' for s in items) + '</div>'
+    else:
+        inner = '<div class="empty">مفيش أخبار جديدة في القسم ده.</div>'
+    body = f'''<section class="panel">
+  <div class="panel__head"><span>{ic(TILE_ICON[slug])}{e(label)}</span></div>
+  {inner}
+</section>'''
+    open(os.path.join(OUT, f'section-{slug}.html'), 'w', encoding='utf-8').write(
+        shell(f'{label} — عزبة زكي', f'{label} من صفحة عزبة زكي.', slug, body))
+
+
+def story(s):
+    parts = []
+    for b in s['blocks']:
+        if b['kind'] == 'p':
+            parts.append(f'<p>{e(b["text"])}</p>')
+        elif b['kind'] == 'h':
+            parts.append(f'<h3>{e(b["text"])}</h3>')
+        else:
+            parts.append('<ul>' + ''.join(f'<li>{e(x)}</li>' for x in b['items']) + '</ul>')
+    gal = ''
+    if s.get('gallery'):
+        gal = '<div class="strip">' + ''.join(
+            f'<img src="{g}" alt="{e(s.get("galleryLabel") or "صور من الخبر")}" loading="lazy">' for g in s['gallery']) + '</div>'
+    q = f'<div class="question"><b>سؤال للناس</b><p>{e(s["question"])}</p></div>' if s.get('question') else ''
+    portrait = ' is-portrait' if s['cover'].startswith(('cover-', 'poster-')) else ''
+    body = f'''<article class="story">
+  <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
+  <h1>{e(s['title'])}</h1>
+  <img class="lead{portrait}" src="{s['cover']}" alt="{e(s['title'])}">
+  {''.join(parts)}
+  {gal}
+  {q}
+  <div class="src">النص والصور منشورة على صفحة عزبة زكي — {e(s['date'])}.</div>
+</article>'''
+    open(os.path.join(OUT, f'news-{s["id"]}.html'), 'w', encoding='utf-8').write(
+        shell(f"{s['title']} — عزبة زكي", s['excerpt'], s['section'], body, s['cover']))
+
+
+def page(name, title, desc, active, inner):
+    open(os.path.join(OUT, name), 'w', encoding='utf-8').write(shell(title, desc, active, f'<section class="page">{inner}</section>'))
+
+
+# ---------------- build ----------------
+GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'style.css']
+for f in GEN:
+    p = os.path.join(OUT, f)
+    if os.path.exists(p):
+        os.remove(p)
+for f in os.listdir(OUT):
+    if f.startswith(('news-', 'section-')) and f.endswith('.html'):
+        os.remove(os.path.join(OUT, f))
+css = os.path.join(ROOT, 'static3.css')
+if os.path.exists(css):
+    shutil.copy2(css, os.path.join(OUT, 'style.css'))
+
+try:
+    from PIL import Image as _PImg
+    for _st in STORIES:
+        if _st['cover'].startswith('poster-'):
+            _p = os.path.join(OUT, _st['cover'])
+            if os.path.exists(_p):
+                _im = _PImg.open(_p); _w, _h = _im.size
+                _im.crop((0, int(_h * 0.31), _w, int(_h * 0.31) + int(_w * 0.75))).resize((440, 330)).save(
+                    os.path.join(OUT, 'thumb-' + _st['cover']), quality=88)
+except Exception as _e:
+    print('thumbs skipped:', _e)
+
+home()
+for slug, label, _ in SECS:
+    section_page(slug, label)
+for s in STORIES:
+    story(s)
+
+page('contact.html', 'اتصل بنا — عزبة زكي', 'تواصل مع صفحة عزبة زكي وابعت خبرك.', 'contact', f'''<h1>اتصل بنا</h1>
+<p>كل حاجة بتوصل للصفحة بتيجي من صفحة عزبة زكي على فيسبوك: الأخبار، الصور، والشكاوى.</p>
+<div class="sendbox">
+  <b>ابعت خبر</b>
+  <p class="note">مكان زرار «ابعت خبر» اللي هيفتح شات الصفحة على ماسنجر. لينك المحادثة لسه بيتحدد، وأول ما يبقى جاهز هيتحط هنا.</p>
+  <span class="btn">ماسنجر الصفحة — بيتحدد</span>
+</div>
+<p>لحد ما الزرار يشتغل، اكتب لنا على صفحة فيسبوك: <a href="{FB}" target="_blank" rel="noopener">صفحة عزبة زكي</a>.</p>
+<h3 style="color:#0d2a4a;margin:18px 0 8px">إيه اللي يتبعت في الخبر؟</h3>
+<p>اكتب إيه اللي حصل، وفين، وامتى، وابعت صور لو موجودة. لو الخبر عن شخص، اكتب اسمه وطريقة التواصل معاه.</p>''')
+
+page('about.html', 'من نحن — عزبة زكي', 'عن صفحة عزبة زكي وموقعها.', 'about', f'''<h1>من نحن</h1>
+<p>صفحة عزبة زكي صفحة إخبارية لأهل عزبة زكي، كفر الترعة الجديد، مركز شربين، محافظة الدقهلية.</p>
+<p>الموقع ده بيجمع الأخبار اللي بتنشر على الصفحة في مكان واحد، مرتبة بالأقسام، عشان تقدر توصلها وتقراها بسهولة من الموبايل أو الكمبيوتر.</p>
+<p>كل خبر هنا منشور على الصفحة، ومكتوب معاه مصدره. مفيش أسماء ولا أرقام ولا أخبار بتتكتب من غير ما تكون منشورة على الصفحة.</p>
+<p><a href="{FB}" target="_blank" rel="noopener">صفحة عزبة زكي على فيسبوك</a></p>''')
+
+page('privacy.html', 'سياسة الخصوصية — عزبة زكي', 'سياسة الخصوصية لموقع عزبة زكي.', '', '''<h1>سياسة الخصوصية</h1>
+<p>الموقع ده صفحات ثابتة بتعرض الأخبار المنشورة على صفحة عزبة زكي.</p>
+<ul style="padding-inline-start:20px;line-height:2">
+  <li>مفيش تسجيل دخول، ومفيش فورمات بتجمع بياناتك.</li>
+  <li>مفيش كوكيز تتبع ولا أدوات تحليلات على الموقع.</li>
+  <li>لو دخلت على لينك فيسبوك من الموقع، سياستهم هي اللي بتطبق هناك.</li>
+</ul>''')
+
+page('terms.html', 'شروط الاستخدام — عزبة زكي', 'شروط استخدام موقع عزبة زكي.', '', '''<h1>شروط الاستخدام</h1>
+<ul style="padding-inline-start:20px;line-height:2">
+  <li>المحتوى المنشور هنا هو نفس المحتوى المنشور على صفحة عزبة زكي، ومكتوب مع كل خبر مصدره.</li>
+  <li>الصور المنشورة صور الصفحة وصور المصادر المذكورة مع الخبر.</li>
+  <li>الموقع مش بيقدم أخبار لحظية، وآخر تحديث مكتوب في آخر الصفحة.</li>
+</ul>''')
+
+print(sorted(os.listdir(OUT)))
