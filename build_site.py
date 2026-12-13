@@ -3,6 +3,7 @@ import json, os, shutil, html, urllib.request, datetime
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = ROOT
 FB = 'https://www.facebook.com/share/1Qpw6sFY4F/'
+MSG = 'https://m.me/100076150025976'
 
 _NEWS = os.path.join(ROOT, 'news.json')
 try:
@@ -252,10 +253,10 @@ def weather_card():
 
 def home():
     slides = []
-    for i, s in enumerate(STORIES[:4]):
+    _photos = [x for x in STORIES if x['cover'].startswith('photo-')]
+    _photos = _photos or STORIES[:1]
+    for i, s in enumerate(_photos[:5]):
         cls = 'slide is-active' if i == 0 else 'slide'
-        if s['cover'].startswith('cover-') or s['cover'].startswith('poster-'):
-            cls += ' slide--poster'
         _w = s['title'].split()
         if len(_w) > 5:
             _h = (_w.index('..') + 1) if '..' in _w else (len(_w) + 1) // 2
@@ -268,6 +269,11 @@ def home():
   <div class="slide__cap"><h2 class="slide__title">{t}</h2></div>
 </div>''')
     dots = ''.join(f'<button type="button" aria-selected="{"true" if i==0 else "false"}" aria-label="{i+1}"></button>' for i in range(len(slides)))
+    navbtns = ''
+    if len(slides) > 1:
+        navbtns = ('<button class="slider__nav slider__nav--prev" type="button" aria-label="السابق">›</button>'
+                   '<button class="slider__nav slider__nav--next" type="button" aria-label="التالي">‹</button>'
+                   '<div class="slider__dots">' + dots + '</div>')
     tiles = ''.join(
         f'<a href="section-{k}.html"><span style="color:{TILE_COLOR[k]}">{ic(TILE_ICON[k])}</span>{label}</a>'
         for k, label, _ in SECS)
@@ -276,15 +282,13 @@ def home():
   <div class="panel">
     <div class="panel__head"><span>أقسام الموقع{ic('city')}</span></div>
     <div class="cats">{tiles}</div>
-    <a class="sendbtn" href="contact.html">{ic('send')}<span>ابعت خبر</span></a>
+    <a class="sendbtn" href="{MSG}" target="_blank" rel="noopener">{ic('send')}<span>ابعت خبر</span></a>
   </div>
   <div class="slider">
     <div class="slider__track">
 {''.join(slides)}
     </div>
-    <button class="slider__nav slider__nav--prev" type="button" aria-label="السابق">›</button>
-    <button class="slider__nav slider__nav--next" type="button" aria-label="التالي">‹</button>
-    <div class="slider__dots">{dots}</div>
+    {navbtns}
   </div>
   <div class="panel">
     <div class="panel__head"><span>الأكثر قراءة{ic('star')}</span></div>
@@ -404,10 +408,10 @@ page('contact.html', 'اتصل بنا — عزبة زكي', 'تواصل مع ص�
 <p>كل حاجة بتوصل للصفحة بتيجي من صفحة عزبة زكي على فيسبوك: الأخبار، الصور، والشكاوى.</p>
 <div class="sendbox">
   <b>ابعت خبر</b>
-  <p class="note">مكان زرار «ابعت خبر» اللي هيفتح شات الصفحة على ماسنجر. لينك المحادثة لسه بيتحدد، وأول ما يبقى جاهز هيتحط هنا.</p>
-  <span class="btn">ماسنجر الصفحة — بيتحدد</span>
+  <p class="note">افتح شات الصفحة على ماسنجر وابعت الخبر أو الصور على طول.</p>
+  <a class="btn" href="{MSG}" target="_blank" rel="noopener">افتح ماسنجر الصفحة</a>
 </div>
-<p>لحد ما الزرار يشتغل، اكتب لنا على صفحة فيسبوك: <a href="{FB}" target="_blank" rel="noopener">صفحة عزبة زكي</a>.</p>
+<p>أو اكتب لنا على صفحة فيسبوك: <a href="{FB}" target="_blank" rel="noopener">صفحة عزبة زكي</a>.</p>
 <h3 style="color:#0d2a4a;margin:18px 0 8px">إيه اللي يتبعت في الخبر؟</h3>
 <p>اكتب إيه اللي حصل، وفين، وامتى، وابعت صور لو موجودة. لو الخبر عن شخص، اكتب اسمه وطريقة التواصل معاه.</p>''')
 
