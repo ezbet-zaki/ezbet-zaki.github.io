@@ -87,7 +87,7 @@ p,li{text-align:start}
   background:#fff;font-size:13px;font-weight:700;color:var(--ink);text-align:center;
 }
 .cats a:hover{border-color:var(--gold);box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.cats svg{width:30px;height:30px}
+.cats svg{width:24px;height:24px}
 
 /* slider */
 .slider{position:relative;background:#000;border-radius:6px;overflow:hidden}
@@ -95,7 +95,7 @@ p,li{text-align:start}
 .slide{display:none}
 .slide.is-active{display:block}
 .slide img{width:100%;aspect-ratio:16/9;object-fit:cover}
-@media (min-width:900px){.slide img{aspect-ratio:auto;height:288px}}
+@media (min-width:900px){.slide img{aspect-ratio:auto;height:338px}}
 
 .slide__cap{position:absolute;inset-inline:0;bottom:0;padding:34px 18px 18px;text-align:center;
   background:linear-gradient(0deg,rgba(2,12,28,.94) 18%,rgba(2,12,28,.55) 62%,rgba(2,12,28,0) 100%)}
@@ -117,13 +117,13 @@ p,li{text-align:start}
 .slider__dots button[aria-selected="true"]{background:var(--gold-a)}
 
 /* most read */
-.mostread a{display:grid;grid-template-columns:22px 1fr 76px;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px dotted var(--dotted)}
+.mostread a{display:grid;grid-template-columns:20px 1fr 72px;align-items:center;gap:7px;padding:5px 9px;border-bottom:1px dotted var(--dotted)}
 .mostread a:last-child{border-bottom:0}
 .mostread a:hover{background:#fafbfd}
-.mostread .n{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;
+.mostread .n{width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;
   display:inline-flex;align-items:center;justify-content:center}
-.mostread img{width:78px;height:52px;object-fit:cover;border-radius:4px}
-.mostread .t{font-size:12.5px;font-weight:700;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mostread img{width:72px;height:48px;object-fit:cover;border-radius:4px}
+.mostread .t{font-size:12px;font-weight:700;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mostread .t small{display:block;font-size:11px;font-weight:400;color:#8a93a3;margin-top:2px}
 
 /* ================= bottom row ================= */
@@ -220,8 +220,8 @@ p,li{text-align:start}
 /* ================= desktop ================= */
 @media (min-width:900px){
   .grid{grid-template-columns:252px 1fr 258px;align-items:start}
-  .bottom{grid-template-columns:repeat(3,1fr)}
-  .cats a{min-height:82px}
+  .bottom{grid-template-columns:repeat(4,1fr)}
+  .cats a{min-height:58px;padding:6px 4px}
   .archive{grid-template-columns:1fr 1fr}
 }
 @media (min-width:600px) and (max-width:899px){
