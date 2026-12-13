@@ -211,6 +211,15 @@ p, li { text-align: start; }
 .slide { display: none; position: relative; }
 .slide.is-active { display: block; }
 .slide img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.slide--poster img { object-fit: contain; background: var(--navy-3); }
+.slide--poster .slide__cap {
+    position: static;
+    padding: 10px 14px 12px;
+    background: #fff;
+    color: var(--navy);
+    border-top: 3px solid var(--gold);
+}
+.slide--poster .slide__title { color: var(--navy); text-shadow: none; font-size: 17px; }
 .slide__cap {
     position: absolute;
     inset-inline: 0;
