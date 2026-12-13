@@ -157,7 +157,7 @@ def shell(title, desc, active, body, og='photo-mahatta-1.jpg'):
   </div>
 </div>
 <header class="header">
-  <h1 class="sr">عزبة زكي — الموقع الإخباري</h1>
+  <h1 class="sr">عزبة زكي — أخبار كفر الترعة الجديد ومركز شربين ومحافظة الدقهلية</h1>
   <picture>
     <source media="(max-width:899px)" srcset="header-m.jpg">
     <img class="header__img" src="header.jpg" alt="عزبة زكي — الموقع الإخباري الرسمي — كفر الترعة الجديد، مركز شربين، دقهلية">
@@ -328,7 +328,8 @@ def section_page(slug, label):
             f'<div><h3>{e(s["title"])}</h3><time>{e(s["date"])}</time><p>{e(s["excerpt"])}</p></div></a>' for s in items) + '</div>'
     else:
         inner = '<div class="empty">مفيش أخبار جديدة في القسم ده.</div>'
-    body = f'''<section class="panel">
+    body = f'''<h1 class="sr">{e(label)} — عزبة زكي، كفر الترعة الجديد، مركز شربين، الدقهلية</h1>
+<section class="panel">
   <div class="panel__head"><span>{ic(TILE_ICON[slug])}{e(label)}</span></div>
   {inner}
 </section>'''
@@ -432,3 +433,70 @@ page('terms.html', 'شروط الاستخدام — عزبة زكي', 'شروط 
 </ul>''')
 
 print(sorted(os.listdir(OUT)))
+
+
+# ---------------- SEO pass ----------------
+BASE = 'https://ezbet-zaki.github.io/'
+_AR_MONTHS = {'يناير':1,'فبراير':2,'مارس':3,'أبريل':4,'ابريل':4,'مايو':5,'يونيو':6,'يوليو':7,
+              'أغسطس':8,'اغسطس':8,'سبتمبر':9,'أكتوبر':10,'اكتوبر':10,'نوفمبر':11,'ديسمبر':12}
+
+def _iso_date(txt):
+    import re as _re
+    t = str(txt).translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789'))
+    m = _re.search(r'(\d{1,2})\s*([^\s]+)\s*(\d{4})', t)
+    if m and m.group(2) in _AR_MONTHS:
+        return '%04d-%02d-%02d' % (int(m.group(3)), _AR_MONTHS[m.group(2)], int(m.group(1)))
+    return None
+
+_BY_ID = {x['id']: x for x in STORIES}
+
+def seo_pass():
+    import re as _re, json as _json, datetime as _dt
+    pages = []
+    for f in sorted(os.listdir(OUT)):
+        if not f.endswith('.html'):
+            continue
+        fp = os.path.join(OUT, f)
+        h = open(fp, encoding='utf-8').read()
+        url = BASE + ('' if f == 'index.html' else f)
+        pages.append((url, f))
+        h = h.replace('<meta property="og:url" content="https://ezbet-zaki.github.io/">',
+                      '<link rel="canonical" href="%s">\n<meta property="og:url" content="%s">' % (url, url))
+        ld = None
+        if f.startswith('news-'):
+            st = _BY_ID.get(f[5:-5])
+            if st:
+                h = h.replace('<meta property="og:type" content="website">',
+                              '<meta property="og:type" content="article">')
+                ld = {'@context': 'https://schema.org', '@type': 'NewsArticle',
+                      'headline': st['title'], 'description': st['excerpt'],
+                      'image': [BASE + st['cover']], 'inLanguage': 'ar', 'isAccessibleForFree': True,
+                      'mainEntityOfPage': {'@type': 'WebPage', '@id': url},
+                      'author': {'@type': 'Organization', 'name': 'عزبة زكي'},
+                      'publisher': {'@type': 'Organization', 'name': 'عزبة زكي',
+                                    'logo': {'@type': 'ImageObject', 'url': BASE + 'logo.png'}}}
+                d = _iso_date(st.get('date'))
+                if d:
+                    ld['datePublished'] = d
+                    ld['dateModified'] = d
+        elif f == 'index.html':
+            ld = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'عزبة زكي',
+                  'alternateName': 'موقع عزبة زكي الإخباري', 'url': BASE, 'inLanguage': 'ar',
+                  'description': 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.'}
+        if ld:
+            h = h.replace('</head>', '<script type="application/ld+json">%s</script>\n</head>'
+                          % _json.dumps(ld, ensure_ascii=False))
+        open(fp, 'w', encoding='utf-8').write(h)
+    today = _dt.date.today().isoformat()
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for url, f in pages:
+        pr = '1.0' if f == 'index.html' else ('0.8' if f.startswith('news-') else '0.6')
+        sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>' % (url, today, pr))
+    sm.append('</urlset>')
+    open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
+    open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8').write(
+        'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' % BASE)
+    print('seo: %d pages' % len(pages))
+
+seo_pass()
