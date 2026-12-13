@@ -50,7 +50,7 @@ def e(t):
     return html.escape(str(t), quote=True)
 
 def weather():
-    url = ('https://api.open-meteo.com/v1/forecast?latitude=31.19&longitude=31.53'
+    url = ('https://api.open-meteo.com/v1/forecast?latitude=31.2039&longitude=31.5255'
            '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min'
            '&timezone=Africa%2FCairo&forecast_days=1')
     try:
@@ -99,7 +99,7 @@ WX_JS = '''
     if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
   }
   function load(){
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=31.19&longitude=31.53&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1',{cache:'no-store'})
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=31.2039&longitude=31.5255&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1',{cache:'no-store'})
       .then(function(r){return r.json()}).then(paint).catch(function(){});
   }
   load(); setInterval(load,300000);
@@ -111,7 +111,7 @@ def shell(title, desc, active, body, og='photo-mahatta-1.jpg'):
     wtop = ''
     if W:
         wtop = f'''<span class="topbar__item">{ic('cloud')}<b id="ttemp">{W['t']}°</b></span>
-      <span class="topbar__item">{ic('pin')}شربين</span>'''
+      <span class="topbar__item">{ic('pin')}عزبة زكي</span>'''
     return f'''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -236,7 +236,7 @@ def weather_card():
     if not W:
         return ''
     return f'''<section class="wcard">
-  <div class="wcard__head"><span>الطقس في شربين</span>{ic('cloud')}</div>
+  <div class="wcard__head"><span>الطقس في عزبة زكي شربين</span>{ic('cloud')}</div>
   <div class="wcard__body">
     <div class="wcard__main">
       <div class="wcard__now"><div class="wcard__temp" id="wtemp">{W['t']}°C</div><div class="wcard__desc" id="wdesc">{wdesc(W['code'])}</div></div>
