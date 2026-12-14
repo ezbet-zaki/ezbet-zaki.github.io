@@ -401,7 +401,9 @@ try:
             _p = os.path.join(OUT, _st['cover'])
             if os.path.exists(_p):
                 _im = _PImg.open(_p); _w, _h = _im.size
-                _im.crop((0, int(_h * 0.31), _w, int(_h * 0.31) + int(_w * 0.75))).resize((440, 330)).save(
+                _ch = int(_w * 0.5625)
+                _top = min(int(_h * 0.28), max(0, _h - _ch))
+                _im.crop((0, _top, _w, _top + _ch)).resize((440, 330)).save(
                     os.path.join(OUT, 'thumb-' + _st['cover']), quality=88)
 except Exception as _e:
     print('thumbs skipped:', _e)
