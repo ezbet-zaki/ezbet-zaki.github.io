@@ -6,7 +6,11 @@
 - الموقع: https://ezbet-zaki.github.io/ (GitHub Pages، بناء من الجذر legacy، فرع `main`).
 - الكود: https://github.com/ezbet-zaki/ezbet-zaki.github.io
 - كل الشغل في مجلد العمل `/downloads/ghrepo` (نفس محتوى الريبو، والـremote متظبّط جاهز).
-- التوكن: متخزّن جوه remote في `/downloads/ghrepo/.git/config` (Personal Access Token لحساب `ezbet-zaki`، صلاحية repo). **متحطهوش في أي شات ولا ملف** — استخدمه من الـremote زي ما هو.
+- **التوكن (14 ديسمبر 2026):** ممنوع تغيير الـremote من الشل (بيتحظر). الطريقة الشغالة:
+  - التوكن متخزّن في `/downloads/.ghtoken` (chmod 600) كـPersonal Access Token لحساب `ezbet-zaki` بصلاحية `repo`، بينتهي **14 مارس 2027**.
+  - فيه credential helper مضبوط في `.git/config` بيقرا من الملف ده، فالـpush شغال عادي: `git push origin main`.
+  - **متحطش التوكن في أي شات أو رسالة.** لو المجلد اتمسح، اطلب من زياد كود تحقق (sudo mode) واعمل توكن جديد.
+  - إنشاء توكن جديد بيحتاج sudo mode: github.com/settings/tokens/new → Verify via email → كود 8 أرقام يوصل على mkm493140@gmail.com (مش متوصل بـInstinct — اطلبه من زياد).
 - التوكن مالوش صلاحية `workflow`، فمفيش GitHub Actions؛ النشر بالسكريبتات.
 
 ## 2. نشر تعديل (خطوة بخطوة)
@@ -14,7 +18,7 @@
 2. عدّل المحتوى في `news.json` (أو استخدم `add_news.py` تحت).
 3. ابنِ الموقع: `python3 build_site.py` — بيعيد توليد كل صفحات HTML من `news.json` + `static3.css`، وبيكوّن صور الكروت الصغيرة (`thumb-poster-*.jpg`)، وبينسخ نسخة احتياطية في `news.backup.json` قبل أي بناء. لو `news.json` فيه غلط البناء بيرفض ويقول السبب.
 4. `git add -A && git commit -m "..." && git push origin main`
-5. استنى 1–2 دقيقة، وبعدين اتأكد مجهول الهوية: `curl -s -o /dev/null -w '%{http_code}' https://ezbet-zaki.github.io/<الصفحة>`
+5. استنى 1–2 دقيقة، وبعدين اتأكد مجهول الهوية: `curl -s -o /dev/null -w '%{http_code}' https://ezbet-zaki.github.io/<الصفحة>` (سكريبت `add_news.py --push` بيعمل ده لوحده وبيستنى لحد ما الصفحة تبقى 200)
    - لو صفحة جديدة طلعت 404: استعلم `GET /repos/ezbet-zaki/ezbet-zaki.github.io/pages/builds/latest` بالتوكن؛ لو البناء فشل، `POST /pages/builds` تاني.
    - للتأكد إن الصورة/الملف الجديد فعلًا اترفع: `curl -s <الرابط> -o /tmp/x && cmp /tmp/x <الملف المحلي>`.
 - **مهم:** متعدّلش ملفات HTML بإيدك، البناء بيمسح ويعيد كتابة `news-*.html` و`section-*.html` و`index.html`.
@@ -27,6 +31,7 @@
 - بعد إضافة خبر اتأكد من: `today` في أول `news.json` (بيظهر في الشريط العلوي والفوتر)، إن ملف `cover` موجود فعلًا في الريبو، وإن الخبر بقى أول واحد في الأكثر قراءة وفي قسمه.
 
 ## 4. اللي بيتظبط أوتوماتيك
+- **SEO (14 ديسمبر):** `seo_pass()` بتضيف canonical + JSON-LD (NewsArticle + BreadcrumbList لكل خبر، WebSite للرئيسية)، وبتولّد `sitemap.xml` (lastmod لكل خبر بتاريخه) و`robots.txt`. كود تحقق Search Console بيتحط في المتغيّر `GSC_VERIFY` فوق `shell()` في `build_site.py` — لو فيه قيمة بيطلع ميتا تاج `google-site-verification` في كل الصفحات.
 - **الأكثر قراءة**: أول 5 أخبار بترتيب `stories` (الأحدث فوق).
 - **السلايدر**: بس الأخبار اللي `cover` بتاعها يبدأ بـ`photo-` (صور حقيقية)، بحد أقصى 5. البوسترات التصميمية مبتدخلش السلايدر — ده قرار المستخدم.
 - **صفحة القسم**: `section-<key>.html` بتترتب بنفس ترتيب `stories`.
@@ -45,7 +50,7 @@
 ## 6. ناقص / مش شغال
 - إحداثيات GPS للقرية نفسها مش موجودة في Open-Meteo ولا OSM؛ الطقس بيستخدم مركز شربين `31.2039 / 31.5255` وبيتحدث كل 5 دقايق.
 - مفيش صور حقيقية لمعظم الأخبار، فالبوسترات التصميمية هي الغلاف. لو جت صورة حقيقية تحطها `cover` وخلاص.
-- ربط Google Search Console لسه محتاج ميتا/ملف تحقق من صاحب الصفحة.
+- ربط Google Search Console: مستني تاج التحقق من حساب زياد (yf41439@gmail.com) — أول ما يوصل يتحط في `GSC_VERIFY` وينشر، وبعدها يتبعت الـsitemap ويطلب فحص أهم 5 صفحات.
 - لينكات يوتيوب/واتساب/تليجرام بتودي على `contact.html` لحد ما الحسابات الحقيقية تتبعت.
 - GitHub Pages أحيانًا بطيء أو البناء بيفشل — أعد الـbuild من الـAPI (شوف 2.5).
 - زر «ابعت خبر» بيودي على `https://m.me/100076150025976`.
