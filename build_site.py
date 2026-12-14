@@ -473,6 +473,8 @@ def seo_pass():
     for f in sorted(os.listdir(OUT)):
         if not f.endswith('.html'):
             continue
+        if f.startswith('google'):   # ملف تحقق Google Search Console — ميتلمسش
+            continue
         fp = os.path.join(OUT, f)
         h = open(fp, encoding='utf-8').read()
         url = BASE + ('' if f == 'index.html' else f)
