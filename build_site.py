@@ -109,9 +109,12 @@ WX_JS = '''
 </script>'''
 
 OG_BRAND = 'og-brand.jpg'
+# كود تحقق Google Search Console (ميتا تاج). لو فاضي مفيش تاج بيتحط.
+GSC_VERIFY = ''
 
 def shell(title, desc, active, body, og=None):
     og = og or OG_BRAND
+    gsc = ('<meta name="google-site-verification" content="%s">\n' % GSC_VERIFY) if GSC_VERIFY else ''
     wtop = ''
     if W:
         wtop = f'''<span class="topbar__item">{ic('cloud')}<b id="ttemp">{W['t']}°</b></span>
@@ -121,7 +124,7 @@ def shell(title, desc, active, body, og=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)}</title>
+{gsc}<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(title)}">
@@ -493,20 +496,39 @@ def seo_pass():
                 if d:
                     ld['datePublished'] = d
                     ld['dateModified'] = d
+                sec_label = SEC_LABEL.get(st.get('section'), '')
+                bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                    {'@type': 'ListItem', 'position': 1, 'name': 'الرئيسية', 'item': BASE}]}
+                if sec_label:
+                    bc['itemListElement'].append({'@type': 'ListItem', 'position': 2, 'name': sec_label,
+                                                  'item': BASE + 'section-%s.html' % st.get('section')})
+                bc['itemListElement'].append({'@type': 'ListItem', 'position': len(bc['itemListElement']) + 1,
+                                              'name': st['title'], 'item': url})
+                ld = [ld, bc]
         elif f == 'index.html':
             ld = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'عزبة زكي',
                   'alternateName': 'موقع عزبة زكي الإخباري', 'url': BASE, 'inLanguage': 'ar',
                   'description': 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.'}
         if ld:
-            h = h.replace('</head>', '<script type="application/ld+json">%s</script>\n</head>'
-                          % _json.dumps(ld, ensure_ascii=False))
+            blocks = ld if isinstance(ld, list) else [ld]
+            inj = ''.join('<script type="application/ld+json">%s</script>\n' % _json.dumps(b, ensure_ascii=False)
+                          for b in blocks)
+            h = h.replace('</head>', inj + '</head>')
         open(fp, 'w', encoding='utf-8').write(h)
     today = _dt.date.today().isoformat()
+    dates = [d for d in (_iso_date(s.get('date')) for s in STORIES) if d]
+    newest = max(dates) if dates else today
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for url, f in pages:
         pr = '1.0' if f == 'index.html' else ('0.8' if f.startswith('news-') else '0.6')
-        sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>' % (url, today, pr))
+        lm = today
+        if f.startswith('news-'):
+            st = _BY_ID.get(f[5:-5])
+            lm = (_iso_date(st.get('date')) if st else None) or today
+        elif f == 'index.html' or f.startswith('section-'):
+            lm = newest
+        sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>' % (url, lm, pr))
     sm.append('</urlset>')
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
     open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8').write(

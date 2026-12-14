@@ -47,8 +47,24 @@ def main():
     if a.push:
         subprocess.run(['git', 'add', '-A'], cwd=ROOT, check=False)
         subprocess.run(['git', 'commit', '-m', 'news: ' + a.title], cwd=ROOT, check=False)
-        subprocess.run(['git', 'push', 'origin', 'main'], cwd=ROOT, check=False)
-        print('اترفع على الموقع، هيظهر خلال دقيقة')
+        r = subprocess.run(['git', 'push', 'origin', 'main'], cwd=ROOT, check=False)
+        if r.returncode != 0:
+            print('فشل الـpush — راجع الخطأ فوق')
+            return
+        print('اترفع، بنتأكد إن الصفحة بقت حية...')
+        import time, urllib.request
+        live = 'https://ezbet-zaki.github.io/news-%s.html' % sid
+        for i in range(20):
+            try:
+                code = urllib.request.urlopen(live + '?cb=%d' % i, timeout=20).status
+                if code == 200:
+                    print('حية 200:', live)
+                    break
+            except Exception:
+                pass
+            time.sleep(15)
+        else:
+            print('لسه مش حية (404؟) — شوف حالة البناء من GitHub Pages API وأعد البناء')
 
 
 if __name__ == '__main__':
