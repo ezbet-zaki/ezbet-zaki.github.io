@@ -190,7 +190,8 @@ p,li{text-align:start}
 .sendbox{margin:14px 0;padding:16px;border:1.5px dashed rgba(13,42,74,.3);border-radius:8px;background:#fbfcfe}
 .sendbox b{display:block;color:var(--ink);margin-bottom:8px}
 .sendbox .note{margin:0 0 10px;font-size:13.5px;color:var(--ink-2)}
-.sendbox .btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:6px;background:#e6e9ef;color:#8a93a3;font-weight:700;font-size:13.5px}
+.sendbox .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:8px;background:#0d2a4a;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.sendbox .btn:hover,.sendbox .btn:focus{background:#d19a12;color:#0d2a4a}
 .archive{display:grid;grid-template-columns:1fr;gap:12px;padding:12px}
 .arch{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .arch img{width:100%;aspect-ratio:16/9;object-fit:cover}
