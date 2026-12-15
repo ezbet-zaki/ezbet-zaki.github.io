@@ -365,6 +365,7 @@
     { id: 'fra.1', ar: 'الدوري الفرنسي' }
   ];
   var stCache = {};
+  var stTimer = null;
   var stCurrent = 'egy';
 
   function tableHtml(rows) {
@@ -402,24 +403,33 @@
     });
   }
 
-  function showTable(id) {
+  function showTable(id, force) {
     stCurrent = id;
     $$('#fb-leagues .hub__chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-id') === id); });
     var box = $('#fb-standings');
-    if (id === 'egy' && box.querySelector('table')) return;   // الجدول متكتوب في الـHTML أصلاً
     if (id === 'egy') {
-      get('egypt.json').then(function (d) {
-        var rows = ((d && d.standings) || []).map(function (r) { return r; });
+      // الجدول في الـHTML نسخة احتياطية، وبنقرأ egypt.json لايف كل مرة (بكسر كاش)
+      get('egypt.json?t=' + Date.now()).then(function (d) {
+        var rows = ((d && d.standings) || []);
+        if (!rows.length) return;                      // نسيب الجدول المكتوب في الصفحة زي ما هو
         box.innerHTML = tableHtml(rows) + '<div class="sb-note">' + ((d && d.standings_source) || 'الدوري المصري') +
           (d && d.updated ? ' — آخر تحديث: ' + d.updated : '') + '</div>';
       });
+      clearTimeout(stTimer);
+      stTimer = setTimeout(function () { if (!document.hidden && !$('#fb-table').hidden) showTable('egy', true); }, 300000);
       return;
     }
-    if (stCache[id]) { box.innerHTML = tableHtml(stCache[id]) + '<div class="sb-note">المصدر: ESPN — بيتحدّث تلقائيًا</div>'; return; }
-    espnStandings(id).then(function (rows) {
-      stCache[id] = rows;
-      box.innerHTML = tableHtml(rows) + '<div class="sb-note">المصدر: ESPN — بيتحدّث تلقائيًا</div>';
-    });
+    if (stCache[id] && !force) {
+      box.innerHTML = tableHtml(stCache[id]) + '<div class="sb-note">المصدر: ESPN — بيتحدّث كل 5 دقايق</div>';
+    } else {
+      espnStandings(id).then(function (rows) {
+        if (rows && rows.length) stCache[id] = rows;
+        box.innerHTML = tableHtml(rows && rows.length ? rows : (stCache[id] || [])) +
+          '<div class="sb-note">المصدر: ESPN — بيتحدّث كل 5 دقايق</div>';
+      });
+    }
+    clearTimeout(stTimer);
+    stTimer = setTimeout(function () { if (!document.hidden && !$('#fb-table').hidden) showTable(id, true); }, 300000);
   }
 
   function fbLeagues() {
@@ -485,7 +495,15 @@
         var want = b.getAttribute('data-sport');
         $$('.hub__tab', box).forEach(function (x) { x.classList.toggle('is-on', x === b); });
         $$('.hub__panel').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== want; });
-        if (want === 'basket' && !bk.loaded) { bk.loaded = true; nbaMatches(); nbaStandings(); }
+        if (want === 'basket') {
+          bk.loaded = true; nbaMatches(); nbaStandings();
+          clearTimeout(bk.timer);
+          bk.timer = setTimeout(function tick() {
+            if (document.hidden) { bk.timer = setTimeout(tick, 300000); return; }
+            nbaMatches(); nbaStandings();
+            bk.timer = setTimeout(tick, 300000);
+          }, 300000);
+        }
         if (want === 'football' && !fb.loaded) { fb.loaded = true; fbTabs(); fbRefresh(); }
       });
     });
