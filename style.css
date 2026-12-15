@@ -245,3 +245,7 @@ p,li{text-align:start}
 @media(max-width:600px){.latest__row{grid-template-columns:1fr;gap:4px}.latest__d{color:var(--ink-2)}}
 .archlist{padding-inline-start:20px;line-height:2}
 .archlist .archd{color:var(--ink-2);font-size:12.5px}
+
+img{max-width:100%}
+.slider{background:#001a3f}
+.slide{background:#001a3f}

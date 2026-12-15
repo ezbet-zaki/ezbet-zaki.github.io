@@ -1,4 +1,4 @@
-import json, os, shutil, html, urllib.request, datetime
+import json, os, shutil, html, re, urllib.request, datetime, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = ROOT
@@ -147,6 +147,18 @@ GSC_VERIFY = ''
 # وهو اللي بيولّد سكربت الإعلانات في <head> لكل الصفحات + ملف ads.txt تلقائي.
 ADSENSE_CLIENT = 'ca-pub-5746991777980617'
 
+def _cssv():
+    try:
+        return hashlib.md5(open(os.path.join(ROOT, 'static3.css'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+CSSV = _cssv()
+
+def _safe_imgs(h):
+    # أي صورة مسارها مش موجود متبانش كأيقونة مكسورة كبيرة
+    return re.sub(r'<img (?![^>]*onerror)', '<img onerror="this.style.visibility=\'hidden\'" ', h)
+
 def shell(title, desc, active, body, og=None):
     og = og or OG_BRAND
     gsc = ('<meta name="google-site-verification" content="%s">\n' % GSC_VERIFY) if GSC_VERIFY else ''
@@ -156,7 +168,7 @@ def shell(title, desc, active, body, og=None):
     if W:
         wtop = f'''<span class="topbar__item">{ic('cloud')}<b id="ttemp">{W['t']}°</b></span>
       <span class="topbar__item">{ic('pin')}عزبة زكي</span>'''
-    return f'''<!doctype html>
+    return _safe_imgs(f'''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -179,7 +191,7 @@ def shell(title, desc, active, body, og=None):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v={CSSV}">
 </head>
 <body>
 <div class="topbar">
@@ -246,7 +258,7 @@ def shell(title, desc, active, body, og=None):
 {WX_JS}
 </body>
 </html>
-'''
+''')
 
 TILE_COLOR = {'ezba': '#0d2a4a', 'sherbin': '#c8102e', 'dakahlia': '#1f5fa8',
               'accidents': '#d00000', 'sports': '#1f7a4d', 'variety': '#d19a12'}
