@@ -494,9 +494,14 @@ def story(s):
             f'<img src="{g}" alt="{e(s.get("galleryLabel") or "صور من الخبر")}" loading="lazy">' for g in s['gallery']) + '</div>'
     q = f'<div class="question"><b>سؤال للناس</b><p>{e(s["question"])}</p></div>' if s.get('question') else ''
     portrait = ' is-portrait' if s['cover'].startswith(('cover-', 'poster-')) else ''
+    upd = ''
+    for u in (s.get('updates') or []):
+        upd += ('<div class="upd"><div class="upd__h">تحديث — %s</div>%s</div>'
+                % (e(u.get('at', '')), ''.join('<p>%s</p>' % e(t) for t in (u.get('paras') or [u.get('text', '')]) if t)))
     body = f'''<article class="story">
   <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   <h1>{e(s['title'])}</h1>
+  {upd}
   <img class="lead{portrait}" src="{s['cover']}" alt="{e(s['title'])}">
   {''.join(parts)}
   {gal}
@@ -890,6 +895,9 @@ def seo_pass():
                 if d:
                     ld['datePublished'] = d
                     ld['dateModified'] = d
+                ups = st.get('updates') or []
+                if ups and ups[-1].get('iso'):
+                    ld['dateModified'] = ups[-1]['iso']
                 sec_label = SEC_LABEL.get(st.get('section'), '')
                 bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                     {'@type': 'ListItem', 'position': 1, 'name': 'الرئيسية', 'item': BASE}]}
