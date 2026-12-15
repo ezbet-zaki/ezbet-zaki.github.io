@@ -364,30 +364,28 @@ def home():
         f'<a href="section-{k}.html"><span style="color:{TILE_COLOR[k]}">{ic(TILE_ICON[k])}</span>{label}</a>'
         for k, label, _ in SECS)
     most = ''.join(mostread_row(i + 1, x) for i, x in enumerate(RECENT[:5]))
-    body = f'''{latest_block()}
-<div class="grid">
-  <div class="panel">
-    <div class="panel__head"><span>أقسام الموقع{ic('city')}</span></div>
-    <div class="cats">{tiles}</div>
-    <a class="sendbtn" href="{MSG}" target="_blank" rel="noopener">{ic('send')}<span>ابعت خبر</span></a>
-  </div>
-  <div class="slider">
+    body = f'''<div class="slider slider--hero">
     <div class="slider__track">
 {''.join(slides)}
     </div>
     {navbtns}
   </div>
+<div class="bottom bottom--cards">
   <div class="panel">
-    <div class="panel__head"><span>الأكثر قراءة{ic('star')}</span></div>
-    <div class="mostread">{most}</div>
+    <div class="panel__head"><span>أقسام الموقع{ic('city')}</span></div>
+    <div class="cats">{tiles}</div>
+    <a class="sendbtn" href="{MSG}" target="_blank" rel="noopener">{ic('send')}<span>ابعت خبر</span></a>
   </div>
-</div>
-<div class="bottom">
 {scard('sherbin')}
 {scard('accidents')}
 {scard('sports')}
 {weather_card()}
 </div>
+{latest_block()}
+<section class="panel panel--wide">
+  <div class="panel__head"><span>الأكثر قراءة{ic('star')}</span></div>
+  <div class="mostread">{most}</div>
+</section>
 <script>
 (function(){{
   var slides=[].slice.call(document.querySelectorAll('.slide'));

@@ -278,3 +278,20 @@ img{max-width:100%}
 .nlplay__i{font-size:15px}
 .nlvid--link .note{color:#c9d3e3;margin:10px 0 0;font-size:13px}
 @media(max-width:520px){.nled__head h3{font-size:17px}.nllead{font-size:15px}}
+
+/* ---------- ترتيب الرئيسية الجديد: سلايدر → كروت → آخر الأخبار → الأكثر قراءة ---------- */
+.slider--hero{margin-bottom:10px}
+.bottom--cards{margin-top:0}
+.panel--wide{margin-top:10px}
+@media (min-width:900px){
+  .slider--hero .slide img{height:400px}
+  .bottom--cards{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+  .mostread{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  .mostread a{padding:8px 12px}
+  .mostread img{width:96px;height:64px}
+  .mostread a{grid-template-columns:22px 1fr 96px}
+  .mostread .t{font-size:13.5px;-webkit-line-clamp:3}
+}
+@media (max-width:899px){
+  .bottom--cards{margin-top:10px}
+}
