@@ -35,8 +35,10 @@ def main():
     if any(s['id'] == sid for s in data['stories']):
         sid += '-' + str(len(data['stories']) + 1)
     blocks = [{'kind': 'p', 'text': p.strip()} for p in a.text.split('|') if p.strip()]
+    import datetime as _dt
     data['stories'].insert(0, {
         'id': sid, 'section': a.section, 'kicker': '', 'date': a.date,
+        'published': _dt.datetime.now().astimezone().isoformat(timespec='seconds'),
         'title': a.title, 'excerpt': a.excerpt or (blocks[0]['text'][:120] if blocks else ''),
         'cover': a.cover, 'source': a.source, 'blocks': blocks,
         'question': a.question, 'gallery': [], 'galleryLabel': '',
