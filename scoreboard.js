@@ -406,7 +406,7 @@
     stCurrent = id;
     $$('#fb-leagues .hub__chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-id') === id); });
     var box = $('#fb-standings');
-    box.innerHTML = '<div class="sb-empty">بنحمّل الترتيب…</div>';
+    if (id === 'egy' && box.querySelector('table')) return;   // الجدول متكتوب في الـHTML أصلاً
     if (id === 'egy') {
       get('egypt.json').then(function (d) {
         var rows = ((d && d.standings) || []).map(function (r) { return r; });
