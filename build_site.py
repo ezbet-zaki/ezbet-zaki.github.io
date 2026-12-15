@@ -669,6 +669,7 @@ def sports_page():
         </div>
         <div class="sbr" id="sb-live" hidden></div>
         <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>
+        <div id="scoreboard"></div>
         <div id="sb-board"><div class="sb-empty">بنحمّل ماتشات النهاردة…</div></div>
       </div>
       <div class="hub__h">الدوري المصري</div>
