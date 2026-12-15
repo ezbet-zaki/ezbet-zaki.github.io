@@ -122,15 +122,120 @@
     'Bologna FC': 'بولونيا', 'Bayern München': 'بايرن ميونخ', 'Real Madrid CF': 'ريال مدريد',
     'Arsenal FC': 'أرسنال', 'Aston Villa FC': 'أستون فيلا'
   };
+
+  // فرق ظهرت في الجداول/الماتشات — أسماء عربية متعارف عليها
+  var EXTRA_AR = {
+    'Barnsley': 'بارنسلي', 'Milton Keynes Dons': 'ميلتون كينز دونز', 'Doncaster Rovers': 'دونكاستر روفرز',
+    'Peterborough United': 'بيتربره يونايتد', 'Notts County': 'نوتس كاونتي', 'Colchester United': 'كولشيستر يونايتد',
+    'Port Vale': 'بورت فايل', 'Barrow': 'بارو', 'Forest Green Rovers': 'فورست جرين روفرز',
+    'Dunfermline Athletic': 'دنفرملاين أثلتيك', 'Greenock Morton': 'جرينوك مورتون', 'Adelaide United FC': 'أديلايد يونايتد',
+    'Brisbane Roar': 'بريسبان رور', 'Antequera CF': 'أنتقيرة', 'FC Cartagena': 'كارتاخينا',
+    'Once Caldas': 'أونسي كالداس', 'América de Cali': 'أمريكا دي كالي', 'Zamora CF': 'زامورا',
+    'CE Europa': 'أوروبا', 'Bradford City': 'برادفورد سيتي', 'Hull City': 'هال سيتي',
+    'South African Premiership': 'الدوري الجنوب أفريقي',
+    'Mamelodi Sundowns': 'صن داونز', 'Kaizer Chiefs': 'كايزر تشيفز', 'TS Galaxy': 'تي إس جالاكسي',
+    'Kruger United': 'كروجر يونايتد', 'Siwelele': 'سيويليلي', 'Chippa United': 'تشيبا يونايتد',
+    'AmaZulu': 'أمازولو', 'Stellenbosch': 'ستيلينبوش', 'Milford': 'ميلفورد', 'Durban City': 'ديربان سيتي',
+    'Marumo Gallants': 'مارومو جالانتس', 'Orlando Pirates': 'أورلاندو بيراتس', 'Sekhukhune United': 'سيكوخوني يونايتد',
+    'Polokwane City': 'بولوكواني سيتي', 'Golden Arrows': 'جولدن أروز', 'Richards Bay': 'ريتشاردز باي',
+    'SuperSport United': 'سوبر سبورت يونايتد', 'Cape Town City': 'كيب تاون سيتي', 'Ajax Cape Town': 'أياكس كيب تاون',
+    'Bloemfontein Celtic': 'بلومفونتين سلتيك', 'Free State Stars': 'فري ستيت ستارز',
+    // NBA
+    'Atlanta Hawks': 'أتلانتا هوكس', 'Boston Celtics': 'بوسطن سلتيكس', 'Brooklyn Nets': 'بروكلين نيتس',
+    'Charlotte Hornets': 'شارلوت هورنتس', 'Chicago Bulls': 'شيكاغو بولز', 'Cleveland Cavaliers': 'كليفلاند كافالييرز',
+    'Dallas Mavericks': 'دالاس مافريكس', 'Denver Nuggets': 'دنفر ناجتس', 'Detroit Pistons': 'ديترويت بيستونز',
+    'Golden State Warriors': 'جولدن ستيت ووريورز', 'Houston Rockets': 'هيوستن روكتس', 'Indiana Pacers': 'إنديانا بيسرز',
+    'LA Clippers': 'لوس أنجلوس كليبرز', 'Los Angeles Clippers': 'لوس أنجلوس كليبرز', 'Los Angeles Lakers': 'لوس أنجلوس ليكرز',
+    'Memphis Grizzlies': 'ممفيس جريزليس', 'Miami Heat': 'ميامي هيت', 'Milwaukee Bucks': 'ميلووكي باكس',
+    'Minnesota Timberwolves': 'مينيسوتا تمبروولفز', 'New Orleans Pelicans': 'نيو أورليانز بيليكانز',
+    'New York Knicks': 'نيويورك نيكس', 'Oklahoma City Thunder': 'أوكلاهوما سيتي ثاندر',
+    'Orlando Magic': 'أورلاندو ماجيك', 'Philadelphia 76ers': 'فيلادلفيا سفنتي سيكسرز',
+    'Phoenix Suns': 'فينيكس صنز', 'Portland Trail Blazers': 'بورتلاند تريل بليزرز',
+    'Sacramento Kings': 'ساكرامنتو كينجز', 'San Antonio Spurs': 'سان أنطونيو سبيرز',
+    'Toronto Raptors': 'تورونتو رابترز', 'Utah Jazz': 'يوتا جاز', 'Washington Wizards': 'واشنطن ويزاردز',
+    'Eastern Conference': 'المنطقة الشرقية', 'Western Conference': 'المنطقة الغربية'
+  };
+
+  // نقل صوتي عربي لأي اسم لاتيني مش في القاموس (مفيش إنجليزي على الشاشة)
+  var TRANS = [['sch', 'ش'], ['tch', 'تش'], ['ch', 'تش'], ['sh', 'ش'], ['th', 'ث'], ['ph', 'ف'],
+    ['kh', 'خ'], ['gh', 'غ'], ['ck', 'ك'], ['qu', 'كو'], ['oo', 'و'], ['ee', 'ي'], ['ea', 'ي'],
+    ['ai', 'اي'], ['ay', 'اي'], ['ou', 'و'], ['ow', 'و'], ['oa', 'و'], ['ie', 'ي'], ['ei', 'اي'],
+    ['au', 'او'], ['ue', 'و'], ['ui', 'وي'], ['oi', 'وي'], ['a', 'ا'], ['b', 'ب'], ['c', 'ك'],
+    ['d', 'د'], ['e', 'ي'], ['f', 'ف'], ['g', 'ج'], ['h', 'ه'], ['i', 'ي'], ['j', 'ج'], ['k', 'ك'],
+    ['l', 'ل'], ['m', 'م'], ['n', 'ن'], ['o', 'و'], ['p', 'ب'], ['q', 'ك'], ['r', 'ر'], ['s', 'س'],
+    ['t', 'ت'], ['u', 'و'], ['v', 'ف'], ['w', 'و'], ['x', 'كس'], ['y', 'ي'], ['z', 'ز']];
+
+  // كلمات إنجليزية متكررة في أسماء الأندية — بنكتبها بالعربي المتعارف عليه
+  var WORD_AR = {
+    'united': 'يونايتد', 'city': 'سيتي', 'town': 'تاون', 'county': 'كاونتي', 'rovers': 'روفرز',
+    'wanderers': 'واندررز', 'albion': 'ألبيون', 'athletic': 'أتلتيك', 'argyle': 'أرجيل',
+    'forest': 'فورست', 'hotspur': 'هوتسبير', 'wednesday': 'وينزدي', 'north': 'نورث', 'end': 'إند',
+    'park': 'بارك', 'rangers': 'رينجرز', 'sporting': 'سبورتنج', 'club': 'كلوب', 'real': 'ريال',
+    'atletico': 'أتلتيكو', 'deportivo': 'ديبورتيفو', 'bay': 'باي', 'star': 'ستار', 'stars': 'ستارز',
+    'arrows': 'أروز', 'galaxy': 'جالاكسي', 'district': 'ديستريكت', 'township': 'تاونشيب',
+    'academy': 'أكاديمي', 'college': 'كوليدج', 'university': 'يونيفرستي', 'beach': 'بيتش',
+    'harbour': 'هاربر', 'harbor': 'هاربر', 'valley': 'فالي', 'hill': 'هيل', 'hills': 'هيلز',
+    'east': 'إيست', 'west': 'ويست', 'south': 'ساوث', 'central': 'سنترال', 'royal': 'رويال',
+    'dynamo': 'دينامو', 'dynamos': 'ديناموز', 'olympique': 'أولمبيك', 'olympic': 'أولمبيك',
+    'racing': 'راسينج', 'rapid': 'رابيد', 'sportive': 'سبورتيف', 'esperance': 'الترجي',
+    'young': 'يانج', 'boys': 'بويز', 'africans': 'أفريكانز', 'sundowns': 'صن داونز',
+    'pirates': 'بيراتس', 'chiefs': 'تشيفز', 'royals': 'رويالز', 'warriors': 'ووريورز',
+    'kings': 'كينجز', 'queens': 'كوينز', 'victoria': 'فيتوريا', 'victory': 'فيكتوري',
+    'junction': 'جنكشن', 'station': 'ستيشن', 'gate': 'جيت', 'bridge': 'بريدج', 'brook': 'بروك',
+    'field': 'فيلد', 'ford': 'فورد', 'ton': 'تون', 'ley': 'لي', 'ham': 'هام', 'mouth': 'ماوث',
+    'chester': 'تشستر', 'shire': 'شير', 'pool': 'بول', 'port': 'بورت', 'dale': 'ديل',
+    'borough': 'بره', 'burgh': 'بره', 'burgh': 'بره', 'borough': 'بره',
+    'peterborough': 'بيتربره', 'huddersfield': 'هدرسفيلد', 'colchester': 'كولشيستر',
+    'wolverhampton': 'وولفرهامبتون', 'middlesbrough': 'ميدلسبره', 'scunthorpe': 'سكونثورب',
+    'loughborough': 'لوفبره', 'notts': 'نوتس', 'kilmarnock': 'كيلمارنوك', 'st mirren': 'سانت ميرين'
+  };
+
+  function transWord(w) {
+    var lw = w.toLowerCase().replace(/[^a-z]/g, '');
+    if (WORD_AR[lw]) return WORD_AR[lw];
+    var s = w.toLowerCase().replace(/[^a-z]/g, '');
+    if (!s) return '';
+    // شوية قواعد للنهايات الشائعة في أسماء الأندية
+    s = s.replace(/e$/, '');
+    var out = '', i = 0;
+    while (i < s.length) {
+      var hit = null;
+      for (var k = 0; k < TRANS.length; k++) {
+        if (s.substr(i, TRANS[k][0].length) === TRANS[k][0]) { hit = TRANS[k]; break; }
+      }
+      if (hit) { out += hit[1]; i += hit[0].length; } else { i++; }
+    }
+    out = out.replace(/(.)+/g, '$1');   // الحروف المكررة
+    out = out.replace(/^ا/, 'ا').replace(/يي/g, 'ي');
+    return out;
+  }
+
+  function transName(name) {
+    return String(name).split(/\s+/).map(function (w) {
+      if (/^(FC|CF|SC|AC|AFC|CD|UD|SV|SK|BK|IF|FF|SV|TS|AS|US|RC)$/i.test(w)) return '';
+      return transWord(w);
+    }).filter(Boolean).join(' ');
+  }
+
+  function arTeam(name) {
+    if (!name) return '';
+    var n = String(name).trim();
+    if (TEAM_AR[n]) return TEAM_AR[n];
+    if (EXTRA_AR[n]) return EXTRA_AR[n];
+    if (!/[A-Za-z]/.test(n)) return n;         // عربي أصلاً
+    var guess = transName(n);
+    return guess || n;
+  }
+
   var TEAM_KEYS = Object.keys(TEAM_AR).sort(function (a, b) { return b.length - a.length; });
 
   function teamAr(name) {
     if (!name) return '';
-    if (TEAM_AR[name]) return TEAM_AR[name];
-    var low = name.toLowerCase();
+    if (TEAM_AR[name] || EXTRA_AR[name]) return arTeam(name);
+    var low = String(name).toLowerCase();
     for (var i = 0; i < TEAM_KEYS.length; i++) if (TEAM_KEYS[i].toLowerCase() === low) return TEAM_AR[TEAM_KEYS[i]];
     for (var j = 0; j < TEAM_KEYS.length; j++) if (low.indexOf(TEAM_KEYS[j].toLowerCase()) === 0) return TEAM_AR[TEAM_KEYS[j]];
-    return name;
+    return arTeam(name);
   }
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -341,11 +446,11 @@
         var live = ty.state === 'in', post = ty.state === 'post';
         var score = ty.state === 'pre' ? '—' : h.score + ' - ' + a.score;
         return '<div class="sb-row' + (live ? ' is-live' : (post ? ' is-done' : '')) + '">' +
-          '<div class="sb-team sb-team--h">' + h.team.displayName + '</div>' +
+          '<div class="sb-team sb-team--h">' + teamAr(h.team.displayName) + '</div>' +
           '<div class="sb-mid"><b>' + score + '</b>' +
           (live ? '<span class="sb-live"><i></i>' + (st.displayClock || 'مباشر') + '</span>'
                 : (post ? '<span class="sb-ft">انتهت</span>' : '<span class="sb-time">' + timeAr(c.date || ev.date) + '</span>')) +
-          '</div><div class="sb-team sb-team--a">' + a.team.displayName + '</div></div>' +
+          '</div><div class="sb-team sb-team--a">' + teamAr(a.team.displayName) + '</div></div>' +
           ((c.venue && c.venue.fullName) ? '<div class="sb-meta">' + c.venue.fullName + '</div>' : '');
       }).join('');
     });
@@ -358,9 +463,9 @@
       box.innerHTML = d.children.map(function (conf) {
         var rows = (conf.standings && conf.standings.entries || []).map(function (e, i) {
           var s = {}; (e.stats || []).forEach(function (x) { s[x.name] = x.value; });
-          return { seed: s.playoffSeed || i + 1, team: e.team.displayName, w: s.wins, l: s.losses, pct: s.winPercent };
+          return { seed: s.playoffSeed || i + 1, team: teamAr(e.team.displayName), w: s.wins, l: s.losses, pct: s.winPercent };
         }).sort(function (a, b) { return a.seed - b.seed; });
-        return '<div class="sb-league"><div class="sb-league__h">' + (conf.name || '') + '</div>' +
+        return '<div class="sb-league"><div class="sb-league__h">' + teamAr(conf.name || '') + '</div>' +
           '<div class="st-wrap"><table class="st"><thead><tr><th>#</th><th class="st-team">الفريق</th><th>فوز</th><th>خسارة</th><th>%</th></tr></thead><tbody>' +
           rows.map(function (r) {
             return '<tr><td class="st-rank">' + r.seed + '</td><td class="st-team">' + r.team + '</td><td>' + r.w +
