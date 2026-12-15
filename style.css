@@ -229,3 +229,19 @@ p,li{text-align:start}
 @media (min-width:600px) and (max-width:899px){
   .bottom{grid-template-columns:1fr 1fr}
 }
+
+/* آخر الأخبار */
+.latest{margin:12px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.latest__head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,#001a3f,#0d2a4a);color:#fff;padding:10px 14px;font-weight:700;font-size:15px}
+.latest__head svg{width:16px;height:16px;margin-inline-start:6px;vertical-align:-3px;color:#d19a12}
+.latest__more{font-size:12.5px;color:#f9cd4f;text-decoration:none}
+.latest__list{display:flex;flex-direction:column}
+.latest__row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.latest__row:first-child{border-top:0}
+.latest__row:hover{background:#f7f9fc}
+.latest__sec{font-size:11.5px;font-weight:700;color:#fff;background:#0d2a4a;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.latest__t{font-size:14px;line-height:1.6;font-weight:600}
+.latest__d{font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+@media(max-width:600px){.latest__row{grid-template-columns:1fr;gap:4px}.latest__d{color:var(--ink-2)}}
+.archlist{padding-inline-start:20px;line-height:2}
+.archlist .archd{color:var(--ink-2);font-size:12.5px}

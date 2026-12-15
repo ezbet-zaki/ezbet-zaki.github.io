@@ -14,6 +14,38 @@ except Exception as _e:
 TODAY = _DATA['today']
 STORIES = _DATA['stories']
 
+# ترتيب الأخبار من الأحدث للأقدم بالتاريخ والوقت الفعلي للنشر (published)،
+# ولو مش موجود نرجع لترتيب الملف.
+def _pub(s):
+    v = s.get('published')
+    if not v:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(v)
+    except Exception:
+        return None
+
+_MIN = datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
+STORIES.sort(key=lambda s: (_pub(s) or _MIN), reverse=True)
+
+# أي خبر أقدم من أسبوع بينزل الأرشيف ومش بياخد مكان في أول الرئيسية.
+CUTOFF = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)
+RECENT = [s for s in STORIES if _pub(s) and _pub(s) >= CUTOFF]
+if not RECENT:
+    RECENT = STORIES[:8]          # لو الموقع واقف أسبوع، منسيبش الرئيسية فاضية
+ARCHIVE = [s for s in STORIES if s not in RECENT]
+
+def _hm(s):
+    d = _pub(s)
+    if not d:
+        return ''
+    h = d.hour % 12 or 12
+    return '%d:%02d %s' % (h, d.minute, 'ص' if d.hour < 12 else 'م')
+
+def _full_dt(s):
+    d = _pub(s)
+    return (s.get('date', '') + (' - ' + _hm(s) if d else '')).strip()
+
 SECS = [('ezba', 'أخبار العزبة', 'h-navy'), ('sherbin', 'أخبار شربين', 'h-navy'),
         ('dakahlia', 'أخبار الدقهلية', 'h-navy'), ('accidents', 'الحوادث', 'h-red'),
         ('sports', 'الرياضة', 'h-red'), ('variety', 'المنوعات', 'h-gold')]
@@ -193,6 +225,7 @@ def shell(title, desc, active, body, og=None):
     <div class="footer__links">
       <a href="privacy.html">سياسة الخصوصية</a>
       <a href="terms.html">شروط الاستخدام</a>
+      <a href="archive.html">الأرشيف</a>
       <a href="contact.html">اتصل بنا</a>
     </div>
     <div class="footer__tag">معاً.. نبني مجتمعنا</div>
@@ -221,10 +254,25 @@ TILE_ICON = {'ezba': 'news', 'sherbin': 'pin', 'dakahlia': 'map',
              'accidents': 'alert', 'sports': 'ball', 'variety': 'star'}
 
 def by_sec(slug):
-    return [s for s in STORIES if s['section'] == slug]
+    return [s for s in RECENT if s['section'] == slug]
 
 def img_for(s):
     return 'thumb-' + s['cover'] if s['cover'].startswith('poster-') else s['cover']
+
+def slide_img(s):
+    return 'slide-' + s['cover'] if s['cover'].startswith('poster-') else s['cover']
+
+def latest_block():
+    rows = ''.join(f'''<a class="latest__row" href="news-{x['id']}.html">
+      <span class="latest__sec">{e(SEC_LABEL[x['section']])}</span>
+      <span class="latest__t">{e(x['title'])}</span>
+      <span class="latest__d">{e(_full_dt(x))}</span>
+    </a>''' for x in RECENT[:8])
+    more = '<a class="latest__more" href="archive.html">الأرشيف</a>' if ARCHIVE else ''
+    return f'''<section class="latest">
+  <div class="latest__head"><span>آخر الأخبار{ic('news')}</span>{more}</div>
+  <div class="latest__list">{rows}</div>
+</section>'''
 
 def mostread_row(i, s):
     return f'''<a href="news-{s['id']}.html">
@@ -268,9 +316,8 @@ def weather_card():
 
 def home():
     slides = []
-    _photos = [x for x in STORIES if x['cover'].startswith('photo-')]
-    _photos = _photos or STORIES[:1]
-    for i, s in enumerate(_photos[:5]):
+    _photos = RECENT[:5] or STORIES[:1]
+    for i, s in enumerate(_photos):
         cls = 'slide is-active' if i == 0 else 'slide'
         _w = s['title'].split()
         if len(_w) > 5:
@@ -279,7 +326,7 @@ def home():
         else:
             t = e(s['title'])
         slides.append(f'''<div class="{cls}">
-  <img src="{s['cover']}" alt="{e(s['title'])}">
+  <img src="{slide_img(s)}" alt="{e(s['title'])}">
   <span class="slide__kicker">{ic('pin')}{e(SEC_LABEL[s['section']])}</span>
   <div class="slide__cap"><h2 class="slide__title">{t}</h2></div>
 </div>''')
@@ -292,8 +339,9 @@ def home():
     tiles = ''.join(
         f'<a href="section-{k}.html"><span style="color:{TILE_COLOR[k]}">{ic(TILE_ICON[k])}</span>{label}</a>'
         for k, label, _ in SECS)
-    most = ''.join(mostread_row(i + 1, x) for i, x in enumerate(STORIES[:5]))
-    body = f'''<div class="grid">
+    most = ''.join(mostread_row(i + 1, x) for i, x in enumerate(RECENT[:5]))
+    body = f'''{latest_block()}
+<div class="grid">
   <div class="panel">
     <div class="panel__head"><span>أقسام الموقع{ic('city')}</span></div>
     <div class="cats">{tiles}</div>
@@ -390,7 +438,7 @@ def page(name, title, desc, active, inner):
 
 
 # ---------------- build ----------------
-GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'style.css']
+GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'archive.html', 'style.css']
 for f in GEN:
     p = os.path.join(OUT, f)
     if os.path.exists(p):
@@ -413,6 +461,8 @@ try:
                 _top = min(int(_h * 0.28), max(0, _h - _ch))
                 _im.crop((0, _top, _w, _top + _ch)).resize((440, 330)).save(
                     os.path.join(OUT, 'thumb-' + _st['cover']), quality=88)
+                _im.crop((0, _top, _w, _top + _ch)).resize((1080, 607)).save(
+                    os.path.join(OUT, 'slide-' + _st['cover']), quality=86)
 except Exception as _e:
     print('thumbs skipped:', _e)
 
@@ -491,6 +541,13 @@ page('privacy.html', 'سياسة الخصوصية — عزبة زكي', 'سيا�
 <p>الموقع مش موجّه للأطفال تحت 13 سنة، ومش بنجمع بياناتهم عن قصد.</p>
 <h3>حقوقك والتعديلات</h3>
 <p>لو عندك سؤال عن الخصوصية أو عن محتوى منشور، كلّمنا من صفحة فيسبوك. وأي تعديل على السياسة دي بيتنشر على الصفحة دي بتاريخ جديد.</p>""")
+
+_arch_rows = ''.join(
+    f'<li><a href="news-{x["id"]}.html">{e(x["title"])}</a> <span class="archd">{e(_full_dt(x))} · {e(SEC_LABEL[x["section"]])}</span></li>'
+    for x in ARCHIVE) or '<li>مفيش أخبار قديمة أقدم من أسبوع حاليًا.</li>'
+page('archive.html', 'الأرشيف — عزبة زكي', 'أرشيف أخبار موقع عزبة زكي الأقدم من أسبوع.', '', f'''<h1>الأرشيف</h1>
+<p>الأخبار الأقدم من أسبوع بتتنقل هنا، عشان الصفحة الرئيسية تفضل فيها الأخبار الجديدة بس.</p>
+<ul class="archlist">{_arch_rows}</ul>''')
 
 page('terms.html', 'شروط الاستخدام — عزبة زكي', 'شروط استخدام موقع عزبة زكي: المحتوى، الملكية، الاستخدام المسموح، والمسؤولية.', '', """<h1>شروط الاستخدام</h1>
 <p class="note">آخر تحديث: 14 ديسمبر 2026</p>
