@@ -4,7 +4,7 @@
   'use strict';
 
   var PLACES = [
-    { id: 'sherbin', name: 'شربين', lat: 31.2039, lon: 31.5255, zoom: 8 },
+    { id: 'sherbin', name: 'شربين', lat: 31.2039, lon: 31.5255, zoom: 7 },
     { id: 'kafr', name: 'كفر الترعة الجديد', lat: 31.1900, lon: 31.5400, zoom: 12 },
     { id: 'mansoura', name: 'المنصورة', lat: 31.0409, lon: 31.3785, zoom: 11 },
     { id: 'damietta', name: 'دمياط', lat: 31.4165, lon: 31.8133, zoom: 11 },
@@ -139,7 +139,7 @@
         var id = b.getAttribute('data-id');
         state.place = PLACES.filter(function (x) { return x.id === id; })[0];
         renderAll();
-        if (window.__wxMap) { window.__wxMap.setView([state.place.lat, state.place.lon], state.place.zoom || 11); }
+        if (window.__wxMap) { window.__wxMap.setView([state.place.lat, state.place.lon], 7); }
       });
     });
   }
@@ -165,7 +165,7 @@
       if (r) r.hidden = false;
       return;
     }
-    var map = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView([state.place.lat, state.place.lon], 8);
+    var map = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView([state.place.lat, state.place.lon], 7);
     window.__wxMap = map;
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 12, attribution: '© OpenStreetMap'

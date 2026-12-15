@@ -211,6 +211,14 @@ def _jsv():
 
 JSV = _jsv()
 
+def _wjsv():
+    try:
+        return hashlib.md5(open(os.path.join(ROOT, 'weather.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+WJSV = _wjsv()
+
 def _safe_imgs(h):
     # أي صورة مسارها مش موجود متبانش كأيقونة مكسورة كبيرة
     return re.sub(r'<img (?![^>]*onerror)', '<img onerror="this.style.visibility=\'hidden\'" ', h)
@@ -765,7 +773,7 @@ def weather_page():
 </div>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script src="weather.js?v={JSV}" defer></script>'''
+<script src="weather.js?v={WJSV}" defer></script>'''
     open(os.path.join(OUT, 'weather.html'), 'w', encoding='utf-8').write(
         shell('الطقس — عزبة زكي', 'حالة الطقس والتوقعات 7 أيام ورادار الأمطار لشربين وكفر الترعة الجديد والمنصورة ودمياط وبورسعيد والقاهرة والدلتا.', 'weather', body))
 
