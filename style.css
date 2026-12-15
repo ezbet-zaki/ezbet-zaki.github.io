@@ -219,10 +219,11 @@ p,li{text-align:start}
   .nav a{padding:9px 11px;font-size:12.5px}
   .slide img{aspect-ratio:4/3}
   .slide.is-poster img{aspect-ratio:auto;height:auto}
-  .slider--hero .slider__nav{top:auto;bottom:10px;transform:none;width:30px;height:30px;font-size:15px;background:rgba(0,26,63,.75)}
+  .slider--hero{padding-bottom:36px}
+  .slider--hero .slider__nav{top:auto;bottom:3px;transform:none;width:30px;height:30px;font-size:15px;background:rgba(255,255,255,.12)}
   .slider--hero .slider__nav--prev{inset-inline-start:8px}
   .slider--hero .slider__nav--next{inset-inline-end:8px}
-  .slider--hero .slider__dots{inset-inline-start:auto;left:50%;transform:translateX(-50%);bottom:14px;background:rgba(0,26,63,.72);padding:5px 9px;border-radius:999px}
+  .slider--hero .slider__dots{inset-inline-start:auto;left:50%;transform:translateX(-50%);bottom:12px}
   .slide__title{font-size:18px}
   .slide__kicker{font-size:11.5px;padding:3px 9px;top:10px;inset-inline-end:10px}
 }
