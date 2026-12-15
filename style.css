@@ -295,3 +295,5 @@ img{max-width:100%}
 @media (max-width:899px){
   .bottom--cards{margin-top:10px}
 }
+.nlvid__dl{margin:8px 0 0;font-size:12.5px;color:#6b7a90;text-align:center}
+.nlvid__dl a{color:#0d2a4a;font-weight:700;text-decoration:underline}

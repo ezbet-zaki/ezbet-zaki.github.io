@@ -475,7 +475,9 @@ def _nl_video(v):
     if v.get('type') == 'file':
         pos = ' poster="%s"' % v['poster'] if v.get('poster') else ''
         return ('<div class="nlvid"><video controls playsinline preload="metadata"%s>'
-                '<source src="%s"></video></div>' % (pos, v['url']))
+                '<source src="%s" type="video/mp4"></video>'
+                '<p class="nlvid__dl"><a href="%s" target="_blank" rel="noopener">لينك الفيديو المباشر</a>'
+                ' · لو المشغّل مش شغال عندك، افتحه من اللينك.</p></div>' % (pos, v['url'], v['url']))
     return ('<div class="nlvid nlvid--link"><a class="nlplay" href="%s" target="_blank" rel="noopener">'
             '<span class="nlplay__i">&#9654;</span><span class="nlplay__t">شغّل النشرة</span></a>'
             '<p class="note">الفيديو منشور على %s.</p></div>') % (v['url'], e(v.get('where') or 'صفحة عزبة زكي'))
