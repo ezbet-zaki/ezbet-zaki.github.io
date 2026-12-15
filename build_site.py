@@ -150,6 +150,7 @@ def nav(active):
         href = 'sports.html' if slug == 'sports' else f'section-{slug}.html'
         items.append((href, slug, label, TILE_ICON[slug]))
     items.append(('sports.html#scoreboard', 'scoreboard', 'جدول المباشر', 'ball'))
+    items.append(('weather.html', 'weather', 'الطقس', 'cloud'))
     items.append(('about.html', 'about', 'من نحن', 'users'))
     items.append(('contact.html', 'contact', 'اتصل بنا', 'phone'))
     out = []
@@ -176,7 +177,7 @@ WX_JS = '''
     if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
   }
   function load(){
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=31.2039&longitude=31.5255&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1',{cache:'no-store'})
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=31.2039&longitude=31.5255&current=temperature_2m,weather_code,relative_humidity_2m,apparent_temperature,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1',{cache:'no-store'})
       .then(function(r){return r.json()}).then(paint).catch(function(){});
   }
   load(); setInterval(load,300000);
@@ -383,8 +384,14 @@ def weather_card():
         <div class="wcard__row"><b id="wmin">{W['min']}°</b><span>الصغرى</span></div>
       </div>
     </div>
-    <span class="wcard__btn">{ic('cloud')}تفاصيل الطقس</span>
-    <div class="wcard__upd" id="wupd">آخر تحديث {W['at']}</div>
+    <div class="wcard__row wcard__row--extra">
+      <div class="wcard__row"><b id="wwind">—</b><span>رياح كم/س</span></div>
+      <div class="wcard__row"><b id="whum">—</b><span>رطوبة</span></div>
+      <div class="wcard__row"><b id="wfeel">—</b><span>إحساس</span></div>
+    </div>
+  </div>
+  <a class="wcard__more" href="weather.html">مزيد من التفاصيل {ic('arrow')}</a>
+  <div class="wcard__upd" id="wupd">آخر تحديث {W['at']}</div>
   </div>
 </section>'''
 
@@ -726,6 +733,40 @@ home()
 for slug, label, _ in SECS:
     if slug != 'sports':
         section_page(slug, label)
+
+def weather_page():
+    body = f'''<h1 class="sr">الطقس في شربين وكفر الترعة الجديد والدقهلية ودمياط</h1>
+<div class="wx" id="wx">
+  <div class="wx__head">
+    <h2>{ic('cloud')}الطقس دلوقتي</h2>
+    <div class="wx__stamp">بيانات مباشرة من Open-Meteo — بتتحدّث كل 10 دقايق</div>
+  </div>
+  <div class="wx-error" id="wx-error" hidden></div>
+  <div class="wx-hero" id="wx-now"><div class="sb-empty">بنحمّل حالة الطقس…</div></div>
+
+  <div class="hub__h">المناطق</div>
+  <div class="wx-places" id="wx-places"></div>
+
+  <div class="hub__h">الساعات الجاية (24 ساعة)</div>
+  <div class="wx-hourly" id="wx-hourly"></div>
+  <div class="wx-legend">السطر الأخير: سرعة الرياح كم/س · النسبة: احتمال المطر</div>
+
+  <div class="hub__h">توقعات 7 أيام</div>
+  <div class="wx-daily" id="wx-daily"></div>
+
+  <div class="hub__h">رادار الأمطار</div>
+  <div class="wx-radar" id="wx-radar"></div>
+  <div class="wx-radar__foot" id="wx-radar-time">بنحمّل الرادار…</div>
+  <div class="wx-radar__note" id="wx-radar-fallback" hidden></div>
+  <p class="wx-note">مصادر البيانات: Open-Meteo لتوقعات الطقس، ورادار RainViewer، وخريطة OpenStreetMap. الأرقام بتتحدّث لحظيًا من المتصفح، ولو المصدر وقع مش بنعرض أرقام.</p>
+</div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="weather.js?v={JSV}" defer></script>'''
+    open(os.path.join(OUT, 'weather.html'), 'w', encoding='utf-8').write(
+        shell('الطقس — عزبة زكي', 'حالة الطقس والتوقعات 7 أيام ورادار الأمطار لشربين وكفر الترعة الجديد والمنصورة ودمياط وبورسعيد والقاهرة والدلتا.', 'weather', body))
+
+weather_page()
 
 def scoreboard_page():
     # صفحة المعاينة القديمة بقت تحويل لبلوك الجدول في صفحة الرياضة

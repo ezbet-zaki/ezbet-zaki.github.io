@@ -393,3 +393,65 @@ img{max-width:100%}
 .upd__h{font-weight:900;color:#8a6a00;font-size:14px;margin-bottom:8px}
 .upd p{margin:0 0 10px;line-height:1.9;color:#22314a}
 .upd p:last-child{margin-bottom:0}
+
+/* ---------- صفحة الطقس ---------- */
+.wx{background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:0 0 12px;overflow:hidden}
+.wx__head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(135deg,#001a3f,#0b2b5c);color:#fff;padding:12px 14px}
+.wx__head h2{margin:0;font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}
+.wx__stamp{font-size:11.5px;color:#c9d3e3}
+.wx-hero{padding:14px 14px 6px;background:linear-gradient(180deg,#f4f8ff,#fff)}
+.wx-hero__place{font-size:14px;font-weight:900;color:#001a3f;margin-bottom:6px}
+.wx-hero__main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wx-hero__temp{font-size:64px;font-weight:900;color:#001a3f;line-height:1;font-variant-numeric:tabular-nums}
+.wx-hero__temp span{font-size:34px;color:#d19a12}
+.wx-hero__side{text-align:left}
+.wx-hero__emo{font-size:38px;line-height:1}
+.wx-hero__desc{font-size:15px;font-weight:800;color:#0d2a4a;margin-top:2px}
+.wx-hero__feel{font-size:12.5px;color:#7a8699}
+.wx-hero__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+.wx-cell{background:#f7f9fc;border:1px solid #eef1f6;border-radius:10px;padding:8px;text-align:center}
+.wx-cell b{display:block;font-size:15px;color:#001a3f;font-variant-numeric:tabular-nums}
+.wx-cell span{font-size:11.5px;color:#7a8699}
+.wx-hero__foot{font-size:11.5px;color:#8592a6;text-align:center;padding:6px 0 2px}
+.wx-places{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding:0 14px}
+.wx-card{border:1px solid #dbe2ee;background:#fff;border-radius:12px;padding:10px;cursor:pointer;font:inherit;text-align:right}
+.wx-card.is-on{border-color:#d19a12;box-shadow:0 0 0 2px rgba(209,154,18,.25)}
+.wx-card__name{font-size:12.5px;font-weight:800;color:#0d2a4a}
+.wx-card__e{font-size:22px;line-height:1.2}
+.wx-card__temp{font-size:22px;font-weight:900;color:#001a3f;font-variant-numeric:tabular-nums}
+.wx-card__desc{font-size:11.5px;color:#7a8699}
+.wx-card__min{font-size:11px;color:#8592a6;margin-top:4px}
+.wx-hourly{display:flex;gap:8px;overflow-x:auto;padding:0 14px 8px;-webkit-overflow-scrolling:touch}
+.wx-h{flex:0 0 auto;min-width:64px;text-align:center;background:#f7f9fc;border:1px solid #eef1f6;border-radius:10px;padding:8px 6px}
+.wx-h__t{font-size:11.5px;color:#7a8699}
+.wx-h__e{font-size:18px}
+.wx-h__temp{font-size:14px;font-weight:900;color:#001a3f;font-variant-numeric:tabular-nums}
+.wx-h__rain{font-size:11px;color:#0b63c5;font-weight:700}
+.wx-h__w{font-size:10.5px;color:#8592a6}
+.wx-legend{font-size:11px;color:#8592a6;padding:0 14px 8px}
+.wx-daily{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:0 14px}
+.wx-d{border:1px solid #eef1f6;border-radius:12px;padding:10px;text-align:center;background:#fff}
+.wx-d__day{font-size:13px;font-weight:900;color:#001a3f}
+.wx-d__date{font-size:11px;color:#8592a6}
+.wx-d__e{font-size:24px;margin:4px 0}
+.wx-d__desc{font-size:11.5px;color:#22314a;min-height:30px}
+.wx-d__temps{font-size:13.5px;color:#22314a;font-variant-numeric:tabular-nums}
+.wx-d__temps b{color:#001a3f;font-size:15px}
+.wx-d__rain{font-size:11px;color:#0b63c5;font-weight:700}
+.wx-d__wind{font-size:11px;color:#8592a6}
+.wx-radar{height:380px;margin:0 14px;border-radius:12px;overflow:hidden;border:1px solid #e3e8f0;background:#eef2f8}
+.wx-radar__foot{font-size:11.5px;color:#7a8699;text-align:center;padding:8px}
+.wx-radar__note{font-size:12px;color:#a0533b;text-align:center;padding:0 14px 8px}
+.wx-note{font-size:11.5px;color:#8592a6;padding:6px 14px 0;line-height:1.8}
+.wx-error{margin:12px 14px;background:#fdecec;border:1px solid #f5c2c2;color:#8a1f1f;border-radius:10px;padding:12px}
+.wx-error span{display:block;font-size:12px;color:#a0533b;margin-top:4px}
+.wcard__more{display:block;text-align:center;background:#001a3f;color:#d19a12;font-weight:900;font-size:12.5px;
+  padding:9px;border-radius:0 0 12px 12px;text-decoration:none}
+.wcard__more svg{width:14px;height:14px;vertical-align:-2px}
+.wcard__row--extra{display:flex;gap:10px;justify-content:space-between;padding:8px 12px;border-top:1px dashed #e3e8f0}
+@media(max-width:560px){
+  .wx-radar{height:300px;margin:0 10px}
+  .wx-hero__temp{font-size:52px}
+  .wx-hero__grid{grid-template-columns:repeat(3,1fr)}
+}
