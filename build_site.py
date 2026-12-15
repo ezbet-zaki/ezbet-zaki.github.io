@@ -82,7 +82,7 @@ def ensure_card(s):
         photo = next((g for g in s['gallery'] if os.path.exists(os.path.join(ROOT, g))), None)
     h = int(hashlib.md5(s['id'].encode()).hexdigest()[:6], 16)
     make_card(os.path.join(ROOT, fn), s['title'], s.get('excerpt', ''), s.get('date', ''),
-              ['عزبة_زكي', 'الدقهلية', CARD_LABEL.get(s['section'], 'عزبة زكي')],
+              list(dict.fromkeys(['عزبة_زكي', 'الدقهلية', CARD_LABEL.get(s['section'], 'عزبة زكي')])),
               CARD_LABEL.get(s['section'], 'عزبة زكي'), CARD_COLOR.get(s['section'], '#0d2a4a'),
               photo=photo, region=(0.5 if photo else 0.42 + (h % 17) / 100.0),
               zoom=(1.0 if photo else 1.15 + (h % 5) * 0.05))

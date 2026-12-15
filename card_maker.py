@@ -1,28 +1,68 @@
 #!/usr/bin/env python3
 """صورة هيدر مصممة لكل خبر — 1080×1350 (4:5).
 
-الستايل: صورة حقيقية خلفية + طبقة تعتيم كحلي متدرجة + إطار دهبي + شعار الصفحة
-+ بادج القسم + عنوان كبير + سطر توضيحي + تاريخ + هاشتاجات.
+صورة حقيقية خلفية + تعتيم كحلي متدرج + إطار دهبي + شعار الصفحة + بادج القسم
++ عنوان كبير بيتظبط مقاسه لوحده + سطر توضيحي + تاريخ + هاشتاجات.
 
-الاستخدام من سكربت تاني:
-    from card_maker import make_card
-    make_card('poster-x.jpg', title, excerpt, date, tags, badge, color, photo='photo-x.jpg')
+قواعد ثابتة:
+- أي حرف مش موجود في الخط بيتشال أو بيتبدل (زياد بيرفض العربي المكسور).
+- مسافة 40 بكسل على الأقل بين العنوان والتوضيح، والعنوان بينزّل مقاسه لو طويل.
 """
+from functools import lru_cache
+
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 B = '/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf'
+LAT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 NAVY = (0, 26, 63)
 GOLD = '#d19a12'
 LOGO = 'logo.png'
-LAT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-# صور حقيقية للقرية بتستخدم كخلفية لما الخبر نفسه مالوش صورة
-FALLBACKS = ['hdr-start.jpg', 'hdr-end.jpg']
-
+FALLBACKS = ['hdr-start.jpg', 'hdr-end.jpg']   # صور حقيقية للقرية
 W, H = 1080, 1350
+GAP = 40                                        # أقل مسافة بين العنوان والتوضيح
+HEAD_TOP_MIN = 300                              # تحت الشعار والتاريخ
+
+# بدائل للرموز اللي الخط مفيهاش
+REPL = {'\u00ab': '', '\u00bb': '', '\u2026': '..', '\u2022': '-', '\u2013': '-',
+        '\u2014': '-', '\u200f': '', '\u200e': '', '\u00a0': ' ', '\u060c': '\u060c'}
+
+
+@lru_cache(maxsize=None)
+def _font(size, latin=False):
+    return ImageFont.truetype(LAT if latin else B, size)
+
+
+@lru_cache(maxsize=None)
+def _supported(ch, size):
+    """هل الحرف موجود فعلاً في الخط؟ (مقارنة بمربع الحرف الناقص)"""
+    if ch.isspace():
+        return True
+    f = _font(size)
+    try:
+        ref = f.getmask('\ue000')
+        m = f.getmask(ch)
+        return m.size != ref.size or m.tobytes() != ref.tobytes()
+    except Exception:
+        return True
+
+
+def clean(text, size=34):
+    """يبدّل أو يشيل أي حرف مش مدعوم في الخط."""
+    out = []
+    for ch in str(text):
+        if ch in REPL:
+            out.append(REPL[ch])
+        elif _supported(ch, size):
+            out.append(ch)
+        # غير كده: الحرف بيتشال
+    t = ''.join(out)
+    while '  ' in t:
+        t = t.replace('  ', ' ')
+    return t.strip()
 
 
 def F(s):
-    return ImageFont.truetype(B, s)
+    return _font(s)
 
 
 def _len(d, t, f):
@@ -30,7 +70,7 @@ def _len(d, t, f):
 
 
 def wrap(d, t, f, maxw, maxlines=5):
-    """تقسيم عادل للأسطر: يقلل فراغ آخر سطر ويحترم الحد الأقصى للأسطر."""
+    """تقسيم عادل للأسطر: يقلل فراغ الأسطر ويحترم الحد الأقصى."""
     words = t.split()
     n = len(words)
     if not n:
@@ -43,9 +83,7 @@ def wrap(d, t, f, maxw, maxlines=5):
             if _len(d, line, f) > maxw:
                 break
             tail_cost, tail = best.get(j, (None, None))
-            if tail_cost is None:
-                continue
-            if len(tail) + 1 > maxlines:
+            if tail_cost is None or len(tail) + 1 > maxlines:
                 continue
             slack = maxw - _len(d, line, f)
             cands.append((slack * slack + tail_cost, [line] + tail))
@@ -53,7 +91,6 @@ def wrap(d, t, f, maxw, maxlines=5):
             best[i] = min(cands, key=lambda c: c[0])
     if 0 in best:
         return best[0][1]
-    # لو النص طويل زيادة ومش داخل في عدد الأسطر المسموح: تقسيم جشع ونقص
     out, cur = [], ''
     for w in t.split():
         c = (cur + ' ' + w).strip()
@@ -69,7 +106,6 @@ def wrap(d, t, f, maxw, maxlines=5):
 
 
 def _cover_crop(im, w, h, region=0.5, zoom=1.0):
-    """قص لتغطية المقاس مع الحفاظ على النسبة، مع إمكانية اختيار منطقة أفقية وتقريب."""
     sw, sh = im.size
     scale = max(w / sw, h / sh) * zoom
     nw, nh = int(sw * scale + 0.5), int(sh * scale + 0.5)
@@ -80,33 +116,27 @@ def _cover_crop(im, w, h, region=0.5, zoom=1.0):
 
 
 def _overlay(base):
-    """تعتيم متدرج من فوق لتحت عشان العنوان يبان."""
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     for y in range(H):
         t = y / H
-        if t < 0.34:
-            a = 70 + int(t / 0.34 * 60)
-        else:
-            a = 130 + int(min(1.0, (t - 0.34) / 0.66) * 110)
+        a = (70 + int(t / 0.34 * 60)) if t < 0.34 else (130 + int(min(1.0, (t - 0.34) / 0.66) * 110))
         d.line([(0, y), (W, y)], fill=(2, 12, 28, min(240, a)))
     return Image.alpha_composite(base.convert('RGBA'), ov)
 
 
 def draw_tags(d, x_right, y, tags, size, color):
-    """هاشتاجات: علامة # والشرطة _ بخط لاتيني والكلمة بالخط العربي (الخط العربي مفيهوش # ولا _)."""
-    f_ar = F(size)
-    f_lat = ImageFont.truetype(LAT, int(size * 0.95))
+    """# و _ بخط لاتيني (الخط العربي مفيهوش الرمزين) والكلمة بالخط العربي."""
+    f_ar, f_lat = F(size), _font(int(size * 0.95), latin=True)
     x = x_right
     for tag in tags:
-        # نقسم الكلمة على الشرطات ونرسم كل جزء بالخط العربي والشرطة بالخط اللاتيني
-        parts = tag.split('_')
-        # من اليمين للشمال: أول جزء على اليمين
-        for i, part in enumerate(parts):
-            w = _len(d, part, f_ar)
+        for i, part in enumerate(str(tag).split('_')):
+            part = clean(part, size)
+            if not part:
+                continue
             d.text((x, y), part, font=f_ar, fill=color, anchor='rm', direction='rtl', language='ar')
-            x -= w
-            if i < len(parts) - 1:
+            x -= _len(d, part, f_ar)
+            if i < len(str(tag).split('_')) - 1:
                 d.text((x - 1, y + size * 0.18), '_', font=f_lat, fill=color, anchor='rm')
                 x -= d.textlength('_', font=f_lat) + 4
         x -= 3
@@ -115,22 +145,15 @@ def draw_tags(d, x_right, y, tags, size, color):
     return x
 
 
-_BAD = {'«': '', '»': '', '…': '..', '•': '-', '\u200f': '', '\u200e': ''}
-
-
-def _clean(t):
-    """شيل الرموز اللي الخط العربي مفيهاش (بتطلع مربع فاضي)."""
-    for k, v in _BAD.items():
-        t = str(t).replace(k, v)
-    return t.strip()
-
-
 def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#c8102e',
               photo=None, region=0.5, zoom=1.0):
-    headline, sub, date = _clean(headline), _clean(sub), _clean(date)
     if isinstance(tags, str):
         tags = [t.lstrip('#') for t in tags.split() if t.strip('#')]
-    # 1) الخلفية: صورة الخبر، وإلا صورة حقيقية من صور القرية
+    headline, sub, date = clean(headline, 74), clean(sub, 34), clean(date, 40)
+    badge = clean(badge, 36)
+    tags = [clean(t, 30) for t in tags if clean(t, 30)]
+
+    # 1) الخلفية
     bg = None
     if photo:
         try:
@@ -146,15 +169,11 @@ def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#
                 continue
     if bg is None:
         bg = Image.new('RGB', (W, H), '#001a3f')
-    im = _cover_crop(bg, W, H, region, zoom)
-    im = im.filter(ImageFilter.GaussianBlur(1.6))
-    im = _overlay(im)
+    im = _overlay(_cover_crop(bg, W, H, region, zoom).filter(ImageFilter.GaussianBlur(1.6)))
     d = ImageDraw.Draw(im)
-
-    # 2) الإطار الدهبي
     d.rectangle([0, 0, W - 1, H - 1], outline=GOLD, width=5)
 
-    # 3) الشعار + التاريخ فوق
+    # 2) الشعار + التاريخ
     try:
         lg = Image.open(LOGO).convert('RGBA')
         s = 168 / max(lg.size)
@@ -163,42 +182,53 @@ def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#
     except Exception:
         pass
     if date:
-        d.text((W - 44, 96), date, font=F(40), fill='#ffffff', anchor='ra',
-               direction='rtl', language='ar')
+        d.text((W - 44, 96), date, font=F(40), fill='#ffffff', anchor='ra', direction='rtl', language='ar')
 
-    # 4) النصوص من تحت لفوق
-    fh, fs, ft, fb = F(74), F(34), F(28), F(30)
+    # 3) النصوص من تحت لفوق
+    fs, ft, fb = F(34), F(28), F(30)
     foot_y, tag_y, div_y = H - 62, H - 132, H - 186
-    hl = wrap(d, headline, fh, W - 132, maxlines=4)
-    if sub and len(sub) > 115:
-        sub = sub[:113].rstrip() + ' ..'
+    if len(sub) > 115:
+        cut = sub[:113]
+        if ' ' in cut:
+            cut = cut[:cut.rfind(' ')]
+        sub = cut.rstrip(' .،-') + ' ..'
     sl = wrap(d, sub, fs, W - 200, maxlines=3) if sub else []
     sub_bottom = div_y - 26
     sub_top = sub_bottom - len(sl) * 46
-    head_bottom = (sub_top - 24) if sl else (div_y - 30)
-    head_top = head_bottom - len(hl) * 96
+    head_bottom_max = (sub_top - GAP) if sl else (div_y - GAP)
 
-    # بادج القسم
+    # 4) العنوان: بينزّل مقاسه لوحده لحد ما يدخل بمسافة مضمونة
+    hl, fh, line_h = [], F(74), 96
+    for size in (74, 68, 62, 56, 50, 46):
+        f = F(size)
+        lines = wrap(d, headline, f, W - 132, maxlines=5)
+        lh = int(size * 1.3)
+        if head_bottom_max - len(lines) * lh >= HEAD_TOP_MIN:
+            hl, fh, line_h = lines, f, lh
+            break
+    if not hl:                                    # أقصى حالة: أصغر مقاس
+        f = F(46)
+        hl = wrap(d, headline, f, W - 132, maxlines=5)
+        fh, line_h = f, 60
+
+    head_top = head_bottom_max - len(hl) * line_h
     if badge:
         bw = int(_len(d, badge, F(36))) + 72
-        by = max(200, head_top - 92)
+        by = max(206, head_top - 92)
         d.rounded_rectangle([W - 62 - bw, by, W - 62, by + 58], radius=10, fill=badge_color)
         d.text((W - 62 - bw // 2, by + 29), badge, font=F(36), fill='#ffffff', anchor='mm',
                direction='rtl', language='ar')
 
-    # العنوان
     y = head_top
     for ln in hl:
-        d.text((W - 62, y + 48), ln, font=fh, fill='#ffffff', anchor='rm',
+        d.text((W - 62, y + line_h // 2), ln, font=fh, fill='#ffffff', anchor='rm',
                direction='rtl', language='ar')
-        y += 96
-    # السطر التوضيحي
+        y += line_h
     y = sub_top
     for ln in sl:
         d.text((W - 66, y + 20), ln, font=fs, fill='#dbe4f0', anchor='rm',
                direction='rtl', language='ar')
         y += 46
-    # الخط الفاصل + الهاشتاجات + الفوتر
     d.line([(62, div_y), (W - 62, div_y)], fill='#4a6a96', width=2)
     if tags:
         draw_tags(d, W - 62, tag_y, tags, 30, '#f9cd4f')

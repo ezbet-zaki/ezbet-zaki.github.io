@@ -15,10 +15,15 @@ COLOR = {'ezba': '#0d2a4a', 'sherbin': '#0d2a4a', 'dakahlia': '#0d2a4a',
 
 def card_for(s):
     out = 'poster-%s.jpg' % s['id']
+    # أولوية الصور: photo-<id>.jpg ← photos/<id>.jpg ← غلاف الخبر لو صورة حقيقية ← أول صورة في المعرض
     photo = None
-    if str(s.get('cover', '')).startswith('photo-') and os.path.exists(s['cover']):
+    for cand in ('photo-%s.jpg' % s['id'], 'photos/%s.jpg' % s['id']):
+        if os.path.exists(cand):
+            photo = cand
+            break
+    if not photo and str(s.get('cover', '')).startswith('photo-') and os.path.exists(s['cover']):
         photo = s['cover']
-    elif s.get('gallery'):
+    if not photo and s.get('gallery'):
         g = [x for x in s['gallery'] if os.path.exists(x)]
         if g:
             photo = g[0]
@@ -29,7 +34,10 @@ def card_for(s):
         region = 0.42 + (h % 17) / 100.0
         zoom = 1.15 + (h % 5) * 0.05
     badge = LABEL.get(s['section'], 'عزبة زكي')
-    tags = ['عزبة_زكي', 'الدقهلية', badge]
+    tags = []
+    for t in ('عزبة_زكي', 'الدقهلية', badge):
+        if t and t not in tags:
+            tags.append(t)
     make_card(os.path.join(ROOT, out), s['title'], s.get('excerpt', ''), s.get('date', ''),
               tags, badge, COLOR.get(s['section'], '#0d2a4a'),
               photo=photo, region=region, zoom=zoom)
