@@ -608,6 +608,33 @@ home()
 for slug, label, _ in SECS:
     if slug != 'sports':
         section_page(slug, label)
+
+def scoreboard_page():
+    body = f'''<h1 class="sr">نتايج وماتشات النهاردة — جدول مباشر</h1>
+<section class="panel">
+  <div class="panel__head"><span>{ic('ball')}جدول الماتشات المباشر</span></div>
+  <p class="nlintro">ماتشات النهاردة في البطولات الكبيرة مقسّمة بالبطولة: الماتش الجاري بالدقيقة والنتيجة، واللي خلص بنتيجته، واللي جاي بمعاده. الجدول بيتحدّث لوحده كل 45 ثانية وقت ما فيه ماتش جاري.</p>
+  <div class="sb" id="scoreboard">
+    <div class="sb__head">
+      <h2><i></i>ماتشات النهاردة</h2>
+      <div class="sb-tabs" id="sb-tabs"></div>
+    </div>
+    <div class="sbr" id="sb-live" hidden></div>
+    <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>
+    <div id="sb-board"><div class="sb-empty">بنحمّل ماتشات النهاردة…</div></div>
+  </div>
+</section>
+<section class="panel">
+  <div class="panel__head"><span>{ic('ball')}الدوري المصري</span></div>
+  <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
+</section>
+<script src="scoreboard.js" defer></script>'''
+    h = shell('جدول الماتشات المباشر — عزبة زكي', 'نتايج وماتشات النهاردة مباشرة: الدوري المصري والبطولات الأوروبية والعربية، بالدقيقة والنتيجة.', 'sports', body)
+    h = h.replace('</head>', '<meta name="robots" content="noindex,follow">\n</head>')
+    open(os.path.join(OUT, 'scoreboard.html'), 'w', encoding='utf-8').write(h)
+
+scoreboard_page()
+
 sports_page()
 for s in STORIES:
     story(s)
@@ -738,7 +765,8 @@ def seo_pass():
     for f in sorted(os.listdir(OUT)):
         if not f.endswith('.html'):
             continue
-        if f.startswith('google'):   # ملف تحقق Google Search Console — ميتلمسش
+        if f in ('google9f460c06835c62b7.html', 'scoreboard.html'):   # تحقق جوجل + صفحة معاينة مش للفهرسة
+            continue
             continue
         fp = os.path.join(OUT, f)
         h = open(fp, encoding='utf-8').read()
