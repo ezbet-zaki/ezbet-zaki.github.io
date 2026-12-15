@@ -198,6 +198,14 @@ def _cssv():
 
 CSSV = _cssv()
 
+def _jsv():
+    try:
+        return hashlib.md5(open(os.path.join(ROOT, 'scoreboard.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+JSV = _jsv()
+
 def _safe_imgs(h):
     # أي صورة مسارها مش موجود متبانش كأيقونة مكسورة كبيرة
     return re.sub(r'<img (?![^>]*onerror)', '<img onerror="this.style.visibility=\'hidden\'" ', h)
@@ -628,7 +636,7 @@ def scoreboard_page():
   <div class="panel__head"><span>{ic('ball')}الدوري المصري</span></div>
   <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
 </section>
-<script src="scoreboard.js" defer></script>'''
+<script src="scoreboard.js?v={JSV}" defer></script>'''
     h = shell('جدول الماتشات المباشر — عزبة زكي', 'نتايج وماتشات النهاردة مباشرة: الدوري المصري والبطولات الأوروبية والعربية، بالدقيقة والنتيجة.', 'sports', body)
     h = h.replace('</head>', '<meta name="robots" content="noindex,follow">\n</head>')
     open(os.path.join(OUT, 'scoreboard.html'), 'w', encoding='utf-8').write(h)
