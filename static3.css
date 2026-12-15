@@ -54,9 +54,9 @@ p,li{text-align:start}
 
 /* ================= nav ================= */
 .nav{background:linear-gradient(180deg,#f9cd4f,#e8b62a 55%,#d19a12);border-top:1px solid #d8a71c;border-bottom:2px solid #b8860b}
-.nav__in{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between}
+.nav__in{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:flex-start}
 .nav a{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 13px;flex:1 1 auto;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 13px;flex:0 1 auto;
   color:#0d2a4a;font-size:13.5px;font-weight:700;white-space:nowrap;
   border-inline-start:1px solid rgba(0,0,0,.10);
 }
