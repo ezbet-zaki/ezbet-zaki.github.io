@@ -516,6 +516,11 @@ def story(s):
     q = f'<div class="question"><b>سؤال للناس</b><p>{e(s["question"])}</p></div>' if s.get('question') else ''
     portrait = ' is-portrait' if s['cover'].startswith(('cover-', 'poster-')) else ''
     upd = ''
+    _corr = s.get('correction') or {}
+    if _corr:
+        upd += ('<div class="upd upd--corr"><div class="upd__h">%s</div>%s</div>'
+                % (e(_corr.get('title') or 'تصحيح وتوضيح'),
+                   ''.join('<p>%s</p>' % e(t) for t in (_corr.get('paras') or []) if t)))
     for u in (s.get('updates') or []):
         _t = u.get('title')
         upd += ('<div class="upd"><div class="upd__h">تحديث — %s</div>%s%s</div>'
@@ -955,6 +960,9 @@ def seo_pass():
                 ups = st.get('updates') or []
                 if ups and ups[-1].get('iso'):
                     ld['dateModified'] = ups[-1]['iso']
+                _ci = (st.get('correction') or {}).get('iso')
+                if _ci and (_ci > str(ld.get('dateModified', ''))):
+                    ld['dateModified'] = _ci
                 sec_label = SEC_LABEL.get(st.get('section'), '')
                 bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                     {'@type': 'ListItem', 'position': 1, 'name': 'الرئيسية', 'item': BASE}]}
