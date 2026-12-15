@@ -485,3 +485,10 @@ img{max-width:100%}
 .wcard__row--extra .wcard__row{flex:1 1 0;min-width:0;text-align:center;background:#f7f9fc;border-radius:8px;padding:6px 2px}
 .wcard__row--extra .wcard__row b{display:block;font-size:13px;color:#001a3f;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wcard__row--extra .wcard__row span{font-size:10.5px;color:#7a8699;white-space:nowrap}
+
+/* روابط المصادر */
+.srcs{margin:18px 0 0;padding:12px 14px;background:#f6f8fb;border:1px solid var(--line);border-radius:10px}
+.srcs b{display:block;margin:0 0 8px;font-size:13.5px;color:var(--navy)}
+.srcs ul{margin:0;padding:0 18px 0 0;list-style:disc}
+.srcs li{font-size:13px;line-height:1.9;color:var(--ink-2);word-break:break-word}
+.srcs a{color:#0b5cad;text-decoration:underline}

@@ -519,6 +519,12 @@ def story(s):
         gal = '<div class="strip">' + ''.join(
             f'<img src="{g}" alt="{e(s.get("galleryLabel") or "صور من الخبر")}" loading="lazy">' for g in s['gallery']) + '</div>'
     q = f'<div class="question"><b>سؤال للناس</b><p>{e(s["question"])}</p></div>' if s.get('question') else ''
+    srcs = s.get('sources') or []
+    srcs_html = ''
+    if srcs:
+        srcs_html = ('<div class="srcs"><b>روابط المصادر</b><ul>' + ''.join(
+            '<li><a href="%s" target="_blank" rel="noopener nofollow">%s</a> — %s</li>'
+            % (e(u), e(t), e(dd)) for t, u, dd in srcs) + '</ul></div>')
     portrait = ' is-portrait' if s['cover'].startswith(('cover-', 'poster-')) else ''
     upd = ''
     _corr = s.get('correction') or {}
@@ -539,6 +545,7 @@ def story(s):
   {''.join(parts)}
   {gal}
   {q}
+  {srcs_html}
   <div class="src">النص والصور منشورة على صفحة عزبة زكي — {e(s['date'])}.</div>
 </article>'''
     open(os.path.join(OUT, f'news-{s["id"]}.html'), 'w', encoding='utf-8').write(
