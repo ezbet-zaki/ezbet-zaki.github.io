@@ -423,8 +423,13 @@ def home():
         else:
             t = e(s['title'])
         cap = '' if s['cover'].startswith('poster-') else f'<div class="slide__cap"><h2 class="slide__title">{t}</h2></div>'
+        if s['cover'].startswith('poster-'):
+            _img = (f'<picture><source media="(max-width:899px)" srcset="{s["cover"]}">'
+                    f'<img src="{slide_img(s)}" alt="{e(s["title"])}"></picture>')
+        else:
+            _img = f'<img src="{slide_img(s)}" alt="{e(s["title"])}">'
         slides.append(f'''<a class="{cls}" href="news-{s['id']}.html" aria-label="{e(s['title'])}">
-  <img src="{slide_img(s)}" alt="{e(s['title'])}">
+  {_img}
   <span class="slide__kicker">{ic('pin')}{e(SEC_LABEL[s['section']])}</span>
   {cap}
 </a>''')

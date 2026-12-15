@@ -96,6 +96,7 @@ p,li{text-align:start}
 .slide.is-active{display:block}
 .slide:hover img,.slide:focus-visible img{opacity:.94}
 .slide img{transition:opacity .15s ease}
+.slide picture{display:block;line-height:0}
 .slide img{width:100%;aspect-ratio:16/9;object-fit:cover}
 @media (min-width:900px){.slide img{aspect-ratio:auto;height:338px}}
 
