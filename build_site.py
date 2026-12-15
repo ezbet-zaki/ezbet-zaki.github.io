@@ -60,6 +60,40 @@ SECS = [('ezba', 'أخبار العزبة', 'h-navy'), ('sherbin', 'أخبار �
 SEC_LABEL = {k: v for k, v, _ in SECS}
 SEC_COLOR = {k: c for k, _, c in SECS}
 
+# كل خبر لازم يكون معاه صورة هيدر مصممة (1080×1350). لو مش موجودة بتتعمل هنا
+# أوتوماتيك من صورة الخبر أو من صور القرية الحقيقية.
+CARD_COLOR = {'ezba': '#0d2a4a', 'sherbin': '#0d2a4a', 'dakahlia': '#0d2a4a',
+              'accidents': '#c8102e', 'sports': '#1f7a4d', 'variety': '#d19a12'}
+CARD_LABEL = {'ezba': 'العزبة', 'sherbin': 'شربين', 'dakahlia': 'الدقهلية',
+              'accidents': 'الحوادث', 'sports': 'الرياضة', 'variety': 'المنوعات'}
+
+
+def ensure_card(s):
+    fn = 'poster-%s.jpg' % s['id']
+    if os.path.exists(os.path.join(ROOT, fn)):
+        return fn
+    try:
+        from card_maker import make_card
+    except Exception as _ce:
+        print('card_maker مش متاح:', _ce)
+        return None
+    photo = s['cover'] if str(s.get('cover', '')).startswith('photo-') else None
+    if not photo and s.get('gallery'):
+        photo = next((g for g in s['gallery'] if os.path.exists(os.path.join(ROOT, g))), None)
+    h = int(hashlib.md5(s['id'].encode()).hexdigest()[:6], 16)
+    make_card(os.path.join(ROOT, fn), s['title'], s.get('excerpt', ''), s.get('date', ''),
+              ['عزبة_زكي', 'الدقهلية', CARD_LABEL.get(s['section'], 'عزبة زكي')],
+              CARD_LABEL.get(s['section'], 'عزبة زكي'), CARD_COLOR.get(s['section'], '#0d2a4a'),
+              photo=photo, region=(0.5 if photo else 0.42 + (h % 17) / 100.0),
+              zoom=(1.0 if photo else 1.15 + (h % 5) * 0.05))
+    return fn
+
+
+for _s in STORIES:
+    _c = ensure_card(_s)
+    if _c:
+        _s['cover'] = _c
+
 PHOTO_FILES = sorted({s['cover'] for s in STORIES} | {g for s in STORIES for g in s.get('gallery', [])})
 
 I = {
