@@ -149,6 +149,7 @@ def nav(active):
     for slug, label, _ in SECS:
         href = 'sports.html' if slug == 'sports' else f'section-{slug}.html'
         items.append((href, slug, label, TILE_ICON[slug]))
+    items.append(('sports.html#scoreboard', 'scoreboard', 'جدول المباشر', 'ball'))
     items.append(('about.html', 'about', 'من نحن', 'users'))
     items.append(('contact.html', 'contact', 'اتصل بنا', 'phone'))
     out = []
@@ -562,6 +563,23 @@ def sports_page():
     else:
         news = '<div class="empty">مفيش أخبار رياضة محلية منشورة حاليًا.</div>'
     body = f'''<h1 class="sr">الرياضة — نشرة الرياضة اليومية وأخبار الرياضة في عزبة زكي</h1>
+<section class="panel" id="scoreboard">
+  <div class="panel__head"><span>{ic('ball')}جدول الماتشات المباشر</span></div>
+  <p class="nlintro">ماتشات النهاردة في البطولات الكبيرة مقسّمة بالبطولة: الماتش الجاري بالدقيقة والنتيجة، واللي خلص بنتيجته، واللي جاي بمعاده. الجدول بيتحدّث لوحده كل 45 ثانية وقت ما فيه ماتش جاري. البطولات اللي بنتابعها: أبطال أوروبا والدوري الأوروبي، الدوريات الكبيرة في أوروبا، روشن السعودي، وأبطال أفريقيا — وأسماء الفرق اللي مش معانا بالعربي بتظهر زي ما هي من المصدر.</p>
+  <div class="sb">
+    <div class="sb__head">
+      <h2><i></i>ماتشات النهاردة</h2>
+      <div class="sb-tabs" id="sb-tabs"></div>
+    </div>
+    <div class="sbr" id="sb-live" hidden></div>
+    <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>
+    <div id="sb-board"><div class="sb-empty">بنحمّل ماتشات النهاردة…</div></div>
+  </div>
+</section>
+<section class="panel">
+  <div class="panel__head"><span>{ic('ball')}الدوري المصري</span></div>
+  <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
+</section>
 <section class="panel">
   <div class="panel__head"><span>{ic('ball')}نشرة الرياضة اليومية</span></div>
   <p class="nlintro">كل يوم نشرة رياضية واحدة: نتايج وترتيب الدوري، ماتشات النهاردة، الدوريات الأوروبية، وباقي الألعاب والمحترفين — ومعاها الفيديو زي ما اتنشر على صفحة عزبة زكي. النشرة الجديدة بتظهر فوق تلقائيًا، والقديمة بتنزل في أرشيف النشرات تحت.</p>
@@ -575,10 +593,11 @@ def sports_page():
   <div class="panel__head"><span>{ic('ball')}أخبار الرياضة</span></div>
   {news}
 </section>'''
-    open(os.path.join(OUT, 'sports.html'), 'w', encoding='utf-8').write(
-        shell('الرياضة — نشرة الرياضة اليومية | عزبة زكي',
+    _sports_html = shell('الرياضة — نشرة الرياضة اليومية | عزبة زكي',
               'نشرة الرياضة اليومية: نتايج وترتيب الدوري المصري، ماتشات اليوم، الدوريات الأوروبية، السلة والألعاب الأخرى والمحترفين.',
-              'sports', body))
+              'sports', body)
+    open(os.path.join(OUT, 'sports.html'), 'w', encoding='utf-8').write(
+        _sports_html.replace('</body>', '<script src="scoreboard.js?v=%s" defer></script>\n</body>' % JSV))
 
 
 # ---------------- build ----------------
@@ -618,28 +637,14 @@ for slug, label, _ in SECS:
         section_page(slug, label)
 
 def scoreboard_page():
-    body = f'''<h1 class="sr">نتايج وماتشات النهاردة — جدول مباشر</h1>
-<section class="panel">
-  <div class="panel__head"><span>{ic('ball')}جدول الماتشات المباشر</span></div>
-  <p class="nlintro">ماتشات النهاردة في البطولات الكبيرة مقسّمة بالبطولة: الماتش الجاري بالدقيقة والنتيجة، واللي خلص بنتيجته، واللي جاي بمعاده. الجدول بيتحدّث لوحده كل 45 ثانية وقت ما فيه ماتش جاري. البطولات اللي بنتابعها: أبطال أوروبا والدوري الأوروبي، الدوريات الكبيرة في أوروبا، روشن السعودي، وأبطال أفريقيا — وأسماء الفرق اللي مش معانا بالعربي بتظهر زي ما هي من المصدر.</p>
-  <div class="sb" id="scoreboard">
-    <div class="sb__head">
-      <h2><i></i>ماتشات النهاردة</h2>
-      <div class="sb-tabs" id="sb-tabs"></div>
-    </div>
-    <div class="sbr" id="sb-live" hidden></div>
-    <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>
-    <div id="sb-board"><div class="sb-empty">بنحمّل ماتشات النهاردة…</div></div>
-  </div>
-</section>
-<section class="panel">
-  <div class="panel__head"><span>{ic('ball')}الدوري المصري</span></div>
-  <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
-</section>
-<script src="scoreboard.js?v={JSV}" defer></script>'''
-    h = shell('جدول الماتشات المباشر — عزبة زكي', 'نتايج وماتشات النهاردة مباشرة: الدوري المصري والبطولات الأوروبية والعربية، بالدقيقة والنتيجة.', 'sports', body)
-    h = h.replace('</head>', '<meta name="robots" content="noindex,follow">\n</head>')
-    open(os.path.join(OUT, 'scoreboard.html'), 'w', encoding='utf-8').write(h)
+    # صفحة المعاينة القديمة بقت تحويل لبلوك الجدول في صفحة الرياضة
+    open(os.path.join(OUT, 'scoreboard.html'), 'w', encoding='utf-8').write(
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+        '<meta name="robots" content="noindex,follow">'
+        '<meta http-equiv="refresh" content="0;url=sports.html#scoreboard">'
+        '<link rel="canonical" href="' + SITE_BASE + 'sports.html#scoreboard">'
+        '<title>جدول الماتشات المباشر — عزبة زكي</title></head><body>'
+        '<p><a href="sports.html#scoreboard">جدول الماتشات المباشر — صفحة الرياضة</a></p></body></html>')
 
 scoreboard_page()
 
