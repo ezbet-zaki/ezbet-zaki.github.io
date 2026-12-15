@@ -1,25 +1,98 @@
 /* جدول الماتشات المباشر — صفحة الرياضة
    المصدر: ESPN public scoreboard API (مجاني، بدون مفتاح، CORS مفتوح).
-   كل طلب بيرجع ماتشات يوم واحد لبطولة واحدة. التحديث تلقائي كل 45 ثانية لو فيه ماتش جاري. */
+   طلب واحد بيرجع ماتشات اليوم في كل البطولات، وبنعرض البطولات اللي عندنا اسمها بالعربي.
+   التحديث تلقائي كل 45 ثانية لو فيه ماتش جاري، وكل 5 دقايق لو مفيش. */
 (function () {
   'use strict';
 
-  var LEAGUES = [
-    { slug: 'uefa.champions', ar: 'دوري أبطال أوروبا' },
-    { slug: 'uefa.europa', ar: 'الدوري الأوروبي' },
-    { slug: 'eng.1', ar: 'الدوري الإنجليزي' },
-    { slug: 'esp.1', ar: 'الدوري الإسباني' },
-    { slug: 'ita.1', ar: 'الدوري الإيطالي' },
-    { slug: 'ger.1', ar: 'الدوري الألماني' },
-    { slug: 'fra.1', ar: 'الدوري الفرنسي' },
-    { slug: 'ned.1', ar: 'الدوري الهولندي' },
-    { slug: 'por.1', ar: 'الدوري البرتغالي' },
-    { slug: 'tur.1', ar: 'الدوري التركي' },
-    { slug: 'ksa.1', ar: 'دوري روشن السعودي' },
-    { slug: 'caf.champions', ar: 'دوري أبطال أفريقيا' },
-    { slug: 'caf.confederation', ar: 'كأس الكونفدرالية الأفريقية' },
-    { slug: 'eng.2', ar: 'دوري البطولة الإنجليزي' }
+  // أسماء البطولات بالعربي + ترتيب ظهورها
+  var COMP = {
+    'UEFA Champions League': ['دوري أبطال أوروبا', 1],
+    'UEFA Europa League': ['الدوري الأوروبي', 2],
+    'UEFA Conference League': ['دوري المؤتمر الأوروبي', 3],
+    'Premier League': ['الدوري الإنجليزي', 10],
+    'EFL Championship': ['دوري البطولة الإنجليزي', 11],
+    'EFL League One': ['دوري الدرجة الأولى الإنجليزي', 12],
+    'EFL League Two': ['دوري الدرجة الثانية الإنجليزي', 13],
+    'National League': ['الدوري الوطني الإنجليزي', 14],
+    'Carabao Cup': ['كأس الرابطة الإنجليزية', 15],
+    'FA Cup': ['كأس الاتحاد الإنجليزي', 16],
+    'LaLiga': ['الدوري الإسباني', 20],
+    'Spanish LaLiga': ['الدوري الإسباني', 20],
+    'Copa del Rey': ['كأس ملك إسبانيا', 21],
+    'Serie A': ['الدوري الإيطالي', 30],
+    'Coppa Italia': ['كأس إيطاليا', 31],
+    'Bundesliga': ['الدوري الألماني', 40],
+    'DFB Pokal': ['كأس ألمانيا', 41],
+    'Ligue 1': ['الدوري الفرنسي', 50],
+    'Coupe de France': ['كأس فرنسا', 51],
+    'Eredivisie': ['الدوري الهولندي', 60],
+    'Primeira Liga': ['الدوري البرتغالي', 61],
+    'Süper Lig': ['الدوري التركي', 62],
+    'Turkish Super Lig': ['الدوري التركي', 62],
+    'Saudi Pro League': ['دوري روشن السعودي', 70],
+    'Qatar Stars League': ['دوري نجوم قطر', 71],
+    'UAE Pro League': ['الدوري الإماراتي', 72],
+    'Egyptian Premier League': ['الدوري المصري', 5],
+    'CAF Champions League': ['دوري أبطال أفريقيا', 6],
+    'CAF Confederation Cup': ['كأس الكونفدرالية الأفريقية', 7],
+    'AFC Champions League Elite': ['دوري أبطال آسيا', 8],
+    'Moroccan Botola': ['الدوري المغربي', 73],
+    'Tunisian Ligue 1': ['الدوري التونسي', 74],
+    'Algerian Ligue 1': ['الدوري الجزائري', 75],
+    'Scottish Premiership': ['الدوري الاسكتلندي', 80],
+    'SPFL Premiership': ['الدوري الاسكتلندي', 80],
+    'SPFL Championship': ['دوري الدرجة الأولى الاسكتلندي', 81],
+    'Belgian Pro League': ['الدوري البلجيكي', 82],
+    'Swiss Super League': ['الدوري السويسري', 83],
+    'Austrian Bundesliga': ['الدوري النمساوي', 84],
+    'Greek Super League': ['الدوري اليوناني', 85],
+    'Danish Superliga': ['الدوري الدنماركي', 86],
+    'Eliteserien': ['الدوري النرويجي', 87],
+    'Allsvenskan': ['الدوري السويدي', 88],
+    'Ekstraklasa': ['الدوري البولندي', 89],
+    'Czech First League': ['الدوري التشيكي', 90],
+    'Ukrainian Premier League': ['الدوري الأوكراني', 91],
+    'Russian Premier League': ['الدوري الروسي', 92],
+    'Croatian First Football League': ['الدوري الكرواتي', 93],
+    'Serbian SuperLiga': ['الدوري الصربي', 94],
+    'A-League Men': ['الدوري الأسترالي', 95],
+    'South African Premiership': ['الدوري الجنوب أفريقي', 96],
+    'Indian Football League': ['الدوري الهندي', 97],
+    'Indian Super League': ['الدوري الهندي', 97],
+    'Major League Soccer': ['الدوري الأمريكي', 100],
+    'MLS': ['الدوري الأمريكي', 100],
+    'Liga MX': ['الدوري المكسيكي', 101],
+    'Brazilian Serie A': ['الدوري البرازيلي', 102],
+    'Brasileirão': ['الدوري البرازيلي', 102],
+    'Argentine Liga Profesional': ['الدوري الأرجنتيني', 103],
+    'Copa Libertadores': ['كوبا ليبرتادوريس', 104],
+    'Copa Sudamericana': ['كوبا سودأمريكانا', 105],
+    'Copa Colombia': ['كأس كولومبيا', 106],
+    'FIFA World Cup': ['كأس العالم', 0],
+    'Club Friendly': ['ماتشات ودية', 200],
+    'Club Friendlies': ['ماتشات ودية', 200]
+  };
+
+  var ROUND = [
+    [/^Round of 32/i, 'دور الـ32'], [/^Round of 16/i, 'دور الـ16'],
+    [/^Quarter[- ]?finals?/i, 'ربع النهائي'], [/^Semi[- ]?finals?/i, 'نصف النهائي'],
+    [/^Finals?$/i, 'النهائي'], [/^1st Leg/i, 'ذهاب'], [/^2nd Leg/i, 'عودة'],
+    [/^Group Stage/i, 'دور المجموعات'], [/^Regular Season/i, 'الدوري'],
+    [/^Qualifying/i, 'التصفيات'], [/^Playoffs?/i, 'الملحق'],
+    [/^Round (\d+)/i, function (m) { return 'الجولة ' + m[1]; }],
+    [/^Round of (\d+)/i, function (m) { return 'دور الـ' + m[1]; }]
   ];
+
+  function roundAr(txt) {
+    if (!txt) return '';
+    var t = txt.trim();
+    for (var i = 0; i < ROUND.length; i++) {
+      var m = t.match(ROUND[i][0]);
+      if (m) return typeof ROUND[i][1] === 'function' ? ROUND[i][1](m) : ROUND[i][1];
+    }
+    return '';
+  }
 
   var TEAM_AR = {
     // إنجلترا
@@ -103,7 +176,6 @@
     for (var i = 0; i < TEAM_KEYS.length; i++) {
       if (TEAM_KEYS[i].toLowerCase() === low) return TEAM_AR[TEAM_KEYS[i]];
     }
-    // مطابقة جزئية للأسامي الطويلة (زي "Bayern Munich" جوه اسم أطول)
     for (var j = 0; j < TEAM_KEYS.length; j++) {
       if (low.indexOf(TEAM_KEYS[j].toLowerCase()) === 0) return TEAM_AR[TEAM_KEYS[j]];
     }
@@ -114,13 +186,9 @@
   var root, tabs, liveRibbon, board, stamp, egyptBox;
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
-
-  function ymd(d) {
-    return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
-  }
+  function ymd(d) { return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
 
   function cairoToday() {
-    // تاريخ القاهرة مش تاريخ جهاز الزائر
     try {
       var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
       return p.replace(/-/g, '');
@@ -130,25 +198,33 @@
   function shiftDate(base, days) {
     var d = new Date(base.slice(0, 4) + '-' + base.slice(4, 6) + '-' + base.slice(6, 8) + 'T12:00:00Z');
     d.setUTCDate(d.getUTCDate() + days);
-    return ymd({ getFullYear: function () { return d.getUTCFullYear(); }, getMonth: function () { return d.getUTCMonth(); }, getDate: function () { return d.getUTCDate(); } });
+    return '' + d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
   }
 
   function timeAr(iso) {
     try {
-      return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
     } catch (e) {
       var d = new Date(iso);
       return pad(d.getHours()) + ':' + pad(d.getMinutes());
     }
   }
 
-  function fetchLeague(slug, date) {
-    var url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + slug + '/scoreboard?dates=' + date;
-    return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  function compInfo(alt) {
+    // altGameNote زي "Copa del Rey, Round of 32" أو "Saudi Pro League"
+    if (!alt) return null;
+    var parts = String(alt).split(',');
+    var name = parts[0].trim();
+    var round = parts.slice(1).join(',').trim();
+    var hit = COMP[name];
+    if (!hit) return null;
+    return { ar: hit[0], order: hit[1], round: roundAr(round) || roundAr(name) || '' };
   }
 
-  function normalize(ev, league) {
+  function normalize(ev) {
     var c = (ev.competitions && ev.competitions[0]) || {};
+    var info = compInfo(c.altGameNote);
+    if (!info) return null;
     var comps = c.competitors || [];
     var home = null, away = null;
     for (var i = 0; i < comps.length; i++) {
@@ -159,25 +235,14 @@
     var st = c.status || {};
     var ty = st.type || {};
     return {
-      league: league.ar,
-      order: league.i,
-      home: teamAr(home.team.displayName),
-      away: teamAr(away.team.displayName),
-      hs: home.score,
-      as: away.score,
-      state: ty.state,                 // pre / in / post
-      detail: ty.shortDetail || ty.detail || '',
-      clock: st.displayClock || '',
+      league: info.ar, order: info.order,
+      home: teamAr(home.team.displayName), away: teamAr(away.team.displayName),
+      hs: home.score, as: away.score,
+      state: ty.state, clock: st.displayClock || '',
       kickoff: c.date || ev.date,
       venue: (c.venue && (c.venue.fullName || c.venue.displayName)) || '',
-      round: c.altGameNote || (c.notes && c.notes[0] && c.notes[0].headline) || ''
+      round: info.round
     };
-  }
-
-  function statusText(m) {
-    if (m.state === 'in') return m.clock || 'جاري';
-    if (m.state === 'post') return 'انتهت';
-    return timeAr(m.kickoff);
   }
 
   function scoreText(m) {
@@ -186,26 +251,22 @@
   }
 
   function rowHtml(m) {
-    var live = m.state === 'in' ? ' is-live' : (m.state === 'post' ? ' is-done' : '');
-    var badge = m.state === 'in' ? '<span class="sb-live"><i></i>' + (m.clock || 'مباشر') + '</span>'
-      : (m.state === 'post' ? '<span class="sb-ft">انتهت</span>' : '<span class="sb-time">' + statusText(m) + '</span>');
+    var cls = m.state === 'in' ? ' is-live' : (m.state === 'post' ? ' is-done' : '');
+    var badge = m.state === 'in'
+      ? '<span class="sb-live"><i></i>' + (m.clock || 'مباشر') + '</span>'
+      : (m.state === 'post' ? '<span class="sb-ft">انتهت</span>' : '<span class="sb-time">' + timeAr(m.kickoff) + '</span>');
     var meta = [];
     if (m.round) meta.push(m.round);
     if (m.venue) meta.push(m.venue);
-    return '<div class="sb-row' + live + '">' +
+    return '<div class="sb-row' + cls + '">' +
       '<div class="sb-team sb-team--h">' + m.home + '</div>' +
       '<div class="sb-mid"><b>' + scoreText(m) + '</b>' + badge + '</div>' +
       '<div class="sb-team sb-team--a">' + m.away + '</div>' +
-      '</div>' +
-      (meta.length ? '<div class="sb-meta">' + meta.join(' · ') + '</div>' : '');
+      '</div>' + (meta.length ? '<div class="sb-meta">' + meta.join(' · ') + '</div>' : '');
   }
 
   function render(matches) {
     var live = matches.filter(function (m) { return m.state === 'in'; });
-    var pre = matches.filter(function (m) { return m.state === 'pre'; });
-    var post = matches.filter(function (m) { return m.state === 'post'; });
-
-    // شريط المباشر
     if (live.length) {
       liveRibbon.hidden = false;
       liveRibbon.innerHTML = '<span class="sbr__t">مباشر الآن</span>' + live.map(function (m) {
@@ -218,47 +279,45 @@
     }
 
     if (!matches.length) {
-      board.innerHTML = '<div class="sb-empty">مفيش ماتشات في اليوم ده في البطولات اللي بنتابعها.</div>';
+      board.innerHTML = '<div class="sb-empty">مفيش ماتشات في اليوم ده في البطولات اللي بنتابعها. جرّب «بكرة» أو «امبارح».</div>';
       return;
     }
 
-    var byLeague = {};
+    var groups = {};
     matches.forEach(function (m) {
-      if (!byLeague[m.league]) byLeague[m.league] = { order: m.order, list: [] };
-      byLeague[m.league].list.push(m);
+      if (!groups[m.league]) groups[m.league] = { order: m.order, list: [] };
+      groups[m.league].list.push(m);
     });
-
-    var names = Object.keys(byLeague).sort(function (a, b) { return byLeague[a].order - byLeague[b].order; });
-    var html = '';
-    names.forEach(function (n) {
-      var g = byLeague[n];
+    var names = Object.keys(groups).sort(function (a, b) { return groups[a].order - groups[b].order; });
+    board.innerHTML = names.map(function (n) {
+      var g = groups[n];
       var ordered = g.list.filter(function (m) { return m.state === 'in'; })
         .concat(g.list.filter(function (m) { return m.state === 'pre'; }))
         .concat(g.list.filter(function (m) { return m.state === 'post'; }));
-      html += '<div class="sb-league"><div class="sb-league__h">' + n +
+      return '<div class="sb-league"><div class="sb-league__h">' + n +
         '<span>' + g.list.length + (g.list.length === 1 ? ' ماتش' : ' ماتشات') + '</span></div>' +
         ordered.map(rowHtml).join('') + '</div>';
-    });
-    board.innerHTML = html;
+    }).join('');
   }
 
   function refresh() {
     var date = root.getAttribute('data-date') || cairoToday();
     root.setAttribute('data-date', date);
-    var jobs = LEAGUES.map(function (l, i) { return fetchLeague(l.slug, date).then(function (j) { return { l: l, j: j, i: i }; }); });
-    Promise.all(jobs).then(function (res) {
+    var url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=' + date;
+    fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       var matches = [];
-      res.forEach(function (r) {
-        if (!r.j) return;
-        (r.j.events || []).forEach(function (ev) {
-          var m = normalize(ev, { ar: r.l.ar, i: r.i });
-          if (m) matches.push(m);
-        });
+      ((j && j.events) || []).forEach(function (ev) {
+        var m = normalize(ev);
+        if (m) matches.push(m);
       });
       render(matches);
       var d = new Date();
-      stamp.textContent = 'آخر تحديث ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' — بيتحدث لوحده';
+      stamp.textContent = 'آخر تحديث ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) +
+        ' بتوقيت القاهرة — بيتحدّث لوحده' + (matches.some(function (m) { return m.state === 'in'; }) ? ' كل 45 ثانية' : '');
       schedule(matches.some(function (m) { return m.state === 'in'; }) ? 45000 : 300000);
+    }).catch(function () {
+      board.innerHTML = '<div class="sb-empty">مش قادرين نحمّل الماتشات دلوقتي. جرّب تحديث الصفحة.</div>';
+      schedule(120000);
     });
   }
 
@@ -307,8 +366,7 @@
           '<div class="sb-team sb-team--h">' + (f.home || '') + '</div>' +
           '<div class="sb-mid"><b>' + mid + '</b>' +
           (live ? '<span class="sb-live"><i></i>مباشر</span>' : (done ? '<span class="sb-ft">انتهت</span>' : '')) +
-          '</div>' +
-          '<div class="sb-team sb-team--a">' + (f.away || '') + '</div></div>' +
+          '</div><div class="sb-team sb-team--a">' + (f.away || '') + '</div></div>' +
           ((f.round || f.venue) ? '<div class="sb-meta">' + [f.round, f.venue].filter(Boolean).join(' · ') + '</div>' : '');
       }).join('');
       var st = '';
@@ -328,11 +386,8 @@
   function boot() {
     root = $('#scoreboard');
     if (!root) return;
-    tabs = $('#sb-tabs');
-    liveRibbon = $('#sb-live');
-    board = $('#sb-board');
-    stamp = $('#sb-stamp');
-    egyptBox = $('#sb-egypt');
+    tabs = $('#sb-tabs'); liveRibbon = $('#sb-live'); board = $('#sb-board');
+    stamp = $('#sb-stamp'); egyptBox = $('#sb-egypt');
     root.setAttribute('data-date', cairoToday());
     setTabs();
     board.innerHTML = '<div class="sb-empty">بنحمّل ماتشات النهاردة…</div>';
