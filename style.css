@@ -455,3 +455,9 @@ img{max-width:100%}
   .wx-hero__temp{font-size:52px}
   .wx-hero__grid{grid-template-columns:repeat(3,1fr)}
 }
+
+/* كارت الطقس في الرئيسية: صف الرياح/الرطوبة/الإحساس */
+.wcard__row--extra{gap:6px;align-items:stretch}
+.wcard__row--extra .wcard__row{flex:1 1 0;min-width:0;text-align:center;background:#f7f9fc;border-radius:8px;padding:6px 2px}
+.wcard__row--extra .wcard__row b{display:block;font-size:13px;color:#001a3f;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wcard__row--extra .wcard__row span{font-size:10.5px;color:#7a8699;white-space:nowrap}
