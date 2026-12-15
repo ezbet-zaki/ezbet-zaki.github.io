@@ -766,3 +766,11 @@ def seo_pass():
     print('seo: %d pages' % len(pages))
 
 seo_pass()
+
+# section-sports.html القديم بقى صفحة تحويل لصفحة الرياضة الجديدة (مش في sitemap)
+open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
+    '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+    '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=sports.html">'
+    '<link rel="canonical" href="https://ezbet-zaki.github.io/sports.html">'
+    '<title>الرياضة — عزبة زكي</title></head><body>'
+    '<p><a href="sports.html">الرياضة — نشرة الرياضة اليومية</a></p></body></html>')
