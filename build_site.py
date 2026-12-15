@@ -549,6 +549,21 @@ def _nl_edition(ed, lead=False):
             '<div class="nled__body">%s</div></details>') % (e(ed['date']), e(ed['title']), body)
 
 
+
+def _sport_block(*keys):
+    """بلوك من أحدث نشرة رياضة لكلمة مفتاحية معينة (كرة اليد، الطائرة، التنس...)."""
+    eds = sorted(SPORTS.get('editions', []), key=lambda x: x.get('published', ''), reverse=True)
+    if not eds:
+        return ''
+    ed = eds[0]
+    for b in ed.get('blocks', []):
+        h = b.get('h') or ''
+        if any(k in h for k in keys):
+            items = ''.join('<li>%s</li>' % e(x) for x in b.get('items', []))
+            return ('<div class="hub__st-h">%s</div><ul class="hub__list">%s</ul>'
+                    '<div class="sb-note">من نشرة %s — آخر تحديث</div>' % (e(h), items, e(ed.get('date', ''))))
+    return '<div class="sb-empty">مفيش بيانات منشورة عن اللعبة دي في النشرة الأخيرة.</div>'
+
 def sports_page():
     eds = sorted(SPORTS.get('editions', []), key=lambda x: x.get('published', ''), reverse=True)
     lead_html = _nl_edition(eds[0], lead=True) if eds else '<div class="empty">مفيش نشرات منشورة لسه.</div>'
@@ -562,24 +577,68 @@ def sports_page():
                 x['cover'], e(x['title']), e(x['title']), e(x['date']), e(x['excerpt'])) for x in items) + '</div>'
     else:
         news = '<div class="empty">مفيش أخبار رياضة محلية منشورة حاليًا.</div>'
+    basket_static = _sport_block('كرة السلة', 'السلة')
+    hand_static = _sport_block('اليد')
+    volley_static = _sport_block('الطائرة')
+    tennis_static = _sport_block('التنس')
     body = f'''<h1 class="sr">الرياضة — نشرة الرياضة اليومية وأخبار الرياضة في عزبة زكي</h1>
-<section class="panel" id="scoreboard">
-  <div class="panel__head"><span>{ic('ball')}جدول الماتشات المباشر</span></div>
-  <p class="nlintro">ماتشات النهاردة في البطولات الكبيرة مقسّمة بالبطولة: الماتش الجاري بالدقيقة والنتيجة، واللي خلص بنتيجته، واللي جاي بمعاده. الجدول بيتحدّث لوحده كل 45 ثانية وقت ما فيه ماتش جاري. البطولات اللي بنتابعها: أبطال أوروبا والدوري الأوروبي، الدوريات الكبيرة في أوروبا، روشن السعودي، وأبطال أفريقيا — وأسماء الفرق اللي مش معانا بالعربي بتظهر زي ما هي من المصدر.</p>
-  <div class="sb">
-    <div class="sb__head">
-      <h2><i></i>ماتشات النهاردة</h2>
-      <div class="sb-tabs" id="sb-tabs"></div>
-    </div>
-    <div class="sbr" id="sb-live" hidden></div>
-    <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>
-    <div id="sb-board"><div class="sb-empty">بنحمّل ماتشات النهاردة…</div></div>
+<div class="hub" id="hub">
+  <div class="hub__tabs" id="hub-tabs" role="tablist">
+    <button type="button" class="hub__tab is-on" data-sport="football">{ic('ball')}كرة القدم</button>
+    <button type="button" class="hub__tab" data-sport="basket">{ic('ball')}كرة السلة</button>
+    <button type="button" class="hub__tab" data-sport="handball">{ic('ball')}كرة اليد</button>
+    <button type="button" class="hub__tab" data-sport="volley">{ic('ball')}الكرة الطائرة</button>
+    <button type="button" class="hub__tab" data-sport="tennis">{ic('ball')}التنس</button>
   </div>
-</section>
-<section class="panel">
-  <div class="panel__head"><span>{ic('ball')}الدوري المصري</span></div>
-  <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
-</section>
+
+  <div class="hub__panel" data-panel="football">
+    <div class="hub__sub" id="fb-views">
+      <button type="button" class="hub__sub-btn is-on" data-view="matches">ماتشات النهاردة</button>
+      <button type="button" class="hub__sub-btn" data-view="table">الترتيب</button>
+    </div>
+    <div id="fb-matches">
+      <div class="sb">
+        <div class="sb__head">
+          <h2><i></i>ماتشات النهاردة</h2>
+          <div class="sb-tabs" id="sb-tabs"></div>
+        </div>
+        <div class="sbr" id="sb-live" hidden></div>
+        <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>
+        <div id="sb-board"><div class="sb-empty">بنحمّل ماتشات النهاردة…</div></div>
+      </div>
+      <div class="hub__h">الدوري المصري</div>
+      <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
+    </div>
+    <div id="fb-table" hidden>
+      <div class="hub__chips" id="fb-leagues"></div>
+      <div id="fb-standings"><div class="sb-empty">اختار بطولة لعرض الترتيب.</div></div>
+    </div>
+  </div>
+
+  <div class="hub__panel" data-panel="basket" hidden>
+    <div class="hub__h">NBA — ماتشات النهاردة</div>
+    <div class="sb"><div id="bk-board"><div class="sb-empty">بنحمّل ماتشات NBA…</div></div></div>
+    <div class="hub__h">ترتيب NBA</div>
+    <div class="sb"><div id="bk-standings"><div class="sb-empty">بنحمّل الترتيب…</div></div></div>
+    <div class="hub__h">كرة السلة المصرية</div>
+    <div class="hub__static">{basket_static}</div>
+  </div>
+
+  <div class="hub__panel" data-panel="handball" hidden>
+    <div class="hub__h">كرة اليد — آخر الأخبار والنتايج</div>
+    <div class="hub__static">{hand_static}</div>
+  </div>
+
+  <div class="hub__panel" data-panel="volley" hidden>
+    <div class="hub__h">الكرة الطائرة — آخر الأخبار والنتايج</div>
+    <div class="hub__static">{volley_static}</div>
+  </div>
+
+  <div class="hub__panel" data-panel="tennis" hidden>
+    <div class="hub__h">التنس — آخر الأخبار</div>
+    <div class="hub__static">{tennis_static}</div>
+  </div>
+</div>
 <section class="panel">
   <div class="panel__head"><span>{ic('ball')}نشرة الرياضة اليومية</span></div>
   <p class="nlintro">كل يوم نشرة رياضية واحدة: نتايج وترتيب الدوري، ماتشات النهاردة، الدوريات الأوروبية، وباقي الألعاب والمحترفين — ومعاها الفيديو زي ما اتنشر على صفحة عزبة زكي. النشرة الجديدة بتظهر فوق تلقائيًا، والقديمة بتنزل في أرشيف النشرات تحت.</p>

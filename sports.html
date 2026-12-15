@@ -28,7 +28,7 @@
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="style.css?v=49965998">
+<link rel="stylesheet" href="style.css?v=defb1e9b">
 </head>
 <body>
 <div class="topbar">
@@ -49,7 +49,7 @@
       <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="zztime">--:--</span></span>
     </div>
     <div class="topbar__side">
-      <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="11" r="3.2"/><path d="M10 17h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6-1.3"/><path d="M6 20l-1 2M11 20l-1 2M16 20l-1 2"/></svg><b id="ttemp">16°</b></span>
+      <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="11" r="3.2"/><path d="M10 17h8a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6-1.3"/><path d="M6 20l-1 2M11 20l-1 2M16 20l-1 2"/></svg><b id="ttemp">17°</b></span>
       <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>عزبة زكي</span>
     </div>
   </div>
@@ -78,23 +78,63 @@
 </nav>
 <main class="wrap main">
 <h1 class="sr">الرياضة — نشرة الرياضة اليومية وأخبار الرياضة في عزبة زكي</h1>
-<section class="panel" id="scoreboard">
-  <div class="panel__head"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/></svg>جدول الماتشات المباشر</span></div>
-  <p class="nlintro">ماتشات النهاردة في البطولات الكبيرة مقسّمة بالبطولة: الماتش الجاري بالدقيقة والنتيجة، واللي خلص بنتيجته، واللي جاي بمعاده. الجدول بيتحدّث لوحده كل 45 ثانية وقت ما فيه ماتش جاري. البطولات اللي بنتابعها: أبطال أوروبا والدوري الأوروبي، الدوريات الكبيرة في أوروبا، روشن السعودي، وأبطال أفريقيا — وأسماء الفرق اللي مش معانا بالعربي بتظهر زي ما هي من المصدر.</p>
-  <div class="sb">
-    <div class="sb__head">
-      <h2><i></i>ماتشات النهاردة</h2>
-      <div class="sb-tabs" id="sb-tabs"></div>
-    </div>
-    <div class="sbr" id="sb-live" hidden></div>
-    <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>
-    <div id="sb-board"><div class="sb-empty">بنحمّل ماتشات النهاردة…</div></div>
+<div class="hub" id="hub">
+  <div class="hub__tabs" id="hub-tabs" role="tablist">
+    <button type="button" class="hub__tab is-on" data-sport="football"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/></svg>كرة القدم</button>
+    <button type="button" class="hub__tab" data-sport="basket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/></svg>كرة السلة</button>
+    <button type="button" class="hub__tab" data-sport="handball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/></svg>كرة اليد</button>
+    <button type="button" class="hub__tab" data-sport="volley"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/></svg>الكرة الطائرة</button>
+    <button type="button" class="hub__tab" data-sport="tennis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/></svg>التنس</button>
   </div>
-</section>
-<section class="panel">
-  <div class="panel__head"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/></svg>الدوري المصري</span></div>
-  <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
-</section>
+
+  <div class="hub__panel" data-panel="football">
+    <div class="hub__sub" id="fb-views">
+      <button type="button" class="hub__sub-btn is-on" data-view="matches">ماتشات النهاردة</button>
+      <button type="button" class="hub__sub-btn" data-view="table">الترتيب</button>
+    </div>
+    <div id="fb-matches">
+      <div class="sb">
+        <div class="sb__head">
+          <h2><i></i>ماتشات النهاردة</h2>
+          <div class="sb-tabs" id="sb-tabs"></div>
+        </div>
+        <div class="sbr" id="sb-live" hidden></div>
+        <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>
+        <div id="sb-board"><div class="sb-empty">بنحمّل ماتشات النهاردة…</div></div>
+      </div>
+      <div class="hub__h">الدوري المصري</div>
+      <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
+    </div>
+    <div id="fb-table" hidden>
+      <div class="hub__chips" id="fb-leagues"></div>
+      <div id="fb-standings"><div class="sb-empty">اختار بطولة لعرض الترتيب.</div></div>
+    </div>
+  </div>
+
+  <div class="hub__panel" data-panel="basket" hidden>
+    <div class="hub__h">NBA — ماتشات النهاردة</div>
+    <div class="sb"><div id="bk-board"><div class="sb-empty">بنحمّل ماتشات NBA…</div></div></div>
+    <div class="hub__h">ترتيب NBA</div>
+    <div class="sb"><div id="bk-standings"><div class="sb-empty">بنحمّل الترتيب…</div></div></div>
+    <div class="hub__h">كرة السلة المصرية</div>
+    <div class="hub__static"><div class="hub__st-h">كرة السلة</div><ul class="hub__list"><li>الزمالك بطل كأس السوبر المصري لكرة السلة بالفوز على الأهلي 100-77 في صالة حسن مصطفى.</li></ul><div class="sb-note">من نشرة الثلاثاء 15 ديسمبر 2026 — آخر تحديث</div></div>
+  </div>
+
+  <div class="hub__panel" data-panel="handball" hidden>
+    <div class="hub__h">كرة اليد — آخر الأخبار والنتايج</div>
+    <div class="hub__static"><div class="hub__st-h">اليد</div><ul class="hub__list"><li>الأهلي والزمالك متصدرين مجموعتيهما بالعلامة الكاملة في دوري المحترفين.</li></ul><div class="sb-note">من نشرة الثلاثاء 15 ديسمبر 2026 — آخر تحديث</div></div>
+  </div>
+
+  <div class="hub__panel" data-panel="volley" hidden>
+    <div class="hub__h">الكرة الطائرة — آخر الأخبار والنتايج</div>
+    <div class="hub__static"><div class="hub__st-h">الطائرة</div><ul class="hub__list"><li>الأهلي في قمة المجموعة الأولى بـ30 نقطة من 10 ماتشات من غير أي خسارة.</li></ul><div class="sb-note">من نشرة الثلاثاء 15 ديسمبر 2026 — آخر تحديث</div></div>
+  </div>
+
+  <div class="hub__panel" data-panel="tennis" hidden>
+    <div class="hub__h">التنس — آخر الأخبار</div>
+    <div class="hub__static"><div class="hub__st-h">التنس</div><ul class="hub__list"><li>إيلينا ريباكينا لاعبة العام في اتحاد اللاعبات المحترفات لأول مرة، بعد موسم فازت فيه بأستراليا وأمريكا المفتوحتين ووصلت للتصنيف الأول.</li><li>الصينية زينج تشينوين أفضل عودة.</li><li>الإسباني مارتن لاندالوسي (20 سنة) يفوز على الأمريكي داروين بلانش في نهائي الجيل القادم.</li><li>بطولة ليموج الفرنسية مستمرة لحد 20 ديسمبر.</li></ul><div class="sb-note">من نشرة الثلاثاء 15 ديسمبر 2026 — آخر تحديث</div></div>
+  </div>
+</div>
 <section class="panel">
   <div class="panel__head"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/></svg>نشرة الرياضة اليومية</span></div>
   <p class="nlintro">كل يوم نشرة رياضية واحدة: نتايج وترتيب الدوري، ماتشات النهاردة، الدوريات الأوروبية، وباقي الألعاب والمحترفين — ومعاها الفيديو زي ما اتنشر على صفحة عزبة زكي. النشرة الجديدة بتظهر فوق تلقائيًا، والقديمة بتنزل في أرشيف النشرات تحت.</p>
@@ -157,6 +197,6 @@
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
 })();
 </script>
-<script src="scoreboard.js?v=9f5100e3" defer></script>
+<script src="scoreboard.js?v=fdb88d09" defer></script>
 </body>
 </html>

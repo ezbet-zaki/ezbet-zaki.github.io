@@ -1,5 +1,5 @@
 {
- "updated": "15 ديسمبر 2026 - 11:05 ص",
+ "updated": "15 ديسمبر 2026",
  "note": "ماتشات الدوري المصري من نشرة الرياضة اليومية ومن جدول مباريات في الجول",
  "fixtures": [
   {
@@ -29,19 +29,225 @@
  ],
  "standings": [
   {
+   "rank": 1,
    "team": "بيراميدز",
    "played": 11,
+   "won": 11,
+   "drawn": 0,
+   "lost": 0,
+   "gf": 25,
+   "ga": 4,
    "points": 33
   },
   {
+   "rank": 2,
    "team": "الأهلي",
    "played": 11,
+   "won": 8,
+   "drawn": 2,
+   "lost": 1,
+   "gf": 21,
+   "ga": 10,
    "points": 26
   },
   {
+   "rank": 3,
    "team": "الزمالك",
    "played": 11,
+   "won": 7,
+   "drawn": 2,
+   "lost": 2,
+   "gf": 14,
+   "ga": 7,
    "points": 23
+  },
+  {
+   "rank": 4,
+   "team": "سيراميكا كليوباترا",
+   "played": 10,
+   "won": 6,
+   "drawn": 1,
+   "lost": 3,
+   "gf": 15,
+   "ga": 9,
+   "points": 19
+  },
+  {
+   "rank": 5,
+   "team": "زد",
+   "played": 11,
+   "won": 5,
+   "drawn": 3,
+   "lost": 3,
+   "gf": 16,
+   "ga": 12,
+   "points": 18
+  },
+  {
+   "rank": 6,
+   "team": "الاتحاد السكندري",
+   "played": 10,
+   "won": 4,
+   "drawn": 4,
+   "lost": 2,
+   "gf": 12,
+   "ga": 9,
+   "points": 16
+  },
+  {
+   "rank": 7,
+   "team": "المقاولون العرب",
+   "played": 10,
+   "won": 4,
+   "drawn": 3,
+   "lost": 3,
+   "gf": 13,
+   "ga": 9,
+   "points": 15
+  },
+  {
+   "rank": 8,
+   "team": "مودرن سبورت",
+   "played": 10,
+   "won": 4,
+   "drawn": 3,
+   "lost": 3,
+   "gf": 12,
+   "ga": 10,
+   "points": 15
+  },
+  {
+   "rank": 9,
+   "team": "البنك الأهلي",
+   "played": 11,
+   "won": 4,
+   "drawn": 3,
+   "lost": 4,
+   "gf": 13,
+   "ga": 12,
+   "points": 15
+  },
+  {
+   "rank": 10,
+   "team": "سموحة",
+   "played": 11,
+   "won": 4,
+   "drawn": 3,
+   "lost": 4,
+   "gf": 7,
+   "ga": 7,
+   "points": 15
+  },
+  {
+   "rank": 11,
+   "team": "المصري",
+   "played": 10,
+   "won": 3,
+   "drawn": 4,
+   "lost": 3,
+   "gf": 11,
+   "ga": 11,
+   "points": 13
+  },
+  {
+   "rank": 12,
+   "team": "الشرقية إنبي",
+   "played": 10,
+   "won": 3,
+   "drawn": 2,
+   "lost": 5,
+   "gf": 14,
+   "ga": 18,
+   "points": 11
+  },
+  {
+   "rank": 13,
+   "team": "غزل المحلة",
+   "played": 10,
+   "won": 3,
+   "drawn": 1,
+   "lost": 6,
+   "gf": 7,
+   "ga": 13,
+   "points": 10
+  },
+  {
+   "rank": 14,
+   "team": "طلائع الجيش",
+   "played": 10,
+   "won": 2,
+   "drawn": 4,
+   "lost": 4,
+   "gf": 7,
+   "ga": 13,
+   "points": 10
+  },
+  {
+   "rank": 15,
+   "team": "وادي دجلة",
+   "played": 10,
+   "won": 1,
+   "drawn": 6,
+   "lost": 3,
+   "gf": 10,
+   "ga": 12,
+   "points": 9
+  },
+  {
+   "rank": 16,
+   "team": "القناة",
+   "played": 10,
+   "won": 1,
+   "drawn": 6,
+   "lost": 3,
+   "gf": 11,
+   "ga": 14,
+   "points": 9
+  },
+  {
+   "rank": 17,
+   "team": "م.السـويس بتروجت",
+   "played": 11,
+   "won": 2,
+   "drawn": 3,
+   "lost": 6,
+   "gf": 13,
+   "ga": 22,
+   "points": 9
+  },
+  {
+   "rank": 18,
+   "team": "أبو قير للأسمدة",
+   "played": 10,
+   "won": 2,
+   "drawn": 2,
+   "lost": 6,
+   "gf": 4,
+   "ga": 12,
+   "points": 8
+  },
+  {
+   "rank": 19,
+   "team": "بترول أسيوط",
+   "played": 11,
+   "won": 1,
+   "drawn": 3,
+   "lost": 7,
+   "gf": 5,
+   "ga": 16,
+   "points": 6
+  },
+  {
+   "rank": 20,
+   "team": "الجونة",
+   "played": 10,
+   "won": 0,
+   "drawn": 3,
+   "lost": 7,
+   "gf": 6,
+   "ga": 16,
+   "points": 3
   }
- ]
+ ],
+ "standings_source": "في الجول — جدول ترتيب الدوري المصري"
 }
