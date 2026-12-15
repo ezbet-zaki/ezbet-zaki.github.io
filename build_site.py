@@ -550,6 +550,32 @@ def _nl_edition(ed, lead=False):
 
 
 
+
+def _egypt_table_html():
+    """جدول ترتيب الدوري المصري كامل مكتوب في الـHTML نفسه (مش مستني جافاسكريبت)."""
+    try:
+        d = json.load(open(os.path.join(ROOT, 'egypt.json'), encoding='utf-8'))
+    except Exception:
+        return '<div class="sb-empty">مفيش بيانات ترتيب متاحة دلوقتي.</div>'
+    rows = d.get('standings') or []
+    if not rows:
+        return '<div class="sb-empty">مفيش بيانات ترتيب متاحة دلوقتي.</div>'
+    body = []
+    for r in rows:
+        gf, ga = r.get('gf'), r.get('ga')
+        gd = '' if gf is None or ga is None else ('+' if gf - ga > 0 else '') + str(gf - ga)
+        body.append('<tr><td class="st-rank">%s</td><td class="st-team">%s</td><td>%s</td>'
+                    '<td class="st-hide">%s</td><td class="st-hide">%s</td><td class="st-hide">%s</td>'
+                    '<td class="st-hide">%s</td><td class="st-hide">%s</td><td>%s</td><td class="st-pts">%s</td></tr>' % (
+                        r.get('rank'), e(str(r.get('team'))), r.get('played'), r.get('won'), r.get('drawn'),
+                        r.get('lost'), gf, ga, gd, r.get('points')))
+    return ('<div class="st-wrap"><table class="st"><thead><tr><th>#</th><th class="st-team">الفريق</th><th>لعب</th>'
+            '<th class="st-hide">فوز</th><th class="st-hide">تعادل</th><th class="st-hide">خسارة</th>'
+            '<th class="st-hide">له</th><th class="st-hide">عليه</th><th>+/-</th><th>نقاط</th></tr></thead><tbody>'
+            + ''.join(body) + '</tbody></table></div>'
+            '<div class="sb-note">%s%s</div>' % (e(d.get('standings_source') or 'الدوري المصري'),
+                                                 (' — آخر تحديث: ' + e(d['updated'])) if d.get('updated') else ''))
+
 def _sport_block(*keys):
     """بلوك من أحدث نشرة رياضة لكلمة مفتاحية معينة (كرة اليد، الطائرة، التنس...)."""
     eds = sorted(SPORTS.get('editions', []), key=lambda x: x.get('published', ''), reverse=True)
@@ -577,6 +603,7 @@ def sports_page():
                 x['cover'], e(x['title']), e(x['title']), e(x['date']), e(x['excerpt'])) for x in items) + '</div>'
     else:
         news = '<div class="empty">مفيش أخبار رياضة محلية منشورة حاليًا.</div>'
+    egypt_table = _egypt_table_html()
     basket_static = _sport_block('كرة السلة', 'السلة')
     hand_static = _sport_block('اليد')
     volley_static = _sport_block('الطائرة')
@@ -611,7 +638,7 @@ def sports_page():
     </div>
     <div id="fb-table" hidden>
       <div class="hub__chips" id="fb-leagues"></div>
-      <div id="fb-standings"><div class="sb-empty">اختار بطولة لعرض الترتيب.</div></div>
+      <div id="fb-standings">{egypt_table}</div>
     </div>
   </div>
 
