@@ -958,8 +958,9 @@ def seo_pass():
                     ld['datePublished'] = d
                     ld['dateModified'] = d
                 ups = st.get('updates') or []
-                if ups and ups[-1].get('iso'):
-                    ld['dateModified'] = ups[-1]['iso']
+                _isos = [u.get('iso') for u in ups if u.get('iso')]
+                if _isos:
+                    ld['dateModified'] = max(_isos)
                 _ci = (st.get('correction') or {}).get('iso')
                 if _ci and (_ci > str(ld.get('dateModified', ''))):
                     ld['dateModified'] = _ci
