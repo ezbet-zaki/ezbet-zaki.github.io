@@ -331,6 +331,8 @@ def home():
     _photos = RECENT[:5] or STORIES[:1]
     for i, s in enumerate(_photos):
         cls = 'slide is-active' if i == 0 else 'slide'
+        if s['cover'].startswith('poster-'):
+            cls += ' is-poster'
         _w = s['title'].split()
         if len(_w) > 5:
             _h = (_w.index('..') + 1) if '..' in _w else (len(_w) + 1) // 2

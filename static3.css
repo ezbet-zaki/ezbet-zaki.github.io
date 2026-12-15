@@ -249,3 +249,4 @@ p,li{text-align:start}
 img{max-width:100%}
 .slider{background:#001a3f}
 .slide{background:#001a3f}
+.slide.is-poster img{object-fit:contain;background:#001a3f}
