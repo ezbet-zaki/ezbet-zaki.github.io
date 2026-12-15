@@ -187,7 +187,7 @@
     'borough': 'بره', 'burgh': 'بره', 'burgh': 'بره', 'borough': 'بره',
     'peterborough': 'بيتربره', 'huddersfield': 'هدرسفيلد', 'colchester': 'كولشيستر',
     'wolverhampton': 'وولفرهامبتون', 'middlesbrough': 'ميدلسبره', 'scunthorpe': 'سكونثورب',
-    'loughborough': 'لوفبره', 'notts': 'نوتس', 'kilmarnock': 'كيلمارنوك', 'st mirren': 'سانت ميرين'
+    'loughborough': 'لوفبره', 'notts': 'نوتس', 'wimbledon': 'ويمبلدون', 'keynes': 'كينز', 'ross': 'روس', 'nottingham': 'نوتنجهام', 'sheffield': 'شيفيلد', 'cardiff': 'كارديف', 'kilmarnock': 'كيلمارنوك', 'st mirren': 'سانت ميرين'
   };
 
   function transWord(w) {
@@ -205,8 +205,10 @@
       }
       if (hit) { out += hit[1]; i += hit[0].length; } else { i++; }
     }
-    out = out.replace(/(.)+/g, '$1');   // الحروف المكررة
-    out = out.replace(/^ا/, 'ا').replace(/يي/g, 'ي');
+    var dedup = '';
+    for (var q = 0; q < out.length; q++) if (out[q] !== dedup[dedup.length - 1]) dedup += out[q];
+    out = dedup;   // الحروف المكررة
+    out = out.replace(/يي/g, 'ي');
     return out;
   }
 
