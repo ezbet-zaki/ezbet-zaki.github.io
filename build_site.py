@@ -202,6 +202,11 @@ def _safe_imgs(h):
     # أي صورة مسارها مش موجود متبانش كأيقونة مكسورة كبيرة
     return re.sub(r'<img (?![^>]*onerror)', '<img onerror="this.style.visibility=\'hidden\'" ', h)
 
+# ---------------- هوية الموقع (مكان واحد يتغير لو الدومين اتغير) ----------------
+SITE_NAME = 'عزبة زكي'
+SITE_ALT = ['موقع عزبة زكي الإخباري', 'أخبار عزبة زكي', 'ezbet-zaki.github.io']
+SITE_BASE = 'https://ezbet-zaki.github.io/'   # ← يتغير هنا بس لو اتربط دومين خاص
+
 def shell(title, desc, active, body, og=None):
     og = og or OG_BRAND
     gsc = ('<meta name="google-site-verification" content="%s">\n' % GSC_VERIFY) if GSC_VERIFY else ''
@@ -221,19 +226,24 @@ def shell(title, desc, active, body, og=None):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="https://ezbet-zaki.github.io/{og}">
+<meta property="og:image" content="{SITE_BASE}{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
-<meta name="twitter:image" content="https://ezbet-zaki.github.io/{og}">
-<meta property="og:url" content="https://ezbet-zaki.github.io/">
-<meta property="og:site_name" content="عزبة زكي">
+<meta name="twitter:image" content="{SITE_BASE}{og}">
+<meta property="og:url" content="{SITE_BASE}">
+<meta property="og:site_name" content="{SITE_NAME}">
+<meta name="application-name" content="{SITE_NAME}">
+<meta name="apple-mobile-web-app-title" content="{SITE_NAME}">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#001a3f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="style.css?v={CSSV}">
 </head>
 <body>
@@ -765,7 +775,7 @@ def seo_pass():
                 ld = [ld, bc]
         elif f == 'index.html':
             ld = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'عزبة زكي',
-                  'alternateName': 'موقع عزبة زكي الإخباري', 'url': BASE, 'inLanguage': 'ar',
+                  'alternateName': SITE_ALT, 'url': BASE, 'inLanguage': 'ar',
                   'description': 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.'}
         if ld:
             blocks = ld if isinstance(ld, list) else [ld]
@@ -800,6 +810,17 @@ def seo_pass():
         print('ads.txt written')
     elif os.path.exists(_ads_txt):
         os.remove(_ads_txt)
+    # --- هوية الموقع للبحث والمتصفحات: manifest + CNAME جاهز لدومين خاص ---
+    _json.dump({'name': 'عزبة زكي — الموقع الإخباري', 'short_name': 'عزبة زكي',
+                'description': 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.',
+                'lang': 'ar', 'dir': 'rtl', 'start_url': './', 'scope': './', 'display': 'standalone',
+                'background_color': '#001a3f', 'theme_color': '#001a3f',
+                'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+                          {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'}]},
+               open(os.path.join(OUT, 'site.webmanifest'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    _cn = os.path.join(OUT, 'CNAME')
+    if not os.path.exists(_cn):
+        open(_cn, 'w', encoding='utf-8').write('')
     print('seo: %d pages' % len(pages))
 
 seo_pass()
@@ -808,6 +829,6 @@ seo_pass()
 open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
     '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
     '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=sports.html">'
-    '<link rel="canonical" href="https://ezbet-zaki.github.io/sports.html">'
+    '<link rel="canonical" href="' + SITE_BASE + 'sports.html">'
     '<title>الرياضة — عزبة زكي</title></head><body>'
     '<p><a href="sports.html">الرياضة — نشرة الرياضة اليومية</a></p></body></html>')
