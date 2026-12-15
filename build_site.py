@@ -14,6 +14,14 @@ except Exception as _e:
 TODAY = _DATA['today']
 STORIES = _DATA['stories']
 
+# نشرة الرياضة اليومية: كل إصدار بيتضاف في sports.json وبس، والبناء بيرتبها من الأحدث للأقدم.
+_SPORTS = os.path.join(ROOT, 'sports.json')
+try:
+    SPORTS = json.load(open(_SPORTS, encoding='utf-8'))
+except Exception as _se:
+    print('sports.json مش متقرأ:', _se)
+    SPORTS = {'editions': []}
+
 # ترتيب الأخبار من الأحدث للأقدم بالتاريخ والوقت الفعلي للنشر (published)،
 # ولو مش موجود نرجع لترتيب الملف.
 def _pub(s):
@@ -105,7 +113,8 @@ def wdesc(c):
 def nav(active):
     items = [('index.html', 'home', 'الرئيسية', 'home')]
     for slug, label, _ in SECS:
-        items.append((f'section-{slug}.html', slug, label, TILE_ICON[slug]))
+        href = 'sports.html' if slug == 'sports' else f'section-{slug}.html'
+        items.append((href, slug, label, TILE_ICON[slug]))
     items.append(('about.html', 'about', 'من نحن', 'users'))
     items.append(('contact.html', 'contact', 'اتصل بنا', 'phone'))
     out = []
@@ -452,8 +461,76 @@ def page(name, title, desc, active, inner):
     open(os.path.join(OUT, name), 'w', encoding='utf-8').write(shell(title, desc, active, f'<section class="page">{inner}</section>'))
 
 
+
+# ---------------- نشرة الرياضة ----------------
+def _nl_blocks(blocks):
+    out = []
+    for b in blocks:
+        out.append('<div class="nlblk"><h4>%s</h4><ul>%s</ul></div>' % (
+            e(b['h']), ''.join('<li>%s</li>' % e(x) for x in b['items'])))
+    return ''.join(out)
+
+
+def _nl_video(v):
+    if not v:
+        return ''
+    if v.get('type') == 'file':
+        pos = ' poster="%s"' % v['poster'] if v.get('poster') else ''
+        return ('<div class="nlvid"><video controls playsinline preload="metadata"%s>'
+                '<source src="%s"></video></div>' % (pos, v['url']))
+    return ('<div class="nlvid nlvid--link"><a class="nlplay" href="%s" target="_blank" rel="noopener">'
+            '<span class="nlplay__i">&#9654;</span><span class="nlplay__t">شغّل النشرة</span></a>'
+            '<p class="note">الفيديو منشور على %s.</p></div>') % (v['url'], e(v.get('where') or 'صفحة عزبة زكي'))
+
+
+def _nl_edition(ed, lead=False):
+    body = ''
+    if ed.get('lead'):
+        body += '<p class="nllead">%s</p>' % e(ed['lead'])
+    body += _nl_video(ed.get('video'))
+    body += _nl_blocks(ed.get('blocks', []))
+    if lead:
+        return ('<article class="nled nled--open"><div class="nled__head"><span class="nled__badge">أحدث نشرة</span>'
+                '<h3>%s</h3><time>%s</time></div>%s</article>') % (e(ed['title']), e(ed['date']), body)
+    return ('<details class="nled"><summary><span class="nled__d">%s</span><span class="nled__t">%s</span></summary>'
+            '<div class="nled__body">%s</div></details>') % (e(ed['date']), e(ed['title']), body)
+
+
+def sports_page():
+    eds = sorted(SPORTS.get('editions', []), key=lambda x: x.get('published', ''), reverse=True)
+    lead_html = _nl_edition(eds[0], lead=True) if eds else '<div class="empty">مفيش نشرات منشورة لسه.</div>'
+    rest = ''.join(_nl_edition(x) for x in eds[1:]) or '<p class="note">دي أول نشرة على الموقع — النشرات الجديدة هتتضاف هنا يوميًا.</p>'
+    items = by_sec('sports')
+    if items:
+        news = '<div class="archive">' + ''.join(
+            '<a class="arch" href="news-%s.html"><img class="%s" src="%s" alt="%s" loading="lazy">'
+            '<div><h3>%s</h3><time>%s</time><p>%s</p></div></a>' % (
+                x['id'], 'portrait' if x['cover'].startswith(('cover-', 'poster-')) else '',
+                x['cover'], e(x['title']), e(x['title']), e(x['date']), e(x['excerpt'])) for x in items) + '</div>'
+    else:
+        news = '<div class="empty">مفيش أخبار رياضة محلية منشورة حاليًا.</div>'
+    body = f'''<h1 class="sr">الرياضة — نشرة الرياضة اليومية وأخبار الرياضة في عزبة زكي</h1>
+<section class="panel">
+  <div class="panel__head"><span>{ic('ball')}نشرة الرياضة اليومية</span></div>
+  <p class="nlintro">كل يوم نشرة رياضية واحدة: نتايج وترتيب الدوري، ماتشات النهاردة، الدوريات الأوروبية، وباقي الألعاب والمحترفين — ومعاها الفيديو زي ما اتنشر على صفحة عزبة زكي. النشرة الجديدة بتظهر فوق تلقائيًا، والقديمة بتنزل في أرشيف النشرات تحت.</p>
+  {lead_html}
+</section>
+<section class="panel">
+  <div class="panel__head"><span>{ic('star')}أرشيف النشرات</span></div>
+  {rest}
+</section>
+<section class="panel">
+  <div class="panel__head"><span>{ic('ball')}أخبار الرياضة</span></div>
+  {news}
+</section>'''
+    open(os.path.join(OUT, 'sports.html'), 'w', encoding='utf-8').write(
+        shell('الرياضة — نشرة الرياضة اليومية | عزبة زكي',
+              'نشرة الرياضة اليومية: نتايج وترتيب الدوري المصري، ماتشات اليوم، الدوريات الأوروبية، السلة والألعاب الأخرى والمحترفين.',
+              'sports', body))
+
+
 # ---------------- build ----------------
-GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'archive.html', 'style.css']
+GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'archive.html', 'sports.html', 'style.css']
 for f in GEN:
     p = os.path.join(OUT, f)
     if os.path.exists(p):
@@ -484,7 +561,9 @@ except Exception as _e:
 
 home()
 for slug, label, _ in SECS:
-    section_page(slug, label)
+    if slug != 'sports':
+        section_page(slug, label)
+sports_page()
 for s in STORIES:
     story(s)
 
@@ -643,8 +722,9 @@ def seo_pass():
                 bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                     {'@type': 'ListItem', 'position': 1, 'name': 'الرئيسية', 'item': BASE}]}
                 if sec_label:
+                    sec_href = 'sports.html' if st.get('section') == 'sports' else 'section-%s.html' % st.get('section')
                     bc['itemListElement'].append({'@type': 'ListItem', 'position': 2, 'name': sec_label,
-                                                  'item': BASE + 'section-%s.html' % st.get('section')})
+                                                  'item': BASE + sec_href})
                 bc['itemListElement'].append({'@type': 'ListItem', 'position': len(bc['itemListElement']) + 1,
                                               'name': st['title'], 'item': url})
                 ld = [ld, bc]
@@ -669,6 +749,8 @@ def seo_pass():
         if f.startswith('news-'):
             st = _BY_ID.get(f[5:-5])
             lm = (_iso_date(st.get('date')) if st else None) or today
+        elif f == 'sports.html':
+            lm = SPORTS.get('updated') or today
         elif f == 'index.html' or f.startswith('section-'):
             lm = newest
         sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>' % (url, lm, pr))

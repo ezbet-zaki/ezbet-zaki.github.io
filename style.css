@@ -250,3 +250,31 @@ img{max-width:100%}
 .slider{background:#001a3f}
 .slide{background:#001a3f}
 .slide.is-poster img{object-fit:contain;background:#001a3f}
+
+/* ---------- نشرة الرياضة ---------- */
+.nlintro{color:#33415c;line-height:1.9;margin:0 0 14px}
+.nled{background:#fff;border:1px solid #e3e8f0;border-radius:14px;margin:0 0 14px;overflow:hidden}
+.nled--open{border:2px solid #d19a12;box-shadow:0 4px 18px rgba(0,26,63,.07)}
+.nled__head{padding:14px 16px 10px;border-bottom:1px solid #eef1f6}
+.nled__head h3{margin:6px 0 4px;font-size:19px;color:#001a3f;line-height:1.5}
+.nled__head time{color:#6b7a90;font-size:13px}
+.nled__badge{display:inline-block;background:#d00000;color:#fff;font-size:12px;padding:3px 10px;border-radius:999px}
+.nled summary{cursor:pointer;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;list-style:none}
+.nled summary::-webkit-details-marker{display:none}
+.nled summary::before{content:"+";color:#d19a12;font-weight:700;font-size:18px}
+.nled[open] summary::before{content:"\2212"}
+.nled__d{background:#001a3f;color:#fff;font-size:12px;padding:3px 10px;border-radius:999px}
+.nled__t{font-weight:700;color:#001a3f}
+.nled__body{padding:0 16px 16px}
+.nllead{font-size:16px;line-height:1.95;color:#22314a;margin:14px 0}
+.nlblk{margin:16px 0 0}
+.nlblk h4{margin:0 0 8px;font-size:15px;color:#001a3f;border-right:4px solid #d19a12;padding-right:10px;line-height:1.6}
+.nlblk ul{margin:0;padding:0 20px 0 0;list-style:disc}
+.nlblk li{line-height:1.95;color:#22314a;margin-bottom:6px}
+.nlvid{margin:14px 0}
+.nlvid video{width:100%;border-radius:12px;background:#001a3f;display:block}
+.nlvid--link{background:#001a3f;border-radius:12px;padding:16px;text-align:center}
+.nlplay{display:inline-flex;align-items:center;gap:10px;background:#d00000;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700}
+.nlplay__i{font-size:15px}
+.nlvid--link .note{color:#c9d3e3;margin:10px 0 0;font-size:13px}
+@media(max-width:520px){.nled__head h3{font-size:17px}.nllead{font-size:15px}}
