@@ -423,11 +423,11 @@ def home():
         else:
             t = e(s['title'])
         cap = '' if s['cover'].startswith('poster-') else f'<div class="slide__cap"><h2 class="slide__title">{t}</h2></div>'
-        slides.append(f'''<div class="{cls}">
+        slides.append(f'''<a class="{cls}" href="news-{s['id']}.html" aria-label="{e(s['title'])}">
   <img src="{slide_img(s)}" alt="{e(s['title'])}">
   <span class="slide__kicker">{ic('pin')}{e(SEC_LABEL[s['section']])}</span>
   {cap}
-</div>''')
+</a>''')
     dots = ''.join(f'<button type="button" aria-selected="{"true" if i==0 else "false"}" aria-label="{i+1}"></button>' for i in range(len(slides)))
     navbtns = ''
     if len(slides) > 1:
