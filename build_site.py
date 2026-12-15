@@ -56,7 +56,8 @@ def _full_dt(s):
 
 SECS = [('ezba', 'أخبار العزبة', 'h-navy'), ('sherbin', 'أخبار شربين', 'h-navy'),
         ('dakahlia', 'أخبار الدقهلية', 'h-navy'), ('accidents', 'الحوادث', 'h-red'),
-        ('sports', 'الرياضة', 'h-red'), ('variety', 'المنوعات', 'h-gold')]
+        ('sports', 'الرياضة', 'h-red'), ('variety', 'المنوعات', 'h-gold'),
+        ('governorates', 'أخبار المحافظات', 'h-navy'), ('education', 'تعليم', 'h-gold')]
 SEC_LABEL = {k: v for k, v, _ in SECS}
 SEC_COLOR = {k: c for k, _, c in SECS}
 
@@ -335,9 +336,11 @@ def shell(title, desc, active, body, og=None):
 ''')
 
 TILE_COLOR = {'ezba': '#0d2a4a', 'sherbin': '#c8102e', 'dakahlia': '#1f5fa8',
-              'accidents': '#d00000', 'sports': '#1f7a4d', 'variety': '#d19a12'}
+              'accidents': '#d00000', 'sports': '#1f7a4d', 'variety': '#d19a12',
+              'governorates': '#2b6cb0', 'education': '#0f766e'}
 TILE_ICON = {'ezba': 'news', 'sherbin': 'pin', 'dakahlia': 'map',
-             'accidents': 'alert', 'sports': 'ball', 'variety': 'star'}
+             'accidents': 'alert', 'sports': 'ball', 'variety': 'star',
+             'governorates': 'city', 'education': 'cal'}
 
 def by_sec(slug):
     return [s for s in RECENT if s['section'] == slug]
