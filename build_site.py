@@ -264,7 +264,7 @@ def slide_img(s):
 
 def latest_block():
     rows = ''.join(f'''<a class="latest__row" href="news-{x['id']}.html">
-      <span class="latest__sec">{e(SEC_LABEL[x['section']])}</span>
+      <span class="latest__sec" style="background:{SEC_COLOR[x['section']]}">{e(SEC_LABEL[x['section']])}</span>
       <span class="latest__t">{e(x['title'])}</span>
       <span class="latest__d">{e(_full_dt(x))}</span>
     </a>''' for x in RECENT[:8])
@@ -325,10 +325,11 @@ def home():
             t = '<span>' + e(' '.join(_w[:_h])) + '</span> ' + e(' '.join(_w[_h:]))
         else:
             t = e(s['title'])
+        cap = '' if s['cover'].startswith('poster-') else f'<div class="slide__cap"><h2 class="slide__title">{t}</h2></div>'
         slides.append(f'''<div class="{cls}">
   <img src="{slide_img(s)}" alt="{e(s['title'])}">
   <span class="slide__kicker">{ic('pin')}{e(SEC_LABEL[s['section']])}</span>
-  <div class="slide__cap"><h2 class="slide__title">{t}</h2></div>
+  {cap}
 </div>''')
     dots = ''.join(f'<button type="button" aria-selected="{"true" if i==0 else "false"}" aria-label="{i+1}"></button>' for i in range(len(slides)))
     navbtns = ''
