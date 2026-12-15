@@ -285,7 +285,7 @@ img{max-width:100%}
 .panel--wide{margin-top:10px}
 @media (min-width:900px){
   .slider--hero .slide img{height:400px}
-  .bottom--cards{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+  .bottom--cards{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));align-items:start}
   .mostread{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
   .mostread a{padding:8px 12px}
   .mostread img{width:96px;height:64px}
