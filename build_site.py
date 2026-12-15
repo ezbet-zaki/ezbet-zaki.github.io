@@ -517,8 +517,10 @@ def story(s):
     portrait = ' is-portrait' if s['cover'].startswith(('cover-', 'poster-')) else ''
     upd = ''
     for u in (s.get('updates') or []):
-        upd += ('<div class="upd"><div class="upd__h">تحديث — %s</div>%s</div>'
-                % (e(u.get('at', '')), ''.join('<p>%s</p>' % e(t) for t in (u.get('paras') or [u.get('text', '')]) if t)))
+        _t = u.get('title')
+        upd += ('<div class="upd"><div class="upd__h">تحديث — %s</div>%s%s</div>'
+                % (e(u.get('at', '')), ('<h4 class="upd__t">%s</h4>' % e(_t)) if _t else '',
+                   ''.join('<p>%s</p>' % e(t) for t in (u.get('paras') or [u.get('text', '')]) if t)))
     body = f'''<article class="story">
   <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   <h1>{e(s['title'])}</h1>

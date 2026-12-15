@@ -19,6 +19,7 @@ def main():
     ap.add_argument('--id', required=True, help='كود الخبر (زاي kafr-ghannam-tricycle)')
     ap.add_argument('--text', required=True, help='فقرات التحديث مفصولة بـ |')
     ap.add_argument('--at', default='', help='وقت التحديث بالعربي، مثال: 15 ديسمبر 2026، 1:20 م')
+    ap.add_argument('--title', default='', help='عنوان التحديث (اختياري)')
     ap.add_argument('--push', action='store_true')
     a = ap.parse_args()
 
@@ -34,6 +35,7 @@ def main():
     paras = [t.strip() for t in a.text.split('|') if t.strip()]
     st.setdefault('updates', []).append({
         'at': at,
+        'title': a.title.strip(),
         'iso': now.isoformat(timespec='seconds'),
         'paras': paras,
     })
