@@ -492,7 +492,7 @@ def section_page(slug, label):
     items = by_sec(slug)
     if items:
         inner = '<div class="archive">' + ''.join(
-            f'<a class="arch" href="news-{s["id"]}.html"><img class="{"portrait" if s["cover"].startswith(("cover-","poster-")) else ""}" src="{s["cover"]}" alt="{e(s["title"])}" loading="lazy">'
+            f'<a class="arch" href="news-{s["id"]}.html"><img src="{img_for(s)}" alt="{e(s["title"])}" loading="lazy">'
             f'<div><h3>{e(s["title"])}</h3><time>{e(s["date"])}</time><p>{e(s["excerpt"])}</p></div></a>' for s in items) + '</div>'
     else:
         inner = '<div class="empty">مفيش أخبار جديدة في القسم ده.</div>'
@@ -635,10 +635,9 @@ def sports_page():
     items = by_sec('sports')
     if items:
         news = '<div class="archive">' + ''.join(
-            '<a class="arch" href="news-%s.html"><img class="%s" src="%s" alt="%s" loading="lazy">'
+            '<a class="arch" href="news-%s.html"><img src="%s" alt="%s" loading="lazy">'
             '<div><h3>%s</h3><time>%s</time><p>%s</p></div></a>' % (
-                x['id'], 'portrait' if x['cover'].startswith(('cover-', 'poster-')) else '',
-                x['cover'], e(x['title']), e(x['title']), e(x['date']), e(x['excerpt'])) for x in items) + '</div>'
+                x['id'], img_for(x), e(x['title']), e(x['title']), e(x['date']), e(x['excerpt'])) for x in items) + '</div>'
     else:
         news = '<div class="empty">مفيش أخبار رياضة محلية منشورة حاليًا.</div>'
     egypt_table = _egypt_table_html()
