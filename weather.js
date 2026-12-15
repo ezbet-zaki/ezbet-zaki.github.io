@@ -165,7 +165,7 @@
       if (r) r.hidden = false;
       return;
     }
-    var map = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView([state.place.lat, state.place.lon], 7);
+    var map = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView([state.place.lat, state.place.lon], 9);
     window.__wxMap = map;
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 12, attribution: '© OpenStreetMap'
