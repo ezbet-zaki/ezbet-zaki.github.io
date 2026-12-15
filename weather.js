@@ -4,7 +4,7 @@
   'use strict';
 
   var PLACES = [
-    { id: 'sherbin', name: 'شربين', lat: 31.2039, lon: 31.5255, zoom: 11 },
+    { id: 'sherbin', name: 'شربين', lat: 31.2039, lon: 31.5255, zoom: 8 },
     { id: 'kafr', name: 'كفر الترعة الجديد', lat: 31.1900, lon: 31.5400, zoom: 12 },
     { id: 'mansoura', name: 'المنصورة', lat: 31.0409, lon: 31.3785, zoom: 11 },
     { id: 'damietta', name: 'دمياط', lat: 31.4165, lon: 31.8133, zoom: 11 },
@@ -165,7 +165,7 @@
       if (r) r.hidden = false;
       return;
     }
-    var map = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView([state.place.lat, state.place.lon], 9);
+    var map = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView([state.place.lat, state.place.lon], 8);
     window.__wxMap = map;
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 12, attribution: '© OpenStreetMap'
@@ -180,8 +180,9 @@
         var past = (j.radar && j.radar.past) || [];
         if (!past.length) throw new Error('no radar');
         var last = past[past.length - 1];
+        // RainViewer مجانًا بيدّي بلاطات لحد zoom 7 — بنكبّرها فوق كده بدل ما تطلع «Not Supported»
         L.tileLayer(j.host + last.path + '/256/{z}/{x}/{y}/2/1_1.png', {
-          opacity: 0.65, maxZoom: 12, attribution: 'Radar © RainViewer'
+          opacity: 0.65, maxNativeZoom: 7, maxZoom: 12, attribution: 'Radar © RainViewer'
         }).addTo(map);
         var t = new Date(last.time * 1000);
         var lbl = document.getElementById('wx-radar-time');

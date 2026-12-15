@@ -123,7 +123,7 @@
 <script>
 (function(){
   var g=function(i){return document.getElementById(i)};
-  var t=g('wtemp'),x=g('wmax'),n=g('wmin'),d=g('wdesc'),u=g('wupd'),tb=g('ttemp');
+  var t=g('wtemp'),x=g('wmax'),n=g('wmin'),d=g('wdesc'),u=g('wupd'),tb=g('ttemp'),wd=g('wwind'),hm=g('whum'),fl=g('wfeel');
   if(!t&&!tb) return;
   var C={0:'صافي',1:'مشمس جزئياً',2:'مشمس جزئياً',3:'غائم',45:'شبورة',48:'شبورة',51:'رذاذ',53:'رذاذ',55:'رذاذ',61:'مطر خفيف',63:'مطر',65:'مطر غزير',80:'زخات مطر',81:'زخات مطر',82:'زخات غزيرة',95:'عاصفة رعدية',96:'عاصفة رعدية'};
   function paint(j){
@@ -134,6 +134,9 @@
     if(x)x.textContent=MX+'°';
     if(n)n.textContent=MN+'°';
     if(d)d.textContent=C[c.weather_code]||'أجواء متقلبة';
+    if(wd)wd.textContent=Math.round(c.wind_speed_10m)+' كم/س';
+    if(hm)hm.textContent=Math.round(c.relative_humidity_2m)+'%';
+    if(fl)fl.textContent=Math.round(c.apparent_temperature)+'°';
     if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
   }
   function load(){
