@@ -747,7 +747,9 @@ try:
                 _ch = int(_w * 0.5625)
                 _safe_h = _h - int(_h * 0.12)      # نسيب هامش تحت عشان سطر الفوتر ميقطعش
                 # الكارت الجديد عنوانه في النص التحتاني، فالقص بيبدأ من 34% عشان العنوان يبان
-                _top = min(int(_h * 0.34), max(0, _safe_h - _ch))
+                _ov = _st.get('slideTop')
+                _top = int(_h * _ov) if _ov is not None else max(0, _safe_h - _ch)
+                _top = max(0, min(_top, _h - _ch))
                 _im.crop((0, _top, _w, _top + _ch)).resize((440, 330)).save(
                     os.path.join(OUT, 'thumb-' + _st['cover']), quality=88)
                 _im.crop((0, _top, _w, _top + _ch)).resize((1080, 607)).save(
