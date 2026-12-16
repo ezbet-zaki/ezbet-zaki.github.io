@@ -52,8 +52,7 @@ def ar_stamp(iso):
         return ''
 
 
-_T = str(_DATA.get('today') or '')
-TODAY = _T if re.match(r'^(السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة)\s', _T) else ar_date(cairo_now())
+TODAY = ar_date(cairo_now())  # تاريخ النهاردة بتوقيت القاهرة — بيتحسب مع كل بيلد
 
 # سطر «آخر تحديث» في egypt.json بيتولد من updated_iso بتوقيت القاهرة، ويتكتب في الملف عشان الجافاسكريبت تقراه صح.
 try:
