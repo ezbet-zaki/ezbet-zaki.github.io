@@ -45,7 +45,7 @@
       </span>
     </div>
     <div class="topbar__side topbar__side--mid">
-      <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="zzdate">جامعة المنصورة تعلن الفائزين في المهرجان المسرحي الطلابي: كلية العلوم الأولى بعرض «فرانكنشتاين»</span></span>
+      <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="zzdate">الأربعاء 16 ديسمبر 2026</span></span>
       <span class="topbar__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="zztime">--:--</span></span>
     </div>
     <div class="topbar__side">
@@ -119,7 +119,7 @@
       <a href="contact.html">اتصل بنا</a>
     </div>
     <div class="footer__tag">معاً.. نبني مجتمعنا</div>
-    <div>موقع عزبة زكي الإخباري — جامعة المنصورة تعلن الفائزين في المهرجان المسرحي الطلابي: كلية العلوم الأولى بعرض «فرانكنشتاين»</div>
+    <div>موقع عزبة زكي الإخباري — الأربعاء 16 ديسمبر 2026</div>
   </div>
 </footer>
 <script>
@@ -127,8 +127,8 @@
   var d=document.getElementById('zzdate'), t=document.getElementById('zztime');
   function tick(){
     var n=new Date();
-    try{ if(d) d.textContent=n.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(x){}
-    if(t) t.textContent=n.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    try{ if(d) d.textContent=n.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}); }catch(x){}
+    if(t) t.textContent=n.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
   }
   tick(); setInterval(tick,15000);
 })();
@@ -151,7 +151,7 @@
     if(wd)wd.textContent=Math.round(c.wind_speed_10m)+' كم/س';
     if(hm)hm.textContent=Math.round(c.relative_humidity_2m)+'%';
     if(fl)fl.textContent=Math.round(c.apparent_temperature)+'°';
-    if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
   }
   function load(){
     fetch('https://api.open-meteo.com/v1/forecast?latitude=31.2039&longitude=31.5255&current=temperature_2m,weather_code,relative_humidity_2m,apparent_temperature,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1',{cache:'no-store'})

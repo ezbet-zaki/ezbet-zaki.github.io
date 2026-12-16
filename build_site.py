@@ -11,7 +11,63 @@ try:
     shutil.copy2(_NEWS, os.path.join(ROOT, 'news.backup.json'))
 except Exception as _e:
     raise SystemExit('news.json فيه غلط ومش هينبني: %s\nالنسخة السليمة الأخيرة في news.backup.json' % _e)
-TODAY = _DATA['today']
+try:
+    from zoneinfo import ZoneInfo
+    CAIRO = ZoneInfo('Africa/Cairo')
+except Exception:
+    CAIRO = datetime.timezone(datetime.timedelta(hours=2))
+
+_AR_WD = {0: 'الاثنين', 1: 'الثلاثاء', 2: 'الأربعاء', 3: 'الخميس', 4: 'الجمعة', 5: 'السبت', 6: 'الأحد'}
+_AR_MON = {1: 'يناير', 2: 'فبراير', 3: 'مارس', 4: 'أبريل', 5: 'مايو', 6: 'يونيو', 7: 'يوليو',
+           8: 'أغسطس', 9: 'سبتمبر', 10: 'أكتوبر', 11: 'نوفمبر', 12: 'ديسمبر'}
+
+
+def cairo_now():
+    """الوقت الحالي بتوقيت القاهرة — مش توقيت السيرفر."""
+    return datetime.datetime.now(CAIRO)
+
+
+def ar_date(dt):
+    return '%s %d %s %d' % (_AR_WD[dt.weekday()], dt.day, _AR_MON[dt.month], dt.year)
+
+
+def ar_time(dt):
+    return '%d:%02d %s' % (dt.hour % 12 or 12, dt.minute, 'ص' if dt.hour < 12 else 'م')
+
+
+def ar_stamp(iso):
+    """يحوّل أي وقت ISO لتوقيت القاهرة بصيغة «16 ديسمبر 2026 — 6:30 م»، ولو الوقت في المستقبل بيرجع الوقت الحالي."""
+    try:
+        dt = datetime.datetime.fromisoformat(str(iso))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=CAIRO)
+        dt = dt.astimezone(CAIRO)
+        now = cairo_now()
+        if dt > now:
+            print('stamp in the future (%s) — clamped to now' % iso)
+            dt = now
+        return ar_date(dt) + ' — ' + ar_time(dt)
+    except Exception as ex:
+        print('stamp failed:', ex)
+        return ''
+
+
+_T = str(_DATA.get('today') or '')
+TODAY = _T if re.match(r'^(السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة)\s', _T) else ar_date(cairo_now())
+
+# سطر «آخر تحديث» في egypt.json بيتولد من updated_iso بتوقيت القاهرة، ويتكتب في الملف عشان الجافاسكريبت تقراه صح.
+try:
+    _ep = os.path.join(ROOT, 'egypt.json')
+    _ed = json.load(open(_ep, encoding='utf-8'))
+    _iso = _ed.get('updated_iso')
+    if _iso:
+        _st = ar_stamp(_iso)
+        if _st and _st != _ed.get('updated'):
+            _ed['updated'] = _st
+            json.dump(_ed, open(_ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            print('egypt stamp:', _st)
+except Exception as _ex:
+    print('egypt stamp skipped:', _ex)
 STORIES = _DATA['stories']
 
 # نشرة الرياضة اليومية: كل إصدار بيتضاف في sports.json وبس، والبناء بيرتبها من الأحدث للأقدم.
@@ -178,7 +234,7 @@ WX_JS = '''
     if(wd)wd.textContent=Math.round(c.wind_speed_10m)+' كم/س';
     if(hm)hm.textContent=Math.round(c.relative_humidity_2m)+'%';
     if(fl)fl.textContent=Math.round(c.apparent_temperature)+'°';
-    if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
   }
   function load(){
     fetch('https://api.open-meteo.com/v1/forecast?latitude=31.2039&longitude=31.5255&current=temperature_2m,weather_code,relative_humidity_2m,apparent_temperature,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1',{cache:'no-store'})
@@ -324,8 +380,8 @@ def shell(title, desc, active, body, og=None):
   var d=document.getElementById('zzdate'), t=document.getElementById('zztime');
   function tick(){{
     var n=new Date();
-    try{{ if(d) d.textContent=n.toLocaleDateString('ar-EG',{{weekday:'long',day:'numeric',month:'long',year:'numeric'}}); }}catch(x){{}}
-    if(t) t.textContent=n.toLocaleTimeString('ar-EG',{{hour:'2-digit',minute:'2-digit'}});
+    try{{ if(d) d.textContent=n.toLocaleDateString('ar-EG',{{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}}); }}catch(x){{}}
+    if(t) t.textContent=n.toLocaleTimeString('ar-EG',{{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}});
   }}
   tick(); setInterval(tick,15000);
 }})();
@@ -624,7 +680,7 @@ def _egypt_table_html():
             '<th class="st-hide">له</th><th class="st-hide">عليه</th><th>+/-</th><th>نقاط</th></tr></thead><tbody>'
             + ''.join(body) + '</tbody></table></div>'
             '<div class="sb-note">%s%s</div>' % (e(d.get('standings_source') or 'الدوري المصري'),
-                                                 (' — آخر تحديث: ' + e(d['updated'])) if d.get('updated') else ''))
+                                                 (' — آخر تحديث: ' + e(ar_stamp(d['updated_iso']) or d.get('updated'))) if (d.get('updated_iso') or d.get('updated')) else ''))
 
 def _egypt_results_html():
     """نتايج ماتشات الدوري المصري اللي خلصت — كل فريق جنبه هدفه عشان مفيش لبس في الترتيب."""

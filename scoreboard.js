@@ -331,7 +331,7 @@
       ((j && j.events) || []).forEach(function (ev) { var m = fbMatch(ev); if (m) matches.push(m); });
       renderFb(matches);
       var d = new Date();
-      $('#sb-stamp').textContent = 'آخر تحديث ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) +
+      $('#sb-stamp').textContent = 'آخر تحديث ' + (function(){try{return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}).replace(/\u200f/g,'');}catch(e){return pad(d.getHours()) + ':' + pad(d.getMinutes());}})() +
         ' بتوقيت القاهرة — بيتحدّث لوحده' + (matches.some(function (m) { return m.state === 'in'; }) ? ' كل 45 ثانية' : '');
       if (fb.timer) clearTimeout(fb.timer);
       fb.timer = setTimeout(function () { if (!document.hidden) fbRefresh(); }, matches.some(function (m) { return m.state === 'in'; }) ? 45000 : 300000);
