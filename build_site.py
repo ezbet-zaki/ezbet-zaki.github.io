@@ -622,7 +622,7 @@ def _egypt_table_html():
                                                  (' — آخر تحديث: ' + e(d['updated'])) if d.get('updated') else ''))
 
 def _egypt_results_html():
-    """نتايج ماتشات الدوري المصري اللي خلصت (بتتحدث من في الجول)."""
+    """نتايج ماتشات الدوري المصري اللي خلصت — كل فريق جنبه هدفه عشان مفيش لبس في الترتيب."""
     try:
         d = json.load(open(os.path.join(ROOT, 'egypt.json'), encoding='utf-8'))
     except Exception:
@@ -632,11 +632,19 @@ def _egypt_results_html():
         return ''
     out = []
     for r in rows:
+        hs, as_ = r.get('hs'), r.get('as')
+        if hs is None or as_ is None:
+            try:
+                hs, as_ = [x.strip() for x in str(r.get('score', '')).split('-')]
+            except Exception:
+                hs, as_ = '—', '—'
         meta = ' · '.join(x for x in [r.get('round', ''), r.get('date', '')] if x)
-        out.append('<div class="sb-row is-done"><div class="sb-team sb-team--h">%s</div>'
-                   '<div class="sb-mid"><b>%s</b><span class="sb-ft">انتهت</span></div>'
-                   '<div class="sb-team sb-team--a">%s</div></div>%s' % (
-                       e(r.get('home', '')), e(r.get('score', '—')), e(r.get('away', '')),
+        out.append('<div class="sb-row is-done rs-row">'
+                   '<div class="rs-side rs-side--h"><span class="sb-team">%s</span><b class="rs-sc">%s</b></div>'
+                   '<div class="sb-mid"><span class="sb-ft">انتهت</span></div>'
+                   '<div class="rs-side rs-side--a"><b class="rs-sc">%s</b><span class="sb-team">%s</span></div>'
+                   '</div>%s' % (
+                       e(r.get('home', '')), e(hs), e(as_), e(r.get('away', '')),
                        ('<div class="sb-meta">%s</div>' % e(meta)) if meta else ''))
     return ('<div class="sb-league">' + ''.join(out) + '</div>'
             '<div class="sb-note">%s</div>' % e(d.get('results_note') or 'نتايج ماتشات الدوري المصري — من في الجول'))

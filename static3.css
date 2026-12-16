@@ -492,3 +492,11 @@ img{max-width:100%}
 .srcs ul{margin:0;padding:0 18px 0 0;list-style:disc}
 .srcs li{font-size:13px;line-height:1.9;color:var(--ink-2);word-break:break-word}
 .srcs a{color:#0b5cad;text-decoration:underline}
+
+/* نتايج الأمس — كل فريق جنبه هدفه */
+.rs-side{display:flex;align-items:center;gap:9px;min-width:0}
+.rs-side .sb-team{overflow-wrap:anywhere}
+.rs-side--h{justify-content:flex-start}
+.rs-side--a{justify-content:flex-end}
+.rs-sc{font-size:15px;font-weight:900;color:#001a3f;font-variant-numeric:tabular-nums;min-width:14px;text-align:center}
+@media(max-width:520px){.rs-sc{font-size:14px}.rs-side{gap:6px}}
