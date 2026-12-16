@@ -621,6 +621,27 @@ def _egypt_table_html():
             '<div class="sb-note">%s%s</div>' % (e(d.get('standings_source') or 'الدوري المصري'),
                                                  (' — آخر تحديث: ' + e(d['updated'])) if d.get('updated') else ''))
 
+def _egypt_results_html():
+    """نتايج ماتشات الدوري المصري اللي خلصت (بتتحدث من في الجول)."""
+    try:
+        d = json.load(open(os.path.join(ROOT, 'egypt.json'), encoding='utf-8'))
+    except Exception:
+        return ''
+    rows = d.get('results') or []
+    if not rows:
+        return ''
+    out = []
+    for r in rows:
+        meta = ' · '.join(x for x in [r.get('round', ''), r.get('date', '')] if x)
+        out.append('<div class="sb-row is-done"><div class="sb-team sb-team--h">%s</div>'
+                   '<div class="sb-mid"><b>%s</b><span class="sb-ft">انتهت</span></div>'
+                   '<div class="sb-team sb-team--a">%s</div></div>%s' % (
+                       e(r.get('home', '')), e(r.get('score', '—')), e(r.get('away', '')),
+                       ('<div class="sb-meta">%s</div>' % e(meta)) if meta else ''))
+    return ('<div class="sb-league">' + ''.join(out) + '</div>'
+            '<div class="sb-note">%s</div>' % e(d.get('results_note') or 'نتايج ماتشات الدوري المصري — من في الجول'))
+
+
 def _sport_block(*keys):
     """بلوك من أحدث نشرة رياضة لكلمة مفتاحية معينة (كرة اليد، الطائرة، التنس...)."""
     eds = sorted(SPORTS.get('editions', []), key=lambda x: x.get('published', ''), reverse=True)
@@ -648,6 +669,8 @@ def sports_page():
     else:
         news = '<div class="empty">مفيش أخبار رياضة محلية منشورة حاليًا.</div>'
     egypt_table = _egypt_table_html()
+    egypt_results = _egypt_results_html()
+    results_block = ('<div class="hub__h">نتايج الأمس</div><div class="sb">%s</div>' % egypt_results) if egypt_results else ''
     basket_static = _sport_block('كرة السلة', 'السلة')
     hand_static = _sport_block('اليد')
     volley_static = _sport_block('الطائرة')
@@ -680,6 +703,7 @@ def sports_page():
       </div>
       <div class="hub__h">الدوري المصري</div>
       <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
+      {results_block}
     </div>
     <div id="fb-table" hidden>
       <div class="hub__chips" id="fb-leagues"></div>
