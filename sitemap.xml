@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ezbet-zaki.github.io/about.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/archive.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/contact.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/</loc><lastmod>2026-12-15</lastmod><priority>1.0</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/about.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/archive.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/contact.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/</loc><lastmod>2026-12-16</lastmod><priority>1.0</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-ashmoun-mobile-lines.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-basket-super.html</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-bread-manoura.html</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
@@ -44,6 +44,7 @@
   <url><loc>https://ezbet-zaki.github.io/news-talkha-tech.html</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-talkha-truck-overturn.html</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-tami-student-death.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/news-tamween-93-dakahlia.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-tamwin-campaigns.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-taxi-meters.html</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-tricycle-canal.html</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
@@ -54,15 +55,15 @@
   <url><loc>https://ezbet-zaki.github.io/news-wheat-price.html</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-women-league.html</loc><lastmod>2026-12-14</lastmod><priority>0.8</priority></url>
   <url><loc>https://ezbet-zaki.github.io/news-ziyan-worker-killed.html</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/privacy.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/section-accidents.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/section-dakahlia.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/section-education.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/section-ezba.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/section-governorates.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/section-sherbin.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/section-variety.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/privacy.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/section-accidents.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/section-dakahlia.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/section-education.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/section-ezba.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/section-governorates.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/section-sherbin.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/section-variety.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
   <url><loc>https://ezbet-zaki.github.io/sports.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/terms.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
-  <url><loc>https://ezbet-zaki.github.io/weather.html</loc><lastmod>2026-12-15</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/terms.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
+  <url><loc>https://ezbet-zaki.github.io/weather.html</loc><lastmod>2026-12-16</lastmod><priority>0.6</priority></url>
 </urlset>
