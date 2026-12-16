@@ -534,9 +534,14 @@ def story(s):
                    ''.join('<p>%s</p>' % e(t) for t in (_corr.get('paras') or []) if t)))
     for u in (s.get('updates') or []):
         _t = u.get('title')
-        upd += ('<div class="upd"><div class="upd__h">تحديث — %s</div>%s%s</div>'
+        _img = ''
+        if u.get('img'):
+            _img = '<img class="upd__img" src="%s" alt="%s" loading="lazy">' % (e(u['img']), e(u.get('imgAlt') or _t or ''))
+            if u.get('imgLabel'):
+                _img += '<div class="upd__cap">%s</div>' % e(u['imgLabel'])
+        upd += ('<div class="upd"><div class="upd__h">تحديث — %s</div>%s%s%s</div>'
                 % (e(u.get('at', '')), ('<h4 class="upd__t">%s</h4>' % e(_t)) if _t else '',
-                   ''.join('<p>%s</p>' % e(t) for t in (u.get('paras') or [u.get('text', '')]) if t)))
+                   ''.join('<p>%s</p>' % e(t) for t in (u.get('paras') or [u.get('text', '')]) if t), _img))
     body = f'''<article class="story">
   <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   <h1>{e(s['title'])}</h1>
