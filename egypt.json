@@ -6,9 +6,11 @@
    "time": "5:00 م",
    "home": "المقاولون العرب",
    "away": "مودرن سبورت",
-   "status": "pre",
+   "status": "live",
    "round": "الأسبوع الحادي عشر",
-   "venue": ""
+   "venue": "",
+   "hs": 1,
+   "as": 0
   },
   {
    "time": "8:00 م",
@@ -16,7 +18,9 @@
    "away": "طلائع الجيش",
    "status": "pre",
    "round": "الأسبوع الحادي عشر",
-   "venue": ""
+   "venue": "",
+   "hs": null,
+   "as": null
   },
   {
    "time": "8:00 م",
@@ -24,7 +28,9 @@
    "away": "غزل المحلة",
    "status": "pre",
    "round": "الأسبوع الحادي عشر",
-   "venue": ""
+   "venue": "",
+   "hs": null,
+   "as": null
   }
  ],
  "standings": [

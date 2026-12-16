@@ -526,11 +526,18 @@
       if (!d || !d.fixtures || !d.fixtures.length) { box.innerHTML = '<div class="sb-empty">مفيش ماتشات مصرية مسجلة دلوقتي.</div>'; return; }
       box.innerHTML = '<div class="sb-league">' + d.fixtures.map(function (f) {
         var live = f.status === 'live', done = f.status === 'done';
-        var mid = (done || live) ? (f.score || '—') : (f.time || '—');
+        var played = (live || done);
+        var hs = (f.hs === 0 || f.hs) ? f.hs : null, as = (f.as === 0 || f.as) ? f.as : null;
+        var split = played && hs !== null && as !== null;
+        var mid = played ? (split ? '' : (f.score || '—')) : (f.time || '—');
+        var hTeam = split ? '<div class="rs-side rs-side--h"><span class="sb-team">' + (f.home || '') + '</span><b class="rs-sc">' + hs + '</b></div>'
+                          : '<div class="sb-team sb-team--h">' + (f.home || '') + '</div>';
+        var aTeam = split ? '<div class="rs-side rs-side--a"><b class="rs-sc">' + as + '</b><span class="sb-team">' + (f.away || '') + '</span></div>'
+                          : '<div class="sb-team sb-team--a">' + (f.away || '') + '</div>';
         return '<div class="sb-row' + (live ? ' is-live' : (done ? ' is-done' : '')) + '">' +
-          '<div class="sb-team sb-team--h">' + (f.home || '') + '</div>' +
-          '<div class="sb-mid"><b>' + mid + '</b>' + (live ? '<span class="sb-live"><i></i>مباشر</span>' : (done ? '<span class="sb-ft">انتهت</span>' : '')) + '</div>' +
-          '<div class="sb-team sb-team--a">' + (f.away || '') + '</div></div>' +
+          hTeam +
+          '<div class="sb-mid">' + (mid ? '<b>' + mid + '</b>' : '') + (live ? '<span class="sb-live"><i></i>مباشر</span>' : (done ? '<span class="sb-ft">انتهت</span>' : '')) + '</div>' +
+          aTeam + '</div>' +
           ((f.round || f.venue) ? '<div class="sb-meta">' + [f.round, f.venue].filter(Boolean).join(' · ') + '</div>' : '');
       }).join('') + '</div><div class="sb-note">' + (d.note || '') + (d.updated ? ' — آخر تحديث: ' + d.updated : '') + '</div>';
     });
