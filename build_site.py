@@ -597,11 +597,13 @@ def story(s):
         upd += ('<div class="upd"><div class="upd__h">تحديث — %s</div>%s%s%s</div>'
                 % (e(u.get('at', '')), ('<h4 class="upd__t">%s</h4>' % e(_t)) if _t else '',
                    ''.join('<p>%s</p>' % e(t) for t in (u.get('paras') or [u.get('text', '')]) if t), _img))
+    covercap = ('<div class="leadcap">%s</div>' % e(s['coverCaption'])) if s.get('coverCaption') else ''
     body = f'''<article class="story">
   <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   <h1>{e(s['title'])}</h1>
   {upd}
   <img class="lead{portrait}" src="{s['cover']}" alt="{e(s['title'])}">
+  {covercap}
   {''.join(parts)}
   {gal}
   {q}
