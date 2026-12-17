@@ -112,6 +112,7 @@ def _full_dt(s):
 SECS = [('ezba', 'أخبار العزبة', 'h-navy'), ('sherbin', 'أخبار شربين', 'h-navy'),
         ('dakahlia', 'أخبار الدقهلية', 'h-navy'), ('accidents', 'الحوادث', 'h-red'),
         ('sports', 'الرياضة', 'h-red'), ('variety', 'المنوعات', 'h-gold'),
+        ('damietta', 'أخبار دمياط', 'h-navy'),
         ('governorates', 'أخبار المحافظات', 'h-navy'), ('education', 'تعليم', 'h-gold')]
 SEC_LABEL = {k: v for k, v, _ in SECS}
 SEC_COLOR = {k: c for k, _, c in SECS}
@@ -119,8 +120,10 @@ SEC_COLOR = {k: c for k, _, c in SECS}
 # كل خبر لازم يكون معاه صورة هيدر مصممة (1080×1350). لو مش موجودة بتتعمل هنا
 # أوتوماتيك من صورة الخبر أو من صور القرية الحقيقية.
 CARD_COLOR = {'ezba': '#0d2a4a', 'sherbin': '#0d2a4a', 'dakahlia': '#0d2a4a',
+              'damietta': '#0d2a4a', 'governorates': '#2b6cb0', 'education': '#0f766e',
               'accidents': '#c8102e', 'sports': '#1f7a4d', 'variety': '#d19a12'}
 CARD_LABEL = {'ezba': 'العزبة', 'sherbin': 'شربين', 'dakahlia': 'الدقهلية',
+              'damietta': 'دمياط', 'governorates': 'أخبار المحافظات', 'education': 'تعليم',
               'accidents': 'الحوادث', 'sports': 'الرياضة', 'variety': 'المنوعات'}
 
 
@@ -141,7 +144,8 @@ def ensure_card(s):
               list(dict.fromkeys(['عزبة_زكي', 'الدقهلية', CARD_LABEL.get(s['section'], 'عزبة زكي')])),
               CARD_LABEL.get(s['section'], 'عزبة زكي'), CARD_COLOR.get(s['section'], '#0d2a4a'),
               photo=photo, region=(0.5 if photo else 0.42 + (h % 17) / 100.0),
-              zoom=(1.0 if photo else 1.15 + (h % 5) * 0.05))
+              zoom=(1.0 if photo else 1.15 + (h % 5) * 0.05),
+              footer='صفحة عزبة زكي - %s' % CARD_LABEL.get(s['section'], 'أخبار الدقهلية'))
     return fn
 
 
@@ -392,10 +396,10 @@ def shell(title, desc, active, body, og=None):
 
 TILE_COLOR = {'ezba': '#0d2a4a', 'sherbin': '#c8102e', 'dakahlia': '#1f5fa8',
               'accidents': '#d00000', 'sports': '#1f7a4d', 'variety': '#d19a12',
-              'governorates': '#2b6cb0', 'education': '#0f766e'}
+              'governorates': '#2b6cb0', 'education': '#0f766e', 'damietta': '#0b6e99'}
 TILE_ICON = {'ezba': 'news', 'sherbin': 'pin', 'dakahlia': 'map',
              'accidents': 'alert', 'sports': 'ball', 'variety': 'star',
-             'governorates': 'city', 'education': 'cal'}
+             'governorates': 'city', 'education': 'cal', 'damietta': 'pin'}
 
 def by_sec(slug):
     return [s for s in RECENT if s['section'] == slug]

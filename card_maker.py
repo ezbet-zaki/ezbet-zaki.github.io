@@ -146,7 +146,7 @@ def draw_tags(d, x_right, y, tags, size, color):
 
 
 def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#c8102e',
-              photo=None, region=0.5, zoom=1.0):
+              photo=None, region=0.5, zoom=1.0, footer='صفحة عزبة زكي - أخبار الدقهلية'):
     if isinstance(tags, str):
         tags = [t.lstrip('#') for t in tags.split() if t.strip('#')]
     headline, sub, date = clean(headline, 74), clean(sub, 34), clean(date, 40)
@@ -232,7 +232,7 @@ def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#
     d.line([(62, div_y), (W - 62, div_y)], fill='#4a6a96', width=2)
     if tags:
         draw_tags(d, W - 62, tag_y, tags, 30, '#f9cd4f')
-    d.text((62, foot_y), 'صفحة عزبة زكي - أخبار الدقهلية', font=fb, fill='#b9c8dd',
+    d.text((62, foot_y), footer, font=fb, fill='#b9c8dd',
            anchor='lm', direction='rtl', language='ar')
     im.convert('RGB').save(path, quality=88, optimize=True)
     return path
