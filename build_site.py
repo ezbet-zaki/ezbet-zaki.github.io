@@ -112,8 +112,7 @@ def _full_dt(s):
 SECS = [('ezba', 'أخبار العزبة', 'h-navy'), ('sherbin', 'أخبار شربين', 'h-navy'),
         ('dakahlia', 'أخبار الدقهلية', 'h-navy'), ('accidents', 'الحوادث', 'h-red'),
         ('sports', 'الرياضة', 'h-red'), ('variety', 'المنوعات', 'h-gold'),
-        ('damietta', 'أخبار دمياط', 'h-navy'),
-        ('governorates', 'أخبار المحافظات', 'h-navy'), ('education', 'تعليم', 'h-gold')]
+        ('damietta', 'أخبار دمياط', 'h-navy'), ('education', 'تعليم', 'h-gold')]
 SEC_LABEL = {k: v for k, v, _ in SECS}
 SEC_COLOR = {k: c for k, _, c in SECS}
 
