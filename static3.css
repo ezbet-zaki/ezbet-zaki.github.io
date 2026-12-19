@@ -871,8 +871,11 @@ header,.topbar,.nav,.wrap,main,footer,.page,.story{position:relative;z-index:1}
   background-image:linear-gradient(180deg,rgba(6,20,40,.55),rgba(6,20,40,.74)),url('stadium.jpg');
   background-size:cover;background-position:center;background-repeat:no-repeat;
 }
-.mt,.sb-league,.sb-league__h,.hub__panel>*{background:rgba(255,255,255,.93)}
-.sb-league__h{background:rgba(255,255,255,.75);border-radius:8px;padding:4px 8px;margin:0 0 6px}
+.mt,.sb-league,.hub__panel>*{background:rgba(255,255,255,.95)}
+/* مسافة بين الكروت عشان صورة الملعب تبان في الإطار حوالين كل كارت */
+.sb{padding:10px}
+.sb .mt{margin:9px 0}
+.sb-league__h{margin:2px 0 8px}
 /* البلوكات اللي كانت كحلي سادة بقت صورة ملعب مع تعتيم */
 .slider,.slide,.slide.is-poster img,.nlvid video,.nlvid--link,.hub__tabs{
   background-image:linear-gradient(180deg,rgba(3,14,30,.72),rgba(3,14,30,.86)),url('stadium.jpg');
