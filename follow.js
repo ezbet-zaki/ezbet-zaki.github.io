@@ -87,10 +87,23 @@
       try { localStorage.setItem('ezfollow-tags', JSON.stringify(Object.keys(want))); } catch (e) {}
     });
   }
+  /* نفس الماتش: بالـ id لو الاتنين عندهم id، وإلا بنفس الفريقين والتاريخ (عشان الماتشات اللي اتسجلت من غير id) */
+  function sameMatch(a, b) {
+    if (!a || !b) return false;
+    if (a.id && b.id) return String(a.id) === String(b.id);
+    if (!a.home || !b.home) return false;
+    if (!same(a.home, b.home) || !same(a.away || '', b.away || '')) return false;
+    var d1 = String(a.date || a.kickoff || '').slice(0, 10);
+    var d2 = String(b.date || b.kickoff || '').slice(0, 10);
+    return !d1 || !d2 || d1 === d2;
+  }
   var api = {
     data: load,
     hasTeam: function (n) { return load().teams.some(function (t) { return same(t, n); }); },
-    hasMatch: function (id) { return load().matches.some(function (m) { return m.id === id; }); },
+    hasMatch: function (id, o) {
+      var probe = o ? { id: o.id || id, home: o.home || '', away: o.away || '', date: o.date || o.kickoff || '' } : { id: id };
+      return load().matches.some(function (m) { return sameMatch(m, probe); });
+    },
     toggleTeam: function (n) {
       var d = load();
       var i = -1;
@@ -102,7 +115,7 @@
     toggleMatch: function (m) {
       var d = load();
       var i = -1;
-      d.matches.forEach(function (x, k) { if (x.id === m.id) i = k; });
+      d.matches.forEach(function (x, k) { if (sameMatch(x, m)) i = k; });
       if (i > -1) d.matches.splice(i, 1); else d.matches.push(m);
       save(d);
       return i === -1;
@@ -110,7 +123,7 @@
     /* زرار متابعة الماتش جوه الكارت */
     chip: function (m) {
       if (!m || !m.id) return '';
-      var on = api.hasMatch(m.id) ? ' is-on' : '';
+      var on = api.hasMatch(m.id, m) ? ' is-on' : '';
       var payload = esc(JSON.stringify({ id: m.id, home: m.home || '', away: m.away || '', date: m.date || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
       return '<div class="mt__foot"><button type="button" class="mt__fav' + on + '" data-fav="' + payload + '" aria-label="متابعة الماتش">' +
         (on ? 'متابَع ✓' : 'متابعة') + '</button></div>';

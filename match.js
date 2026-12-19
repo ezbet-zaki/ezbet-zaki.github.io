@@ -108,7 +108,7 @@
       return '<button type="button" class="mp__fbtn' + (on ? ' is-on' : '') + '" ' + attr + '>' + esc(label) + '</button>';
     }
     var payload = esc(JSON.stringify({ id: o.id, home: o.home || '', away: o.away || '', date: o.date || '', comp: o.comp || '', homeLogo: o.hLogo || '', awayLogo: o.aLogo || '' }));
-    var mOn = F.hasMatch(o.id);
+    var mOn = F.hasMatch(o.id, o);
     var h = '<div class="mp__follow">';
     h += btn(mOn ? 'متابَع ✓' : 'متابعة الماتش', mOn, 'data-fav="' + payload + '" aria-label="متابعة الماتش"');
     if (o.home) {
@@ -288,7 +288,7 @@
             var el = document.getElementById('mpFgLine');
             if (!el) return;
             el.innerHTML = lineupsHtml(list, st) +
-              '<p class="mp__note mp__note--sm">التشكيل من ESPN — المصدر التاني للماتش.</p>';
+              '<p class="mp__note mp__note--sm">التشكيل من إي إس بي إن — المصدر التاني للماتش.</p>';
           });
       }).catch(function () {});
     }
@@ -420,7 +420,7 @@
 
     out += lineupsHtml(d.rosters, state);
 
-    out += '<div class="mp__src">البيانات من ESPN — بتتحدث لوحدها مع الصفحة.</div>';
+    out += '<div class="mp__src">البيانات من إي إس بي إن — بتتحدث لوحدها مع الصفحة.</div>';
     box.innerHTML = out;
     document.title = teamAr(h.team && h.team.displayName) + ' × ' + teamAr(a.team && a.team.displayName) + ' — عزبة زكي';
   }

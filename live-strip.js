@@ -61,7 +61,7 @@
       var live = m.state === 'in';
       var F = window.EZFollow;
       var payload = esc(JSON.stringify({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
-      var mOn = F ? F.hasMatch(m.id) : false;
+      var mOn = F ? F.hasMatch(m.id, { id: m.id, home: m.home, away: m.away, date: m.kickoff || '' }) : false;
       function side(name, url, score, link) {
         var on = (F && name) ? F.hasTeam(name) : false;
         return '<div class="ezls__side">' +
@@ -123,6 +123,7 @@
             if (!isFinite(done) || Date.now() - done > FINAL_SHOW_MS) return;
           }
           out.push({
+            id: ev.id || '',
             state: state,
             hs: h.score == null ? '' : String(h.score),
             as: a.score == null ? '' : String(a.score),
