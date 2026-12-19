@@ -316,8 +316,8 @@ ONESIGNAL_SNIPPET = (
     '      autoPrompt: false,\n      promptOptions: { slidedown: { enabled: false, autoPrompt: false } },\n'
     '      notifyButton: { enable: false },\n'
     '      welcomeNotification: {\n'
-    '        title: "شكرًا لاشتراكك في عزبة زكي",\n'
-    '        message: "هنبعتلك إشعار ببداية الماتش والأهداف والنتيجة لكل ماتش لفريقك."\n'
+    '        title: "عزبة زكي",\n'
+    '        message: "تم تفعيل إشعارات عزبة زكي ✅ هتوصلك أخبار وماتشات عزبة زكي أول ما تنزل."\n'
     '      }\n'
     '    });\n  });\n</script>\n' % ONESIGNAL_APP_ID
 )
