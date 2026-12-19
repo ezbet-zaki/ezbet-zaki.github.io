@@ -1105,3 +1105,27 @@ a.arch{background:rgba(10,28,52,.70) !important;color:#e9f1fa !important;border:
 .story__meta,.story__kicker{color:#cfe0f0 !important}
 .srcs,.src{background:rgba(255,255,255,.08) !important;color:#e9f1fa !important;border:1px solid rgba(209,154,18,.30) !important}
 .srcs *,.src *{color:#e9f1fa !important}
+
+/* ===== 2026-12-20 (و): نسخة غامقة من صورة الملعب — الصورة تبان في كل حتة والتصميم يفضل كحلي ===== */
+body{background-image:linear-gradient(rgba(4,12,24,.30),rgba(3,8,18,.48)),url('stadium-dark.jpg') !important;
+  background-size:cover !important;background-position:center top !important;background-attachment:fixed !important}
+.sb,.hub__panel,.nlvid,.st-card{
+  background-color:#0a1a2e !important;
+  background-image:linear-gradient(180deg,rgba(4,14,28,.18),rgba(3,10,20,.32)),url('stadium-dark.jpg') !important;
+  background-size:cover !important;background-position:center !important}
+.mt,.nled,.scard,.latest,.panel{
+  background:linear-gradient(180deg,rgba(10,28,52,.58),rgba(6,18,34,.66)) !important;
+  border:1px solid rgba(209,154,18,.45) !important;
+  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);
+  text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.sb-league__h,.hub__h,main.wrap h2,main.wrap h3{
+  background:linear-gradient(90deg,rgba(13,42,74,.58),rgba(18,73,107,.44)) !important;
+  color:#fff !important;border-right:4px solid #d19a12 !important;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.nld__d,.latest__sec{background-image:linear-gradient(180deg,rgba(13,42,74,.60),rgba(13,42,74,.60)),url('stadium-dark.jpg') !important;background-size:cover !important}
+.slider,.slide,.nlvid--link,.hub__tabs{background-image:linear-gradient(180deg,rgba(3,14,30,.46),rgba(3,14,30,.62)),url('stadium-dark.jpg') !important}
+.hub__sub-btn{background:rgba(10,28,52,.58) !important}
+.wcard__head{background:rgba(13,42,74,.62) !important}
+.wcard__row{background:rgba(255,255,255,.06) !important}
+.wx-cell{background:rgba(10,28,52,.58) !important}
+a.arch{background:rgba(10,28,52,.58) !important}
+.page,.story{background:linear-gradient(180deg,rgba(10,28,52,.80),rgba(6,18,34,.86)) !important}
