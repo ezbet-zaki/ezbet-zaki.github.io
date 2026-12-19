@@ -61,8 +61,7 @@
       var live = m.state === 'in';
       var F = window.EZFollow;
       function logoImg(name, url) {
-        return '<span class="ezls__logo" aria-hidden="true">' + esc(initials(name)) + '</span>' +
-          (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" alt="" loading="lazy">' : '');
+        return url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" alt="">' : '';
       }
       function side(name, url) {
         return '<span class="ezls__side">' + logoImg(name, url) + '<span class="ezls__nm" dir="auto">' + esc(name) + '</span></span>';
@@ -93,12 +92,6 @@
         btns + '</div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('img.ezls__img'), function (img) {
-      function hideBadge() {
-        var prev = img.previousElementSibling;
-        if (prev && prev.className === 'ezls__logo') prev.style.display = 'none';
-      }
-      img.addEventListener('load', hideBadge);
-      if (img.complete && img.naturalWidth > 0) hideBadge();
       img.addEventListener('error', function () {
         var r = img.getAttribute('data-remote') || '';
         if (r && img.src.indexOf('logos/teams') > -1) { img.src = (r.indexOf('//') === 0 ? 'https:' + r : r); img.removeAttribute('data-remote'); return; }
