@@ -125,13 +125,13 @@
       if (!m || !m.id) return '';
       var on = api.hasMatch(m.id, m) ? ' is-on' : '';
       var payload = esc(JSON.stringify({ id: m.id, home: m.home || '', away: m.away || '', date: m.date || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
-      return '<div class="mt__foot"><button type="button" class="mt__fav' + on + '" data-fav="' + payload + '" aria-label="متابعة الماتش">' +
+      return '<div class="mt__foot"><button type="button" class="mt__fav' + on + '" data-fav="' + payload + '" data-off="متابعة الماتش" aria-label="متابعة الماتش">' +
         (on ? 'متابَع ✓' : 'متابعة') + '</button></div>';
     },
     /* زرار متابعة الفريق */
     teamBtn: function (name) {
       var on = api.hasTeam(name) ? ' is-on' : '';
-      return '<button type="button" class="fbtn' + on + '" data-team-follow="' + esc(name) + '">' +
+      return '<button type="button" class="fbtn' + on + '" data-team-follow="' + esc(name) + '" data-off="متابعة ' + esc(name) + '">' +
         (api.hasTeam(name) ? '✓ بتتابع الفريق' : '★ متابعة الفريق') + '</button>';
     }
   };
@@ -188,7 +188,7 @@
         var on = api.toggleMatch(m);
         f.classList.toggle('is-on', on);
         f.setAttribute('title', on ? 'متابع — دوس للإلغاء' : 'متابعة الماتش');
-        f.textContent = on ? 'متابَع ✓' : 'متابعة';
+        f.textContent = on ? 'متابَع ✓' : (f.getAttribute('data-off') || 'متابعة الماتش');
         if (location.search.indexOf('follow') > -1 || document.getElementById('ezf-page')) renderFollow();
       }
       return;
@@ -199,7 +199,7 @@
       var nm = t.getAttribute('data-team-follow');
       var on2 = api.toggleTeam(nm);
       t.classList.toggle('is-on', on2);
-      t.textContent = on2 ? '✓ بتتابع الفريق' : '★ متابعة الفريق';
+      t.textContent = on2 ? ('✓ بتتابع ' + nm) : (t.getAttribute('data-off') || ('متابعة ' + nm));
       syncTags();
       var box = document.getElementById('ezf-page');
       if (box) renderFollow();
@@ -239,7 +239,7 @@
           var next = mine.filter(function (m) { return m.status === 'pre' && new Date(m.date).getTime() > now - 3 * 3600e3; }).sort(function (a, b) { return new Date(a.date) - new Date(b.date); })[0];
           var last = mine.filter(function (m) { return m.status === 'post'; }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); })[0];
           out += '<div class="ezf__team"><div class="ezf__th"><a href="team.html?t=' + encodeURIComponent(t) + '">' + esc(t) + '</a>' +
-            '<button type="button" class="fbtn is-on" data-team-follow="' + esc(t) + '">✓ بتتابع الفريق</button></div>';
+            '<button type="button" class="fbtn is-on" data-team-follow="' + esc(t) + '" data-off="متابعة ' + esc(t) + '">✓ بتتابع ' + esc(t) + '</button></div>';
           out += next ? ('<div class="ezf__lbl">الجاي</div>' + matchRow(next)) : '<div class="ezf__lbl">مفيش ماتش جاي معروف دلوقتي</div>';
           out += last ? ('<div class="ezf__lbl">آخر نتيجة</div>' + matchRow(last)) : '';
           out += '</div>';

@@ -70,7 +70,7 @@
             '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' +
             (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" alt="">' : '') +
           '</a>' +
-          '<button type="button" class="ezls__fbtn ezls__fbtn--team' + (on ? ' is-on' : '') + '" data-team-follow="' + esc(name) + '">' +
+          '<button type="button" class="ezls__fbtn ezls__fbtn--team' + (on ? ' is-on' : '') + '" data-team-follow="' + esc(name) + '" data-off="متابعة">' +
             (on ? '✓ متابَع' : 'متابعة') + '</button>' +
         '</div>';
       }
@@ -79,7 +79,7 @@
         '<div class="ezls__mid">' +
           (live ? '<span class="ezls__live"><i></i>مباشر</span>' : '<span class="ezls__ft">انتهت</span>') +
           (live && m.clock ? '<span class="ezls__min">د ' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</span>' : '') +
-          '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '">' +
+          '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
             (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
         '</div>' +
         side(m.away, m.awayLogo, m.as, m.link) +

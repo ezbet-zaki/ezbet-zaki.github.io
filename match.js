@@ -110,14 +110,14 @@
     var payload = esc(JSON.stringify({ id: o.id, home: o.home || '', away: o.away || '', date: o.date || '', comp: o.comp || '', homeLogo: o.hLogo || '', awayLogo: o.aLogo || '' }));
     var mOn = F.hasMatch(o.id, o);
     var h = '<div class="mp__follow">';
-    h += btn(mOn ? 'متابَع ✓' : 'متابعة الماتش', mOn, 'data-fav="' + payload + '" aria-label="متابعة الماتش"');
+    h += btn(mOn ? 'متابَع ✓' : 'متابعة الماتش', mOn, 'data-fav="' + payload + '" data-off="متابعة الماتش" aria-label="متابعة الماتش"');
     if (o.home) {
       var hon = F.hasTeam(o.home);
-      h += btn(hon ? '✓ بتتابع ' + o.home : 'متابعة ' + o.home, hon, 'data-team-follow="' + esc(o.home) + '"');
+      h += btn(hon ? '✓ بتتابع ' + o.home : 'متابعة ' + o.home, hon, 'data-team-follow="' + esc(o.home) + '" data-off="متابعة ' + esc(o.home) + '"');
     }
     if (o.away) {
       var aon = F.hasTeam(o.away);
-      h += btn(aon ? '✓ بتتابع ' + o.away : 'متابعة ' + o.away, aon, 'data-team-follow="' + esc(o.away) + '"');
+      h += btn(aon ? '✓ بتتابع ' + o.away : 'متابعة ' + o.away, aon, 'data-team-follow="' + esc(o.away) + '" data-off="متابعة ' + esc(o.away) + '"');
     }
     h += '</div>';
     return h;
