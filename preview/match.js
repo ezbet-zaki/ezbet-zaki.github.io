@@ -156,7 +156,7 @@
     var state = ty.state || 'pre';
     var comp = compAr(c.altGameNote) || lgParam || 'ماتش كورة';
     var minute = state === 'in' ? ('د ' + (st.displayClock || ''))
-      : (state === 'post' ? 'انتهت' : (ty.shortDetail || 'لم تبدأ'));
+      : (state === 'post' ? 'انتهت' : timeAr(c.date));
     var venue = (d.gameInfo && d.gameInfo.venue && (d.gameInfo.venue.fullName || d.gameInfo.venue.displayName)) ||
                 (c.venue && (c.venue.fullName || c.venue.displayName)) || '';
     var kick = c.date ? (dateAr(c.date) + ' — ' + timeAr(c.date)) : '';
