@@ -192,7 +192,7 @@
       var subs = roster.filter(function (p) { return !p.starter; });
       var formation = r.formation || '';
       function li(p) {
-        var nm = nameAr((p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '');
+        var nm = nameAr((p.athlete && (p.athlete.displayName || p.athlete.shortName)) || '');
         var no = p.jersey || '';
         var pos = posAr((p.position && p.position.abbreviation) || '');
         return '<li>' + (no ? '<span class="mp__num">' + esc(no) + '</span>' : '') + esc(nm) + (pos ? ' <em>' + esc(pos) + '</em>' : '') + '</li>';
@@ -354,8 +354,8 @@
       });
     } catch (e) {}
     if (fg) {
-      h = Object.assign({}, h, { team: Object.assign({}, h.team, { displayName: fg.home }), _logo: fg.homeLogo });
-      a = Object.assign({}, a, { team: Object.assign({}, a.team, { displayName: fg.away }), _logo: fg.awayLogo });
+      h = Object.assign({}, h, { team: Object.assign({}, h.team, { displayName: fg.home, _logo: fg.homeLogo }) });
+      a = Object.assign({}, a, { team: Object.assign({}, a.team, { displayName: fg.away, _logo: fg.awayLogo }) });
     }
 
     var state = ty.state || 'pre';
