@@ -110,14 +110,16 @@
     var payload = esc(JSON.stringify({ id: o.id, home: o.home || '', away: o.away || '', date: o.date || '', comp: o.comp || '', homeLogo: o.hLogo || '', awayLogo: o.aLogo || '' }));
     var mOn = F.hasMatch(o.id, o);
     var h = '<div class="mp__follow">';
-    h += btn(mOn ? 'متابَع ✓' : 'متابعة الماتش', mOn, 'data-fav="' + payload + '" data-off="متابعة الماتش" aria-label="متابعة الماتش"');
+    if (o.state !== 'post') {
+      h += btn(mOn ? 'متابَع ✓' : 'متابعة الماتش', mOn, 'data-fav="' + payload + '" data-off="متابعة الماتش" aria-label="متابعة الماتش"');
+    }
     if (o.home) {
       var hon = F.hasTeam(o.home);
-      h += btn(hon ? '✓ بتتابع ' + o.home : 'متابعة ' + o.home, hon, 'data-team-follow="' + esc(o.home) + '" data-off="متابعة ' + esc(o.home) + '"');
+      h += btn(hon ? '✓ متابعة' : 'متابعة', hon, 'data-team-follow="' + esc(o.home) + '" data-off="متابعة" aria-label="متابعة ' + esc(o.home) + '"');
     }
     if (o.away) {
       var aon = F.hasTeam(o.away);
-      h += btn(aon ? '✓ بتتابع ' + o.away : 'متابعة ' + o.away, aon, 'data-team-follow="' + esc(o.away) + '" data-off="متابعة ' + esc(o.away) + '"');
+      h += btn(aon ? '✓ متابعة' : 'متابعة', aon, 'data-team-follow="' + esc(o.away) + '" data-off="متابعة" aria-label="متابعة ' + esc(o.away) + '"');
     }
     h += '</div>';
     return h;
@@ -316,7 +318,7 @@
           '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.away) + '">' + esc(m.away) + '</a></div></div>' +
         '</div>';
       out += '<div class="mp__meta">' + meta.map(esc).join(' · ') + '</div>';
-      out += followBar({ id: m.id, home: m.home, away: m.away, date: m.date, comp: m.comp, hLogo: m.homeLogo, aLogo: m.awayLogo });
+      out += followBar({ id: m.id, state: st, home: m.home, away: m.away, date: m.date, comp: m.comp, hLogo: m.homeLogo, aLogo: m.awayLogo });
       if (st === 'post') {
         out += '<div class="mp__sec"><h3>النتيجة النهائية</h3><p class="mp__note">' +
           esc(m.home) + ' ' + esc(hs) + ' — ' + esc(as) + ' ' + esc(m.away) + '</p></div>';
@@ -394,7 +396,7 @@
     if (venue) metaBits.push(venueAr(venue));
     if (kick) metaBits.push(kick);
     if (metaBits.length) out += '<div class="mp__meta">' + metaBits.map(esc).join(' · ') + '</div>';
-    out += followBar({ id: id, home: teamAr(h.team && h.team.displayName), away: teamAr(a.team && a.team.displayName), date: c.date, comp: comp });
+    out += followBar({ id: id, state: state, home: teamAr(h.team && h.team.displayName), away: teamAr(a.team && a.team.displayName), date: c.date, comp: comp });
 
     var details = (c.details || []);
     var goals = details.filter(function (x) { return x.scoringPlay; });

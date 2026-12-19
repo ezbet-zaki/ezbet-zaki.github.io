@@ -497,13 +497,15 @@
     }
     var tag = open ? 'a' : 'div';
     var fav = (window.EZFollow && o.id)
-      ? window.EZFollow.chip({ id: o.id, home: o.home, away: o.away, date: o.kickoff || '', comp: o.league || '', homeLogo: hL, awayLogo: aL })
+      ? window.EZFollow.chip({ id: o.id, state: state, home: o.home, away: o.away, date: o.kickoff || '', comp: o.league || '', homeLogo: hL, awayLogo: aL })
       : '';
+    var hBtn = (window.EZFollow && window.EZFollow.teamChip) ? window.EZFollow.teamChip(o.home) : '';
+    var aBtn = (window.EZFollow && window.EZFollow.teamChip) ? window.EZFollow.teamChip(o.away) : '';
     return '<' + tag + ' class="mt' + cls + '"' + open + '>' +
       '<div class="mt__r">' +
-        '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL, o.home) + '</span>' + hSc + '</div>' +
+        '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL, o.home) + '</span>' + hSc + hBtn + '</div>' +
         '<div class="mt__m">' + center + '</div>' +
-        '<div class="mt__s mt__s--a">' + aSc + '<span class="tcell">' + logoImg(aL) + '<span class="tname">' + o.away + '</span></span></div>' +
+        '<div class="mt__s mt__s--a">' + aSc + '<span class="tcell">' + logoImg(aL) + '<span class="tname">' + o.away + '</span></span>' + aBtn + '</div>' +
       '</div>' +
       (meta ? '<div class="mt__meta">' + meta + '</div>' : '') +
       fav +

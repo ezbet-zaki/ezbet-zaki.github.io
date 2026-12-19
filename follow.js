@@ -123,16 +123,25 @@
     /* زرار متابعة الماتش جوه الكارت */
     chip: function (m) {
       if (!m || !m.id) return '';
+      /* مفيش «متابعة الماتش» لماتش خلص */
+      if (m.state === 'post') return '';
       var on = api.hasMatch(m.id, m) ? ' is-on' : '';
       var payload = esc(JSON.stringify({ id: m.id, home: m.home || '', away: m.away || '', date: m.date || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
       return '<div class="mt__foot"><button type="button" class="mt__fav' + on + '" data-fav="' + payload + '" data-off="متابعة الماتش" aria-label="متابعة الماتش">' +
         (on ? 'متابَع ✓' : 'متابعة') + '</button></div>';
     },
+    /* زرار «متابعة» صغير تحت شعار كل فريق في كارت الماتش */
+    teamChip: function (name) {
+      if (!name) return '';
+      var on = api.hasTeam(name) ? ' is-on' : '';
+      return '<button type="button" class="mt__fav mt__fav--team' + on + '" data-team-follow="' + esc(name) + '" data-off="متابعة">' +
+        (on ? '✓ متابعة' : 'متابعة') + '</button>';
+    },
     /* زرار متابعة الفريق */
     teamBtn: function (name) {
       var on = api.hasTeam(name) ? ' is-on' : '';
-      return '<button type="button" class="fbtn' + on + '" data-team-follow="' + esc(name) + '" data-off="متابعة ' + esc(name) + '">' +
-        (api.hasTeam(name) ? '✓ بتتابع الفريق' : '★ متابعة الفريق') + '</button>';
+      return '<button type="button" class="fbtn' + on + '" data-team-follow="' + esc(name) + '" data-off="متابعة">' +
+        (api.hasTeam(name) ? '✓ متابعة' : 'متابعة') + '</button>';
     }
   };
   api.teamTag = teamTag;

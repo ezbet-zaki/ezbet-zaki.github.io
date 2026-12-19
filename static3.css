@@ -1173,3 +1173,14 @@ a.arch{background:rgba(9,25,46,.54) !important}
 .mp__board *{text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .mp__fbtn{background:rgba(255,255,255,.10) !important;color:#eaf2fb !important;border:1px solid rgba(209,154,18,.5) !important}
 .mp__fbtn.is-on{background:rgba(209,154,18,.24) !important;color:#f6d165 !important}
+
+/* ===== 2026-12-20 (ي): بلوك النتيجة خلفيته صورة ملعب + زراير متابعة صغيرة تحت الشعارات ===== */
+.mp__board{background-image:linear-gradient(180deg,rgba(6,18,34,.55),rgba(4,12,24,.66)),url('stadium-stands.jpg') !important;
+  background-size:cover !important;background-position:center !important;border:1px solid rgba(209,154,18,.55) !important}
+.mp__board *{text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.mp__fbtn{background:rgba(9,25,46,.62) !important;color:#eaf2fb !important;border:1px solid rgba(209,154,18,.55) !important}
+.mt__fav--team{display:inline-block !important;margin-top:5px;font-size:11px !important;padding:3px 12px !important;
+  background:rgba(255,255,255,.10) !important;color:#eaf2fb !important;border:1px solid rgba(209,154,18,.5) !important;border-radius:14px !important}
+.mt__fav--team.is-on{background:rgba(209,154,18,.24) !important;color:#f6d165 !important}
+.mt__s{display:flex !important;flex-direction:column;align-items:center;gap:2px}
+.mt__foot{margin-top:6px}
