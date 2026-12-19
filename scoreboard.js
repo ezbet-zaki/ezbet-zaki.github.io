@@ -510,6 +510,38 @@
     '</' + tag + '>';
   }
 
+  /* إزالة تكرار الماتشات بين المصدرين (ESPN وفيل جول) — نفس الماتش بأسماء عربي مختلفة */
+  function normAr(s) {
+    return String(s || '').replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, '')
+      .replace(/[أإآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[^\u0621-\u064A]/g, '');
+  }
+  function lettersOf(s) {
+    var m = {}, out = [];
+    normAr(s).split('').forEach(function (c) { if (!m[c]) { m[c] = 1; out.push(c); } });
+    return out;
+  }
+  function simTeam(a, b) {
+    var A = lettersOf(a), B = lettersOf(b);
+    if (!A.length || !B.length) return false;
+    var inter = A.filter(function (c) { return B.indexOf(c) > -1; }).length;
+    return inter / Math.min(A.length, B.length) >= 0.7;
+  }
+  function dayOf(m) { return String(m.kickoff || m.date || '').slice(0, 10); }
+  function dedupe(list) {
+    var seen = [];
+    return list.filter(function (m) {
+      for (var i = 0; i < seen.length; i++) {
+        var s = seen[i];
+        if (s.day !== dayOf(m) || String(s.hs) !== String(m.hs) || String(s.as) !== String(m.as)) continue;
+        if ((simTeam(s.home, m.home) && simTeam(s.away, m.away)) ||
+            (simTeam(s.home, m.away) && simTeam(s.away, m.home))) return false;
+      }
+      seen.push({ day: dayOf(m), hs: m.hs, as: m.as, home: m.home, away: m.away });
+      return true;
+    });
+  }
+
   function matchRow(m) {
     return mtCard({
       home: m.home, away: m.away, hLogo: m.hLogo, aLogo: m.aLogo,
@@ -860,6 +892,7 @@
           list.push(m);
         });
       });
+      list = dedupe(list);
       list.sort(function (a, b) { return new Date(b.kickoff) - new Date(a.kickoff); });
       box.innerHTML = list.length
         ? groupHtml(list, -1) + '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من إي إس بي إن</div>' +
