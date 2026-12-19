@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-19T15:20:44+02:00",
+ "updated_iso": "2026-12-19T15:43:37+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -206,8 +206,8 @@
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/13428.png",
    "status": "in",
    "hs": 0,
-   "as": 0,
-   "minute": 17,
+   "as": 1,
+   "minute": 40,
    "venue": "ملعب الأبطال الوطني",
    "round": "دور المجموعات"
   },
