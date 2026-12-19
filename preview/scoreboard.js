@@ -1,0 +1,1032 @@
+/* مركز الرياضة: تاب للألعاب + ماتشات وترتيب مباشر
+   المصادر: ESPN public API (بدون مفتاح، CORS مفتوح) + egypt.json للدوري المصري.
+   مفيش أي رقم مكتوب بإيدنا: كل حاجة بتيجي من الـAPI أو من ملفات الموقع. */
+(function () {
+  'use strict';
+
+  var COMP = {
+    'UEFA Champions League': ['دوري أبطال أوروبا', 1], 'UEFA Europa League': ['الدوري الأوروبي', 2],
+    'UEFA Conference League': ['دوري المؤتمر الأوروبي', 3], 'Premier League': ['الدوري الإنجليزي', 10],
+    'EFL Championship': ['دوري البطولة الإنجليزي', 11], 'EFL League One': ['دوري الدرجة الأولى الإنجليزي', 12],
+    'EFL League Two': ['دوري الدرجة الثانية الإنجليزي', 13], 'National League': ['الدوري الوطني الإنجليزي', 14],
+    'Carabao Cup': ['كأس الرابطة الإنجليزية', 15], 'FA Cup': ['كأس الاتحاد الإنجليزي', 16],
+    'LaLiga': ['الدوري الإسباني', 20], 'Spanish LaLiga': ['الدوري الإسباني', 20],
+    'Copa del Rey': ['كأس ملك إسبانيا', 21], 'Serie A': ['الدوري الإيطالي', 30],
+    'Coppa Italia': ['كأس إيطاليا', 31], 'Bundesliga': ['الدوري الألماني', 40],
+    'DFB Pokal': ['كأس ألمانيا', 41], 'Ligue 1': ['الدوري الفرنسي', 50], 'Coupe de France': ['كأس فرنسا', 51],
+    'Eredivisie': ['الدوري الهولندي', 60], 'Primeira Liga': ['الدوري البرتغالي', 61],
+    'Süper Lig': ['الدوري التركي', 62], 'Turkish Super Lig': ['الدوري التركي', 62],
+    'Saudi Pro League': ['دوري روشن السعودي', 70], 'Qatar Stars League': ['دوري نجوم قطر', 71],
+    'UAE Pro League': ['الدوري الإماراتي', 72], 'CAF Champions League': ['دوري أبطال أفريقيا', 6],
+    'CAF Confederation Cup': ['كأس الكونفدرالية الأفريقية', 7], 'AFC Champions League Elite': ['دوري أبطال آسيا', 8],
+    'Moroccan Botola': ['الدوري المغربي', 73], 'Tunisian Ligue 1': ['الدوري التونسي', 74],
+    'Algerian Ligue 1': ['الدوري الجزائري', 75], 'Scottish Premiership': ['الدوري الاسكتلندي', 80],
+    'SPFL Premiership': ['الدوري الاسكتلندي', 80], 'SPFL Championship': ['دوري الدرجة الأولى الاسكتلندي', 81],
+    'Belgian Pro League': ['الدوري البلجيكي', 82], 'Swiss Super League': ['الدوري السويسري', 83],
+    'Austrian Bundesliga': ['الدوري النمساوي', 84], 'Greek Super League': ['الدوري اليوناني', 85],
+    'Danish Superliga': ['الدوري الدنماركي', 86], 'Eliteserien': ['الدوري النرويجي', 87],
+    'Allsvenskan': ['الدوري السويدي', 88], 'Ekstraklasa': ['الدوري البولندي', 89],
+    'Czech First League': ['الدوري التشيكي', 90], 'Ukrainian Premier League': ['الدوري الأوكراني', 91],
+    'Russian Premier League': ['الدوري الروسي', 92], 'Croatian First Football League': ['الدوري الكرواتي', 93],
+    'Serbian SuperLiga': ['الدوري الصربي', 94], 'A-League Men': ['الدوري الأسترالي', 95],
+    'South African Premiership': ['الدوري الجنوب أفريقي', 96], 'Indian Football League': ['الدوري الهندي', 97],
+    'Indian Super League': ['الدوري الهندي', 97], 'Major League Soccer': ['الدوري الأمريكي', 100],
+    'MLS': ['الدوري الأمريكي', 100], 'Liga MX': ['الدوري المكسيكي', 101],
+    'Brazilian Serie A': ['الدوري البرازيلي', 102], 'Brasileirão': ['الدوري البرازيلي', 102],
+    'Argentine Liga Profesional': ['الدوري الأرجنتيني', 103], 'Copa Libertadores': ['كوبا ليبرتادوريس', 104],
+    'Copa Sudamericana': ['كوبا سودأمريكانا', 105], 'Copa Colombia': ['كأس كولومبيا', 106],
+    'FIFA World Cup': ['كأس العالم', 0], 'Club Friendly': ['ماتشات ودية', 200], 'Club Friendlies': ['ماتشات ودية', 200]
+  };
+
+  var ROUND = [
+    [/^Round of 32/i, 'دور الـ32'], [/^Round of 16/i, 'دور الـ16'],
+    [/^Quarter[- ]?finals?/i, 'ربع النهائي'], [/^Semi[- ]?finals?/i, 'نصف النهائي'],
+    [/^Finals?$/i, 'النهائي'], [/^1st Leg/i, 'ذهاب'], [/^2nd Leg/i, 'عودة'],
+    [/^Group Stage/i, 'دور المجموعات'], [/^Regular Season/i, 'الدوري'],
+    [/^Qualifying/i, 'التصفيات'], [/^Playoffs?/i, 'الملحق'],
+    [/^Round (\d+)/i, function (m) { return 'الجولة ' + m[1]; }],
+    [/^Round of (\d+)/i, function (m) { return 'دور الـ' + m[1]; }]
+  ];
+
+  function roundAr(txt) {
+    if (!txt) return '';
+    var t = String(txt).trim();
+    for (var i = 0; i < ROUND.length; i++) {
+      var m = t.match(ROUND[i][0]);
+      if (m) return typeof ROUND[i][1] === 'function' ? ROUND[i][1](m) : ROUND[i][1];
+    }
+    return '';
+  }
+
+  var TEAM_AR = {
+    'Arsenal': 'أرسنال', 'Aston Villa': 'أستون فيلا', 'Bournemouth': 'بورنموث', 'Brentford': 'برينتفورد',
+    'Brighton & Hove Albion': 'برايتون', 'Chelsea': 'تشيلسي', 'Crystal Palace': 'كريستال بالاس',
+    'Everton': 'إيفرتون', 'Fulham': 'فولهام', 'Ipswich Town': 'إبسويتش', 'Leeds United': 'ليدز',
+    'Leicester City': 'ليستر سيتي', 'Liverpool': 'ليفربول', 'Manchester City': 'مانشستر سيتي',
+    'Manchester United': 'مانشستر يونايتد', 'Newcastle United': 'نيوكاسل', 'Nottingham Forest': 'نوتنجهام فورست',
+    'Southampton': 'ساوثهامبتون', 'Tottenham Hotspur': 'توتنهام', 'West Ham United': 'وست هام',
+    'Wolverhampton Wanderers': 'وولفرهامبتون', 'Hull City': 'هال سيتي', 'Sunderland': 'سندرلاند',
+    'Burnley': 'بيرنلي', 'Sheffield United': 'شيفيلد يونايتد', 'West Bromwich Albion': 'وست بروميتش',
+    'Norwich City': 'نوريتش', 'Watford': 'واتفورد', 'Middlesbrough': 'ميدلسبره', 'Stoke City': 'ستوك سيتي',
+    'Bradford City': 'برادفورد', 'Cardiff City': 'كارديف', 'Swansea City': 'سوانزي', 'Millwall': 'ميلوول',
+    'Preston North End': 'بريستون', 'Blackburn Rovers': 'بلاكبيرن', 'Coventry City': 'كوفنتري',
+    'Derby County': 'ديربي', 'Portsmouth': 'بورتسموث', 'Oxford United': 'أوكسفورد', 'QPR': 'كوينز بارك رينجرز',
+    'Real Madrid': 'ريال مدريد', 'Barcelona': 'برشلونة', 'Atlético Madrid': 'أتلتيكو مدريد',
+    'Athletic Club': 'أتلتيك بيلباو', 'Real Sociedad': 'ريال سوسيداد', 'Real Betis': 'ريال بيتيس',
+    'Sevilla': 'إشبيلية', 'Valencia': 'فالنسيا', 'Villarreal': 'فياريال', 'Celta Vigo': 'سيلتا فيجو',
+    'Espanyol': 'إسبانيول', 'Getafe': 'خيتافي', 'Osasuna': 'أوساسونا', 'Mallorca': 'مايوركا',
+    'Rayo Vallecano': 'رايو فاييكانو', 'Girona': 'جيرونا', 'Alavés': 'ألافيس', 'Las Palmas': 'لاس بالماس',
+    'Leganés': 'ليجانيس', 'Valladolid': 'بلد الوليد', 'Elche': 'إلتشي', 'Levante': 'ليفانتي',
+    'Real Zaragoza': 'ريال سرقسطة', 'Málaga': 'ملقا', 'Real Oviedo': 'أوفييدو',
+    'Juventus': 'يوفنتوس', 'Internazionale': 'إنتر ميلان', 'AC Milan': 'ميلان', 'Napoli': 'نابولي',
+    'Roma': 'روما', 'Lazio': 'لاتسيو', 'Atalanta': 'أتالانتا', 'Fiorentina': 'فيورنتينا', 'Bologna': 'بولونيا',
+    'Torino': 'تورينو', 'Udinese': 'أودينيزي', 'Genoa': 'جنوى', 'Cagliari': 'كالياري', 'Lecce': 'ليتشي',
+    'Verona': 'هيلاس فيرونا', 'Empoli': 'إمبولي', 'Parma': 'بارما', 'Monza': 'مونزا', 'Como': 'كومو',
+    'Frosinone': 'فروزينوني', 'Sassuolo': 'ساسولو', 'Pisa': 'بيزا', 'Cremonese': 'كريمونيزي', 'Bari': 'باري',
+    'Bayern Munich': 'بايرن ميونخ', 'Borussia Dortmund': 'بوروسيا دورتموند', 'Bayer Leverkusen': 'باير ليفركوزن',
+    'RB Leipzig': 'لايبزيج', 'Eintracht Frankfurt': 'آينتراخت فرانكفورت', 'VfB Stuttgart': 'شتوتجارت',
+    'Wolfsburg': 'فولفسبورج', 'Freiburg': 'فرايبورج', 'Hoffenheim': 'هوفنهايم', 'Werder Bremen': 'فيردر بريمن',
+    'Mainz': 'ماينز', 'Augsburg': 'أوجسبورج', 'Union Berlin': 'يونيون برلين', 'Borussia Mönchengladbach': 'جلادباخ',
+    'St. Pauli': 'سانت باولي', 'Heidenheim': 'هايدنهايم', 'Holstein Kiel': 'هولشتاين كيل', 'Bochum': 'بوخوم',
+    'Paris Saint-Germain': 'باريس سان جيرمان', 'Marseille': 'مارسيليا', 'Monaco': 'موناكو', 'Lyon': 'ليون',
+    'Lille': 'ليل', 'Nice': 'نيس', 'Lens': 'لانس', 'Rennes': 'رين', 'Stade Rennais': 'رين', 'Lorient': 'لوريان',
+    'Nantes': 'نانت', 'Strasbourg': 'ستراسبورج', 'Toulouse': 'تولوز', 'Montpellier': 'مونبلييه', 'Reims': 'ريمس',
+    'Brest': 'بريست', 'Auxerre': 'أوكسير', 'Le Havre': 'لوهافر', 'Angers': 'أنجيه', 'Saint-Étienne': 'سانت إتيان',
+    'Ajax': 'أياكس', 'PSV Eindhoven': 'آيندهوفن', 'Feyenoord': 'فينورد', 'AZ Alkmaar': 'ألكمار',
+    'Twente': 'تفينتي', 'Utrecht': 'أوترخت', 'Telstar': 'تيلستار', 'Willem II': 'فيليم الثاني',
+    'Benfica': 'بنفيكا', 'Porto': 'بورتو', 'Sporting CP': 'سبورتنج لشبونة', 'Braga': 'براجا',
+    'Galatasaray': 'جالطة سراي', 'Fenerbahce': 'فنربخشة', 'Fenerbahçe': 'فنربخشة', 'Besiktas': 'بشكتاش',
+    'Trabzonspor': 'طرابزون سبور', 'Kasimpasa': 'قاسم باشا', 'Goztepe': 'جوزتبه', 'Basaksehir': 'باشاك شهير',
+    'Al Hilal': 'الهلال', 'Al Nassr': 'النصر', 'Al Ittihad': 'الاتحاد', 'Al Ahli': 'الأهلي السعودي',
+    'Al Shabab': 'الشباب', 'Al Ettifaq': 'الاتفاق', 'Al Taawoun': 'التعاون', 'Al Fateh': 'الفتح',
+    'Al Khaleej': 'الخليج', 'Al Fayha': 'الفيحاء', 'Damac': 'ضمك', 'Al Riyadh': 'الرياض',
+    'Al Qadsiah': 'القادسية', 'Al Hazem': 'الحزم', 'Al Okhdood': 'الأخدود', 'Al Raed': 'الرائد',
+    'Al Wehda': 'الوحدة', 'Al Kholood': 'الخلود', 'Neom': 'نيوم',
+    'Al Ahly': 'الأهلي', 'Zamalek': 'الزمالك', 'Pyramids FC': 'بيراميدز', 'Pyramids': 'بيراميدز',
+    'Ismaily': 'الإسماعيلي', 'Al Masry': 'المصري', 'ENPPI': 'إنبي', 'Smouha': 'سموحة',
+    'Ceramica Cleopatra': 'سيراميكا كليوباترا', 'National Bank of Egypt': 'البنك الأهلي',
+    'Zed FC': 'زد', 'Modern Sport': 'مودرن سبورت', 'Pharco': 'فاركو', 'Petrojet': 'بتروجت',
+    'El Gouna': 'الجونة', 'Baladiyat El Mahalla': 'بلدية المحلة', 'Wadi Degla': 'وادي دجلة',
+    'Al Ittihad Alexandria': 'الاتحاد السكندري', 'El Mokawloon': 'المقاولون العرب',
+    "Tala'ea El Gaish": 'طلائع الجيش', 'Haras El Hodoud': 'حرس الحدود', 'Ghazl El Mahalla': 'غزل المحلة',
+    'Dakhleya': 'الداخلية', 'Aswan': 'أسوان', 'Olympic Club': 'الأولمبي', 'Al Hilal Omdurman': 'الهلال السوداني',
+    'Esperance Sportive de Tunis': 'الترجي التونسي', 'Petro de Luanda': 'بترو أتلتيكو',
+    'Mamelodi Sundowns': 'صن داونز', 'Simba SC': 'سيمبا', 'Young Africans': 'يانج أفريكانز',
+    'Raja Casablanca': 'الرجاء', 'Wydad Casablanca': 'الوداد', 'AS FAR': 'الجيش الملكي',
+    'CR Belouizdad': 'شباب بلوزداد', 'MC Alger': 'مولودية الجزائر',
+    'Shakhtar Donetsk': 'شاختار دونيتسك', 'Slovan Bratislava': 'سلوفان براتيسلافا', 'Dinamo Zagreb': 'دينامو زغرب',
+    'Red Star Belgrade': 'النجم الأحمر', 'Club Brugge': 'كلوب بروج', 'Celtic': 'سيلتيك', 'Rangers': 'رينجرز',
+    'Olympiacos': 'أولمبياكوس', 'Panathinaikos': 'باناثينايكوس', 'Sparta Prague': 'سبارتا براج',
+    'Slavia Prague': 'سلافيا براج', 'RB Salzburg': 'سالزبورج', 'Sturm Graz': 'شتورم جراتس',
+    'Young Boys': 'يونج بويز', 'Copenhagen': 'كوبنهاجن', 'Midtjylland': 'ميتييلاند',
+    'Bologna FC': 'بولونيا', 'Bayern München': 'بايرن ميونخ', 'Real Madrid CF': 'ريال مدريد',
+    'Arsenal FC': 'أرسنال', 'Aston Villa FC': 'أستون فيلا'
+  };
+
+  // فرق ظهرت في الجداول/الماتشات — أسماء عربية متعارف عليها
+  var EXTRA_AR = {
+    /* أندية بتظهر كتير في البطولات الأوروبية والأفريقية — أسماء عربية معتمدة */
+    'SC Paderborn 07': 'بادربورن', 'Paderborn': 'بادربورن', 'FC Cologne': 'كولونيا', 'Cologne': 'كولونيا',
+    'SV Elversberg': 'إلفرسبيرغ', 'Hamburg SV': 'هامبورغ', 'Hamburger SV': 'هامبورغ',
+    '1. FC Union Berlin': 'أونيون برلين', 'Union Berlin': 'أونيون برلين', 'TSG Hoffenheim': 'هوفنهايم',
+    'Schalke 04': 'شالكه', 'Venezia': 'فينيسيا', 'Palermo': 'باليرمو', 'Ajax Amsterdam': 'أياكس أمستردام',
+    'Lincoln Red Imps': 'لينكولن ريد إيمبس', 'Mjällby AIF': 'ميالبي', 'Borac Banja Luka': 'بوراك بانيا لوكا',
+    'Riga FC': 'ريجا', 'Egnatia': 'إغناتيا', 'CSKA Sofia': 'سسكا صوفيا', 'FC Thun': 'ثون',
+    'FC Lugano': 'لوغانو', 'Sint-Truidense': 'سينت ترويدن', 'Hajduk Split': 'هايدوك سبليت',
+    'FC Nordsjælland': 'نوردسيالاند', 'KuPS Kuopio': 'كووبس كوبيو', 'Kairat Almaty': 'كايرات ألماتي',
+    "Inter D'Escaldes": 'إنتر إسكالديش', 'AGF': 'آرهوس', 'Jablonec': 'يابلونيتش', 'Iberia 1999': 'إيبيريا 1999',
+    'KAA Gent': 'غينت', 'SK Brann': 'بران', 'Kauno Zalgiris': 'كاونو جالغيريس', 'Pafos': 'بافوس',
+    'Heart of Midlothian': 'هارتس', 'Universitatea Craiova': 'كرايوفا', 'F.C. København': 'كوبنهاغن',
+    'FC Copenhagen': 'كوبنهاغن', 'AS Maniema Union': 'مانييما يونيون', 'Fleetwood Town': 'فليتوود تاون',
+    'Colombe Sportiv Du Dja Et Lobo': 'كولومب سبور', 'Wiliete SC': 'ويلييتي', 'FC Nouadhibou': 'نواذيبو',
+    'Réal Bamako': 'ريال باماكو', 'Associação Black Bulls': 'بلاك بولز', 'USM Alger': 'اتحاد الجزائر',
+    'Club Sportif Sfaxien': 'الصفاقسي', 'Paris FC': 'باريس إف سي', 'Troyes': 'تروا', 'Le Mans': 'لومان',
+    'AJ Auxerre': 'أوكسير', 'Orléans': 'أورليان', 'Annecy': 'أنسي', 'Valenciennes': 'فالسيان',
+    'Sochaux': 'سوشو', 'AS Nancy Lorraine': 'نانسي', 'Concarneau': 'كونكارنو', 'Bourg-Peronnas': 'بورغ بيروناس',
+    'Barnsley': 'بارنسلي', 'Milton Keynes Dons': 'ميلتون كينز دونز', 'Doncaster Rovers': 'دونكاستر روفرز',
+    'Peterborough United': 'بيتربره يونايتد', 'Notts County': 'نوتس كاونتي', 'Colchester United': 'كولشيستر يونايتد',
+    'Port Vale': 'بورت فايل', 'Barrow': 'بارو', 'Forest Green Rovers': 'فورست جرين روفرز',
+    'Dunfermline Athletic': 'دنفرملاين أثلتيك', 'Greenock Morton': 'جرينوك مورتون', 'Adelaide United FC': 'أديلايد يونايتد',
+    'Brisbane Roar': 'بريسبان رور', 'Antequera CF': 'أنتقيرة', 'FC Cartagena': 'كارتاخينا',
+    'Once Caldas': 'أونسي كالداس', 'América de Cali': 'أمريكا دي كالي', 'Zamora CF': 'زامورا',
+    'CE Europa': 'أوروبا', 'Bradford City': 'برادفورد سيتي', 'Hull City': 'هال سيتي',
+    'South African Premiership': 'الدوري الجنوب أفريقي',
+    'Mamelodi Sundowns': 'صن داونز', 'Kaizer Chiefs': 'كايزر تشيفز', 'TS Galaxy': 'تي إس جالاكسي',
+    'Kruger United': 'كروجر يونايتد', 'Siwelele': 'سيويليلي', 'Chippa United': 'تشيبا يونايتد',
+    'AmaZulu': 'أمازولو', 'Stellenbosch': 'ستيلينبوش', 'Milford': 'ميلفورد', 'Durban City': 'ديربان سيتي',
+    'Marumo Gallants': 'مارومو جالانتس', 'Orlando Pirates': 'أورلاندو بيراتس', 'Sekhukhune United': 'سيكوخوني يونايتد',
+    'Polokwane City': 'بولوكواني سيتي', 'Golden Arrows': 'جولدن أروز', 'Richards Bay': 'ريتشاردز باي',
+    'SuperSport United': 'سوبر سبورت يونايتد', 'Cape Town City': 'كيب تاون سيتي', 'Ajax Cape Town': 'أياكس كيب تاون',
+    'Bloemfontein Celtic': 'بلومفونتين سلتيك', 'Free State Stars': 'فري ستيت ستارز',
+    // NBA
+    'Atlanta Hawks': 'أتلانتا هوكس', 'Boston Celtics': 'بوسطن سلتيكس', 'Brooklyn Nets': 'بروكلين نيتس',
+    'Charlotte Hornets': 'شارلوت هورنتس', 'Chicago Bulls': 'شيكاغو بولز', 'Cleveland Cavaliers': 'كليفلاند كافالييرز',
+    'Dallas Mavericks': 'دالاس مافريكس', 'Denver Nuggets': 'دنفر ناجتس', 'Detroit Pistons': 'ديترويت بيستونز',
+    'Golden State Warriors': 'جولدن ستيت ووريورز', 'Houston Rockets': 'هيوستن روكتس', 'Indiana Pacers': 'إنديانا بيسرز',
+    'LA Clippers': 'لوس أنجلوس كليبرز', 'Los Angeles Clippers': 'لوس أنجلوس كليبرز', 'Los Angeles Lakers': 'لوس أنجلوس ليكرز',
+    'Memphis Grizzlies': 'ممفيس جريزليس', 'Miami Heat': 'ميامي هيت', 'Milwaukee Bucks': 'ميلووكي باكس',
+    'Minnesota Timberwolves': 'مينيسوتا تمبروولفز', 'New Orleans Pelicans': 'نيو أورليانز بيليكانز',
+    'New York Knicks': 'نيويورك نيكس', 'Oklahoma City Thunder': 'أوكلاهوما سيتي ثاندر',
+    'Orlando Magic': 'أورلاندو ماجيك', 'Philadelphia 76ers': 'فيلادلفيا سفنتي سيكسرز',
+    'Phoenix Suns': 'فينيكس صنز', 'Portland Trail Blazers': 'بورتلاند تريل بليزرز',
+    'Sacramento Kings': 'ساكرامنتو كينجز', 'San Antonio Spurs': 'سان أنطونيو سبيرز',
+    'Toronto Raptors': 'تورونتو رابترز', 'Utah Jazz': 'يوتا جاز', 'Washington Wizards': 'واشنطن ويزاردز',
+    'Eastern Conference': 'المنطقة الشرقية', 'Western Conference': 'المنطقة الغربية'
+  };
+
+  // نقل صوتي عربي لأي اسم لاتيني مش في القاموس (مفيش إنجليزي على الشاشة)
+  var TRANS = [['sch', 'ش'], ['tch', 'تش'], ['ch', 'تش'], ['sh', 'ش'], ['th', 'ث'], ['ph', 'ف'],
+    ['kh', 'خ'], ['gh', 'غ'], ['ck', 'ك'], ['qu', 'كو'], ['oo', 'و'], ['ee', 'ي'], ['ea', 'ي'],
+    ['ai', 'اي'], ['ay', 'اي'], ['ou', 'و'], ['ow', 'و'], ['oa', 'و'], ['ie', 'ي'], ['ei', 'اي'],
+    ['au', 'او'], ['ue', 'و'], ['ui', 'وي'], ['oi', 'وي'], ['a', 'ا'], ['b', 'ب'], ['c', 'ك'],
+    ['d', 'د'], ['e', 'ي'], ['f', 'ف'], ['g', 'ج'], ['h', 'ه'], ['i', 'ي'], ['j', 'ج'], ['k', 'ك'],
+    ['l', 'ل'], ['m', 'م'], ['n', 'ن'], ['o', 'و'], ['p', 'ب'], ['q', 'ك'], ['r', 'ر'], ['s', 'س'],
+    ['t', 'ت'], ['u', 'و'], ['v', 'ف'], ['w', 'و'], ['x', 'كس'], ['y', 'ي'], ['z', 'ز']];
+
+  // كلمات إنجليزية متكررة في أسماء الأندية — بنكتبها بالعربي المتعارف عليه
+  var WORD_AR = {
+    'united': 'يونايتد', 'city': 'سيتي', 'town': 'تاون', 'county': 'كاونتي', 'rovers': 'روفرز',
+    'wanderers': 'واندررز', 'albion': 'ألبيون', 'athletic': 'أتلتيك', 'argyle': 'أرجيل',
+    'forest': 'فورست', 'hotspur': 'هوتسبير', 'wednesday': 'وينزدي', 'north': 'نورث', 'end': 'إند',
+    'park': 'بارك', 'rangers': 'رينجرز', 'sporting': 'سبورتنج', 'club': 'كلوب', 'real': 'ريال',
+    'atletico': 'أتلتيكو', 'deportivo': 'ديبورتيفو', 'bay': 'باي', 'star': 'ستار', 'stars': 'ستارز',
+    'arrows': 'أروز', 'galaxy': 'جالاكسي', 'district': 'ديستريكت', 'township': 'تاونشيب',
+    'academy': 'أكاديمي', 'college': 'كوليدج', 'university': 'يونيفرستي', 'beach': 'بيتش',
+    'harbour': 'هاربر', 'harbor': 'هاربر', 'valley': 'فالي', 'hill': 'هيل', 'hills': 'هيلز',
+    'east': 'إيست', 'west': 'ويست', 'south': 'ساوث', 'central': 'سنترال', 'royal': 'رويال',
+    'dynamo': 'دينامو', 'dynamos': 'ديناموز', 'olympique': 'أولمبيك', 'olympic': 'أولمبيك',
+    'racing': 'راسينج', 'rapid': 'رابيد', 'sportive': 'سبورتيف', 'esperance': 'الترجي',
+    'young': 'يانج', 'boys': 'بويز', 'africans': 'أفريكانز', 'sundowns': 'صن داونز',
+    'pirates': 'بيراتس', 'chiefs': 'تشيفز', 'royals': 'رويالز', 'warriors': 'ووريورز',
+    'kings': 'كينجز', 'queens': 'كوينز', 'victoria': 'فيتوريا', 'victory': 'فيكتوري',
+    'junction': 'جنكشن', 'station': 'ستيشن', 'gate': 'جيت', 'bridge': 'بريدج', 'brook': 'بروك',
+    'field': 'فيلد', 'ford': 'فورد', 'ton': 'تون', 'ley': 'لي', 'ham': 'هام', 'mouth': 'ماوث',
+    'chester': 'تشستر', 'shire': 'شير', 'pool': 'بول', 'port': 'بورت', 'dale': 'ديل',
+    'borough': 'بره', 'burgh': 'بره', 'burgh': 'بره', 'borough': 'بره',
+    'peterborough': 'بيتربره', 'huddersfield': 'هدرسفيلد', 'colchester': 'كولشيستر',
+    'wolverhampton': 'وولفرهامبتون', 'middlesbrough': 'ميدلسبره', 'scunthorpe': 'سكونثورب',
+    'loughborough': 'لوفبره', 'notts': 'نوتس', 'wimbledon': 'ويمبلدون', 'keynes': 'كينز', 'ross': 'روس', 'nottingham': 'نوتنجهام', 'sheffield': 'شيفيلد', 'cardiff': 'كارديف', 'kilmarnock': 'كيلمارنوك', 'st mirren': 'سانت ميرين'
+  };
+
+  function transWord(w) {
+    var lw = w.toLowerCase().replace(/[^a-z]/g, '');
+    if (WORD_AR[lw]) return WORD_AR[lw];
+    var s = w.toLowerCase().replace(/[^a-z]/g, '');
+    if (!s) return '';
+    // شوية قواعد للنهايات الشائعة في أسماء الأندية
+    s = s.replace(/e$/, '');
+    var out = '', i = 0;
+    while (i < s.length) {
+      var hit = null;
+      for (var k = 0; k < TRANS.length; k++) {
+        if (s.substr(i, TRANS[k][0].length) === TRANS[k][0]) { hit = TRANS[k]; break; }
+      }
+      if (hit) { out += hit[1]; i += hit[0].length; } else { i++; }
+    }
+    var dedup = '';
+    for (var q = 0; q < out.length; q++) if (out[q] !== dedup[dedup.length - 1]) dedup += out[q];
+    out = dedup;   // الحروف المكررة
+    out = out.replace(/يي/g, 'ي');
+    return out;
+  }
+
+  function transName(name) {
+    return String(name).split(/\s+/).map(function (w) {
+      if (/^(FC|CF|SC|AC|AFC|CD|UD|SV|SK|BK|IF|FF|SV|TS|AS|US|RC)$/i.test(w)) return '';
+      return transWord(w);
+    }).filter(Boolean).join(' ');
+  }
+
+  var TEAM_KEYS_LOW = null;
+  function buildKeysLow() {
+    TEAM_KEYS_LOW = {};
+    Object.keys(TEAM_AR).forEach(function (k) { TEAM_KEYS_LOW[k.toLowerCase()] = TEAM_AR[k]; });
+    Object.keys(EXTRA_AR).forEach(function (k) { TEAM_KEYS_LOW[k.toLowerCase()] = EXTRA_AR[k]; });
+  }
+
+  /* الاسم العربي بس لو عندنا اسم معتمد للفريق؛ غير كده بنسيب الاسم الأصلي زي ما هو
+     (أحسن من نطق عربي مخترع يخلي الفريق مش معروف) */
+  function arTeam(name) {
+    if (!name) return '';
+    var n = String(name).trim();
+    if (!/[A-Za-z]/.test(n)) return n;                 // عربي أصلاً
+    if (TEAM_AR[n]) return TEAM_AR[n];
+    if (EXTRA_AR[n]) return EXTRA_AR[n];
+    if (!TEAM_KEYS_LOW) buildKeysLow();
+    var low = n.toLowerCase();
+    if (TEAM_KEYS_LOW[low]) return TEAM_KEYS_LOW[low];
+    var stripped = n.replace(/\b(FC|CF|SC|AC|AFC|SV|SK|BK|IF|FF|CD|UD|RC|AS|US|TS|CP)\b/gi, '').replace(/\s+/g, ' ').trim();
+    if (stripped && stripped !== n) {
+      if (TEAM_AR[stripped]) return TEAM_AR[stripped];
+      if (EXTRA_AR[stripped]) return EXTRA_AR[stripped];
+      var sl = stripped.toLowerCase();
+      if (TEAM_KEYS_LOW[sl]) return TEAM_KEYS_LOW[sl];
+    }
+    return n;
+  }
+
+  function teamAr(name) { return arTeam(name); }
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function cairoToday() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .format(new Date()).replace(/-/g, '');
+    } catch (e) { var d = new Date(); return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+  }
+  function shiftDate(base, days) {
+    var d = new Date(base.slice(0, 4) + '-' + base.slice(4, 6) + '-' + base.slice(6, 8) + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + days);
+    return '' + d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
+  }
+  /* وقت الماتش بأرقام لاتينية + ص/م (أوضح في القراية من الأرقام الهندية) */
+  function timeAr(iso) {
+    var h, mi;
+    try {
+      var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)).split(':');
+      h = parseInt(p[0], 10); mi = p[1];
+    } catch (e) { var d = new Date(iso); h = d.getHours(); mi = pad(d.getMinutes()); }
+    var sfx = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + mi + ' ' + sfx;
+  }
+  function dateAr(iso) {
+    try {
+      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'short', day: 'numeric', month: 'long' }).format(new Date(iso));
+    } catch (e) { return ''; }
+  }
+  function get(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /* آخر نسخة ناجحة لكل يوم بتتخزن في المتصفح، عشان الصفحة ماتفضلش «بيتحمّل» لو المصدر وقع */
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function clockOf(ts) {
+    try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' }).replace(/\u200f/g, ''); }
+    catch (e) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  }
+  function newestCache() {
+    var best = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf('ezfb:day:') !== 0) continue;
+        var v = lsGet(k);
+        if (v && v.ts && v.ts > best) best = v.ts;
+      }
+    } catch (e) {}
+    return best;
+  }
+  var loadTimers = {};
+  function armLoad(box, kind, onTimeout) {
+    clearTimeout(loadTimers[kind]);
+    if (!box) return;
+    loadTimers[kind] = setTimeout(function () { if (box.getAttribute('data-loaded') !== '1') onTimeout(); }, 10000);
+  }
+  function clearLoad(kind) { clearTimeout(loadTimers[kind]); }
+
+  /* ---------------- كرة القدم: ماتشات ---------------- */
+  var fb = { date: null, timer: null, view: 'today', loadedOnce: false };
+
+  function compInfo(alt) {
+    if (!alt) return null;
+    var parts = String(alt).split(',');
+    var hit = COMP[parts[0].trim()];
+    if (!hit) return null;
+    return { ar: hit[0], order: hit[1], round: roundAr(parts.slice(1).join(',').trim()) };
+  }
+
+  function fbMatch(ev) {
+    var c = (ev.competitions && ev.competitions[0]) || {};
+    var info = compInfo(c.altGameNote);
+    if (!info) return null;
+    var comps = c.competitors || [], home = null, away = null;
+    comps.forEach(function (x) { if (x.homeAway === 'home') home = x; if (x.homeAway === 'away') away = x; });
+    if (!home || !away) return null;
+    var st = c.status || {}, ty = st.type || {};
+    return { league: info.ar, order: info.order, home: teamAr(home.team.displayName), away: teamAr(away.team.displayName),
+      hLogo: espnLogo(home.team), aLogo: espnLogo(away.team),
+      hs: home.score, as: away.score, state: ty.state, clock: st.displayClock || '', kickoff: c.date || ev.date,
+      venue: (c.venue && (c.venue.fullName || c.venue.displayName)) || '', round: info.round,
+      dateAr: dateAr(c.date || ev.date), id: ev.id };
+  }
+
+  function scoreText(m) { return m.state === 'pre' ? '—' : (m.hs == null ? 0 : m.hs) + ' - ' + (m.as == null ? 0 : m.as); }
+
+
+  /* بادج بحروف الفريق لما الشعار مش متاح — بدل أي دايرة فاضية أو صورة مكسورة */
+  function initials(name) {
+    var s = String(name == null ? '' : name).replace(/\u0640/g, '').replace(/[.,()\[\]]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (!s) return '؟';
+    var w = s.split(' ').filter(Boolean);
+    var lat = /^[A-Za-z0-9]/.test(s);
+    if (w.length > 1) {
+      var a = w[0].charAt(0), b = w[1].charAt(0);
+      return lat ? (a + b).toUpperCase() : a + b;
+    }
+    return lat ? s.slice(0, 2).toUpperCase() : s.charAt(0);
+  }
+  function badge(cls, name) {
+    return '<span class="' + cls + '--ph" dir="auto">' + esc(initials(name)) + '</span>';
+  }
+
+  /* شعار الفريق من نفس مصدر البيانات (ESPN) */
+  function espnLogo(team) {
+    if (!team) return '';
+    if (team.logo) return team.logo;
+    if (team.logos && team.logos[0] && team.logos[0].href) return team.logos[0].href;
+    return team.id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + team.id + '.png' : '';
+  }
+
+  function logoImg(src, name) {
+    if (!src) return badge('tlogo', name);
+    return '<img class="tlogo" data-nm="' + esc(String(name == null ? '' : name)) + '" src="' + src + '" alt="" width="26" height="26" loading="lazy">';
+  }
+
+  /* أي شعار يفشل تحميله يتحول بادج بحروف الفريق بدل أيقونة صورة مكسورة */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG') return;
+    var cls = t.className || '', base = '', nm = t.getAttribute('data-nm') || '', ph;
+    if (cls.indexOf('tlogo') > -1) base = 'tlogo';
+    else if (cls.indexOf('lvc__lg') > -1) base = 'lvc__lg';
+    if (!base) return;
+    ph = document.createElement('span');
+    ph.className = base + ' ' + base + '--ph';
+    ph.setAttribute('dir', 'auto');
+    ph.textContent = initials(nm);
+    if (t.parentNode) t.parentNode.replaceChild(ph, t);
+  }, true);
+
+  /* كارت الماتش: شعار واسم كل فريق، وهدف كل فريق جنبه هو (مش سلسلة واحدة في النص
+     عشان محدش يقراها بالعكس)، وفي النص وقت الماتش أو «مباشر» أو «انتهت». */
+  function mtCard(o) {
+    var state = o.state || 'pre';
+    var cls = state === 'in' ? ' is-live' : (state === 'post' ? ' is-done' : ' is-pre');
+    var center = state === 'in'
+      ? '<span class="mt__st mt__st--live"><i></i>مباشر' + (o.clock ? ' ' + o.clock : '') + '</span>'
+      : (state === 'post' ? '<span class="mt__st">انتهت</span>'
+        : '<b class="mt__time">' + (o.time || '—') + '</b>');
+    var hSc = (state === 'pre' || o.hs == null || o.hs === '') ? '' : '<b class="mt__sc">' + o.hs + '</b>';
+    var aSc = (state === 'pre' || o.as == null || o.as === '') ? '' : '<b class="mt__sc">' + o.as + '</b>';
+    var meta = [o.date, o.round, o.venue].filter(Boolean).join(' · ');
+    var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
+    var open = o.fg && o.id ? ' href="match.html?fg=' + encodeURIComponent(o.id) + '"' : '';
+    var tag = open ? 'a' : 'div';
+    var fav = (window.EZFollow && o.id)
+      ? window.EZFollow.chip({ id: o.id, home: o.home, away: o.away, date: o.kickoff || '', comp: o.league || '', homeLogo: hL, awayLogo: aL })
+      : '';
+    return '<' + tag + ' class="mt' + cls + '"' + open + '>' +
+      '<div class="mt__r">' +
+        '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL, o.home) + '</span>' + hSc + '</div>' +
+        '<div class="mt__m">' + center + '</div>' +
+        '<div class="mt__s mt__s--a">' + aSc + '<span class="tcell">' + logoImg(aL) + '<span class="tname">' + o.away + '</span></span></div>' +
+      '</div>' +
+      (meta ? '<div class="mt__meta">' + meta + '</div>' : '') +
+      fav +
+    '</' + tag + '>';
+  }
+
+  function matchRow(m) {
+    return mtCard({
+      home: m.home, away: m.away, hLogo: m.hLogo, aLogo: m.aLogo,
+      state: m.state, hs: m.hs, as: m.as, time: timeAr(m.kickoff), clock: m.clock,
+      round: m.round, venue: m.venue, date: m.showDate ? m.dateAr : '',
+      fg: m.fg, id: m.id, league: m.league
+    });
+  }
+
+  /* البطولات اللي بنعرضها في تابات الماتشات (الدوريات الكبيرة والبطولات القارية) */
+  var KEEP_ORDERS = { 1: 1, 2: 1, 3: 1, 6: 1, 7: 1, 10: 1, 15: 1, 16: 1, 20: 1, 30: 1, 31: 1, 40: 1, 41: 1, 50: 1, 51: 1, 70: 1 };
+  function keepComp(m) { return !!KEEP_ORDERS[m.order]; }
+
+  /* عدّ الماتشات بالعربي الصح */
+  function matchCount(n) {
+    if (n === 1) return 'ماتش واحد';
+    if (n === 2) return 'ماتشين';
+    if (n >= 3 && n <= 10) return n + ' ماتشات';
+    return n + ' ماتش';
+  }
+
+  /* مصدر تاني (FilGoal) لماتشات أفريقيا والدوري المصري — ESPN ناقصها ماتشات أندية مصرية.
+     caf.json بيتولّد من fetch_filgoal.py وبيتحدّث مع تحديثات الموقع. */
+  var fgCache = null, fgAt = 0;
+  function filgoalAll() {
+    if (fgCache && Date.now() - fgAt < 600000) return Promise.resolve(fgCache);
+    return get('caf.json?t=' + Math.floor(Date.now() / 300000)).then(function (j) {
+      fgCache = (j && j.matches) || [];
+      fgAt = Date.now();
+      return fgCache;
+    });
+  }
+  function fgMatch(f) {
+    var st = f.status === 'post' ? 'post' : (f.status === 'in' ? 'in' : 'pre');
+    return {
+      league: f.comp || 'ماتشات أفريقيا', order: f.order || 6,
+      home: f.home || '', away: f.away || '',
+      hLogo: f.homeLogo || '', aLogo: f.awayLogo || '',
+      hs: f.hs, as: f.as, state: st,
+      clock: f.minute ? (f.minute + "'") : '',
+      kickoff: f.date, venue: f.venue || '', round: f.round || '',
+      dateAr: dateAr(f.date), id: f.id || '', fg: true
+    };
+  }
+  function fgForDay(list, date) {
+    return (list || []).filter(function (f) {
+      return String(f.date || '').slice(0, 10).replace(/-/g, '') === date;
+    }).map(fgMatch);
+  }
+
+  function normName(v) {
+    return String(v == null ? '' : v).replace(/[\u0640\u064b-\u0652]/g, '').replace(/^ال/, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  }
+  function sameTeam(a, b) {
+    var x = normName(a), y = normName(b);
+    if (!x || !y) return false;
+    return x === y || x.indexOf(y) > -1 || y.indexOf(x) > -1;
+  }
+
+  /* ESPN عندها بطولات أفريقيا تحت مسار خاص بيها (مش ظاهرة في /all) — بنجيبها لوحدها
+     عشان تشمل ماتشات الأندية المصرية وبتدي صفحة ماتش فيها التشكيل */
+  var CAF_SLUGS = ['caf.champions', 'caf.confed'];
+  function fetchCafDay(date) {
+    return Promise.all(CAF_SLUGS.map(function (sl) {
+      return get('https://site.api.espn.com/apis/site/v2/sports/soccer/' + sl + '/scoreboard?dates=' + date);
+    })).then(function (js) {
+      var out = [];
+      js.forEach(function (j) {
+        ((j && j.events) || []).forEach(function (ev) {
+          var m = fbMatch(ev);
+          if (m) out.push(m);
+        });
+      });
+      return out;
+    });
+  }
+
+  function fetchDay(date) {
+    var key = 'ezfb:day:' + date;
+    var url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=' + date;
+    function attempt(left) {
+      return get(url).then(function (j) {
+        if (!j && left > 0) {
+          return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return attempt(left - 1); });
+        }
+        if (!j) {
+          var c = lsGet(key);
+          if (c && c.list) return { list: c.list, stale: true, at: c.ts || 0 };
+          return { list: [], stale: false, at: 0, failed: true };
+        }
+        var out = [];
+        ((j.events) || []).forEach(function (ev) { var m = fbMatch(ev); if (m) out.push(m); });
+        lsSet(key, { ts: Date.now(), list: out });
+        return { list: out, stale: false, at: Date.now() };
+      });
+    }
+    return Promise.all([attempt(1), filgoalAll(), fetchCafDay(date)]).then(function (r) {
+      var res = r[0] || { list: [] };
+      var day = fgForDay(r[1], date);
+      var caf = r[2] || [];
+      var base = (res.list || []).filter(function (m) { return m.order !== 6 && m.order !== 7; });
+      var merged = base.concat(caf);
+      if (day.length) {
+        // فيل جول بيكمّل اللي ESPN مش لاقيه (ماتشات مش موجودة عندها خالص)
+        day.forEach(function (f) {
+          var dup = caf.some(function (x) { return sameTeam(x.home, f.home) && sameTeam(x.away, f.away); });
+          if (!dup) merged.push(f);
+        });
+        res.fgUsed = true;
+      }
+      res.list = merged;
+      return res;
+    });
+  }
+
+  function stampNow(hasLive, res) {
+    var d = new Date();
+    var t = '';
+    try { t = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' }).replace(/\u200f/g, ''); }
+    catch (e) { t = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    var el = $('#sb-stamp');
+    if (!el) return;
+    if (res && res.stale) {
+      el.textContent = 'تعذّر تحديث النتايج من المصدر — بنعرض آخر نسخة محفوظة' + (res.at ? ' (' + clockOf(res.at) + ')' : '');
+      return;
+    }
+    el.textContent = 'آخر تحديث ' + t + ' بتوقيت القاهرة — بيتحدّث لوحده' + (hasLive ? ' كل 45 ثانية' : '');
+  }
+
+  /* بلوكات حسب الدوري — كل دوري في بلوك لوحده، ومرتب جوه البلوك بوقت الماتش */
+  function groupHtml(matches, dir) {
+    var groups = {};
+    matches.forEach(function (m) { (groups[m.league] = groups[m.league] || { order: m.order, list: [] }).list.push(m); });
+    var rank = { in: 0, pre: 1, post: 2 };
+    return Object.keys(groups).sort(function (a, b) { return groups[a].order - groups[b].order; }).map(function (n) {
+      var g = groups[n];
+      var ordered = g.list.slice().sort(function (a, b) {
+        var ra = rank[a.state] == null ? 3 : rank[a.state], rb = rank[b.state] == null ? 3 : rank[b.state];
+        if (ra !== rb) return ra - rb;
+        return (new Date(a.kickoff) - new Date(b.kickoff)) * (dir || 1);
+      });
+      return '<div class="sb-league"><div class="sb-league__h">' + n + '<span>' + matchCount(g.list.length) +
+        '</span></div>' + ordered.map(matchRow).join('') + '</div>';
+    }).join('');
+  }
+
+  /* كروت المباشر: كارت لكل ماتش شغال — شعار فوق اسم كل فريق، النتيجة، الدقيقة، والبطولة.
+     الضغط على الكارت بيفتح صفحة تفاصيل الماتش. */
+  function liveRibbon(matches) {
+    var live = matches.filter(function (m) { return m.state === 'in'; });
+    var ribbon = $('#sb-live');
+    if (!ribbon) return false;
+    if (!live.length) { ribbon.hidden = true; ribbon.innerHTML = ''; return false; }
+    var cards = live.map(function (m) {
+      var hs = (m.hs == null ? 0 : m.hs), as = (m.as == null ? 0 : m.as);
+      var hL = m.hLogo || logoOf(m.home), aL = m.aLogo || logoOf(m.away);
+      var href = m.fg
+        ? 'match.html?fg=' + encodeURIComponent(m.id || '')
+        : ('match.html?id=' + encodeURIComponent(m.id || '') + '&l=' + encodeURIComponent(m.league || ''));
+      var tag = 'a';
+      var favL = (window.EZFollow && m.id)
+        ? window.EZFollow.chip({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.league || '', homeLogo: hL, awayLogo: aL })
+        : '';
+      return '<' + tag + ' class="lvc" href="' + href + '">' +
+        '<div class="lvc__hd"><span class="lvc__comp">' + (m.league || '') + '</span>' +
+          '<span class="lvc__min"><i></i>' + (m.clock ? 'د ' + m.clock : 'مباشر') + '</span></div>' +
+        '<div class="lvc__bd">' +
+          '<div class="lvc__t">' + lvcLogo(hL, m.home) + '<span class="lvc__nm" dir="auto">' + m.home + '</span></div>' +
+          '<div class="lvc__sc"><b dir="ltr">' + hs + '</b><span class="lvc__sep">:</span><b dir="ltr">' + as + '</b></div>' +
+          '<div class="lvc__t">' + lvcLogo(aL, m.away) + '<span class="lvc__nm" dir="auto">' + m.away + '</span></div>' +
+        '</div>' + favL +
+      '</' + tag + '>';
+    }).join('');
+    ribbon.hidden = false;
+    ribbon.innerHTML = '<div class="sbr__t">مباشر الآن</div><div class="sbr__list">' + cards + '</div>';
+    return true;
+  }
+
+  function lvcLogo(src, name) {
+    if (!src) return badge('lvc__lg', name);
+    return '<img class="lvc__lg" data-nm="' + esc(String(name == null ? '' : name)) + '" src="' + src + '" alt="" width="34" height="34" loading="lazy">';
+  }
+
+  function renderToday(res) {
+    res = res || { list: [] };
+    var matches = (res.list || []).filter(keepComp);
+    var hasLive = liveRibbon(matches);
+    var board = $('#sb-board');
+    if (!matches.length) {
+      board.innerHTML = '<div class="sb-empty">' + (res.failed
+        ? 'تعذّر تحديث النتايج دلوقتي، ومفيش نسخة محفوظة على الجهاز. جرّب تحديث الصفحة.'
+        : 'مفيش ماتشات النهاردة في البطولات اللي بنتابعها. بص على تاب «القادمة».') + '</div>';
+    } else {
+      board.innerHTML = groupHtml(matches, 1) + (res.stale
+        ? '<div class="sb-note">تعذّر تحديث النتايج — بنعرض آخر نسخة محفوظة' + (res.at ? ' (' + clockOf(res.at) + ')' : '') + '</div>'
+        : '');
+    }
+    board.setAttribute('data-loaded', '1');
+    clearLoad('today');
+    stampNow(hasLive, res);
+    if (fb.timer) clearTimeout(fb.timer);
+    fb.timer = setTimeout(function () { if (!document.hidden && fb.view === 'today') fbRefresh(); }, hasLive ? 45000 : 300000);
+  }
+
+  function fbRefresh() {
+    var board = $('#sb-board');
+    if (!fb.loadedOnce) {
+      armLoad(board, 'today', function () {
+        var c = lsGet('ezfb:day:' + cairoToday());
+        if (c && c.list && c.list.length) {
+          board.innerHTML = groupHtml(c.list.filter(keepComp), 1) +
+            '<div class="sb-note">تعذّر تحديث النتايج — بنعرض آخر نسخة محفوظة (' + clockOf(c.ts) + ')</div>';
+          stampNow(false, { stale: true, at: c.ts });
+        } else {
+          board.innerHTML = '<div class="sb-empty">تعذّر تحديث النتايج دلوقتي. جرّب تحديث الصفحة.</div>';
+          stampNow(false, {});
+        }
+        board.setAttribute('data-loaded', '1');
+      });
+    }
+    fetchDay(cairoToday()).then(function (r) { fb.loadedOnce = true; renderToday(r); });
+  }
+
+  /* ---------- تاب ٢: الماتشات القادمة ---------- */
+  function loadUpcoming(force) {
+    var box = $('#sb-upcoming');
+    if (!box) return;
+    if (box.getAttribute('data-loaded') === '1' && !force) return;
+    box.innerHTML = '<div class="sb-empty">بنحمّل الماتشات القادمة…</div>';
+    armLoad(box, 'up', function () {
+      box.innerHTML = '<div class="sb-empty">تعذّر تحديث الماتشات القادمة دلوقتي' +
+        (newestCache() ? ' — آخر نسخة محفوظة (' + clockOf(newestCache()) + ')' : '') + '. جرّب تحديث الصفحة.</div>';
+      box.setAttribute('data-loaded', '1');
+    });
+    var days = [];
+    for (var i = 0; i <= 3; i++) days.push(shiftDate(cairoToday(), i));
+    Promise.all(days.map(fetchDay)).then(function (all) {
+      var now = Date.now(), list = [], stale = false, at = 0;
+      all.forEach(function (r) {
+        if (r.stale) { stale = true; at = Math.max(at, r.at || 0); }
+        (r.list || []).forEach(function (m) {
+          if (m.state !== 'pre' || !keepComp(m)) return;
+          if (!m.kickoff || new Date(m.kickoff).getTime() < now - 15 * 60000) return;
+          m.showDate = true;
+          list.push(m);
+        });
+      });
+      list.sort(function (a, b) { return new Date(a.kickoff) - new Date(b.kickoff); });
+      box.innerHTML = list.length
+        ? groupHtml(list, 1) + '<div class="sb-note">المواعيد بتوقيت القاهرة — من ESPN</div>' +
+          (stale ? '<div class="sb-note">بعض الماتشات من آخر نسخة محفوظة' + (at ? ' (' + clockOf(at) + ')' : '') + '</div>' : '')
+        : '<div class="sb-empty">' + (all.every(function (r) { return r.failed; })
+          ? 'تعذّر تحديث الماتشات القادمة دلوقتي. جرّب تحديث الصفحة.'
+          : 'مفيش ماتشات قادمة مسجلة دلوقتي في البطولات اللي بنتابعها.') + '</div>';
+      box.setAttribute('data-loaded', '1');
+      clearLoad('up');
+    }).catch(function () {
+      box.innerHTML = '<div class="sb-empty">تعذّر تحميل الماتشات القادمة. جرّب تحديث الصفحة.</div>';
+      box.setAttribute('data-loaded', '1');
+      clearLoad('up');
+    });
+  }
+
+  /* ---------- تاب ٣: ماتشات انتهت (النتيجة النهائية بس) ---------- */
+  function loadFinished(force) {
+    var box = $('#fb-finished');
+    if (!box) return;
+    if (box.getAttribute('data-loaded') === '1' && !force) return;
+    box.innerHTML = '<div class="sb-empty">بنحمّل النتايج…</div>';
+    armLoad(box, 'done', function () {
+      box.innerHTML = '<div class="sb-empty">تعذّر تحديث النتايج دلوقتي' +
+        (newestCache() ? ' — آخر نسخة محفوظة (' + clockOf(newestCache()) + ')' : '') + '. جرّب تحديث الصفحة.</div>';
+      box.setAttribute('data-loaded', '1');
+    });
+    var days = [];
+    for (var i = 1; i <= 5; i++) days.push(shiftDate(cairoToday(), -i));
+    Promise.all(days.map(fetchDay)).then(function (all) {
+      var list = [], stale = false, at = 0;
+      all.forEach(function (r) {
+        if (r.stale) { stale = true; at = Math.max(at, r.at || 0); }
+        (r.list || []).forEach(function (m) {
+          if (m.state !== 'post' || !keepComp(m)) return;
+          // النتيجة النهائية بس: لو الأرقام مش موجودة الماتش مايظهرش
+          if (m.hs == null || m.as == null || m.hs === '' || m.as === '') return;
+          m.showDate = true;
+          list.push(m);
+        });
+      });
+      list.sort(function (a, b) { return new Date(b.kickoff) - new Date(a.kickoff); });
+      box.innerHTML = list.length
+        ? groupHtml(list, -1) + '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من ESPN</div>' +
+          (stale ? '<div class="sb-note">بعض النتايج من آخر نسخة محفوظة' + (at ? ' (' + clockOf(at) + ')' : '') + '</div>' : '')
+        : '<div class="sb-empty">' + (all.every(function (r) { return r.failed; })
+          ? 'تعذّر تحديث النتايج دلوقتي. جرّب تحديث الصفحة.'
+          : 'مفيش نتايج مسجلة في آخر 5 أيام في البطولات اللي بنتابعها.') + '</div>';
+      box.setAttribute('data-loaded', '1');
+      clearLoad('done');
+    }).catch(function () {
+      box.innerHTML = '<div class="sb-empty">تعذّر تحميل النتايج. جرّب تحديث الصفحة.</div>';
+      box.setAttribute('data-loaded', '1');
+      clearLoad('done');
+    });
+  }
+
+  /* ---------- تابات الماتشات: النهاردة / القادمة / انتهت ---------- */
+  function fbTabs() {
+    var items = [{ k: 'today', t: 'ماتشات النهاردة' }, { k: 'upcoming', t: 'القادمة' }, { k: 'done', t: 'انتهت' }];
+    var box = $('#sb-tabs');
+    if (!box) return;
+    box.innerHTML = items.map(function (x) {
+      return '<button type="button" class="sb-tab' + (x.k === fb.view ? ' is-on' : '') + '" data-v="' + x.k + '">' + x.t + '</button>';
+    }).join('');
+    $$('.sb-tab', box).forEach(function (b) {
+      b.addEventListener('click', function () { setView(b.getAttribute('data-v')); });
+    });
+  }
+
+  function setView(v) {
+    fb.view = v;
+    fbTabs();
+    var today = $('#sb-board'), up = $('#sb-upcoming'), done = $('#sb-finished');
+    if (today) today.hidden = v !== 'today';
+    if (up) up.hidden = v !== 'upcoming';
+    if (done) done.hidden = v !== 'done';
+    var ribbon = $('#sb-live');
+    if (ribbon && v !== 'today') { ribbon.hidden = true; }
+    if (v === 'today') { if (fb.timer) clearTimeout(fb.timer); fbRefresh(); }
+    if (v === 'upcoming') loadUpcoming();
+    if (v === 'done') loadFinished();
+  }
+
+  /* ---------------- كرة القدم: الترتيب ---------------- */
+  var LEAGUES = [
+    { id: 'egy', ar: 'الدوري المصري' },
+    { id: 'uefa.champions', ar: 'دوري أبطال أوروبا' },
+    { id: 'eng.1', ar: 'الدوري الإنجليزي' },
+    { id: 'esp.1', ar: 'الدوري الإسباني' },
+    { id: 'ita.1', ar: 'الدوري الإيطالي' },
+    { id: 'ger.1', ar: 'الدوري الألماني' },
+    { id: 'fra.1', ar: 'الدوري الفرنسي' }
+  ];
+  var stCache = {};
+  var stTimer = null;
+  var stCurrent = 'egy';
+
+  /* شعارات أندية الدوري المصري — ملفات في الموقع، مصدرها في الجول (نفس اللي في build_site.py) */
+  var LOGOS = {
+    'أبو قير للأسمدة': 'logos/812.png', 'الأهلي': 'logos/1.png', 'الاتحاد السكندري': 'logos/13.png',
+    'البنك الأهلي': 'logos/2188.png', 'الجونة': 'logos/617.png', 'الزمالك': 'logos/2.png',
+    'الشرقية إنبي': 'logos/150.png', 'القناة': 'logos/12.png', 'المصري': 'logos/8.png',
+    'المقاولون العرب': 'logos/11.png', 'بترول أسيوط': 'logos/610.png', 'بيراميدز': 'logos/1451.png',
+    'زد': 'logos/1683.png', 'سموحة': 'logos/860.png', 'سيراميكا كليوباترا': 'logos/12723.png',
+    'طلائع الجيش': 'logos/304.png', 'غزل المحلة': 'logos/7.png',
+    'منتخب السويس بتروجيت': 'logos/653.png', 'مودرن سبورت': 'logos/12724.png',
+    'وادي دجلة': 'logos/1016.png'
+  };
+
+  var ASSET_ROOT = (document.body && document.body.getAttribute && document.body.getAttribute('data-root')) || '';
+  function logoOf(name) {
+    var n = String(name == null ? '' : name).replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
+    if (LOGOS[n]) return ASSET_ROOT + LOGOS[n];
+    for (var k in LOGOS) {
+      if (!Object.prototype.hasOwnProperty.call(LOGOS, k)) continue;
+      var kk = k.replace(/\u0640/g, '');
+      if (kk === n || kk.indexOf(n) > -1 || n.indexOf(kk) > -1) return ASSET_ROOT + LOGOS[k];
+    }
+    return '';
+  }
+
+  function teamCell(name, lgUrl) {
+    var lg = lgUrl || logoOf(name);
+    var img = logoImg(lg, name);
+    return '<span class="tcell">' + img + '<span class="tname">' + name + '</span></span>';
+  }
+
+  /* اسم الفريق: بشعاره لو عندنا شعاره، وبالنص لو فريق برّه الدوري المصري */
+  function teamName(name) { return logoOf(name) ? teamCell(name) : name; }
+
+  function tableHtml(rows) {
+    if (!rows || !rows.length) return '<div class="sb-empty">مفيش بيانات ترتيب متاحة دلوقتي.</div>';
+    var body = rows.map(function (r) {
+      var gd = (r.gf == null || r.ga == null) ? '' : (r.gf - r.ga > 0 ? '+' : '') + (r.gf - r.ga);
+      return '<tr><td class="st-rank"><span class="st-rk">' + r.rank + '</span></td><td class="st-team">' + teamCell(r.team, r.logo) + '</td>' +
+        '<td>' + r.played + '</td><td class="st-hide">' + r.won + '</td><td class="st-hide">' + r.drawn + '</td>' +
+        '<td class="st-hide">' + r.lost + '</td><td class="st-hide">' + r.gf + '</td><td class="st-hide">' + r.ga + '</td>' +
+        '<td class="st-gd">' + gd + '</td><td class="st-pts">' + r.points + '</td></tr>';
+    }).join('');
+    return '<div class="st-card"><div class="st-card__head"><span class="st-card__t">جدول الترتيب</span>' +
+      '<span class="st-card__hint">اسحب الجدول أفقيًا على الموبايل</span></div>' +
+      '<div class="st-wrap"><table class="st"><thead><tr><th>#</th><th class="st-team">الفريق</th><th>لعب</th>' +
+      '<th class="st-hide">فوز</th><th class="st-hide">تعادل</th><th class="st-hide">خسارة</th>' +
+      '<th class="st-hide">له</th><th class="st-hide">عليه</th><th>+/-</th><th>نقاط</th></tr></thead><tbody>' +
+      body + '</tbody></table></div></div>';
+  }
+
+  function espnStandings(slug) {
+    return get('https://site.api.espn.com/apis/v2/sports/soccer/' + slug + '/standings').then(function (d) {
+      if (!d) return [];
+      var ch = (d.children && d.children[0]) || null;
+      var st = (ch && ch.standings) || d.standings || {};
+      var entries = st.entries || [];
+      var rows = entries.map(function (e, i) {
+        var s = {};
+        (e.stats || []).forEach(function (x) { s[x.name] = x.value; });
+        var lg = (e.team.logos && e.team.logos[0] && e.team.logos[0].href) || '';
+        return {
+          logo: lg,
+          rank: (s.rank != null ? s.rank : i + 1), team: teamAr(e.team.displayName || e.team.name),
+          played: s.gamesPlayed, won: s.wins, drawn: s.ties, lost: s.losses,
+          gf: s.pointsFor, ga: s.pointsAgainst, points: s.points
+        };
+      });
+      rows.sort(function (a, b) { return a.rank - b.rank; });
+      return rows;
+    });
+  }
+
+  function showTable(id, force) {
+    stCurrent = id;
+    $$('#fb-leagues .hub__chip').forEach(function (c) { c.classList.toggle('is-on', c.getAttribute('data-id') === id); });
+    var box = $('#fb-standings');
+    if (id === 'egy') {
+      // الجدول في الـHTML نسخة احتياطية، وبنقرأ egypt.json لايف كل مرة (بكسر كاش)
+      get('egypt.json?t=' + Date.now()).then(function (d) {
+        var rows = ((d && d.standings) || []);
+        if (!rows.length) return;                      // نسيب الجدول المكتوب في الصفحة زي ما هو
+        box.innerHTML = tableHtml(rows).replace('<span class="st-card__t">جدول الترتيب</span>',
+          '<span class="st-card__t">جدول ترتيب الدوري المصري الممتاز</span>') + '<div class="sb-note">' + ((d && d.standings_source) || 'الدوري المصري') +
+          (d && d.updated ? ' — آخر تحديث: ' + d.updated : '') + '</div>';
+      });
+      clearTimeout(stTimer);
+      stTimer = setTimeout(function () { if (!document.hidden && !$('#fb-table').hidden) showTable('egy', true); }, 300000);
+      return;
+    }
+    if (stCache[id] && !force) {
+      box.innerHTML = tableHtml(stCache[id]) + '<div class="sb-note">المصدر: ESPN — بيتحدّث كل 5 دقايق</div>';
+    } else {
+      espnStandings(id).then(function (rows) {
+        if (rows && rows.length) stCache[id] = rows;
+        box.innerHTML = tableHtml(rows && rows.length ? rows : (stCache[id] || [])) +
+          '<div class="sb-note">المصدر: ESPN — بيتحدّث كل 5 دقايق</div>';
+      });
+    }
+    clearTimeout(stTimer);
+    stTimer = setTimeout(function () { if (!document.hidden && !$('#fb-table').hidden) showTable(id, true); }, 300000);
+  }
+
+  function fbLeagues() {
+    $('#fb-leagues').innerHTML = LEAGUES.map(function (l) {
+      return '<button type="button" class="hub__chip' + (l.id === stCurrent ? ' is-on' : '') + '" data-id="' + l.id + '">' + l.ar + '</button>';
+    }).join('');
+    $$('#fb-leagues .hub__chip').forEach(function (b) {
+      b.addEventListener('click', function () { showTable(b.getAttribute('data-id')); });
+    });
+  }
+
+  /* ---------------- كرة السلة (NBA) ---------------- */
+  var bk = { date: null };
+
+  function nbaMatches() {
+    var date = bk.date || cairoToday();
+    get('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + date).then(function (j) {
+      var box = $('#bk-board');
+      var evs = (j && j.events) || [];
+      if (!evs.length) { box.innerHTML = '<div class="sb-empty">مفيش ماتشات NBA في اليوم ده.</div>'; return; }
+      box.innerHTML = evs.map(function (ev) {
+        var c = ev.competitions[0], st = c.status || {}, ty = st.type || {};
+        var h = null, a = null;
+        (c.competitors || []).forEach(function (x) { if (x.homeAway === 'home') h = x; if (x.homeAway === 'away') a = x; });
+        if (!h || !a) return '';
+        var live = ty.state === 'in', post = ty.state === 'post';
+        var score = ty.state === 'pre' ? '—' : h.score + ' - ' + a.score;
+        return '<div class="sb-row' + (live ? ' is-live' : (post ? ' is-done' : '')) + '">' +
+          '<div class="sb-team sb-team--h">' + teamAr(h.team.displayName) + '</div>' +
+          '<div class="sb-mid"><b>' + score + '</b>' +
+          (live ? '<span class="sb-live"><i></i>' + (st.displayClock || 'مباشر') + '</span>'
+                : (post ? '<span class="sb-ft">انتهت</span>' : '<span class="sb-time">' + timeAr(c.date || ev.date) + '</span>')) +
+          '</div><div class="sb-team sb-team--a">' + teamAr(a.team.displayName) + '</div></div>' +
+          ((c.venue && c.venue.fullName) ? '<div class="sb-meta">' + c.venue.fullName + '</div>' : '');
+      }).join('');
+    });
+  }
+
+  function nbaStandings() {
+    get('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings').then(function (d) {
+      var box = $('#bk-standings');
+      if (!d || !d.children) { box.innerHTML = '<div class="sb-empty">مفيش ترتيب متاح دلوقتي.</div>'; return; }
+      box.innerHTML = d.children.map(function (conf) {
+        var rows = (conf.standings && conf.standings.entries || []).map(function (e, i) {
+          var s = {}; (e.stats || []).forEach(function (x) { s[x.name] = x.value; });
+          return { seed: s.playoffSeed || i + 1, team: teamAr(e.team.displayName), w: s.wins, l: s.losses, pct: s.winPercent };
+        }).sort(function (a, b) { return a.seed - b.seed; });
+        return '<div class="sb-league"><div class="sb-league__h">' + teamAr(conf.name || '') + '</div>' +
+          '<div class="st-wrap"><table class="st"><thead><tr><th>#</th><th class="st-team">الفريق</th><th>فوز</th><th>خسارة</th><th>%</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            return '<tr><td class="st-rank">' + r.seed + '</td><td class="st-team">' + r.team + '</td><td>' + r.w +
+              '</td><td>' + r.l + '</td><td class="st-pts">' + (r.pct == null ? '-' : r.pct.toFixed(3).replace(/^0/, '')) + '</td></tr>';
+          }).join('') + '</tbody></table></div></div>';
+      }).join('');
+    });
+  }
+
+  /* ---------------- التابات ---------------- */
+  function tabs() {
+    var box = $('#hub-tabs');
+    $$('.hub__tab', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var want = b.getAttribute('data-sport');
+        $$('.hub__tab', box).forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        $$('.hub__panel').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== want; });
+        if (want === 'basket') {
+          bk.loaded = true; nbaMatches(); nbaStandings();
+          clearTimeout(bk.timer);
+          bk.timer = setTimeout(function tick() {
+            if (document.hidden) { bk.timer = setTimeout(tick, 300000); return; }
+            nbaMatches(); nbaStandings();
+            bk.timer = setTimeout(tick, 300000);
+          }, 300000);
+        }
+        if (want === 'football' && !fb.loaded) { fb.loaded = true; fbTabs(); fbRefresh(); }
+      });
+    });
+    $$('#fb-views .hub__sub-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-view');
+        $$('#fb-views .hub__sub-btn').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        $('#fb-matches').hidden = v !== 'matches';
+        $('#fb-table').hidden = v !== 'table';
+        if (v === 'table') showTable(stCurrent);
+      });
+    });
+  }
+
+  function boot() {
+    if (!$('#hub-tabs')) return;
+    tabs(); fbLeagues(); setView('today');
+    Promise.all([filgoalAll(), get('egypt.json')]).then(function (r) {
+      var list = r[0] || [], d = r[1];
+      var box = $('#sb-egypt');
+      if (!box) return;
+      var eg = list.filter(function (f) {
+        var all = String(f.comp || '') + ' ' + String(f.home || '') + ' ' + String(f.away || '');
+        return f.order === 5 && all.indexOf('سيدات') === -1 && all.indexOf('ناشئين') === -1;
+      });
+      if (eg.length) {
+        // الأقرب الأول: من النهاردة ورايح، ولو مفيش يبقى آخر النتايج
+        var todayKey = cairoToday();
+        var ahead = eg.filter(function (f) { return String(f.date || '').slice(0, 10).replace(/-/g, '') >= todayKey; });
+        var use = ahead.length ? ahead : eg.slice(-8);
+        eg = use.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 12);
+        var days = {};
+        eg.forEach(function (f) { var k = String(f.date || '').slice(0, 10); (days[k] = days[k] || []).push(f); });
+        box.innerHTML = Object.keys(days).sort().map(function (k) {
+          var ms = days[k].slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+          return '<div class="sb-league"><div class="sb-league__h">الدوري المصري — ' + dateAr(ms[0].date) +
+            '<span>' + matchCount(ms.length) + '</span></div>' +
+            ms.map(function (f) {
+              return mtCard({
+                home: f.home, away: f.away, hLogo: f.homeLogo, aLogo: f.awayLogo,
+                state: f.status, hs: f.hs, as: f.as,
+                time: timeAr(f.date), clock: f.minute ? (f.minute + "'") : '',
+                round: f.round || '', venue: f.venue || ''
+              });
+            }).join('') + '</div>';
+        }).join('') + '<div class="sb-note">ماتشات الدوري المصري — من FilGoal</div>';
+        return;
+      }
+      if (!d || !d.fixtures || !d.fixtures.length) { box.innerHTML = '<div class="sb-empty">مفيش ماتشات مصرية مسجلة دلوقتي.</div>'; return; }
+      box.innerHTML = '<div class="sb-league"><div class="sb-league__h">الدوري المصري<span>' +
+        matchCount(d.fixtures.length) + '</span></div>' +
+        d.fixtures.map(function (f) {
+          var live = f.status === 'live', done = f.status === 'done';
+          var hs = (f.hs === 0 || f.hs) ? f.hs : null, as = (f.as === 0 || f.as) ? f.as : null;
+          return mtCard({
+            home: f.home || '', away: f.away || '',
+            state: live ? 'in' : (done ? 'post' : 'pre'),
+            hs: hs, as: as,
+            time: f.time || '', clock: f.clock || '',
+            round: f.round || '', venue: f.venue || ''
+          });
+        }).join('') + '</div><div class="sb-note">' + (d.note || '') + (d.updated ? ' — آخر تحديث: ' + d.updated : '') + '</div>';
+    });
+  }
+
+  /* أدوات مشتركة تستخدمها صفحة تفاصيل الماتش (match.js) */
+  window.EZSports = {
+    teamAr: teamAr,
+    logoOf: logoOf,
+    timeAr: timeAr,
+    dateAr: dateAr,
+    compAr: function (note) { var i = compInfo(note); return i ? i.ar : ''; }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
