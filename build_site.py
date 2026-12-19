@@ -741,12 +741,12 @@ def _egypt_results_html():
                 hs, as_ = '—', '—'
         meta = ' · '.join(x for x in [r.get('round', ''), r.get('date', '')] if x)
         out.append('<div class="mt is-done"><div class="mt__r">'
-                   '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">%s</span>%s</span></div>'
-                   '<div class="mt__m"><b>%s - %s</b><span class="mt__st">انتهت</span></div>'
-                   '<div class="mt__s mt__s--a"><span class="tcell">%s<span class="tname">%s</span></span></div>'
+                   '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">%s</span>%s</span><b class="mt__sc">%s</b></div>'
+                   '<div class="mt__m"><span class="mt__st">انتهت</span></div>'
+                   '<div class="mt__s mt__s--a"><b class="mt__sc">%s</b><span class="tcell">%s<span class="tname">%s</span></span></div>'
                    '</div>%s</div>' % (
-                       e(r.get('home', '')), _logo_img(r.get('home', '')), e(hs), e(as_),
-                       _logo_img(r.get('away', '')), e(r.get('away', '')),
+                       e(r.get('home', '')), _logo_img(r.get('home', '')), e(hs),
+                       e(as_), _logo_img(r.get('away', '')), e(r.get('away', '')),
                        ('<div class="mt__meta">%s</div>' % e(meta)) if meta else ''))
     return ('<div class="sb-league"><div class="sb-league__h">الدوري المصري<span>%s</span></div>' % (
                 ('ماتش واحد' if len(rows) == 1 else ('ماتشين' if len(rows) == 2 else (('%d ماتشات' % len(rows)) if len(rows) <= 10 else ('%d ماتش' % len(rows)))))) + ''.join(out) + '</div>'

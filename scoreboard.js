@@ -219,26 +219,35 @@
     }).filter(Boolean).join(' ');
   }
 
+  var TEAM_KEYS_LOW = null;
+  function buildKeysLow() {
+    TEAM_KEYS_LOW = {};
+    Object.keys(TEAM_AR).forEach(function (k) { TEAM_KEYS_LOW[k.toLowerCase()] = TEAM_AR[k]; });
+    Object.keys(EXTRA_AR).forEach(function (k) { TEAM_KEYS_LOW[k.toLowerCase()] = EXTRA_AR[k]; });
+  }
+
+  /* الاسم العربي بس لو عندنا اسم معتمد للفريق؛ غير كده بنسيب الاسم الأصلي زي ما هو
+     (أحسن من نطق عربي مخترع يخلي الفريق مش معروف) */
   function arTeam(name) {
     if (!name) return '';
     var n = String(name).trim();
+    if (!/[A-Za-z]/.test(n)) return n;                 // عربي أصلاً
     if (TEAM_AR[n]) return TEAM_AR[n];
     if (EXTRA_AR[n]) return EXTRA_AR[n];
-    if (!/[A-Za-z]/.test(n)) return n;         // عربي أصلاً
-    var guess = transName(n);
-    return guess || n;
+    if (!TEAM_KEYS_LOW) buildKeysLow();
+    var low = n.toLowerCase();
+    if (TEAM_KEYS_LOW[low]) return TEAM_KEYS_LOW[low];
+    var stripped = n.replace(/\b(FC|CF|SC|AC|AFC|SV|SK|BK|IF|FF|CD|UD|RC|AS|US|TS|CP)\b/gi, '').replace(/\s+/g, ' ').trim();
+    if (stripped && stripped !== n) {
+      if (TEAM_AR[stripped]) return TEAM_AR[stripped];
+      if (EXTRA_AR[stripped]) return EXTRA_AR[stripped];
+      var sl = stripped.toLowerCase();
+      if (TEAM_KEYS_LOW[sl]) return TEAM_KEYS_LOW[sl];
+    }
+    return n;
   }
 
-  var TEAM_KEYS = Object.keys(TEAM_AR).sort(function (a, b) { return b.length - a.length; });
-
-  function teamAr(name) {
-    if (!name) return '';
-    if (TEAM_AR[name] || EXTRA_AR[name]) return arTeam(name);
-    var low = String(name).toLowerCase();
-    for (var i = 0; i < TEAM_KEYS.length; i++) if (TEAM_KEYS[i].toLowerCase() === low) return TEAM_AR[TEAM_KEYS[i]];
-    for (var j = 0; j < TEAM_KEYS.length; j++) if (low.indexOf(TEAM_KEYS[j].toLowerCase()) === 0) return TEAM_AR[TEAM_KEYS[j]];
-    return arTeam(name);
-  }
+  function teamAr(name) { return arTeam(name); }
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -313,21 +322,24 @@
     return '<img onerror="this.style.visibility=\'hidden\'" class="tlogo" src="' + src + '" alt="" width="26" height="26" loading="lazy">';
   }
 
-  /* كارت الماتش: شعار واسم كل فريق، النتيجة أو وقت الماتش في النص، والملعب سطر صغير تحت */
+  /* كارت الماتش: شعار واسم كل فريق، وهدف كل فريق جنبه هو (مش سلسلة واحدة في النص
+     عشان محدش يقراها بالعكس)، وفي النص وقت الماتش أو «مباشر» أو «انتهت». */
   function mtCard(o) {
     var state = o.state || 'pre';
     var cls = state === 'in' ? ' is-live' : (state === 'post' ? ' is-done' : ' is-pre');
-    var st = state === 'in'
+    var center = state === 'in'
       ? '<span class="mt__st mt__st--live"><i></i>مباشر' + (o.clock ? ' ' + o.clock : '') + '</span>'
-      : (state === 'post' ? '<span class="mt__st">انتهت</span>' : '');
-    var mid = state === 'pre' ? (o.time || '—') : (o.score || '—');
+      : (state === 'post' ? '<span class="mt__st">انتهت</span>'
+        : '<b class="mt__time">' + (o.time || '—') + '</b>');
+    var hSc = (state === 'pre' || o.hs == null || o.hs === '') ? '' : '<b class="mt__sc">' + o.hs + '</b>';
+    var aSc = (state === 'pre' || o.as == null || o.as === '') ? '' : '<b class="mt__sc">' + o.as + '</b>';
     var meta = [o.date, o.round, o.venue].filter(Boolean).join(' · ');
     var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
     return '<div class="mt' + cls + '">' +
       '<div class="mt__r">' +
-        '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL) + '</span></div>' +
-        '<div class="mt__m"><b>' + mid + '</b>' + st + '</div>' +
-        '<div class="mt__s mt__s--a"><span class="tcell">' + logoImg(aL) + '<span class="tname">' + o.away + '</span></span></div>' +
+        '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL) + '</span>' + hSc + '</div>' +
+        '<div class="mt__m">' + center + '</div>' +
+        '<div class="mt__s mt__s--a">' + aSc + '<span class="tcell">' + logoImg(aL) + '<span class="tname">' + o.away + '</span></span></div>' +
       '</div>' +
       (meta ? '<div class="mt__meta">' + meta + '</div>' : '') +
     '</div>';
@@ -336,7 +348,7 @@
   function matchRow(m) {
     return mtCard({
       home: m.home, away: m.away, hLogo: m.hLogo, aLogo: m.aLogo,
-      state: m.state, score: scoreText(m), time: timeAr(m.kickoff), clock: m.clock,
+      state: m.state, hs: m.hs, as: m.as, time: timeAr(m.kickoff), clock: m.clock,
       round: m.round, venue: m.venue, date: m.showDate ? m.dateAr : ''
     });
   }
@@ -370,7 +382,7 @@
     if (el) el.textContent = 'آخر تحديث ' + t + ' بتوقيت القاهرة — بيتحدّث لوحده' + (hasLive ? ' كل 45 ثانية' : '');
   }
 
-  /* بلوكات حسب الدوري — كل دوري في بلوك لوحده */
+  /* بلوكات حسب الدوري — كل دوري في بلوك لوحده، ومرتب جوه البلوك بوقت الماتش */
   function groupHtml(matches, dir) {
     var groups = {};
     matches.forEach(function (m) { (groups[m.league] = groups[m.league] || { order: m.order, list: [] }).list.push(m); });
@@ -394,13 +406,13 @@
     if (live.length) {
       ribbon.hidden = false;
       ribbon.innerHTML = '<span class="sbr__t">مباشر الآن</span>' + live.map(function (m) {
-        return '<span class="sbr__m"><i></i>' + m.home + ' ' + scoreText(m) + ' ' + m.away + ' <em>' + (m.clock || '') + '</em></span>';
+        var hs = (m.hs == null ? 0 : m.hs), as = (m.as == null ? 0 : m.as);
+        return '<span class="sbr__m"><i></i>' + m.home + ' <b>' + hs + '</b> — ' + m.away + ' <b>' + as + '</b> <em>' + (m.clock || '') + '</em></span>';
       }).join('');
     } else { ribbon.hidden = true; ribbon.innerHTML = ''; }
     return live.length > 0;
   }
 
-  /* ---------- تاب ١: ماتشات النهاردة (ومباشر دلوقتي) ---------- */
   function renderToday(matches) {
     matches = matches.filter(keepComp);
     var hasLive = liveRibbon(matches);
@@ -720,7 +732,7 @@
           return mtCard({
             home: f.home || '', away: f.away || '',
             state: live ? 'in' : (done ? 'post' : 'pre'),
-            score: (hs !== null && as !== null) ? (hs + ' - ' + as) : (f.score || '—'),
+            hs: hs, as: as,
             time: f.time || '', clock: f.clock || '',
             round: f.round || '', venue: f.venue || ''
           });

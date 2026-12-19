@@ -592,3 +592,16 @@ img{max-width:100%}
 .sb-league__h{background:linear-gradient(90deg,#0d2a4a 0%,#12496b 100%);color:#fff;border-right:4px solid #d19a12;
   padding:8px 12px;border-radius:9px;box-shadow:0 1px 3px rgba(10,30,60,.10)}
 .sb-league__h span{color:#cfe0f0}
+
+/* هدف كل فريق جنبه هو — مش سلسلة واحدة في النص */
+.mt__s{gap:9px}
+.mt__sc{font-size:17px;font-weight:900;color:#001a3f;font-variant-numeric:tabular-nums;min-width:16px;text-align:center}
+.mt.is-live .mt__sc{color:#a11212}
+.mt__time{font-size:14.5px;font-weight:900;color:#7a5a00;background:linear-gradient(180deg,#fff6e0,#fdeec6);
+  border:1px solid #f0dcae;border-radius:8px;padding:3px 8px;min-width:56px;display:inline-block;font-variant-numeric:tabular-nums}
+@media(max-width:560px){
+  .mt__r{grid-template-columns:1fr 64px 1fr}
+  .mt__sc{font-size:16px;min-width:14px}
+  .mt__time{font-size:13.5px;min-width:48px;padding:2px 6px}
+  .mt__s{gap:7px}
+}
