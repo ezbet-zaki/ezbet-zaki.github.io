@@ -675,10 +675,26 @@
     el.textContent = 'آخر تحديث ' + t + ' بتوقيت القاهرة — بيتحدّث لوحده' + (hasLive ? ' كل 45 ثانية' : '');
   }
 
+  /* توحيد أسماء البطولات: نفس البطولة بتهيج من المصدر بأسماء مختلفة (أ/إ، دوري/بطولة) فكانت بتتقسم لقسمين */
+  var LEAGUE_ALIAS = [
+    [/أبطال\s*[أإ]فريقيا|دوري\s*أبطال\s*[أإ]فريقيا|champions/i, 'دوري أبطال أفريقيا'],
+    [/الكونفدرالي|confed/i, 'كأس الكونفدرالية الأفريقية'],
+    [/الدوري\s*المصري|egyptian\s*premier/i, 'الدوري المصري']
+  ];
+  function canonLeague(name) {
+    var s = String(name || '').replace(/[\u0640\u200e\u200f]/g, ' ').replace(/\s+/g, ' ').trim();
+    for (var i = 0; i < LEAGUE_ALIAS.length; i++) { if (LEAGUE_ALIAS[i][0].test(s)) return LEAGUE_ALIAS[i][1]; }
+    return s || 'ماتشات أفريقيا';
+  }
+
   /* بلوكات حسب الدوري — كل دوري في بلوك لوحده، ومرتب جوه البلوك بوقت الماتش */
   function groupHtml(matches, dir) {
     var groups = {};
-    matches.forEach(function (m) { (groups[m.league] = groups[m.league] || { order: m.order, list: [] }).list.push(m); });
+    matches.forEach(function (m) {
+      var k = canonLeague(m.league);
+      m = Object.assign({}, m, { league: k });
+      (groups[k] = groups[k] || { order: m.order, list: [] }).list.push(m);
+    });
     var rank = { in: 0, pre: 1, post: 2 };
     return Object.keys(groups).sort(function (a, b) { return groups[a].order - groups[b].order; }).map(function (n) {
       var g = groups[n];
