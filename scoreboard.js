@@ -293,9 +293,9 @@
       : (m.state === 'post' ? '<span class="sb-ft">انتهت</span>' : '<span class="sb-time">' + timeAr(m.kickoff) + '</span>');
     var meta = [m.round, m.venue].filter(Boolean).join(' · ');
     return '<div class="sb-row' + cls + '">' +
-      '<div class="sb-team sb-team--h">' + m.home + '</div>' +
+      '<div class="sb-team sb-team--h">' + teamName(m.home) + '</div>' +
       '<div class="sb-mid"><b>' + scoreText(m) + '</b>' + badge + '</div>' +
-      '<div class="sb-team sb-team--a">' + m.away + '</div></div>' +
+      '<div class="sb-team sb-team--a">' + teamName(m.away) + '</div></div>' +
       (meta ? '<div class="sb-meta">' + meta + '</div>' : '');
   }
 
@@ -395,9 +395,12 @@
     var lg = logoOf(name);
     var img = lg
       ? '<img onerror="this.style.visibility=\'hidden\'" class="tlogo" src="' + lg + '" alt="" width="26" height="26" loading="lazy">'
-      : '<span class="tlogo tlogo--ph"></span>';
+      : '';
     return '<span class="tcell">' + img + '<span class="tname">' + name + '</span></span>';
   }
+
+  /* اسم الفريق: بشعاره لو عندنا شعاره، وبالنص لو فريق برّه الدوري المصري */
+  function teamName(name) { return logoOf(name) ? teamCell(name) : name; }
 
   function tableHtml(rows) {
     if (!rows || !rows.length) return '<div class="sb-empty">مفيش بيانات ترتيب متاحة دلوقتي.</div>';
