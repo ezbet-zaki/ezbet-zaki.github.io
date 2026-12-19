@@ -88,7 +88,8 @@ def main():
     for d in days:
         for m in fetch(d):
             champ = m.get('ChampionshipName') or ''
-            if 'سيدات' in champ or 'ناشئين' in champ or 'شباب' in champ:
+            names_all = '%s %s' % (m.get('HomeTeamName') or '', m.get('AwayTeamName') or '')
+            if any(k in champ + names_all for k in ('سيدات', 'ناشئين', 'شباب', 'تحت 20', 'تحت 18')):
                 continue
             order = CAF.get(champ)
             if order is None:

@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-19T14:39:12+02:00",
+ "updated_iso": "2026-12-19T14:39:33+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -193,22 +193,6 @@
    "as": 3,
    "minute": null,
    "venue": "ملعب حمادي العقربي الأولمبي",
-   "round": "دور المجموعات"
-  },
-  {
-   "id": "fg-380316",
-   "date": "2026-12-18T21:00:00+02:00",
-   "comp": "كأس الكونفدرالية",
-   "order": 7,
-   "home": "شباب بلوزداد",
-   "away": "مانيما يونيون",
-   "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/941.png",
-   "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/2252.png",
-   "status": "post",
-   "hs": 2,
-   "as": 0,
-   "minute": null,
-   "venue": "",
    "round": "دور المجموعات"
   },
   {

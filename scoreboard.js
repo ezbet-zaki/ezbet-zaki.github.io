@@ -927,7 +927,10 @@
       var list = r[0] || [], d = r[1];
       var box = $('#sb-egypt');
       if (!box) return;
-      var eg = list.filter(function (f) { return f.order === 5 && String(f.comp || '').indexOf('سيدات') === -1; });
+      var eg = list.filter(function (f) {
+        var all = String(f.comp || '') + ' ' + String(f.home || '') + ' ' + String(f.away || '');
+        return f.order === 5 && all.indexOf('سيدات') === -1 && all.indexOf('ناشئين') === -1;
+      });
       if (eg.length) {
         // الأقرب الأول: من النهاردة ورايح، ولو مفيش يبقى آخر النتايج
         var todayKey = cairoToday();
