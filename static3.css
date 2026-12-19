@@ -605,3 +605,25 @@ img{max-width:100%}
   .mt__time{font-size:13.5px;min-width:48px;padding:2px 6px}
   .mt__s{gap:7px}
 }
+
+/* شريط المباشر: سطر لكل ماتش، الدقيقة بادج، وهدف كل فريق جنبه */
+.sbr{display:block;padding:10px 12px;background:linear-gradient(180deg,#fff7e6,#fffdf8);border-bottom:1px solid #f0e2bd}
+.sbr__t{font-size:12px;font-weight:900;color:#8a6a00;display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.sbr__t:before{content:"";width:8px;height:8px;border-radius:50%;background:#c8102e;animation:sbpulse 1.4s infinite}
+.sbr__row{display:flex;align-items:center;gap:8px;margin-top:7px;padding:7px 9px;background:#fff;
+  border:1px solid #f2dfb6;border-radius:10px;box-shadow:0 1px 2px rgba(120,90,0,.06)}
+.sbr__min{flex:0 0 auto;background:#c8102e;color:#fff;font-size:11px;font-weight:900;border-radius:999px;
+  padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sbr__side{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 0}
+.sbr__side--h{justify-content:flex-start}
+.sbr__side--a{justify-content:flex-end}
+.sbr__name{font-size:12.5px;font-weight:800;color:#0d2a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbr__sc{flex:0 0 auto;font-size:14px;font-weight:900;color:#001a3f;min-width:14px;text-align:center;
+  font-variant-numeric:tabular-nums}
+.sbr__sep{flex:0 0 auto;color:#9aa8ba;font-weight:900}
+@media(max-width:560px){
+  .sbr{padding:9px 8px}
+  .sbr__row{gap:6px;padding:6px 7px}
+  .sbr__name{font-size:12px}
+  .sbr__sc{font-size:13.5px}
+}
