@@ -448,6 +448,35 @@
     return n + ' ماتش';
   }
 
+  /* مصدر تاني (FilGoal) لماتشات أفريقيا والدوري المصري — ESPN ناقصها ماتشات أندية مصرية.
+     caf.json بيتولّد من fetch_filgoal.py وبيتحدّث مع تحديثات الموقع. */
+  var fgCache = null, fgAt = 0;
+  function filgoalAll() {
+    if (fgCache && Date.now() - fgAt < 600000) return Promise.resolve(fgCache);
+    return get('caf.json?t=' + Math.floor(Date.now() / 300000)).then(function (j) {
+      fgCache = (j && j.matches) || [];
+      fgAt = Date.now();
+      return fgCache;
+    });
+  }
+  function fgMatch(f) {
+    var st = f.status === 'post' ? 'post' : (f.status === 'in' ? 'in' : 'pre');
+    return {
+      league: f.comp || 'ماتشات أفريقيا', order: f.order || 6,
+      home: f.home || '', away: f.away || '',
+      hLogo: f.homeLogo || '', aLogo: f.awayLogo || '',
+      hs: f.hs, as: f.as, state: st,
+      clock: f.minute ? (f.minute + "'") : '',
+      kickoff: f.date, venue: f.venue || '', round: f.round || '',
+      dateAr: dateAr(f.date), id: '', fg: true
+    };
+  }
+  function fgForDay(list, date) {
+    return (list || []).filter(function (f) {
+      return String(f.date || '').slice(0, 10).replace(/-/g, '') === date;
+    }).map(fgMatch);
+  }
+
   function fetchDay(date) {
     var key = 'ezfb:day:' + date;
     var url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=' + date;
@@ -467,7 +496,16 @@
         return { list: out, stale: false, at: Date.now() };
       });
     }
-    return attempt(1);
+    return Promise.all([attempt(1), filgoalAll()]).then(function (r) {
+      var res = r[0] || { list: [] };
+      var day = fgForDay(r[1], date);
+      if (day.length) {
+        // فيل جول بيغطي أفريقيا كاملة، فبنستبدل ماتشات أفريقيا اللي جاية من ESPN
+        res.list = (res.list || []).filter(function (m) { return m.order !== 6 && m.order !== 7; }).concat(day);
+        res.fgUsed = true;
+      }
+      return res;
+    });
   }
 
   function stampNow(hasLive, res) {
@@ -512,7 +550,8 @@
       var hs = (m.hs == null ? 0 : m.hs), as = (m.as == null ? 0 : m.as);
       var hL = m.hLogo || logoOf(m.home), aL = m.aLogo || logoOf(m.away);
       var href = 'match.html?id=' + encodeURIComponent(m.id || '') + '&l=' + encodeURIComponent(m.league || '');
-      return '<a class="lvc" href="' + href + '">' +
+      var tag = m.fg ? 'div' : 'a';
+      return '<' + tag + ' class="lvc"' + (m.fg ? '' : ' href="' + href + '"') + '>' +
         '<div class="lvc__hd"><span class="lvc__comp">' + (m.league || '') + '</span>' +
           '<span class="lvc__min"><i></i>' + (m.clock ? 'د ' + m.clock : 'مباشر') + '</span></div>' +
         '<div class="lvc__bd">' +
@@ -520,7 +559,7 @@
           '<div class="lvc__sc"><b dir="ltr">' + hs + '</b><span class="lvc__sep">:</span><b dir="ltr">' + as + '</b></div>' +
           '<div class="lvc__t">' + lvcLogo(aL, m.away) + '<span class="lvc__nm" dir="auto">' + m.away + '</span></div>' +
         '</div>' +
-      '</a>';
+      '</' + tag + '>';
     }).join('');
     ribbon.hidden = false;
     ribbon.innerHTML = '<div class="sbr__t">مباشر الآن</div><div class="sbr__list">' + cards + '</div>';
@@ -884,8 +923,29 @@
   function boot() {
     if (!$('#hub-tabs')) return;
     tabs(); fbLeagues(); setView('today');
-    get('egypt.json').then(function (d) {
+    Promise.all([filgoalAll(), get('egypt.json')]).then(function (r) {
+      var list = r[0] || [], d = r[1];
       var box = $('#sb-egypt');
+      if (!box) return;
+      var eg = list.filter(function (f) { return f.order === 5; });
+      if (eg.length) {
+        var days = {};
+        eg.forEach(function (f) { var k = String(f.date || '').slice(0, 10); (days[k] = days[k] || []).push(f); });
+        box.innerHTML = Object.keys(days).sort().map(function (k) {
+          var ms = days[k].slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+          return '<div class="sb-league"><div class="sb-league__h">الدوري المصري — ' + dateAr(ms[0].date) +
+            '<span>' + matchCount(ms.length) + '</span></div>' +
+            ms.map(function (f) {
+              return mtCard({
+                home: f.home, away: f.away, hLogo: f.homeLogo, aLogo: f.awayLogo,
+                state: f.status, hs: f.hs, as: f.as,
+                time: timeAr(f.date), clock: f.minute ? (f.minute + "'") : '',
+                round: f.round || '', venue: f.venue || ''
+              });
+            }).join('') + '</div>';
+        }).join('') + '<div class="sb-note">ماتشات الدوري المصري — من FilGoal</div>';
+        return;
+      }
       if (!d || !d.fixtures || !d.fixtures.length) { box.innerHTML = '<div class="sb-empty">مفيش ماتشات مصرية مسجلة دلوقتي.</div>'; return; }
       box.innerHTML = '<div class="sb-league"><div class="sb-league__h">الدوري المصري<span>' +
         matchCount(d.fixtures.length) + '</span></div>' +
