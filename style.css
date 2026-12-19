@@ -588,3 +588,7 @@ img{max-width:100%}
 
 .mt__r{max-width:640px;margin:0 auto}
 @media(max-width:560px){.mt__r{max-width:100%}}
+
+.sb-league__h{background:linear-gradient(90deg,#0d2a4a 0%,#12496b 100%);color:#fff;border-right:4px solid #d19a12;
+  padding:8px 12px;border-radius:9px;box-shadow:0 1px 3px rgba(10,30,60,.10)}
+.sb-league__h span{color:#cfe0f0}
