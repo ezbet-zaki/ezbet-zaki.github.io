@@ -15,7 +15,44 @@
   }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function norm(s) { return String(s || '').replace(/[\u0640\u064b-\u0652]/g, '').replace(/\s+/g, ' ').trim(); }
-  function same(a, b) { a = norm(a); b = norm(b); return a && b && (a === b || a.indexOf(b) > -1 || b.indexOf(a) > -1); }
+  /* مطابقة اسم الفريق: دقيقة — توحيد شكل الحروف بس، وبعدها مساواة كاملة
+     (ممنوع «الأهلي» يتطابق مع «الأهلي طرابلس» أو «البنك الأهلي») */
+  function canon(x) {
+    return norm(x)
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627')   // أ إ آ → ا
+      .replace(/\u0649/g, '\u064a')                    // ى → ي
+      .replace(/\u0629/g, '\u0647')                    // ة → ه
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  /* أسماء معروفة لنفس الفريق (الاسم الرسمي + الاختصار الشائع) */
+  var ALIASES = [
+    ['النادي الاهلي', 'الاهلي', 'اهلي'],
+    ['الزمالك', 'نادي الزمالك', 'زمالك'],
+    ['بيراميدز', 'نادي بيراميدز'],
+    ['الاسماعيلي', 'النادي الاسماعيلي', 'الاسماعيلى'],
+    ['المصري', 'المصري البورسعيدي'],
+    ['سموحه', 'نادي سموحه'],
+    ['الاتحاد السكندري', 'الاتحاد'],
+    ['الاهلي طرابلس', 'اهلي طرابلس'],
+    ['البنك الاهلي', 'البنك الاهلي المصري'],
+    ['فيوتشر', 'مودرن فيوتشر', 'مودرن سبورت'],
+    ['منتخب مصر', 'مصر']
+  ];
+  var CANON_ALIASES = ALIASES.map(function (g) { return g.map(canon); });
+  function aliasGroup(c) {
+    for (var i = 0; i < CANON_ALIASES.length; i++) {
+      if (CANON_ALIASES[i].indexOf(c) > -1) return i;
+    }
+    return -1;
+  }
+  function same(a, b) {
+    var x = canon(a), y = canon(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    var gx = aliasGroup(x), gy = aliasGroup(y);
+    return gx > -1 && gx === gy;
+  }
 
 
   /* وسم الفريق في OneSignal — نفس الحساب في سكربت الإرسال (Python) */
