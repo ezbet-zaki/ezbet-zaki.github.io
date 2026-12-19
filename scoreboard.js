@@ -1010,6 +1010,7 @@
     'يانج أفريكانز': 'logos/teams/fg-713.png'
   });
 
+  try { window.EZLOGOS = LOGOS; } catch (e) {}
   var ASSET_ROOT = (document.body && document.body.getAttribute && document.body.getAttribute('data-root')) || '';
   function logoOf(name) {
     var n = String(name == null ? '' : name).replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();

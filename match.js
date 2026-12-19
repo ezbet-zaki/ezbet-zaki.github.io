@@ -198,6 +198,22 @@
     return '<img class="mp__logo" data-nm="' + esc(nm) + '" data-remote="' + esc(remote || '') + '" src="' + esc(u) + '" alt="" loading="lazy">';
   }
 
+  /* اسم الفريق جوه حدث (هدف/بطاقة) مع شعاره لو متاح */
+  function evTeam(team) {
+    if (!team) return '';
+    var src = '';
+    try {
+      var L = window.EZLOGOS || {};
+      if (L[team]) src = L[team];
+      else {
+        for (var k in L) {
+          if (Object.prototype.hasOwnProperty.call(L, k) && (k === team || k.indexOf(team) > -1 || team.indexOf(k) > -1)) { src = L[k]; break; }
+        }
+      }
+    } catch (e) {}
+    return (src ? '<img class="mp__evlg" src="' + esc(src) + '" alt="" width="20" height="20" loading="lazy">' : '') + esc(team);
+  }
+
   /* التشكيلات: بنفس الشكل في صفحة ESPN وفي صفحة فيل جول لما نلاقي مصدر تاني */
   function lineupsHtml(rosters, state) {
     var list = (rosters || []).filter(function (r) { return (r.roster || []).length; });
@@ -426,7 +442,7 @@
         var team = teamAr((g.team && g.team.displayName) || '');
         var clock = (g.clock && g.clock.displayValue) || '';
         var tag = g.ownGoal ? ' (في مرماه)' : (g.penaltyKick ? ' (ضربة جزاء)' : '');
-        return '<li><span class="mp__evm">د ' + esc(clock) + '</span><span class="mp__evt">' + esc(who) + esc(tag) + '</span><span class="mp__evs">' + esc(team) + '</span></li>';
+        return '<li><span class="mp__evm">د ' + esc(clock) + '</span><span class="mp__evt">' + esc(who) + esc(tag) + '</span><span class="mp__evs">' + evTeam(team) + '</span></li>';
       }).join('') + '</ul></div>';
     }
     if (cards.length) {
@@ -435,7 +451,7 @@
         var team = teamAr((k.team && k.team.displayName) || '');
         var clock = (k.clock && k.clock.displayValue) || '';
         var kind = k.redCard ? 'بطاقة حمراء' : 'بطاقة صفراء';
-        return '<li><span class="mp__evm">د ' + esc(clock) + '</span><span class="mp__evt">' + esc(who) + ' — ' + kind + '</span><span class="mp__evs">' + esc(team) + '</span></li>';
+        return '<li><span class="mp__evm">د ' + esc(clock) + '</span><span class="mp__evt">' + esc(who) + ' — ' + kind + '</span><span class="mp__evs">' + evTeam(team) + '</span></li>';
       }).join('') + '</ul></div>';
     }
 
