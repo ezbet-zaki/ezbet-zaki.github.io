@@ -989,3 +989,34 @@ main.wrap h2 a,main.wrap h3 a{color:#fff !important}
 .hub__h{background:linear-gradient(90deg,#0d2a4a,#12496b) !important;color:#fff !important;
   border-radius:8px;padding:7px 11px;margin:12px 0 9px;border-right:4px solid #d19a12}
 .hub__h *{color:#fff !important}
+
+/* ===== 2026-12-20 (د): كروت زجاجية كحلي شبه شفافة فوق صورة الملعب — كل الأقسام ===== */
+.mt,.sb .mt,.st-card,.nled,.nled--open,.scard,.latest,.panel,.hub__panel,
+.wx-hero,.wx-places>*,.wx-daily>*,.wx-hourly>*,.wx-radar,.wx-legend,.wx-note{
+  background:linear-gradient(180deg,rgba(10,28,52,.86),rgba(6,18,34,.92)) !important;
+  border:1px solid rgba(209,154,18,.45) !important;
+  box-shadow:0 8px 22px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06) !important;
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  color:#e9f1fa !important;
+}
+/* النص كله فاتح جوه الكروت */
+.mt .tname,.mt__meta,.mt__st,.mt__m,.st-card,.st-card *,.nled *,.scard *,.latest *,
+.wx-hero *,.wx-places>* *,.wx-daily>* *,.wx-hourly>* *,.wx-legend *,.wx-note *{color:#e9f1fa !important}
+/* النصوص الثانوية بدرجة أهدى */
+.mt__meta,.nled time,.scard time,.wx-hero__foot,.wx-legend,.wx-note,.mt__st{color:#a9bdd6 !important}
+/* صندوق النتيجة ذهبي */
+.mt__m b{background:linear-gradient(180deg,#f6d165,#d19a12) !important;color:#0b1c33 !important;
+  border:0 !important;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.mt.is-live .mt__m b{background:linear-gradient(180deg,#ffd7d2,#e8556a) !important;color:#4a0a12 !important}
+/* عناوين الكروت */
+.nled h3,.nled h2,.scard h3,.scard h2{color:#fff !important}
+/* جداول الترتيب فوق الكارت الكحلي */
+.st th{background:rgba(255,255,255,.10) !important;color:#dfe9f4 !important;border-bottom:1px solid rgba(255,255,255,.14) !important}
+.st tbody tr:nth-child(odd),.st tbody tr:nth-child(even){background:transparent !important}
+.st td{color:#e9f1fa !important;border-bottom:1px solid rgba(255,255,255,.09) !important}
+.st tbody tr:hover{background:rgba(255,255,255,.07) !important}
+.st-rk{color:#f6d165 !important;font-weight:900}
+/* خلايا الطقس الصغيرة */
+.wx-cell,.wx-hero__grid>div{background:rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.10) !important;border-radius:10px}
+/* الأزرار جوه الكروت */
+.mt .btn,.nled .btn,.scard .btn{background:rgba(255,255,255,.10) !important;color:#eaf2fb !important;border:1px solid rgba(255,255,255,.22) !important}
