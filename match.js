@@ -13,6 +13,23 @@
   var id = q.get('id');
   var lgParam = q.get('l') || '';
 
+  var VENUES = {
+    'cairo international stadium': 'استاد القاهرة الدولي',
+    'june 30 stadium': 'ستاد 30 يونيو',
+    '30 june stadium': 'ستاد 30 يونيو',
+    'borg el arab stadium': 'استاد برج العرب',
+    'alexandria stadium': 'استاد الإسكندرية',
+    'cairo stadium': 'استاد القاهرة الدولي',
+    'petro sport stadium': 'استاد بتروسبورت',
+    'osman ahmed osman stadium': 'استاد عثمان أحمد عثمان',
+    'air defence stadium': 'استاد الدفاع الجوي',
+    'al salam stadium': 'استاد السلام'
+  };
+  function venueAr(v) {
+    var k = String(v || '').toLowerCase().trim();
+    return VENUES[k] || v || '';
+  }
+
   function esc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -73,12 +90,24 @@
     return lat ? s.slice(0, 2).toUpperCase() : s.charAt(0);
   }
 
+  /* شعارات الفرق متحمّلة على الموقع (logos/teams) */
+  function localLogo(u) {
+    if (!u) return '';
+    var m = /\/Photos\/Team\/Medium\/(\d+)\.png/.exec(u);
+    if (m) return 'logos/teams/fg-' + m[1] + '.png';
+    m = /\/soccer\/500\/(\d+)\.png/.exec(u);
+    if (m) return 'logos/teams/espn-' + m[1] + '.png';
+    return u;
+  }
+
   function logo(t, name) {
     var nm = String(name == null ? '' : name);
     if (!t) return '<span class="mp__logo mp__logo--ph" dir="auto">' + esc(initials(nm)) + '</span>';
     var u = t.logo || (t.logos && t.logos[0] && t.logos[0].href) || (t.id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + t.id + '.png' : '');
+    var remote = u;
+    u = localLogo(u);
     if (!u) return '<span class="mp__logo mp__logo--ph" dir="auto">' + esc(initials(nm)) + '</span>';
-    return '<img class="mp__logo" data-nm="' + esc(nm) + '" src="' + u + '" alt="" loading="lazy">';
+    return '<img class="mp__logo" data-nm="' + esc(nm) + '" data-remote="' + esc(remote || '') + '" src="' + esc(u) + '" alt="" loading="lazy">';
   }
 
   /* التشكيلات: بنفس الشكل في صفحة ESPN وفي صفحة فيل جول لما نلاقي مصدر تاني */
@@ -112,6 +141,12 @@
   document.addEventListener('error', function (e) {
     var t = e.target;
     if (!t || t.tagName !== 'IMG' || (t.className || '').indexOf('mp__logo') === -1) return;
+    var rem = t.getAttribute('data-remote') || '';
+    if (rem && (t.getAttribute('src') || '').indexOf('logos/teams') > -1) {
+      t.setAttribute('src', rem.charAt(0) === '/' && rem.charAt(1) === '/' ? 'https:' + rem : rem);
+      t.removeAttribute('data-remote');
+      return;
+    }
     var ph = document.createElement('span');
     ph.className = 'mp__logo mp__logo--ph';
     ph.setAttribute('dir', 'auto');
@@ -197,7 +232,7 @@
         ? '<span class="mp__min is-live"><i></i>' + (m.minute ? ('د ' + m.minute) : 'مباشر') + '</span>'
         : (st === 'post' ? '<span class="mp__min">انتهت</span>'
           : '<span class="mp__min">' + esc(timeAr(m.date)) + '</span>');
-      var meta = [m.comp, m.venue, m.round].filter(Boolean);
+      var meta = [m.comp, venueAr(m.venue), m.round].filter(Boolean);
 
       var out = '';
       out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(m.comp || 'ماتش كورة') + '</span></div>';
@@ -271,7 +306,7 @@
     '</div>';
 
     var metaBits = [];
-    if (venue) metaBits.push(venue);
+    if (venue) metaBits.push(venueAr(venue));
     if (kick) metaBits.push(kick);
     if (metaBits.length) out += '<div class="mp__meta">' + metaBits.map(esc).join(' · ') + '</div>';
     out += followBar({ id: id, home: teamAr(h.team && h.team.displayName), away: teamAr(a.team && a.team.displayName), date: c.date, comp: comp });

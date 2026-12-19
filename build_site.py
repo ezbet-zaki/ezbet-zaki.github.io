@@ -603,8 +603,9 @@ def home():
   auto();
 }})();
 </script>'''
+    _home_html = shell('عزبة زكي — الموقع الإخباري', 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.', 'home', '<div id="ezlive" class="ezls" aria-live="polite"></div>' + body)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(
-        shell('عزبة زكي — الموقع الإخباري', 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.', 'home', '<div id="ezlive" class="ezls" aria-live="polite"></div>' + body))
+        _home_html.replace('</body>', '<script src="follow.js?v=%s" defer></script>\n</body>' % FJSV))
 
 
 def section_page(slug, label):

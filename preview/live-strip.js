@@ -28,8 +28,19 @@
   function logo(url) {
     if (!url) return '';
     if (url.indexOf('//') === 0) url = 'https:' + url;
-    return url;
+    return localLogo(url);
   }
+
+  /* شعارات الفرق بقت متحمّلة على الموقع (logos/teams) — الروابط الخارجية بترجع صورة مكسورة */
+  function localLogo(u) {
+    if (!u) return '';
+    var m = /\/Photos\/Team\/Medium\/(\d+)\.png/.exec(u);
+    if (m) return 'logos/teams/fg-' + m[1] + '.png';
+    m = /\/soccer\/500\/(\d+)\.png/.exec(u);
+    if (m) return 'logos/teams/espn-' + m[1] + '.png';
+    return u;
+  }
+
   function initials(name) {
     var t = String(name || '').replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
     if (!t) return '؟';
@@ -48,24 +59,45 @@
     box.style.display = '';
     box.innerHTML = list.slice(0, 2).map(function (m) {
       var live = m.state === 'in';
-      var mid = live
-        ? ('<span class="ezls__min">' + (m.clock ? 'د ' + esc(m.clock) : 'مباشر') + '</span><span class="ezls__live"><i></i>مباشر</span>')
-        : '<span class="ezls__min">انتهت</span><span class="ezls__ft">النتيجة النهائية</span>';
-      var score = '<span class="ezls__score" dir="ltr"><b>' + esc(m.hs === '' ? '0' : m.hs) + '</b><i>–</i><b>' + esc(m.as === '' ? '0' : m.as) + '</b></span>';
-      function side(name, url) {
-        return '<span class="ezls__side"><span class="ezls__logo" aria-hidden="true">' + esc(initials(name)) + '</span>' +
-          (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" alt="" loading="lazy">' : '') +
-          '<span class="ezls__nm" dir="auto">' + esc(name) + '</span></span>';
+      var F = window.EZFollow;
+      function logoImg(name, url) {
+        return '<span class="ezls__logo" aria-hidden="true">' + esc(initials(name)) + '</span>' +
+          (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" alt="" loading="lazy">' : '');
       }
-      return '<a class="ezls__card' + (live ? ' is-live' : '') + '" href="' + esc(m.link) + '">' +
-        '<span class="ezls__mid">' + mid + score + '</span>' +
-        side(ar(m.home), m.homeLogo) +
-        '<span class="ezls__vs">×</span>' +
-        side(ar(m.away), m.awayLogo) +
-        '</a>';
+      function side(name, url) {
+        return '<span class="ezls__side">' + logoImg(name, url) + '<span class="ezls__nm" dir="auto">' + esc(name) + '</span></span>';
+      }
+      function fbtn(label, on, attr) {
+        return '<button type="button" class="ezls__fbtn' + (on ? ' is-on' : '') + '" ' + attr + '>' + esc(label) + '</button>';
+      }
+      var payload = esc(JSON.stringify({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
+      var mOn = F ? F.hasMatch(m.id) : false;
+      var hOn = (F && m.home) ? F.hasTeam(m.home) : false;
+      var aOn = (F && m.away) ? F.hasTeam(m.away) : false;
+      var mid = '<span class="ezls__mid">' +
+        (live ? '<span class="ezls__live"><i></i>مباشر</span>' : '<span class="ezls__ft">النتيجة النهائية</span>') +
+        '<span class="ezls__score" dir="ltr">' +
+          '<span class="ezls__sc">' + logoImg(m.home, m.homeLogo) + '<b>' + esc(m.hs === '' ? '0' : m.hs) + '</b></span>' +
+          '<i>–</i>' +
+          '<span class="ezls__sc"><b>' + esc(m.as === '' ? '0' : m.as) + '</b>' + logoImg(m.away, m.awayLogo) + '</span>' +
+        '</span>' +
+        (live ? '<span class="ezls__min">' + (m.clock ? 'د ' + esc(m.clock) : '') + '</span>' : '') +
+        '</span>';
+      var btns = '<span class="ezls__btns">' +
+        fbtn(hOn ? '✓ ' + m.home : 'متابعة ' + m.home, hOn, 'data-team-follow="' + esc(m.home) + '"') +
+        fbtn(mOn ? 'متابَع ✓' : 'متابعة الماتش', mOn, 'data-fav="' + payload + '"') +
+        fbtn(aOn ? '✓ ' + m.away : 'متابعة ' + m.away, aOn, 'data-team-follow="' + esc(m.away) + '"') +
+        '</span>';
+      return '<div class="ezls__card' + (live ? ' is-live' : '') + '">' +
+        '<a class="ezls__row" href="' + esc(m.link) + '">' + side(m.home, m.homeLogo) + mid + side(m.away, m.awayLogo) + '</a>' +
+        btns + '</div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('img.ezls__img'), function (img) {
-      img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); });
+      img.addEventListener('error', function () {
+        var r = img.getAttribute('data-remote') || '';
+        if (r && img.src.indexOf('logos/teams') > -1) { img.src = (r.indexOf('//') === 0 ? 'https:' + r : r); img.removeAttribute('data-remote'); return; }
+        if (img.parentNode) img.parentNode.removeChild(img);
+      });
       if (img.complete && img.naturalWidth === 0 && img.parentNode) img.parentNode.removeChild(img);
     });
   }

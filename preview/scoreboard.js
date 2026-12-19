@@ -492,6 +492,16 @@
   function normName(v) {
     return String(v == null ? '' : v).replace(/[\u0640\u064b-\u0652]/g, '').replace(/^ال/, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
   }
+  /* شعارات الفرق متحمّلة على الموقع (logos/teams) */
+  function localLogo(u) {
+    if (!u) return '';
+    var m = /\/Photos\/Team\/Medium\/(\d+)\.png/.exec(u);
+    if (m) return 'logos/teams/fg-' + m[1] + '.png';
+    m = /\/soccer\/500\/(\d+)\.png/.exec(u);
+    if (m) return 'logos/teams/espn-' + m[1] + '.png';
+    return u;
+  }
+
   function sameTeam(a, b) {
     var x = normName(a), y = normName(b);
     if (!x || !y) return false;
