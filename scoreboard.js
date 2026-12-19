@@ -521,6 +521,8 @@
 
   /* البطولات اللي بنعرضها في تابات الماتشات (الدوريات الكبيرة والبطولات القارية) */
   var KEEP_ORDERS = { 1: 1, 2: 1, 3: 1, 6: 1, 7: 1, 10: 1, 15: 1, 16: 1, 20: 1, 30: 1, 31: 1, 40: 1, 41: 1, 50: 1, 51: 1, 70: 1 };
+  /* تاب «انتهت»: الدوري المصري والبطولات الأفريقية بس — الأحدث الأول */
+  var FINISHED_ORDERS = { 5: 1, 6: 1, 7: 1, 73: 1, 74: 1, 75: 1 };
   function keepComp(m) { return !!KEEP_ORDERS[m.order]; }
 
   /* عدّ الماتشات بالعربي الصح */
@@ -696,7 +698,14 @@
       (groups[k] = groups[k] || { order: m.order, list: [] }).list.push(m);
     });
     var rank = { in: 0, pre: 1, post: 2 };
-    return Object.keys(groups).sort(function (a, b) { return groups[a].order - groups[b].order; }).map(function (n) {
+    return Object.keys(groups).sort(function (a, b) {
+      if (dir === -1) {
+        var ta = Math.max.apply(null, groups[a].list.map(function (m) { return +new Date(m.kickoff) || 0; }));
+        var tb = Math.max.apply(null, groups[b].list.map(function (m) { return +new Date(m.kickoff) || 0; }));
+        if (ta !== tb) return tb - ta;
+      }
+      return groups[a].order - groups[b].order;
+    }).map(function (n) {
       var g = groups[n];
       var ordered = g.list.slice().sort(function (a, b) {
         var ra = rank[a.state] == null ? 3 : rank[a.state], rb = rank[b.state] == null ? 3 : rank[b.state];
@@ -844,7 +853,7 @@
       all.forEach(function (r) {
         if (r.stale) { stale = true; at = Math.max(at, r.at || 0); }
         (r.list || []).forEach(function (m) {
-          if (m.state !== 'post' || !keepComp(m)) return;
+          if (m.state !== 'post' || !FINISHED_ORDERS[m.order]) return;
           // النتيجة النهائية بس: لو الأرقام مش موجودة الماتش مايظهرش
           if (m.hs == null || m.as == null || m.hs === '' || m.as === '') return;
           m.showDate = true;
