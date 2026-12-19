@@ -48,17 +48,22 @@
     box.style.display = '';
     box.innerHTML = list.slice(0, 2).map(function (m) {
       var live = m.state === 'in';
-      var badge = live ? ('<span class="ezls__live"><i></i>مباشر' + (m.clock ? ' د ' + esc(m.clock) : '') + '</span>')
-        : '<span class="ezls__ft">انتهت</span>';
-      var hs = m.hs === '' ? '' : '<b class="ezls__g" dir="ltr">' + esc(m.hs) + '</b>';
-      var as = m.as === '' ? '' : '<b class="ezls__g" dir="ltr">' + esc(m.as) + '</b>';
+      var mid = live
+        ? ('<span class="ezls__min">' + (m.clock ? 'د ' + esc(m.clock) : 'مباشر') + '</span><span class="ezls__live"><i></i>مباشر</span>')
+        : '<span class="ezls__min">انتهت</span><span class="ezls__ft">النتيجة النهائية</span>';
+      var score = '<span class="ezls__score" dir="ltr"><b>' + esc(m.hs === '' ? '0' : m.hs) + '</b><i>–</i><b>' + esc(m.as === '' ? '0' : m.as) + '</b></span>';
+      function side(name, url) {
+        return '<span class="ezls__side"><span class="ezls__logo" aria-hidden="true">' + esc(initials(name)) + '</span>' +
+          (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" alt="" loading="lazy">' : '') +
+          '<span class="ezls__nm" dir="auto">' + esc(name) + '</span></span>';
+      }
       return '<a class="ezls__card' + (live ? ' is-live' : '') + '" href="' + esc(m.link) + '">' +
-        badge + teamCell(ar(m.home), m.homeLogo, hs) +
+        '<span class="ezls__mid">' + mid + score + '</span>' +
+        side(ar(m.home), m.homeLogo) +
         '<span class="ezls__vs">×</span>' +
-        teamCell(ar(m.away), m.awayLogo, as) +
-        '<span class="ezls__go">التفاصيل ←</span></a>';
+        side(ar(m.away), m.awayLogo) +
+        '</a>';
     }).join('');
-    /* أي شعار يفشل يتشال ويفضل مكانه الحروف */
     Array.prototype.forEach.call(box.querySelectorAll('img.ezls__img'), function (img) {
       img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); });
       if (img.complete && img.naturalWidth === 0 && img.parentNode) img.parentNode.removeChild(img);
