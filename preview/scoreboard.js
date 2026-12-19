@@ -423,13 +423,14 @@
     var fav = (window.EZFollow && o.id)
       ? window.EZFollow.chip({ id: o.id, home: o.home, away: o.away, date: o.kickoff || '', comp: o.league || '', homeLogo: hL, awayLogo: aL })
       : '';
-    return '<' + tag + ' class="mt' + cls + '"' + open + '>' + fav +
+    return '<' + tag + ' class="mt' + cls + '"' + open + '>' +
       '<div class="mt__r">' +
         '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL, o.home) + '</span>' + hSc + '</div>' +
         '<div class="mt__m">' + center + '</div>' +
         '<div class="mt__s mt__s--a">' + aSc + '<span class="tcell">' + logoImg(aL) + '<span class="tname">' + o.away + '</span></span></div>' +
       '</div>' +
       (meta ? '<div class="mt__meta">' + meta + '</div>' : '') +
+      fav +
     '</' + tag + '>';
   }
 
@@ -562,14 +563,14 @@
       var favL = (window.EZFollow && m.id)
         ? window.EZFollow.chip({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.league || '', homeLogo: hL, awayLogo: aL })
         : '';
-      return '<' + tag + ' class="lvc" href="' + href + '">' + favL +
+      return '<' + tag + ' class="lvc" href="' + href + '">' +
         '<div class="lvc__hd"><span class="lvc__comp">' + (m.league || '') + '</span>' +
           '<span class="lvc__min"><i></i>' + (m.clock ? 'د ' + m.clock : 'مباشر') + '</span></div>' +
         '<div class="lvc__bd">' +
           '<div class="lvc__t">' + lvcLogo(hL, m.home) + '<span class="lvc__nm" dir="auto">' + m.home + '</span></div>' +
           '<div class="lvc__sc"><b dir="ltr">' + hs + '</b><span class="lvc__sep">:</span><b dir="ltr">' + as + '</b></div>' +
           '<div class="lvc__t">' + lvcLogo(aL, m.away) + '<span class="lvc__nm" dir="auto">' + m.away + '</span></div>' +
-        '</div>' +
+        '</div>' + favL +
       '</' + tag + '>';
     }).join('');
     ribbon.hidden = false;
