@@ -30,6 +30,56 @@
     return VENUES[k] || v || '';
   }
 
+  var POS = {
+    'G':'حارس','GK':'حارس','CD':'قلب دفاع','CB':'قلب دفاع','CD-L':'قلب دفاع أيسر','CD-R':'قلب دفاع أيمن',
+    'LB':'ظهير أيسر','RB':'ظهير أيمن','LWB':'ظهير أيسر','RWB':'ظهير أيمن','DM':'وسط مدافع','CDM':'وسط مدافع',
+    'CM':'وسط','CM-L':'وسط أيسر','CM-R':'وسط أيمن','AM':'صانع ألعاب','AM-L':'صانع ألعاب أيسر','AM-R':'صانع ألعاب أيمن',
+    'LM':'جناح أيسر','RM':'جناح أيمن','LW':'جناح أيسر','RW':'جناح أيمن','F':'مهاجم','CF':'مهاجم',
+    'CF-L':'مهاجم أيسر','CF-R':'مهاجم أيمن','ST':'مهاجم','SS':'مهاجم ثاني','M':'وسط','D':'مدافع'
+  };
+  function posAr(code) {
+    var c = String(code || '').toUpperCase().trim();
+    if (!c) return '';
+    if (POS[c]) return POS[c];
+    var base = c.replace(/-[LR]$/, '');
+    if (POS[base]) return POS[base];
+    return '';
+  }
+
+  /* تحويل صوتي للأسماء اللاتينية اللي مش في القاموس */
+  var TR = [
+    ['tch','تش'],['sch','ش'],['sh','ش'],['ch','تش'],['th','ث'],['kh','خ'],['gh','غ'],['ph','ف'],
+    ['ou','و'],['oo','و'],['ee','ي'],['ea','ي'],['ai','اي'],['ay','اي'],['ei','ي'],['ie','ي'],
+    ['ck','ك'],['qu','كو'],['ll','ل'],['ss','س'],['tt','ت'],['nn','ن'],['mm','م'],['pp','ب'],['rr','ر'],['dd','د'],['bb','ب'],['gg','ج'],['ff','ف'],
+    ['a','ا'],['b','ب'],['c','ك'],['d','د'],['e','ي'],['f','ف'],['g','ج'],['h','ه'],['i','ي'],['j','ج'],
+    ['k','ك'],['l','ل'],['m','م'],['n','ن'],['o','و'],['p','ب'],['q','ق'],['r','ر'],['s','س'],['t','ت'],
+    ['u','و'],['v','ف'],['w','و'],['x','كس'],['y','ي'],['z','ز']
+  ];
+  function translit(name) {
+    var s2 = String(name || '').replace(/[’']/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s2) return '';
+    var out = '';
+    var low = s2.toLowerCase();
+    var i = 0;
+    while (i < low.length) {
+      var two = low.substr(i, 3), hit = false;
+      for (var k = 0; k < TR.length; k++) {
+        var src = TR[k][0];
+        if (low.substr(i, src.length) === src) { out += TR[k][1]; i += src.length; hit = true; break; }
+      }
+      if (!hit) { i++; }
+    }
+    return out.replace(/اا+/g, 'ا').replace(/\s+/g, ' ').trim();
+  }
+  function nameAr(n) {
+    var k = String(n == null ? '' : n).trim();
+    if (!k) return '';
+    if (PLAYERS[k]) return PLAYERS[k];
+    var low = k.toLowerCase();
+    for (var key in PLAYERS) { if (key.toLowerCase() === low) return PLAYERS[key]; }
+    return /^[\x00-\x7F]+$/.test(k) ? translit(k) : k;
+  }
+
   /* أسماء اللاعبين بالعربي (المصدر بيدي أسماء لاتينية) */
   var PLAYERS = {"Mohamed Awad": "محمد عواد", "Omar Gaber": "عمر جابر", "Mahmoud El-Wensh": "محمود الونش", "Mohamed Ismail": "محمد إسماعيل", "Ahmed Fatouh": "أحمد فتوح", "Abdallah Said": "عبد الله السعيد", "Nasser Maher": "ناصر ماهر", "Mahmoud Gehad": "محمود جهاد", "Mohamed Shehata": "محمد شحاتة", "Ahmed Sherif": "أحمد شريف", "Chico Banza": "شيكو بانزا", "Mohamed El Sayed": "محمد السيد", "Hossam Ashraf": "حسام أشرف", "Ahmed Rabie": "أحمد ربيع", "Mahdy Soliman": "مهدي سليمان", "El Sayed Osama": "السيد أسامة", "Mohamed Farag": "محمد فرج", "Ahmed Esho": "أحمد عيشو", "Oday Dabbagh": "عدي الدباغ", "Stephane Aziz Ki": "ستيفاني عزيز كي", "Clement Mzize": "كليمنت مزيزي", "Dickson Job": "ديكسون جوب", "Duke Abuya": "دوك أبويا", "Mudathiri Yahya": "موداثيري يحيى", "Housseine Zakouani": "حسين زاكواني", "Ibrahim Hamad": "إبراهيم حمد", "Kouassi Attohoula": "كواسي أتوهولا", "Peter Shalulile": "بيتر شالوليل", "Bakari Mwamnyeto": "بيكاري موامنيتو", "Aziz Andabwile": "عزيز أندابويل", "Hussein Masaranga": "حسين ماسارانجا", "Ibrahim Kazimoto": "إبراهيم كازيموتو", "Juma Issa Abushiri": "جوما عيسى أبوشيري", "Selemani Mwalimu": "سليماني مواليمو", "Abdutwalib Mshery": "عبد التواب مشري", "Edson Erick Mwijage": "إدسون إريك مويجاجي", "Fred Ngoma": "فريد نجوما", "Issaka Boka": "إيساكا بوكا", "Ahmed El Shenawy": "أحمد الشناوي", "Ahmed Samy": "أحمد سامي", "Mahmoud Marei": "محمود ماري", "Mohamed Chibi": "محمد الشيبي", "Karim Hafez": "كريم حافظ", "Walid El Karti": "وليد الكرتي", "Mohanad Lashin": "مهند لاشين", "Mostafa Fathi": "مصطفى فتحي", "Mostafa Zico": "مصطفى زيكو", "Ahmed El Moctar": "أحمد المختار", "Mohammed Rawa": "محمد راوة", "Salaheldin Adil": "صلاح الدين عادل", "Farid Ouédraogo": "فريد ويدراوغو", "Aprocius Petrus": "أبروسيوس بيتروس", "Ernest Luzolo": "إرنست لوزولو", "Steve Ebuela": "ستيف إيبويلا", "Adama Coulibaly": "أداما كوليبالي", "Ivan Jordan Nana": "إيفان جوردان نانا", "Mustafa Karshoum": "مصطفى كرشوم", "Yaser Awad Boshara": "ياسر عوض بوشارة", "Mohamed Abdel Rahman": "محمد عبد الرحمن", "Mohamed Mustafa": "محمد مصطفى", "Mahmoud Saber": "محمود صابر", "Ahmed Atef": "أحمد عاطف", "Ahmed Radwan": "أحمد رضوان", "Eyad El Askalany": "إياد الأسقلاني", "Mahmoud Gad": "محمود جاد", "Odeh Fakhoury": "عودة فاخوري", "Haman Mandjan": "هامان مانجان", "Sunday Adetunji": "صنداي أديتونجي", "Ansumana Samura": "أنسومانا سامورا", "Babé Diarra": "بابي ديارا", "Kamaradini Mamudu": "كاماراديني مامودو", "Abdel Raouf": "عبد الرؤوف", "Abdelrahman Magdy": "عبد الرحمن مجدي", "Youssef Ibrahim Obama": "يوسف إبراهيم أوباما", "Ahmed M'Bareck": "أحمد امبارك", "Hamed Mohamed Mahmoud Hamdan": "حامد محمد محمود حمدان"};
   function playerAr(n) {
@@ -83,7 +133,13 @@
 
   fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=' + encodeURIComponent(id), { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) { if (!d) throw new Error('no data'); render(d); })
+    .then(function (d) {
+      if (!d) throw new Error('no data');
+      return fetch('caf.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (j) { render(d, (j && j.matches) || []); });
+    })
     .catch(function () {
       box.innerHTML = '<div class="mp__err">مقدرناش نجيب تفاصيل الماتش دلوقتي. جرّب تحديث الصفحة.' + back() + '</div>';
     });
@@ -115,7 +171,7 @@
   function logo(t, name) {
     var nm = String(name == null ? '' : name);
     if (!t) return '<span class="mp__logo mp__logo--ph" dir="auto">' + esc(initials(nm)) + '</span>';
-    var u = t.logo || (t.logos && t.logos[0] && t.logos[0].href) || (t.id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + t.id + '.png' : '');
+    var u = t._logo || t.logo || (t.logos && t.logos[0] && t.logos[0].href) || (t.id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + t.id + '.png' : '');
     var remote = u;
     u = localLogo(u);
     if (!u) return '<span class="mp__logo mp__logo--ph" dir="auto">' + esc(initials(nm)) + '</span>';
@@ -136,9 +192,9 @@
       var subs = roster.filter(function (p) { return !p.starter; });
       var formation = r.formation || '';
       function li(p) {
-        var nm = playerAr((p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '');
+        var nm = nameAr((p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '');
         var no = p.jersey || '';
-        var pos = (p.position && p.position.abbreviation) || '';
+        var pos = posAr((p.position && p.position.abbreviation) || '');
         return '<li>' + (no ? '<span class="mp__num">' + esc(no) + '</span>' : '') + esc(nm) + (pos ? ' <em>' + esc(pos) + '</em>' : '') + '</li>';
       }
       return '<div class="mp__lineup"><div class="mp__lh">' + esc(teamAr((r.team && r.team.displayName) || '')) +
@@ -277,7 +333,7 @@
     load();
   }
 
-  function render(d) {
+  function render(d, caf) {
     var c = ((d.header || {}).competitions || [])[0] || {};
     var st = c.status || {}, ty = st.type || {};
     var h = null, a = null;
@@ -286,6 +342,21 @@
       if (x.homeAway === 'away') a = x;
     });
     if (!h || !a) { box.innerHTML = '<div class="mp__err">بيانات الماتش ناقصة.' + back() + '</div>'; return; }
+
+    /* أسماء عربية وشعارات محلية من فيل جول لنفس الماتش (بفرق وقت ±25 دقيقة) */
+    var fg = null;
+    try {
+      var kt = new Date(c.date).getTime();
+      (caf || []).forEach(function (m) {
+        if (fg) return;
+        var mt = new Date(m.date).getTime();
+        if (isFinite(kt) && isFinite(mt) && Math.abs(kt - mt) < 25 * 60000) fg = m;
+      });
+    } catch (e) {}
+    if (fg) {
+      h = Object.assign({}, h, { team: Object.assign({}, h.team, { displayName: fg.home }), _logo: fg.homeLogo });
+      a = Object.assign({}, a, { team: Object.assign({}, a.team, { displayName: fg.away }), _logo: fg.awayLogo });
+    }
 
     var state = ty.state || 'pre';
     var comp = compAr(c.altGameNote) || lgParam || 'ماتش كورة';
@@ -328,7 +399,7 @@
     var cards = details.filter(function (x) { return x.yellowCard || x.redCard; });
     if (goals.length) {
       out += '<div class="mp__sec"><h3>أهداف الماتش</h3><ul class="mp__ev">' + goals.map(function (g) {
-        var who = playerAr((g.participants && g.participants[0] && g.participants[0].athlete && g.participants[0].athlete.displayName) || '');
+        var who = nameAr((g.participants && g.participants[0] && g.participants[0].athlete && g.participants[0].athlete.displayName) || '');
         var team = teamAr((g.team && g.team.displayName) || '');
         var clock = (g.clock && g.clock.displayValue) || '';
         var tag = g.ownGoal ? ' (في مرماه)' : (g.penaltyKick ? ' (ضربة جزاء)' : '');
@@ -337,7 +408,7 @@
     }
     if (cards.length) {
       out += '<div class="mp__sec"><h3>بطاقات</h3><ul class="mp__ev">' + cards.map(function (k) {
-        var who = playerAr((k.participants && k.participants[0] && k.participants[0].athlete && k.participants[0].athlete.displayName) || '');
+        var who = nameAr((k.participants && k.participants[0] && k.participants[0].athlete && k.participants[0].athlete.displayName) || '');
         var team = teamAr((k.team && k.team.displayName) || '');
         var clock = (k.clock && k.clock.displayValue) || '';
         var kind = k.redCard ? 'بطاقة حمراء' : 'بطاقة صفراء';
