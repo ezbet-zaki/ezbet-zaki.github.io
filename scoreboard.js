@@ -744,10 +744,15 @@
     });
     var rank = { in: 0, pre: 1, post: 2 };
     return Object.keys(groups).sort(function (a, b) {
+      /* في «انتهت» الأحدث الأول، وفي «القادمة» الأقرب وقتًا الأول — مش بترتيب البطولة */
+      var ka = groups[a].list.map(function (m) { var t = +new Date(m.kickoff); return isFinite(t) ? t : null; }).filter(function (t) { return t != null; });
+      var kb = groups[b].list.map(function (m) { var t = +new Date(m.kickoff); return isFinite(t) ? t : null; }).filter(function (t) { return t != null; });
       if (dir === -1) {
-        var ta = Math.max.apply(null, groups[a].list.map(function (m) { return +new Date(m.kickoff) || 0; }));
-        var tb = Math.max.apply(null, groups[b].list.map(function (m) { return +new Date(m.kickoff) || 0; }));
+        var ta = ka.length ? Math.max.apply(null, ka) : 0, tb = kb.length ? Math.max.apply(null, kb) : 0;
         if (ta !== tb) return tb - ta;
+      } else if (dir === 1) {
+        var ua = ka.length ? Math.min.apply(null, ka) : Infinity, ub = kb.length ? Math.min.apply(null, kb) : Infinity;
+        if (ua !== ub) return ua - ub;
       }
       return groups[a].order - groups[b].order;
     }).map(function (n) {
@@ -755,7 +760,11 @@
       var ordered = g.list.slice().sort(function (a, b) {
         var ra = rank[a.state] == null ? 3 : rank[a.state], rb = rank[b.state] == null ? 3 : rank[b.state];
         if (ra !== rb) return ra - rb;
-        return (new Date(a.kickoff) - new Date(b.kickoff)) * (dir || 1);
+        var ta2 = +new Date(a.kickoff), tb2 = +new Date(b.kickoff);
+        if (!isFinite(ta2)) ta2 = Infinity;
+        if (!isFinite(tb2)) tb2 = Infinity;
+        if (ta2 === tb2) return 0;
+        return (ta2 < tb2 ? -1 : 1) * (dir || 1);
       });
       return '<div class="sb-league"><div class="sb-league__h">' + n + '<span>' + matchCount(g.list.length) +
         '</span></div>' + ordered.map(matchRow).join('') + '</div>';
@@ -801,7 +810,7 @@
 
   function renderToday(res) {
     res = res || { list: [] };
-    var matches = (res.list || []).filter(keepComp);
+    var matches = dedupe((res.list || []).filter(keepComp));
     var hasLive = liveRibbon(matches);
     var board = $('#sb-board');
     if (!matches.length) {
@@ -863,7 +872,13 @@
           list.push(m);
         });
       });
-      list.sort(function (a, b) { return new Date(a.kickoff) - new Date(b.kickoff); });
+      list = dedupe(list);
+      list.sort(function (a, b) {
+        var ta = +new Date(a.kickoff), tb = +new Date(b.kickoff);
+        if (!isFinite(ta)) ta = Infinity;
+        if (!isFinite(tb)) tb = Infinity;
+        return ta - tb;
+      });
       box.innerHTML = list.length
         ? groupHtml(list, 1) + '<div class="sb-note">المواعيد بتوقيت القاهرة — من إي إس بي إن</div>' +
           (stale ? '<div class="sb-note">بعض الماتشات من آخر نسخة محفوظة' + (at ? ' (' + clockOf(at) + ')' : '') + '</div>' : '')
