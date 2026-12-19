@@ -1,16 +1,35 @@
 /* أي شعار نادي مش بيتحمّل → بادج بأول حرفين من اسم الفريق (مش علامة استفهام) */
 (function () {
   'use strict';
+  function clean(name) {
+    return String(name || '')
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+      .replace(/[\u0629]/g, '\u0647')
+      .replace(/[.,()\[\]\u060C:;\-\u2013\u2014]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
   function initials(name) {
-    var w = String(name || '').trim().split(/\s+/).filter(Boolean);
-    if (!w.length) return '؟';
+    var s = clean(name);
+    if (!s) return '';
+    var w = s.split(' ').filter(function (x) { return x.length > 1 || /[A-Za-z0-9]/.test(x); });
+    if (!w.length) w = s.split(' ');
     if (w.length === 1) return w[0].slice(0, 2);
-    return w[0].slice(0, 1) + w[1].slice(0, 1);
+    return w[0].charAt(0) + w[1].charAt(0);
+  }
+  function nameNear(el) {
+    var n = el, hops = 0;
+    while (n && hops < 4) {
+      var t = n.querySelector ? n.querySelector('.tname, .mp__name, .lvc__name, .sbr__name') : null;
+      if (t && t.textContent.trim()) return t.textContent.trim();
+      n = n.parentNode; hops++;
+    }
+    return '';
   }
   function teamNameOf(img) {
-    var cell = img.closest ? img.closest('.tcell, .mp__team, .lvc__t, .sbr__team, a.mt, li, div') : null;
-    var n = cell ? cell.querySelector('.tname, .mp__name, .lvc__name, .sbr__name') : null;
-    return n ? n.textContent : (img.getAttribute('alt') || '');
+    var nm = img.getAttribute('data-nm') || '';
+    if (clean(nm)) return nm;
+    return nameNear(img.parentNode) || img.getAttribute('alt') || '';
   }
   function swap(img) {
     if (!img || img.dataset.logoFixed === '1') return;
@@ -27,9 +46,9 @@
     for (var i = 0; i < ph.length; i++) {
       var s = ph[i], txt = (s.textContent || '').trim();
       if (txt !== '؟' && txt !== '?' && txt !== '') continue;
-      var cell = s.parentNode;
-      var nm = cell ? cell.querySelector('.tname, .mp__name, .lvc__name, .sbr__name') : null;
-      if (nm && nm.textContent.trim()) s.textContent = initials(nm.textContent);
+      var nmTxt = nameNear(s.parentNode);
+      var ini = nmTxt ? initials(nmTxt) : '';
+      if (ini) s.textContent = ini;
     }
   }
   function sweep() {

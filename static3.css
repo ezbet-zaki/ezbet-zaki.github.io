@@ -951,3 +951,7 @@ body{
 }
 /* عناوين الأقسام: شريط كحلي زي قسم الماتشات */
 h2.sec,h3.sec,.sec-h{background:linear-gradient(90deg,#0d2a4a,#12496b);color:#fff;border-radius:8px;padding:7px 10px}
+/* بادج الحروف: حجم أوضح */
+.tlogo--ph{font-size:11px !important;font-weight:900;color:#f7d76a;line-height:1;display:inline-flex;
+  align-items:center;justify-content:center;text-align:center}
+@media(max-width:560px){.tlogo--ph{font-size:10.5px !important}}
