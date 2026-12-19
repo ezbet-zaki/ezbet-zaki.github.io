@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-19T20:21:18+02:00",
+ "updated_iso": "2026-12-19T20:47:50+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -252,10 +252,10 @@
    "away": "مولودية الجزائر",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/430.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/432.png",
-   "status": "in",
+   "status": "post",
    "hs": 0,
    "as": 1,
-   "minute": 49,
+   "minute": null,
    "venue": "ملعب حمادي العقربي الأولمبي",
    "round": "دور المجموعات"
   },
