@@ -99,7 +99,7 @@
         ? '<span class="mp__min is-live"><i></i>' + (m.minute ? ('د ' + m.minute) : 'مباشر') + '</span>'
         : (st === 'post' ? '<span class="mp__min">انتهت</span>'
           : '<span class="mp__min">' + esc(timeAr(m.date)) + '</span>');
-      var meta = [m.comp, m.venue, (dateAr(m.date) + ' — ' + timeAr(m.date)), m.round].filter(Boolean);
+      var meta = [m.comp, m.venue, m.round].filter(Boolean);
 
       var out = '';
       out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(m.comp || 'ماتش كورة') + '</span></div>';
@@ -118,7 +118,7 @@
           esc(m.home) + ' ' + esc(hs) + ' — ' + esc(as) + ' ' + esc(m.away) + '</p></div>';
       } else if (st === 'pre') {
         out += '<div class="mp__sec"><h3>موعد الماتش</h3><p class="mp__note">' +
-          esc(dateAr(m.date)) + ' — ' + esc(timeAr(m.date)) + ' بتوقيت القاهرة' + (m.venue ? (' — ' + esc(m.venue)) : '') + '</p></div>';
+          esc(dateAr(m.date)) + ' — ' + esc(timeAr(m.date)) + ' بتوقيت القاهرة' + '</p></div>';
       }
       out += '<div class="mp__sec"><p class="mp__note">بيانات الماتش من FilGoal' +
         (st === 'in' ? ' — الصفحة بتحدّث نفسها كل دقيقة' : '') + '</p></div>';
