@@ -781,7 +781,7 @@
       });
       list.sort(function (a, b) { return new Date(a.kickoff) - new Date(b.kickoff); });
       box.innerHTML = list.length
-        ? groupHtml(list, 1) + '<div class="sb-note">المواعيد بتوقيت القاهرة — من ESPN</div>' +
+        ? groupHtml(list, 1) + '<div class="sb-note">المواعيد بتوقيت القاهرة — من إي إس بي إن</div>' +
           (stale ? '<div class="sb-note">بعض الماتشات من آخر نسخة محفوظة' + (at ? ' (' + clockOf(at) + ')' : '') + '</div>' : '')
         : '<div class="sb-empty">' + (all.every(function (r) { return r.failed; })
           ? 'تعذّر تحديث الماتشات القادمة دلوقتي. جرّب تحديث الصفحة.'
@@ -822,7 +822,7 @@
       });
       list.sort(function (a, b) { return new Date(b.kickoff) - new Date(a.kickoff); });
       box.innerHTML = list.length
-        ? groupHtml(list, -1) + '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من ESPN</div>' +
+        ? groupHtml(list, -1) + '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من إي إس بي إن</div>' +
           (stale ? '<div class="sb-note">بعض النتايج من آخر نسخة محفوظة' + (at ? ' (' + clockOf(at) + ')' : '') + '</div>' : '')
         : '<div class="sb-empty">' + (all.every(function (r) { return r.failed; })
           ? 'تعذّر تحديث النتايج دلوقتي. جرّب تحديث الصفحة.'
@@ -967,12 +967,12 @@
       return;
     }
     if (stCache[id] && !force) {
-      box.innerHTML = tableHtml(stCache[id]) + '<div class="sb-note">المصدر: ESPN — بيتحدّث كل 5 دقايق</div>';
+      box.innerHTML = tableHtml(stCache[id]) + '<div class="sb-note">المصدر: إي إس بي إن — بيتحدّث كل 5 دقايق</div>';
     } else {
       espnStandings(id).then(function (rows) {
         if (rows && rows.length) stCache[id] = rows;
         box.innerHTML = tableHtml(rows && rows.length ? rows : (stCache[id] || [])) +
-          '<div class="sb-note">المصدر: ESPN — بيتحدّث كل 5 دقايق</div>';
+          '<div class="sb-note">المصدر: إي إس بي إن — بيتحدّث كل 5 دقايق</div>';
       });
     }
     clearTimeout(stTimer);

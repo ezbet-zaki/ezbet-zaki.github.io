@@ -287,7 +287,7 @@
           (next.length ? next.slice(0, 8).map(function (m) { return matchRow(m); }).join('') : '<p class="ezf__empty">مفيش ماتشات جاية معروفة دلوقتي.</p>') + '</div>';
         out += '<div class="ezf__sec"><h3>آخر النتايج</h3>' +
           (done.length ? done.slice(0, 8).map(function (m) { return matchRow(m); }).join('') : '<p class="ezf__empty">مفيش نتايج مسجلة.</p>') + '</div>';
-        out += '<p class="ezf__note">البيانات من FilGoal — بتتحدّث مع تحديث الموقع.</p>';
+        out += '<p class="ezf__note">البيانات من فيل جول — بتتحدّث مع تحديث الموقع.</p>';
         box.innerHTML = out;
         document.title = name + ' — الماتشات والنتايج | عزبة زكي';
       })

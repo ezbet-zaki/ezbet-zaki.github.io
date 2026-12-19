@@ -325,7 +325,7 @@
           esc(dateAr(m.date)) + ' — ' + esc(timeAr(m.date)) + ' بتوقيت القاهرة' + '</p></div>';
       }
       out += '<div id="mpFgLine">' + lineupsHtml(null, st) + '</div>';
-      out += '<div class="mp__sec"><p class="mp__note">بيانات الماتش من FilGoal' +
+      out += '<div class="mp__sec"><p class="mp__note">بيانات الماتش من فيل جول' +
         (st === 'in' ? ' — الدقيقة والنتيجة بيتحدّثوا مع تحديث الموقع (كل ربع ساعة في أوقات الماتشات)' : '') + '</p></div>';
       box.innerHTML = out;
       document.title = esc(m.home) + ' × ' + esc(m.away) + ' — ' + esc(m.comp || 'ماتش') + ' | عزبة زكي';

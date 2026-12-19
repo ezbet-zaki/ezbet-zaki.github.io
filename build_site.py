@@ -1024,7 +1024,7 @@ def sports_page():
                            '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
 
     _match_html = shell('تفاصيل الماتش — عزبة زكي',
-                        'تفاصيل ماتش كورة القدم: النتيجة، الدقيقة، الملعب، والتشكيل من بيانات ESPN وFilGoal.',
+                        'تفاصيل ماتش كورة القدم: النتيجة، الدقيقة، الملعب، والتشكيل من بيانات إي إس بي إن وفيل جول.',
                         'sports',
                         '<section class="page"><div id="mp"><div class="mp__load">بنحمّل بيانات الماتش…</div></div></section>')
     open(os.path.join(OUT, 'match.html'), 'w', encoding='utf-8').write(
@@ -1077,7 +1077,7 @@ def weather_page():
 <div class="wx" id="wx">
   <div class="wx__head">
     <h2>{ic('cloud')}الطقس دلوقتي</h2>
-    <div class="wx__stamp">بيانات مباشرة من Open-Meteo — بتتحدّث كل 10 دقايق</div>
+    <div class="wx__stamp">بيانات مباشرة من أوبن ميتيو — بتتحدّث كل 10 دقايق</div>
   </div>
   <div class="wx-error" id="wx-error" hidden></div>
   <div class="wx-hero" id="wx-now"><div class="sb-empty">بنحمّل حالة الطقس…</div></div>
@@ -1096,7 +1096,7 @@ def weather_page():
   <div class="wx-radar" id="wx-radar"></div>
   <div class="wx-radar__foot" id="wx-radar-time">بنحمّل الرادار…</div>
   <div class="wx-radar__note" id="wx-radar-fallback" hidden></div>
-  <p class="wx-note">مصادر البيانات: Open-Meteo لتوقعات الطقس، ورادار RainViewer، وخريطة OpenStreetMap. الأرقام بتتحدّث لحظيًا من المتصفح، ولو المصدر وقع مش بنعرض أرقام.</p>
+  <p class="wx-note">مصادر البيانات: أوبن ميتيو لتوقعات الطقس، ورادار رينفيو، وخريطة أوبن ستريت ماب. الأرقام بتتحدّث لحظيًا من المتصفح، ولو المصدر وقع مش بنعرض أرقام.</p>
 </div>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
@@ -1183,8 +1183,8 @@ page('privacy.html', 'سياسة الخصوصية — عزبة زكي', 'سيا�
 </ul>
 <h3>خدمات خارجية بيحمّلها المتصفح</h3>
 <ul>
-  <li>خطوط جوجل (Google Fonts) لعرض الخطوط العربية.</li>
-  <li>خدمة Open-Meteo لبيانات الطقس في الشريط العلوي؛ المتصفح بيطلبها مباشرة فبيبان لها عنوان IP بتاعك.</li>
+  <li>خطوط جوجل لعرض الخطوط العربية.</li>
+  <li>خدمة أوبن ميتيو لبيانات الطقس في الشريط العلوي؛ المتصفح بيطلبها مباشرة فبيبان لها عنوان IP بتاعك.</li>
   <li>لو ضغطت على لينك فيسبوك أو ماسنجر، بتنتقل لموقع فيسبوك وسياسة الخصوصية بتاعتهم هي اللي بتطبق هناك.</li>
 </ul>
 <h3>الأطفال</h3>
