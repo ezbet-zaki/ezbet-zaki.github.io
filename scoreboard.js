@@ -629,8 +629,10 @@
           var hit = null;
           caf.forEach(function (x) {
             if (hit) return;
-            var dx = new Date(x.kickoff).getTime(), df = new Date(f.kickoff).getTime();
-            if (isFinite(dx) && isFinite(df) && Math.abs(dx - df) < 25 * 60000) hit = x;
+            /* الدمج بأسماء الفريقين (عربي/عربي بعد التعريب) — التوقيت لوحده كان بيلخبط
+               ماتشات بتبدأ في نفس الوقت مع بعض */
+            if (sameTeam(x.home, f.home) && sameTeam(x.away, f.away)) hit = x;
+            else if (sameTeam(x.home, f.away) && sameTeam(x.away, f.home)) hit = x;
           });
           if (hit) {
             hit.home = f.home; hit.away = f.away;
@@ -642,6 +644,16 @@
         });
         res.fgUsed = true;
       }
+      /* أي ماتش من غير شعار: بندوّر على شعاره بالاسم في بيانات فيل جول */
+      var logoMap = {};
+      (r[1] || []).forEach(function (f) {
+        if (f.homeLogo) logoMap[normName(f.home)] = f.homeLogo;
+        if (f.awayLogo) logoMap[normName(f.away)] = f.awayLogo;
+      });
+      merged.forEach(function (m) {
+        if (!m.hLogo) m.hLogo = logoMap[normName(m.home)] || '';
+        if (!m.aLogo) m.aLogo = logoMap[normName(m.away)] || '';
+      });
       res.list = merged;
       return res;
     });
@@ -807,7 +819,8 @@
       box.setAttribute('data-loaded', '1');
     });
     var days = [];
-    for (var i = 1; i <= 5; i++) days.push(shiftDate(cairoToday(), -i));
+    /* النهاردة + آخر 5 أيام: أي ماتش بيخلص بيظهر في القسم على طول */
+    for (var i = 0; i <= 5; i++) days.push(shiftDate(cairoToday(), -i));
     Promise.all(days.map(fetchDay)).then(function (all) {
       var list = [], stale = false, at = 0;
       all.forEach(function (r) {
