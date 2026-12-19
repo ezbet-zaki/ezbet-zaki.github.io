@@ -81,7 +81,7 @@
           '<i>–</i>' +
           '<span class="ezls__sc"><b>' + esc(m.as === '' ? '0' : m.as) + '</b>' + logoImg(m.away, m.awayLogo) + '</span>' +
         '</span>' +
-        (live ? '<span class="ezls__min">' + (m.clock ? 'د ' + esc(m.clock) : '') + '</span>' : '') +
+        (live ? '<span class="ezls__min">' + (m.clock ? 'د ' + esc(String(m.clock).replace(/[\u2019']/g, '')) : '') + '</span>' : '') +
         '</span>';
       var btns = '<span class="ezls__btns">' +
         fbtn(hOn ? '✓ ' + m.home : 'متابعة ' + m.home, hOn, 'data-team-follow="' + esc(m.home) + '"') +
@@ -93,6 +93,12 @@
         btns + '</div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('img.ezls__img'), function (img) {
+      function hideBadge() {
+        var prev = img.previousElementSibling;
+        if (prev && prev.className === 'ezls__logo') prev.style.display = 'none';
+      }
+      img.addEventListener('load', hideBadge);
+      if (img.complete && img.naturalWidth > 0) hideBadge();
       img.addEventListener('error', function () {
         var r = img.getAttribute('data-remote') || '';
         if (r && img.src.indexOf('logos/teams') > -1) { img.src = (r.indexOf('//') === 0 ? 'https:' + r : r); img.removeAttribute('data-remote'); return; }
