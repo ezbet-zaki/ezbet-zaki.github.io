@@ -817,3 +817,7 @@ a.mp__name{color:inherit;text-decoration:none}
   .ezls__team{font-size:12.5px}
   .ezls__go{width:100%;text-align:center;margin:2px 0 0}
 }
+.ezls__team{position:relative}
+.ezls__logo{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.14);color:#ffd76a;
+  display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex:0 0 auto}
+.ezls__img{width:22px;height:22px;object-fit:contain;margin-inline-start:-22px}

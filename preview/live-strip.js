@@ -30,6 +30,18 @@
     if (url.indexOf('//') === 0) url = 'https:' + url;
     return url;
   }
+  function initials(name) {
+    var t = String(name || '').replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
+    if (!t) return '؟';
+    var w = t.split(' ');
+    if (w.length > 1) return w[0].charAt(0) + w[1].charAt(0);
+    return t.slice(0, 2);
+  }
+  function teamCell(name, url, score) {
+    return '<span class="ezls__team"><span class="ezls__logo" aria-hidden="true">' + esc(initials(name)) + '</span>' +
+      (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" alt="" loading="lazy">' : '') +
+      '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' + (score || '') + '</span>';
+  }
 
   function render(list) {
     if (!list || !list.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
@@ -41,12 +53,16 @@
       var hs = m.hs === '' ? '' : '<b class="ezls__g" dir="ltr">' + esc(m.hs) + '</b>';
       var as = m.as === '' ? '' : '<b class="ezls__g" dir="ltr">' + esc(m.as) + '</b>';
       return '<a class="ezls__card' + (live ? ' is-live' : '') + '" href="' + esc(m.link) + '">' +
-        badge +
-        '<span class="ezls__team"><img src="' + esc(logo(m.homeId)) + '" alt="" loading="lazy"><span dir="auto">' + esc(ar(m.home)) + '</span>' + hs + '</span>' +
+        badge + teamCell(ar(m.home), m.homeLogo, hs) +
         '<span class="ezls__vs">×</span>' +
-        '<span class="ezls__team"><img src="' + esc(logo(m.awayId)) + '" alt="" loading="lazy"><span dir="auto">' + esc(ar(m.away)) + '</span>' + as + '</span>' +
+        teamCell(ar(m.away), m.awayLogo, as) +
         '<span class="ezls__go">التفاصيل ←</span></a>';
     }).join('');
+    /* أي شعار يفشل يتشال ويفضل مكانه الحروف */
+    Array.prototype.forEach.call(box.querySelectorAll('img.ezls__img'), function (img) {
+      img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); });
+      if (img.complete && img.naturalWidth === 0 && img.parentNode) img.parentNode.removeChild(img);
+    });
   }
 
   function jget(u) {
@@ -92,6 +108,15 @@
     });
   }
 
+  function cafAll() {
+    return jget('caf.json?t=' + Date.now()).then(function (j) {
+      return ((j && j.matches) || []).map(function (m) {
+        return { id: m.id, home: m.home, away: m.away, date: m.date, status: m.status,
+                 hs: m.hs, as: m.as, minute: m.minute, homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' };
+      });
+    }).catch(function () { return []; });
+  }
+
   function fromCaf() {
     return jget('caf.json?t=' + Date.now()).then(function (j) {
       var out = [];
@@ -118,16 +143,16 @@
   function seenKey(m) { return (m.home + '|' + m.away); }
 
   function tick() {
-    Promise.all([fromEspn(), fromCaf()]).then(function (r) {
+    Promise.all([fromEspn(), cafAll()]).then(function (r) {
       var espn = r[0] || [], caf = r[1] || [];
-      /* الأسماء العربية والشعارات من فيل جول لما نفس الماتش موجود (بفرق وقت ±25 دقيقة) */
+      /* الأسماء العربية والشعارات من فيل جول لنفس الماتش (بفرق وقت ±25 دقيقة) */
       espn.forEach(function (m) {
         var t = new Date(m.kickoff).getTime();
         if (!isFinite(t)) return;
         var hitCaf = null;
         caf.forEach(function (c) {
           if (hitCaf) return;
-          var tc = new Date(c.kickoff).getTime();
+          var tc = new Date(c.date).getTime();
           if (isFinite(tc) && Math.abs(tc - t) < 25 * 60000) hitCaf = c;
         });
         if (hitCaf) {
@@ -135,14 +160,26 @@
           m.homeLogo = hitCaf.homeLogo || ''; m.awayLogo = hitCaf.awayLogo || '';
         }
       });
-      var all = espn.concat(caf);
-      var seen = {};
-      var list = [];
-      all.forEach(function (m) {
-        var k = seenKey(m);
-        if (seen[k]) return;
-        seen[k] = 1;
-        list.push(m);
+      var list = espn.slice();
+      caf.forEach(function (m) {
+        if (m.status === 'pre') return;
+        if (m.status === 'post') {
+          var done = new Date(m.date || 0).getTime() + 115 * 60000;
+          if (!isFinite(done) || Date.now() - done > FINAL_SHOW_MS) return;
+        }
+        if (!hit(m.home) && !hit(m.away)) return;
+        var dup = list.some(function (x) {
+          var t1 = new Date(x.kickoff || 0).getTime(), t2 = new Date(m.date || 0).getTime();
+          return isFinite(t1) && isFinite(t2) && Math.abs(t1 - t2) < 25 * 60000;
+        });
+        if (dup) return;
+        list.push({
+          state: m.status === 'in' ? 'in' : 'post',
+          hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
+          clock: m.minute || '', home: m.home, away: m.away,
+          homeLogo: m.homeLogo, awayLogo: m.awayLogo, kickoff: m.date,
+          link: 'match.html?fg=' + encodeURIComponent(m.id)
+        });
       });
       list.sort(function (a, b) { return (a.state === 'in' ? 0 : 1) - (b.state === 'in' ? 0 : 1); });
       render(list);
