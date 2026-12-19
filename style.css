@@ -985,3 +985,7 @@ main.wrap h2,main.wrap h3{background:linear-gradient(90deg,#0d2a4a,#12496b);colo
   border-radius:8px;padding:7px 11px;margin:12px 0 9px;font-weight:900}
 main.wrap h2 a,main.wrap h3 a{color:#fff !important}
 .wx__head h2{background:transparent !important;padding:0 !important;margin:0 !important}
+/* عناوين الأقسام (hub__h) على الصورة: شريط كحلي بنص أبيض */
+.hub__h{background:linear-gradient(90deg,#0d2a4a,#12496b) !important;color:#fff !important;
+  border-radius:8px;padding:7px 11px;margin:12px 0 9px;border-right:4px solid #d19a12}
+.hub__h *{color:#fff !important}
