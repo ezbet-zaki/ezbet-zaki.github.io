@@ -331,6 +331,16 @@ def _nfv():
         return '1'
 
 
+def _lsv():
+    import hashlib
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live-strip.js'), 'rb') as f:
+            return hashlib.md5(f.read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+
+LSV = _lsv()
 NFV = _nfv()
 OS_SNIPPET = ONESIGNAL_SNIPPET
 
@@ -439,6 +449,7 @@ def shell(title, desc, active, body, og=None):
 </script>
 {WX_JS}
 {OS_SNIPPET}<script src="notif-float.js?v={NFV}" defer></script>
+<script src="live-strip.js?v={LSV}" defer></script>
 </body>
 </html>
 ''')
@@ -593,7 +604,7 @@ def home():
 }})();
 </script>'''
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(
-        shell('عزبة زكي — الموقع الإخباري', 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.', 'home', body))
+        shell('عزبة زكي — الموقع الإخباري', 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.', 'home', '<div id="ezlive" class="ezls" aria-live="polite"></div>' + body))
 
 
 def section_page(slug, label):
@@ -1321,7 +1332,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'live-strip.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))
