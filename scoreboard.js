@@ -636,8 +636,10 @@
           });
           if (hit) {
             hit.home = f.home; hit.away = f.away;
-            hit.hLogo = f.homeLogo || hit.hLogo; hit.aLogo = f.awayLogo || hit.aLogo;
-            hit.league = f.comp || hit.league;
+            /* الشعارات: f هنا كائن fgMatch اللي بيحمل hLogo/aLogo (مش homeLogo) */
+            hit.hLogo = f.hLogo || hit.hLogo; hit.aLogo = f.aLogo || hit.aLogo;
+            hit.league = f.league || hit.league;
+            if (!hit.id && f.id) hit.id = f.id;
           } else {
             merged.push(f);
           }
