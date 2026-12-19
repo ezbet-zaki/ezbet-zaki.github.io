@@ -922,3 +922,13 @@ body.eznf-on{padding-bottom:72px !important}
 
 /* ٤) شعار الهيدر مش يتكرر: البانر فيه الشعار خلاص، فالننسخ المخفي على الموبايل */
 @media(max-width:768px){.header__logo{display:none !important}}
+
+/* ===== 2026-12-20 (ب): زرار الإشعارات يرجع زر صغير مدوّر في جنب الشاشة ===== */
+.eznf{left:10px !important;right:auto !important;bottom:104px !important;transform:none !important;
+  width:50px;height:50px;padding:0 !important;border-radius:50% !important;justify-content:center;
+  font-size:0;gap:0;box-shadow:0 6px 18px rgba(3,12,26,.28)}
+.eznf:active{transform:scale(.95) !important}
+.eznf__i{font-size:20px;line-height:1}
+.eznf__t{display:none !important}
+body.eznf-on{padding-bottom:0 !important}
+.eznf__panel{left:10px !important;right:10px !important;max-width:none;bottom:166px !important}
