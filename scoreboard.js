@@ -1096,7 +1096,7 @@
                 round: f.round || '', venue: f.venue || ''
               });
             }).join('') + '</div>';
-        }).join('') + '<div class="sb-note">ماتشات الدوري المصري — من FilGoal</div>';
+        }).join('') + '<div class="sb-note">ماتشات الدوري المصري — من فيل جول</div>';
         return;
       }
       if (!d || !d.fixtures || !d.fixtures.length) { box.innerHTML = '<div class="sb-empty">مفيش ماتشات مصرية مسجلة دلوقتي.</div>'; return; }

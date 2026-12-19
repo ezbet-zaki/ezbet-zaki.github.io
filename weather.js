@@ -167,8 +167,10 @@
     }
     var map = L.map(el, { scrollWheelZoom: false, zoomControl: true }).setView([state.place.lat, state.place.lon], 9);
     window.__wxMap = map;
+    /* شيل كلمة Leaflet الإنجليزية من ركن الخريطة (زياد بيرفض أي نص إنجليزي) */
+    try { if (map.attributionControl) map.attributionControl.setPrefix(''); } catch (e) {}
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 12, attribution: '© OpenStreetMap'
+      maxZoom: 12, attribution: '© أوبن ستريت ماب'
     }).addTo(map);
     PLACES.forEach(function (p) {
       L.circleMarker([p.lat, p.lon], { radius: 5, color: '#d19a12', weight: 2, fillColor: '#001a3f', fillOpacity: 1 })
@@ -182,7 +184,7 @@
         var last = past[past.length - 1];
         // RainViewer مجانًا بيدّي بلاطات لحد zoom 7 — بنكبّرها فوق كده بدل ما تطلع «Not Supported»
         L.tileLayer(j.host + last.path + '/256/{z}/{x}/{y}/2/1_1.png', {
-          opacity: 0.65, maxNativeZoom: 7, maxZoom: 12, attribution: 'Radar © RainViewer'
+          opacity: 0.65, maxNativeZoom: 7, maxZoom: 12, attribution: 'رادار © رين فيوَر'
         }).addTo(map);
         var t = new Date(last.time * 1000);
         var lbl = document.getElementById('wx-radar-time');
