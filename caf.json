@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-19T14:50:56+02:00",
+ "updated_iso": "2026-12-19T15:05:48+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -204,10 +204,10 @@
    "away": "سينجيدا بلاك ستارز",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/457.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/13428.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 2,
    "venue": "ملعب الأبطال الوطني",
    "round": "دور المجموعات"
   },
