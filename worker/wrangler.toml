@@ -1,0 +1,10 @@
+name = "ezbet-push"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "EZ_STATE"
+id = "ea1d148b48494024a5721701567418c2"
