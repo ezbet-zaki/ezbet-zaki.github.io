@@ -955,3 +955,7 @@ h2.sec,h3.sec,.sec-h{background:linear-gradient(90deg,#0d2a4a,#12496b);color:#ff
 .tlogo--ph{font-size:11px !important;font-weight:900;color:#f7d76a;line-height:1;display:inline-flex;
   align-items:center;justify-content:center;text-align:center}
 @media(max-width:560px){.tlogo--ph{font-size:10.5px !important}}
+/* إطار صورة حوالين المحتوى في كل الصفحات (الطقس والأخبار) */
+main.wrap{padding:10px 8px 16px}
+.wx{border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(3,12,26,.18)}
+@media(max-width:560px){main.wrap{padding:8px 6px 14px}}
