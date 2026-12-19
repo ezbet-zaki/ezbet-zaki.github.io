@@ -108,9 +108,12 @@
   window.EZNotif = {
     enable: function () {
       if (!('Notification' in window)) { setStatus('المتصفح ده مش بيدعم الإشعارات.'); return Promise.resolve(false); }
-      return Notification.requestPermission().then(function (p) {
+      var ask = (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.requestPermission)
+        ? OneSignal.Notifications.requestPermission()
+        : Promise.resolve(Notification.permission === 'granted');
+      return ask.then(function (p) {
         refreshNotif();
-        if (p !== 'granted') return false;
+        if (p === false || p === 'denied') { refreshNotif(); return false; }
         return regSW().then(function (r) {
           if (r && r.showNotification) {
             r.showNotification('عزبة زكي — الرياضة', {

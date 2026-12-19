@@ -311,7 +311,15 @@ ONESIGNAL_SNIPPET = (
     '<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>\n'
     '<script>\n  window.OneSignalDeferred = window.OneSignalDeferred || [];\n'
     '  OneSignalDeferred.push(async function(OneSignal) {\n'
-    '    await OneSignal.init({ appId: "%s" });\n  });\n</script>\n' % ONESIGNAL_APP_ID
+    '    await OneSignal.init({\n'
+    '      appId: "%s",\n'
+    '      autoPrompt: false,\n      promptOptions: { slidedown: { enabled: false, autoPrompt: false } },\n'
+    '      notifyButton: { enable: false },\n'
+    '      welcomeNotification: {\n'
+    '        title: "شكرًا لاشتراكك في عزبة زكي",\n'
+    '        message: "هنبعتلك إشعار ببداية الماتش والأهداف والنتيجة لكل ماتش لفريقك."\n'
+    '      }\n'
+    '    });\n  });\n</script>\n' % ONESIGNAL_APP_ID
 )
 
 SITE_BASE = 'https://ezbet-zaki.github.io/'   # ← يتغير هنا بس لو اتربط دومين خاص
