@@ -158,6 +158,23 @@ export default {
   },
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname === '/notif') {
+      const key = env.ONESIGNAL_REST_KEY;
+      if (!key) return new Response('no key', { status: 500 });
+      const id = u.searchParams.get('id') || '';
+      const r = await fetch('https://api.onesignal.com/notifications/' + encodeURIComponent(id) + '?app_id=' + APP_ID, { headers: { authorization: 'Key ' + key } });
+      return new Response(await r.text(), { headers: { 'content-type': 'application/json' } });
+    }
+    if (u.pathname === '/player') {
+      const key = env.ONESIGNAL_REST_KEY;
+      if (!key) return new Response('no key', { status: 500 });
+      const r = await fetch('https://api.onesignal.com/players?app_id=' + APP_ID + '&limit=5', { headers: { authorization: 'Key ' + key } });
+      const j = await r.json().catch(function () { return null; });
+      const list = ((j && j.players) || []).map(function (x) {
+        return { id: x.id, type: x.device_type, last_active: x.last_active, notif_types: (x.notification_types === undefined ? 'absent' : x.notification_types), invalid: x.invalid_identifier, test: x.test_type, language: x.language, version: x.version, device_model: x.device_model, device_os: x.device_os, id_tail: String(x.identifier || '').slice(-12), raw_keys: Object.keys(x).slice(0, 40) };
+      });
+      return new Response(JSON.stringify({ total: (j && j.total_count) || 0, list: list }), { headers: { 'content-type': 'application/json' } });
+    }
     if (u.pathname === '/check') {
       const key = env.ONESIGNAL_REST_KEY;
       if (!key) return new Response('no key', { status: 500 });
