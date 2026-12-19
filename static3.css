@@ -757,17 +757,17 @@ a.mt{display:block;color:inherit;text-decoration:none}
 .ez-notif p{margin:0 0 10px;font-size:13px;color:#63788f}
 .ez-notif button{border:0;background:#d19a12;color:#001a3f;font:inherit;font-weight:800;padding:9px 16px;border-radius:22px;cursor:pointer}
 
-.mp__follow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+.mp__follow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0 4px}
 .mp__follow .mt__fav{padding:7px 12px;font-size:13px}
 .mp__follow .mt__fav.is-on{background:#d19a12;color:#001a3f}
 
 a.mp__name{color:inherit;text-decoration:none}
 
 /* زرار المتابعة: شريط صغير تحت الكارت، مش فوق أي نص */
-.mt__foot{display:flex;justify-content:flex-start;margin-top:8px;padding-top:7px;border-top:1px dashed #e6edf6}
+.mt__foot{display:flex;justify-content:center;margin-top:8px;padding-top:7px;border-top:1px dashed #e6edf6}
 .mt__fav{border:1px solid #cfd9e6;background:#fff;color:#33506e;font:inherit;font-size:12px;font-weight:700;
   padding:5px 14px;border-radius:16px;cursor:pointer;line-height:1.2}
 .mt__fav.is-on{background:#e8f5ec;border-color:#2f8f4e;color:#1f6b39}
-.lvc__foot{display:flex;justify-content:flex-start;margin-top:6px}
+.lvc__foot{display:flex;justify-content:center;margin-top:6px}
 .lvc .mt__fav{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#ffe9a8}
 .lvc .mt__fav.is-on{background:rgba(47,143,78,.85);border-color:#2f8f4e;color:#fff}
