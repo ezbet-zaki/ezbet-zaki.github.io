@@ -690,8 +690,9 @@ def _nl_edition(ed, lead=False):
     body += _nl_video(ed.get('video'))
     body += _nl_blocks(ed.get('blocks', []))
     if lead:
-        return ('<article class="nled nled--open"><div class="nled__head"><span class="nled__badge">أحدث نشرة</span>'
-                '<h3>%s</h3><time>%s</time></div>%s</article>') % (e(ed['title']), e(ed['date']), body)
+        badge = 'أحدث نشرة' if ed.get('_today') else 'آخر نشرة منشورة'
+        return ('<article class="nled nled--open"><div class="nled__head"><span class="nled__badge">%s</span>'
+                '<h3>%s</h3><time>%s</time></div>%s</article>') % (badge, e(ed['title']), e(ed['date']), body)
     return ('<details class="nled"><summary><span class="nled__d">%s</span><span class="nled__t">%s</span></summary>'
             '<div class="nled__body">%s</div></details>') % (e(ed['date']), e(ed['title']), body)
 
@@ -804,16 +805,45 @@ def _sport_block(*keys):
                     '<div class="sb-note">من نشرة %s — آخر تحديث</div>' % (e(h), items, e(ed.get('date', ''))))
     return '<div class="sb-empty">مفيش بيانات منشورة عن اللعبة دي في النشرة الأخيرة.</div>'
 
-def sports_page():
-    eds = sorted(SPORTS.get('editions', []), key=lambda x: x.get('published', ''), reverse=True)
-    lead_html = _nl_edition(eds[0], lead=True) if eds else '<div class="empty">مفيش نشرات منشورة لسه.</div>'
-    rest = ''.join(_nl_edition(x) for x in eds[1:]) or '<p class="note">دي أول نشرة على الموقع — النشرات الجديدة هتتضاف هنا يوميًا.</p>'
-    items = by_sec('sports')
-    if items:
-        news = '<div class="archive">' + ''.join(
-            '<a class="arch" href="news-%s.html"><img src="%s" alt="%s" loading="lazy">'
+def _today_cairo():
+    try:
+        return datetime.datetime.now(CAIRO).date().isoformat()
+    except Exception:
+        return datetime.date.today().isoformat()
+
+
+def _arch_item(x):
+    return ('<a class="arch" href="news-%s.html"><img src="%s" alt="%s" loading="lazy">'
             '<div><h3>%s</h3><time>%s</time><p>%s</p></div></a>' % (
-                x['id'], img_for(x), e(x['title']), e(x['title']), e(x['date']), e(x['excerpt'])) for x in items) + '</div>'
+                x['id'], img_for(x), e(x['title']), e(x['title']), e(x['date']), e(x['excerpt'])))
+
+
+def sports_page():
+    today = _today_cairo()
+    eds = sorted(SPORTS.get('editions', []), key=lambda x: x.get('published', ''), reverse=True)
+    for _e in eds:
+        _e['_today'] = str(_e.get('published', ''))[:10] == today
+    items = by_sec('sports')
+    # مين أحدث: نشرة رياضة ولا خبر رياضي؟
+    newest_ed = eds[0].get('published', '') if eds else ''
+    newest_news = (items[0].get('iso') or items[0].get('published') or '') if items else ''
+    lead_is_news = bool(newest_news) and (not newest_ed or newest_news > newest_ed)
+    if lead_is_news:
+        nx = items[0]
+        badge = 'أحدث خبر رياضة' if str(nx.get('iso') or nx.get('published') or '')[:10] == today else 'آخر خبر رياضي'
+        lead_html = ('<article class="nled nled--open"><div class="nled__head"><span class="nled__badge">%s</span>'
+                     '<h3><a href="news-%s.html">%s</a></h3><time>%s</time></div>'
+                     '<p class="nllead">%s</p>'
+                     '<p><a class="nlmore" href="news-%s.html">اقرا الخبر كامل ←</a></p></article>') % (
+            badge, nx['id'], e(nx['title']), e(nx['date']), e(nx['excerpt']), nx['id'])
+        rest_eds = eds
+    else:
+        lead_html = _nl_edition(eds[0], lead=True) if eds else '<div class="empty">مفيش نشرات منشورة لسه.</div>'
+        rest_eds = eds[1:]
+    rest = ''.join(_nl_edition(x) for x in rest_eds) or '<p class="note">دي أول نشرة على الموقع — النشرات الجديدة هتتضاف هنا يوميًا.</p>'
+    if items:
+        news = '<div class="archive">' + ''.join(_arch_item(x) for x in items[:6]) + '</div>'
+        news += '<p class="archmore"><a class="archlink" href="sports-news.html">كل أخبار الرياضة ←</a></p>'
     else:
         news = '<div class="empty">مفيش أخبار رياضة محلية منشورة حاليًا.</div>'
     egypt_table = _egypt_table_html()
@@ -908,6 +938,17 @@ def sports_page():
                              '<script src="scoreboard.js?v=%s" defer></script>\n'
                              '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
 
+    _sitems = by_sec('sports')
+    _sn_body = ('<h1 class="page__t">أخبار الرياضة</h1>'
+                '<p class="note">كل أخبار الرياضة المنشورة على عزبة زكي — الأحدث الأول.</p>'
+                + ('<div class="archive">' + ''.join(_arch_item(x) for x in _sitems) + '</div>'
+                   if _sitems else '<div class="empty">مفيش أخبار رياضة منشورة حاليًا.</div>')
+                + '<p class="archmore"><a class="archlink" href="sports.html">→ صفحة الرياضة والنشرة اليومية</a></p>')
+    _sn_html = shell('أخبار الرياضة — أرشيف أخبار الرياضة | عزبة زكي',
+                     'أرشيف أخبار الرياضة في عزبة زكي: كل الأخبار الرياضية المنشورة مرتبة من الأحدث للأقدم.',
+                     'sports', '<section class="page">%s</section>' % _sn_body)
+    open(os.path.join(OUT, 'sports-news.html'), 'w', encoding='utf-8').write(_sn_html)
+
     _follow_html = shell('متابعاتي — عزبة زكي',
                         'تابع فرقك وماتشاتك على عزبة زكي: مواعيد الفريق الجاية، آخر نتايجه، وإشعارات ماتشاته.',
                         'sports',
@@ -946,7 +987,7 @@ def sports_page():
 
 
 # ---------------- build ----------------
-GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'archive.html', 'sports.html', 'match.html', 'style.css']
+GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'archive.html', 'sports.html', 'sports-news.html', 'match.html', 'style.css']
 for f in GEN:
     p = os.path.join(OUT, f)
     if os.path.exists(p):
