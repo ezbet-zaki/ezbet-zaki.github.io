@@ -161,7 +161,7 @@
         out.push({
           state: m.status === 'in' ? 'in' : 'post',
           hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
-          clock: m.minute || '', home: m.home, away: m.away,
+          clock: '', home: m.home, away: m.away,   /* دقيقة فيل جول = الشوط الحالي، فمش بنستخدمها */
           homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '',
           kickoff: m.date || '',
           link: 'match.html?fg=' + encodeURIComponent(m.id)
@@ -207,7 +207,7 @@
         list.push({
           state: m.status === 'in' ? 'in' : 'post',
           hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
-          clock: m.minute || '', home: m.home, away: m.away,
+          clock: '', home: m.home, away: m.away,   /* دقيقة فيل جول = الشوط الحالي، فمش بنستخدمها */
           homeLogo: m.homeLogo, awayLogo: m.awayLogo, kickoff: m.date,
           link: 'match.html?fg=' + encodeURIComponent(m.id)
         });

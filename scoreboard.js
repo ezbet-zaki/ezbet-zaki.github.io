@@ -480,7 +480,7 @@
       home: f.home || '', away: f.away || '',
       hLogo: f.homeLogo || '', aLogo: f.awayLogo || '',
       hs: f.hs, as: f.as, state: st,
-      clock: f.minute ? (f.minute + "'") : '',
+      clock: '',   /* فيل جول بيبعت دقيقة الشوط الحالي مش دقيقة الماتش — بنسيب الدقيقة من ESPN بس */
       kickoff: f.date, venue: f.venue || '', round: f.round || '',
       dateAr: dateAr(f.date), id: f.id || '', fg: true
     };
@@ -1023,7 +1023,7 @@
               return mtCard({
                 home: f.home, away: f.away, hLogo: f.homeLogo, aLogo: f.awayLogo,
                 state: f.status, hs: f.hs, as: f.as,
-                time: timeAr(f.date), clock: f.minute ? (f.minute + "'") : '',
+                time: timeAr(f.date), clock: '',
                 round: f.round || '', venue: f.venue || ''
               });
             }).join('') + '</div>';
