@@ -17,6 +17,42 @@
   function norm(s) { return String(s || '').replace(/[\u0640\u064b-\u0652]/g, '').replace(/\s+/g, ' ').trim(); }
   function same(a, b) { a = norm(a); b = norm(b); return a && b && (a === b || a.indexOf(b) > -1 || b.indexOf(a) > -1); }
 
+
+  /* وسم الفريق في OneSignal — نفس الحساب في سكربت الإرسال (Python) */
+  function teamTag(name) {
+    var s = norm(name).toLowerCase();
+    var h = 0;
+    for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) >>> 0; }
+    return 'team_' + h.toString(36);
+  }
+  function osReady() {
+    return new Promise(function (res) {
+      if (window.OneSignal) return res(window.OneSignal);
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(function (OS) { res(OS); });
+      setTimeout(function () { res(window.OneSignal || null); }, 8000);
+    });
+  }
+  function syncTags() {
+    osReady().then(function (OS) {
+      if (!OS || !OS.User) return;
+      var d = api.data();
+      var want = {};
+      d.teams.forEach(function (t) { want[teamTag(t)] = '1'; });
+      Object.keys(want).forEach(function (k) {
+        try { OS.User.addTag(k, '1'); } catch (e) {}
+      });
+      var known = [];
+      try { known = JSON.parse(localStorage.getItem('ezfollow-tags') || '[]'); } catch (e) {}
+      known.forEach(function (k) {
+        if (!want[k]) { try { OS.User.removeTag(k); } catch (e) {} }
+      });
+      try { localStorage.setItem('ezfollow-tags', JSON.stringify(Object.keys(want))); } catch (e) {}
+    });
+  }
+  api.teamTag = teamTag;
+  api.syncTags = syncTags;
+
   var api = {
     data: load,
     hasTeam: function (n) { return load().teams.some(function (t) { return same(t, n); }); },
@@ -112,6 +148,7 @@
       var on2 = api.toggleTeam(nm);
       t.classList.toggle('is-on', on2);
       t.textContent = on2 ? '✓ بتتابع الفريق' : '★ متابعة الفريق';
+      syncTags();
       var box = document.getElementById('ezf-page');
       if (box) renderFollow();
     }
@@ -212,5 +249,6 @@
     var b = document.getElementById('ez-notif-btn');
     if (b) b.addEventListener('click', function () { window.EZNotif.enable(); });
     if ('serviceWorker' in navigator) regSW();
+    syncTags();
   });
 })();

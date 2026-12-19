@@ -305,6 +305,15 @@ def _safe_imgs(h):
 # ---------------- هوية الموقع (مكان واحد يتغير لو الدومين اتغير) ----------------
 SITE_NAME = 'عزبة زكي'
 SITE_ALT = ['موقع عزبة زكي الإخباري', 'أخبار عزبة زكي', 'ezbet-zaki.github.io']
+
+ONESIGNAL_APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca'
+ONESIGNAL_SNIPPET = (
+    '<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>\n'
+    '<script>\n  window.OneSignalDeferred = window.OneSignalDeferred || [];\n'
+    '  OneSignalDeferred.push(async function(OneSignal) {\n'
+    '    await OneSignal.init({ appId: "%s" });\n  });\n</script>\n' % ONESIGNAL_APP_ID
+)
+
 SITE_BASE = 'https://ezbet-zaki.github.io/'   # ← يتغير هنا بس لو اتربط دومين خاص
 
 def shell(title, desc, active, body, og=None):
@@ -887,6 +896,7 @@ def sports_page():
               'sports', body)
     open(os.path.join(OUT, 'sports.html'), 'w', encoding='utf-8').write(
         _sports_html.replace('</body>',
+                             ONESIGNAL_SNIPPET +
                              '<script src="scoreboard.js?v=%s" defer></script>\n'
                              '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
 
@@ -901,6 +911,7 @@ def sports_page():
                         '<div id="ezf-page"><p class="ezf__empty">بنحمّل متابعاتك…</p></div></section>')
     open(os.path.join(OUT, 'follow.html'), 'w', encoding='utf-8').write(
         _follow_html.replace('</body>',
+                             ONESIGNAL_SNIPPET +
                              '<script src="scoreboard.js?v=%s" defer></script>\n'
                              '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
 
@@ -910,6 +921,7 @@ def sports_page():
                        '<section class="page"><div id="ezteam"><p class="ezf__empty">بنحمّل بيانات الفريق…</p></div></section>')
     open(os.path.join(OUT, 'team.html'), 'w', encoding='utf-8').write(
         _team_html.replace('</body>',
+                           ONESIGNAL_SNIPPET +
                            '<script src="scoreboard.js?v=%s" defer></script>\n'
                            '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
 
@@ -919,6 +931,7 @@ def sports_page():
                         '<section class="page"><div id="mp"><div class="mp__load">بنحمّل بيانات الماتش…</div></div></section>')
     open(os.path.join(OUT, 'match.html'), 'w', encoding='utf-8').write(
         _match_html.replace('</body>',
+                            ONESIGNAL_SNIPPET +
                             '<script src="scoreboard.js?v=%s" defer></script>\n'
                             '<script src="follow.js?v=%s" defer></script>\n'
                             '<script src="match.js?v=%s" defer></script>\n</body>' % (JSV, FJSV, MJSV)))
@@ -1248,7 +1261,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'sw.js', 'caf.json', 'egypt.json'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))

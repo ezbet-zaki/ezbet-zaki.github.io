@@ -132,8 +132,15 @@
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
 })();
 </script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({ appId: "71d3ffb3-872b-4015-8c1c-57fdbc1796ca" });
+  });
+</script>
 <script src="scoreboard.js?v=224fcf8a" defer></script>
-<script src="follow.js?v=68373168" defer></script>
+<script src="follow.js?v=f386a69a" defer></script>
 <script src="match.js?v=a8ad3187" defer></script>
 </body>
 </html>
