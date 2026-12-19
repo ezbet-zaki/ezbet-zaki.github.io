@@ -850,3 +850,32 @@ a.mp__name{color:inherit;text-decoration:none}
 .eznf__panel .eznf__x{position:absolute;top:6px;left:8px;border:0;background:transparent;font-size:18px;
   line-height:1;color:#8fa3b8;cursor:pointer}
 @media (max-width:430px){.eznf__panel{left:10px;right:10px;max-width:none;bottom:146px}}
+
+/* ===== خلفيات صور حقيقية بدل الأسود والأبيض السادة (طلب زياد) ===== */
+html{background:#0a1626}
+body{
+  background:#0a1626 url('stadium.jpg') center top / cover no-repeat fixed;
+  background-attachment:fixed;
+}
+/* تعتيم خفيف فوق الصورة عشان الكلام يفضل مقروء */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,rgba(4,15,32,.52) 0%,rgba(4,15,32,.70) 42%,rgba(4,15,32,.84) 100%);
+}
+header,.topbar,.nav,.wrap,main,footer,.page,.story{position:relative;z-index:1}
+
+/* البلوكات اللي كانت أبيض سادة بقت شفافة شوية عشان صورة الملعب تبان تحتها */
+.page,.story,.panel,.scard,.latest,.nled,.sb,.hub__panel,.st-card,.mt,.sb-league,.nlvid{
+  background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+/* البلوكات اللي كانت كحلي سادة بقت صورة ملعب مع تعتيم */
+.slider,.slide,.slide.is-poster img,.nlvid video,.nlvid--link,.hub__tabs{
+  background-image:linear-gradient(180deg,rgba(3,14,30,.72),rgba(3,14,30,.86)),url('stadium.jpg');
+  background-size:cover;background-position:center;
+}
+.nld__d,.latest__sec{background-image:linear-gradient(180deg,rgba(13,42,74,.92),rgba(13,42,74,.92)),url('stadium.jpg');background-size:cover}
+/* كارت النتيجة في قسم الماتشات المنتهية: نتيجة واضحة في بوكس دهبي */
+.mt__sc{display:inline-block;min-width:30px;padding:2px 8px;border-radius:9px;
+  background:linear-gradient(180deg,#e3ac1c,#c8920e);color:#001a3f;font-weight:900}
+.mt.is-done .mt__sc{box-shadow:0 2px 6px rgba(0,0,0,.12)}
