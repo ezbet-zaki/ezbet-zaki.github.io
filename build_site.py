@@ -1104,7 +1104,7 @@ def seo_pass():
     for f in sorted(os.listdir(OUT)):
         if not f.endswith('.html'):
             continue
-        if f in ('google9f460c06835c62b7.html', 'scoreboard.html'):   # تحقق جوجل + صفحة معاينة مش للفهرسة
+        if f in ('google9f460c06835c62b7.html', 'scoreboard.html', 'match.html'):   # تحقق جوجل + صفحات مش للفهرسة
             continue
             continue
         fp = os.path.join(OUT, f)
