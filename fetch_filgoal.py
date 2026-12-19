@@ -83,7 +83,9 @@ def logo(u):
 def main():
     clubs = egypt_clubs()
     today = cairo_today()
-    days = [(today + datetime.timedelta(days=d)).isoformat() for d in range(-6, 6)]
+    quick = '--quick' in sys.argv
+    lo, hi = (-1, 2) if quick else (-6, 5)
+    days = [(today + datetime.timedelta(days=d)).isoformat() for d in range(lo, hi + 1)]
     out, seen = [], set()
     for d in days:
         for m in fetch(d):
