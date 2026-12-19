@@ -781,7 +781,7 @@ def sports_page():
         news = '<div class="empty">مفيش أخبار رياضة محلية منشورة حاليًا.</div>'
     egypt_table = _egypt_table_html()
     egypt_results = _egypt_results_html()
-    results_block = ('<div class="hub__h">نتايج الأمس</div><div class="sb">%s</div>' % egypt_results) if egypt_results else ''
+    results_block = ('<div class="hub__h">نتايج الدوري المصري (آخر ماتشات خلصت)</div>%s' % egypt_results) if egypt_results else ''
     basket_static = _sport_block('كرة السلة', 'السلة')
     hand_static = _sport_block('اليد')
     volley_static = _sport_block('الطائرة')
@@ -798,23 +798,26 @@ def sports_page():
 
   <div class="hub__panel" data-panel="football">
     <div class="hub__sub" id="fb-views">
-      <button type="button" class="hub__sub-btn is-on" data-view="matches">ماتشات النهاردة</button>
+      <button type="button" class="hub__sub-btn is-on" data-view="matches">الماتشات</button>
       <button type="button" class="hub__sub-btn" data-view="table">الترتيب</button>
     </div>
     <div id="fb-matches">
       <div class="sb">
         <div class="sb__head">
-          <h2><i></i>ماتشات النهاردة</h2>
+          <h2><i></i>ماتشات كورة القدم</h2>
           <div class="sb-tabs" id="sb-tabs"></div>
         </div>
         <div class="sbr" id="sb-live" hidden></div>
         <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>
-        <div id="scoreboard"></div>
         <div id="sb-board"><div class="sb-empty">بنحمّل ماتشات النهاردة…</div></div>
+        <div id="sb-upcoming" hidden></div>
+        <div id="sb-finished" hidden>
+          <div id="fb-finished"><div class="sb-empty">بنحمّل النتايج…</div></div>
+          {results_block}
+        </div>
       </div>
       <div class="hub__h">الدوري المصري</div>
       <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
-      {results_block}
     </div>
     <div id="fb-table" hidden>
       <div class="hub__chips" id="fb-leagues"></div>
