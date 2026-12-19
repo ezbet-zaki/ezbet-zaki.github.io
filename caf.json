@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-19T22:17:44+02:00",
+ "updated_iso": "2026-12-19T22:34:43+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -271,7 +271,7 @@
    "status": "in",
    "hs": 1,
    "as": 0,
-   "minute": 12,
+   "minute": 30,
    "venue": "الملعب البلدي لبركان",
    "round": "دور المجموعات"
   },
@@ -285,9 +285,9 @@
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/932.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1337.png",
    "status": "in",
-   "hs": 2,
+   "hs": 3,
    "as": 0,
-   "minute": 12,
+   "minute": 29,
    "venue": "المركب الرياضي لفاس",
    "round": "دور المجموعات"
   },
@@ -303,7 +303,7 @@
    "status": "in",
    "hs": 0,
    "as": 2,
-   "minute": 12,
+   "minute": 30,
    "venue": "ملعب تشاتسوورث",
    "round": "دور المجموعات"
   },
@@ -319,7 +319,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 12,
+   "minute": 29,
    "venue": "صالة الأمير مولاي عبد الله",
    "round": "دور المجموعات"
   },
