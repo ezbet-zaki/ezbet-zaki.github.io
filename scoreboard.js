@@ -125,6 +125,24 @@
 
   // فرق ظهرت في الجداول/الماتشات — أسماء عربية متعارف عليها
   var EXTRA_AR = {
+    /* أندية بتظهر كتير في البطولات الأوروبية والأفريقية — أسماء عربية معتمدة */
+    'SC Paderborn 07': 'بادربورن', 'Paderborn': 'بادربورن', 'FC Cologne': 'كولونيا', 'Cologne': 'كولونيا',
+    'SV Elversberg': 'إلفرسبيرغ', 'Hamburg SV': 'هامبورغ', 'Hamburger SV': 'هامبورغ',
+    '1. FC Union Berlin': 'أونيون برلين', 'Union Berlin': 'أونيون برلين', 'TSG Hoffenheim': 'هوفنهايم',
+    'Schalke 04': 'شالكه', 'Venezia': 'فينيسيا', 'Palermo': 'باليرمو', 'Ajax Amsterdam': 'أياكس أمستردام',
+    'Lincoln Red Imps': 'لينكولن ريد إيمبس', 'Mjällby AIF': 'ميالبي', 'Borac Banja Luka': 'بوراك بانيا لوكا',
+    'Riga FC': 'ريجا', 'Egnatia': 'إغناتيا', 'CSKA Sofia': 'سسكا صوفيا', 'FC Thun': 'ثون',
+    'FC Lugano': 'لوغانو', 'Sint-Truidense': 'سينت ترويدن', 'Hajduk Split': 'هايدوك سبليت',
+    'FC Nordsjælland': 'نوردسيالاند', 'KuPS Kuopio': 'كووبس كوبيو', 'Kairat Almaty': 'كايرات ألماتي',
+    "Inter D'Escaldes": 'إنتر إسكالديش', 'AGF': 'آرهوس', 'Jablonec': 'يابلونيتش', 'Iberia 1999': 'إيبيريا 1999',
+    'KAA Gent': 'غينت', 'SK Brann': 'بران', 'Kauno Zalgiris': 'كاونو جالغيريس', 'Pafos': 'بافوس',
+    'Heart of Midlothian': 'هارتس', 'Universitatea Craiova': 'كرايوفا', 'F.C. København': 'كوبنهاغن',
+    'FC Copenhagen': 'كوبنهاغن', 'AS Maniema Union': 'مانييما يونيون', 'Fleetwood Town': 'فليتوود تاون',
+    'Colombe Sportiv Du Dja Et Lobo': 'كولومب سبور', 'Wiliete SC': 'ويلييتي', 'FC Nouadhibou': 'نواذيبو',
+    'Réal Bamako': 'ريال باماكو', 'Associação Black Bulls': 'بلاك بولز', 'USM Alger': 'اتحاد الجزائر',
+    'Club Sportif Sfaxien': 'الصفاقسي', 'Paris FC': 'باريس إف سي', 'Troyes': 'تروا', 'Le Mans': 'لومان',
+    'AJ Auxerre': 'أوكسير', 'Orléans': 'أورليان', 'Annecy': 'أنسي', 'Valenciennes': 'فالسيان',
+    'Sochaux': 'سوشو', 'AS Nancy Lorraine': 'نانسي', 'Concarneau': 'كونكارنو', 'Bourg-Peronnas': 'بورغ بيروناس',
     'Barnsley': 'بارنسلي', 'Milton Keynes Dons': 'ميلتون كينز دونز', 'Doncaster Rovers': 'دونكاستر روفرز',
     'Peterborough United': 'بيتربره يونايتد', 'Notts County': 'نوتس كاونتي', 'Colchester United': 'كولشيستر يونايتد',
     'Port Vale': 'بورت فايل', 'Barrow': 'بارو', 'Forest Green Rovers': 'فورست جرين روفرز',
