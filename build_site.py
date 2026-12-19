@@ -685,6 +685,11 @@ def team_logo(name):
             return v
     return ''
 
+def _logo_img(name):
+    """صورة شعار النادي لو عندنا شعاره، وإلا سلسلة فاضية."""
+    lg = team_logo(name)
+    return ('<img class="tlogo" src="%s" alt="" width="26" height="26" loading="lazy">' % lg) if lg else ''
+
 def team_cell(name, cls=''):
     lg = team_logo(name)
     img = ('<img class="tlogo" src="%s" alt="" width="26" height="26" loading="lazy">' % lg) if lg else '<span class="tlogo tlogo--ph"></span>'
@@ -735,14 +740,16 @@ def _egypt_results_html():
             except Exception:
                 hs, as_ = '—', '—'
         meta = ' · '.join(x for x in [r.get('round', ''), r.get('date', '')] if x)
-        out.append('<div class="sb-row is-done rs-row">'
-                   '<div class="rs-side rs-side--h"><span class="sb-team">%s</span><b class="rs-sc">%s</b></div>'
-                   '<div class="sb-mid"><span class="sb-ft">انتهت</span></div>'
-                   '<div class="rs-side rs-side--a"><b class="rs-sc">%s</b><span class="sb-team">%s</span></div>'
-                   '</div>%s' % (
-                       team_cell(r.get('home', '')), e(hs), e(as_), team_cell(r.get('away', '')),
-                       ('<div class="sb-meta">%s</div>' % e(meta)) if meta else ''))
-    return ('<div class="sb-league">' + ''.join(out) + '</div>'
+        out.append('<div class="mt is-done"><div class="mt__r">'
+                   '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">%s</span>%s</span></div>'
+                   '<div class="mt__m"><b>%s - %s</b><span class="mt__st">انتهت</span></div>'
+                   '<div class="mt__s mt__s--a"><span class="tcell">%s<span class="tname">%s</span></span></div>'
+                   '</div>%s</div>' % (
+                       e(r.get('home', '')), _logo_img(r.get('home', '')), e(hs), e(as_),
+                       _logo_img(r.get('away', '')), e(r.get('away', '')),
+                       ('<div class="mt__meta">%s</div>' % e(meta)) if meta else ''))
+    return ('<div class="sb-league"><div class="sb-league__h">الدوري المصري<span>%d %s</span></div>' % (
+                len(rows), 'ماتش' if len(rows) == 1 else 'ماتشات') + ''.join(out) + '</div>'
             '<div class="sb-note">%s</div>' % e(d.get('results_note') or 'نتايج ماتشات الدوري المصري — من في الجول'))
 
 

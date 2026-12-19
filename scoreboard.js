@@ -281,22 +281,52 @@
     if (!home || !away) return null;
     var st = c.status || {}, ty = st.type || {};
     return { league: info.ar, order: info.order, home: teamAr(home.team.displayName), away: teamAr(away.team.displayName),
+      hLogo: espnLogo(home.team), aLogo: espnLogo(away.team),
       hs: home.score, as: away.score, state: ty.state, clock: st.displayClock || '', kickoff: c.date || ev.date,
       venue: (c.venue && (c.venue.fullName || c.venue.displayName)) || '', round: info.round };
   }
 
   function scoreText(m) { return m.state === 'pre' ? '—' : (m.hs == null ? 0 : m.hs) + ' - ' + (m.as == null ? 0 : m.as); }
 
+  /* شعار الفريق من نفس مصدر البيانات (ESPN) */
+  function espnLogo(team) {
+    if (!team) return '';
+    if (team.logo) return team.logo;
+    if (team.logos && team.logos[0] && team.logos[0].href) return team.logos[0].href;
+    return team.id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + team.id + '.png' : '';
+  }
+
+  function logoImg(src) {
+    if (!src) return '';
+    return '<img onerror="this.style.visibility=\'hidden\'" class="tlogo" src="' + src + '" alt="" width="26" height="26" loading="lazy">';
+  }
+
+  /* كارت الماتش: شعار واسم كل فريق، النتيجة أو وقت الماتش في النص، والملعب سطر صغير تحت */
+  function mtCard(o) {
+    var state = o.state || 'pre';
+    var cls = state === 'in' ? ' is-live' : (state === 'post' ? ' is-done' : ' is-pre');
+    var st = state === 'in'
+      ? '<span class="mt__st mt__st--live"><i></i>مباشر' + (o.clock ? ' ' + o.clock : '') + '</span>'
+      : (state === 'post' ? '<span class="mt__st">انتهت</span>' : '<span class="mt__st">لم تبدأ</span>');
+    var mid = state === 'pre' ? (o.time || '—') : (o.score || '—');
+    var meta = [o.round, o.venue].filter(Boolean).join(' · ');
+    var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
+    return '<div class="mt' + cls + '">' +
+      '<div class="mt__r">' +
+        '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL) + '</span></div>' +
+        '<div class="mt__m"><b>' + mid + '</b>' + st + '</div>' +
+        '<div class="mt__s mt__s--a"><span class="tcell">' + logoImg(aL) + '<span class="tname">' + o.away + '</span></span></div>' +
+      '</div>' +
+      (meta ? '<div class="mt__meta">' + meta + '</div>' : '') +
+    '</div>';
+  }
+
   function matchRow(m) {
-    var cls = m.state === 'in' ? ' is-live' : (m.state === 'post' ? ' is-done' : '');
-    var badge = m.state === 'in' ? '<span class="sb-live"><i></i>' + (m.clock || 'مباشر') + '</span>'
-      : (m.state === 'post' ? '<span class="sb-ft">انتهت</span>' : '<span class="sb-time">' + timeAr(m.kickoff) + '</span>');
-    var meta = [m.round, m.venue].filter(Boolean).join(' · ');
-    return '<div class="sb-row' + cls + '">' +
-      '<div class="sb-team sb-team--h">' + teamName(m.home) + '</div>' +
-      '<div class="sb-mid"><b>' + scoreText(m) + '</b>' + badge + '</div>' +
-      '<div class="sb-team sb-team--a">' + teamName(m.away) + '</div></div>' +
-      (meta ? '<div class="sb-meta">' + meta + '</div>' : '');
+    return mtCard({
+      home: m.home, away: m.away, hLogo: m.hLogo, aLogo: m.aLogo,
+      state: m.state, score: scoreText(m), time: timeAr(m.kickoff), clock: m.clock,
+      round: m.round, venue: m.venue
+    });
   }
 
   function renderFb(matches) {
@@ -563,22 +593,19 @@
     get('egypt.json').then(function (d) {
       var box = $('#sb-egypt');
       if (!d || !d.fixtures || !d.fixtures.length) { box.innerHTML = '<div class="sb-empty">مفيش ماتشات مصرية مسجلة دلوقتي.</div>'; return; }
-      box.innerHTML = '<div class="sb-league">' + d.fixtures.map(function (f) {
-        var live = f.status === 'live', done = f.status === 'done';
-        var played = (live || done);
-        var hs = (f.hs === 0 || f.hs) ? f.hs : null, as = (f.as === 0 || f.as) ? f.as : null;
-        var split = played && hs !== null && as !== null;
-        var mid = played ? (split ? '' : (f.score || '—')) : (f.time || '—');
-        var hTeam = split ? '<div class="rs-side rs-side--h"><span class="sb-team">' + (f.home || '') + '</span><b class="rs-sc">' + hs + '</b></div>'
-                          : '<div class="sb-team sb-team--h">' + (f.home || '') + '</div>';
-        var aTeam = split ? '<div class="rs-side rs-side--a"><b class="rs-sc">' + as + '</b><span class="sb-team">' + (f.away || '') + '</span></div>'
-                          : '<div class="sb-team sb-team--a">' + (f.away || '') + '</div>';
-        return '<div class="sb-row' + (live ? ' is-live' : (done ? ' is-done' : '')) + '">' +
-          hTeam +
-          '<div class="sb-mid">' + (mid ? '<b>' + mid + '</b>' : '') + (live ? '<span class="sb-live"><i></i>مباشر</span>' : (done ? '<span class="sb-ft">انتهت</span>' : '')) + '</div>' +
-          aTeam + '</div>' +
-          ((f.round || f.venue) ? '<div class="sb-meta">' + [f.round, f.venue].filter(Boolean).join(' · ') + '</div>' : '');
-      }).join('') + '</div><div class="sb-note">' + (d.note || '') + (d.updated ? ' — آخر تحديث: ' + d.updated : '') + '</div>';
+      box.innerHTML = '<div class="sb-league"><div class="sb-league__h">الدوري المصري<span>' +
+        d.fixtures.length + (d.fixtures.length === 1 ? ' ماتش' : ' ماتشات') + '</span></div>' +
+        d.fixtures.map(function (f) {
+          var live = f.status === 'live', done = f.status === 'done';
+          var hs = (f.hs === 0 || f.hs) ? f.hs : null, as = (f.as === 0 || f.as) ? f.as : null;
+          return mtCard({
+            home: f.home || '', away: f.away || '',
+            state: live ? 'in' : (done ? 'post' : 'pre'),
+            score: (hs !== null && as !== null) ? (hs + ' - ' + as) : (f.score || '—'),
+            time: f.time || '', clock: f.clock || '',
+            round: f.round || '', venue: f.venue || ''
+          });
+        }).join('') + '</div><div class="sb-note">' + (d.note || '') + (d.updated ? ' — آخر تحديث: ' + d.updated : '') + '</div>';
     });
   }
 

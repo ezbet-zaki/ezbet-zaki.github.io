@@ -526,3 +526,53 @@ img{max-width:100%}
 .upd__img{display:block;width:100%;height:auto;border-radius:12px;margin:12px 0 6px}
 .upd__cap{font-size:11.5px;color:#8592a6;text-align:center;margin-bottom:6px}
 .leadcap{font-size:12px;color:#8592a6;text-align:center;margin:-4px 0 14px}
+
+/* ===== 2026-12-19: شكل أحيى لكروت الماتشات وجداول الترتيب — هوية الموقع (كحلي/بترولي + ذهبي) ===== */
+.hub__panel{background:linear-gradient(180deg,#f8fbfd 0%,#eef4f9 100%)}
+.sb{background:linear-gradient(180deg,#ffffff 0%,#f7fbfd 100%);border-color:#dbe6f0;box-shadow:0 3px 14px rgba(10,30,60,.06)}
+
+/* كارت الماتش */
+.mt{background:linear-gradient(180deg,#ffffff 0%,#f8fbfd 100%);border:1px solid #e1eaf3;border-radius:12px;
+  padding:10px 12px;margin:0 0 8px;box-shadow:0 1px 3px rgba(13,42,74,.05)}
+.mt:last-child{margin-bottom:0}
+.mt.is-live{border-color:#f3c9c4;background:linear-gradient(180deg,#fffaf8 0%,#fff5f2 100%);
+  box-shadow:0 2px 8px rgba(200,16,46,.10);border-right:3px solid #c8102e}
+.mt.is-done{background:linear-gradient(180deg,#fbfdfe 0%,#f4f8fb 100%)}
+.mt__r{display:grid;grid-template-columns:1fr 76px 1fr;align-items:center;gap:8px}
+.mt__s{display:flex;min-width:0}
+.mt__s--h{justify-content:flex-end}
+.mt__s--a{justify-content:flex-start}
+.mt__s .tcell{gap:7px;min-width:0}
+.mt__s .tname{white-space:normal;line-height:1.35;font-size:13.5px;font-weight:700;color:#1b2a44}
+.mt__m{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.mt__m b{font-size:15px;font-weight:900;color:#001a3f;font-variant-numeric:tabular-nums;letter-spacing:.4px;
+  background:#eef4fa;border-radius:8px;padding:3px 8px;min-width:56px;display:inline-block}
+.mt.is-live .mt__m b{background:#fff;border:1px solid #f3c9c4;color:#a11212}
+.mt__st{font-size:10.5px;font-weight:800;color:#7a8699;white-space:nowrap}
+.mt__st--live{color:#c8102e;display:inline-flex;align-items:center;gap:4px;font-weight:900}
+.mt__st--live i{width:6px;height:6px;border-radius:50%;background:#c8102e;animation:sbpulse 1.4s infinite}
+.mt__meta{font-size:10.5px;color:#8592a6;text-align:center;margin-top:6px;line-height:1.5}
+@media(max-width:560px){
+  .mt{padding:9px 10px;border-radius:11px}
+  .mt__r{grid-template-columns:1fr 62px 1fr;gap:6px}
+  .mt__s .tname{font-size:12.5px}
+  .mt__m b{font-size:14px;min-width:48px;padding:2px 6px}
+  .mt__s .tlogo{width:22px;height:22px}
+  .mt__meta{font-size:10px;margin-top:4px}
+  .sb-league{padding:8px 8px}
+}
+
+/* جدول الترتيب */
+.st-card{border-top:3px solid #d19a12;background:linear-gradient(180deg,#ffffff 0%,#f5fafc 100%);
+  border-color:#d9e5ef;box-shadow:0 8px 22px rgba(10,30,60,.08)}
+.st-card__head{background:linear-gradient(120deg,#001a3f 0%,#0a3350 55%,#0c4a44 100%)}
+.st th{background:linear-gradient(180deg,#eef4fa 0%,#e3edf6 100%);color:#0d2a4a;border-bottom:2px solid #cfdcea}
+.st tbody tr:nth-child(odd){background:#fff}
+.st tbody tr:nth-child(even){background:#f3f8fc}
+.st tbody tr:hover{background:#eaf3fb}
+.st tbody tr td:first-child{border-right:3px solid transparent}
+.st tbody tr:nth-child(-n+3) td:first-child{border-right-color:#d19a12}
+.st tbody tr:nth-child(n+18) td:first-child{border-right-color:#c8102e}
+.st tbody tr td.st-pts{background:rgba(209,154,18,.09);font-weight:900;color:#001a3f}
+.st .st-gd{color:#41556e}
+.st-note,.sb-note{color:#6b7c92}
