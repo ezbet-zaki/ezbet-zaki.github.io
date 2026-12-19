@@ -787,10 +787,10 @@ a.mp__name{color:inherit;text-decoration:none}
 .nlmore{display:inline-block;margin-top:8px;color:#8a6410;font-weight:700;text-decoration:none}
 
 /* زرار عائم لتفعيل الإشعارات — على جنب الشاشة، بيختفي بعد التفعيل */
-.eznf{position:fixed;left:0;top:44%;z-index:60;display:flex;align-items:center;gap:6px;
+.eznf{position:fixed;left:0;bottom:86px;z-index:60;display:flex;align-items:center;gap:6px;
   background:linear-gradient(180deg,#d19a12,#b9860c);color:#001a3f;border:0;border-radius:0 12px 12px 0;
   padding:10px 6px;font:inherit;font-weight:800;font-size:12px;line-height:1;cursor:pointer;
   writing-mode:vertical-rl;text-orientation:mixed;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .eznf__i{writing-mode:horizontal-tb;font-size:13px;line-height:1}
 .eznf__t{letter-spacing:.2px}
-@media (max-width:420px){.eznf{font-size:11px;padding:9px 5px;top:40%}}
+@media (max-width:420px){.eznf{font-size:11px;padding:9px 5px;bottom:74px}}
