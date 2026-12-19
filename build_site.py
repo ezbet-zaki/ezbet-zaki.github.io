@@ -661,6 +661,35 @@ def _nl_edition(ed, lead=False):
 
 
 
+
+TEAM_LOGOS = {
+    'أبو قير للأسمدة': 'logos/812.png', 'الأهلي': 'logos/1.png', 'الاتحاد السكندري': 'logos/13.png',
+    'البنك الأهلي': 'logos/2188.png', 'الجونة': 'logos/617.png', 'الزمالك': 'logos/2.png',
+    'الشرقية إنبي': 'logos/150.png', 'القناة': 'logos/12.png', 'المصري': 'logos/8.png',
+    'المقاولون العرب': 'logos/11.png', 'بترول أسيوط': 'logos/610.png', 'بيراميدز': 'logos/1451.png',
+    'زد': 'logos/1683.png', 'سموحة': 'logos/860.png', 'سيراميكا كليوباترا': 'logos/12723.png',
+    'طلائع الجيش': 'logos/304.png', 'غزل المحلة': 'logos/7.png',
+    'منتخب السويس بتروجيت': 'logos/653.png', 'مودرن سبورت': 'logos/12724.png',
+    'وادي دجلة': 'logos/1016.png',
+}
+
+def team_logo(name):
+    """شعار النادي من ملفات الموقع (مصدرها في الجول). بيرجع المسار أو '' لو الفريق مش معروف."""
+    n = str(name or '').strip()
+    if n in TEAM_LOGOS:
+        return TEAM_LOGOS[n]
+    norm = n.replace('ـ', '').replace('  ', ' ').strip()
+    for k, v in TEAM_LOGOS.items():
+        kk = k.replace('ـ', '')
+        if kk == norm or kk in norm or norm in kk:
+            return v
+    return ''
+
+def team_cell(name, cls=''):
+    lg = team_logo(name)
+    img = ('<img class="tlogo" src="%s" alt="" width="26" height="26" loading="lazy">' % lg) if lg else '<span class="tlogo tlogo--ph"></span>'
+    return '<span class="tcell %s">%s<span class="tname">%s</span></span>' % (cls, img, e(str(name)))
+
 def _egypt_table_html():
     """جدول ترتيب الدوري المصري كامل مكتوب في الـHTML نفسه (مش مستني جافاسكريبت)."""
     try:
@@ -674,15 +703,17 @@ def _egypt_table_html():
     for r in rows:
         gf, ga = r.get('gf'), r.get('ga')
         gd = '' if gf is None or ga is None else ('+' if gf - ga > 0 else '') + str(gf - ga)
-        body.append('<tr><td class="st-rank">%s</td><td class="st-team">%s</td><td>%s</td>'
+        body.append('<tr><td class="st-rank"><span class="st-rk">%s</span></td><td class="st-team">%s</td><td>%s</td>'
                     '<td class="st-hide">%s</td><td class="st-hide">%s</td><td class="st-hide">%s</td>'
-                    '<td class="st-hide">%s</td><td class="st-hide">%s</td><td>%s</td><td class="st-pts">%s</td></tr>' % (
-                        r.get('rank'), e(str(r.get('team'))), r.get('played'), r.get('won'), r.get('drawn'),
+                    '<td class="st-hide">%s</td><td class="st-hide">%s</td><td class="st-gd">%s</td><td class="st-pts">%s</td></tr>' % (
+                        r.get('rank'), team_cell(r.get('team')), r.get('played'), r.get('won'), r.get('drawn'),
                         r.get('lost'), gf, ga, gd, r.get('points')))
-    return ('<div class="st-wrap"><table class="st"><thead><tr><th>#</th><th class="st-team">الفريق</th><th>لعب</th>'
+    return ('<div class="st-card"><div class="st-card__head"><span class="st-card__t">جدول ترتيب الدوري المصري الممتاز</span>'
+            '<span class="st-card__hint">اسحب الجدول أفقيًا على الموبايل</span></div>'
+            '<div class="st-wrap"><table class="st"><thead><tr><th>#</th><th class="st-team">الفريق</th><th>لعب</th>'
             '<th class="st-hide">فوز</th><th class="st-hide">تعادل</th><th class="st-hide">خسارة</th>'
             '<th class="st-hide">له</th><th class="st-hide">عليه</th><th>+/-</th><th>نقاط</th></tr></thead><tbody>'
-            + ''.join(body) + '</tbody></table></div>'
+            + ''.join(body) + '</tbody></table></div></div>'
             '<div class="sb-note">%s%s</div>' % (e(d.get('standings_source') or 'الدوري المصري'),
                                                  (' — آخر تحديث: ' + e(ar_stamp(d['updated_iso']) or d.get('updated'))) if (d.get('updated_iso') or d.get('updated')) else ''))
 
@@ -709,7 +740,7 @@ def _egypt_results_html():
                    '<div class="sb-mid"><span class="sb-ft">انتهت</span></div>'
                    '<div class="rs-side rs-side--a"><b class="rs-sc">%s</b><span class="sb-team">%s</span></div>'
                    '</div>%s' % (
-                       e(r.get('home', '')), e(hs), e(as_), e(r.get('away', '')),
+                       team_cell(r.get('home', '')), e(hs), e(as_), team_cell(r.get('away', '')),
                        ('<div class="sb-meta">%s</div>' % e(meta)) if meta else ''))
     return ('<div class="sb-league">' + ''.join(out) + '</div>'
             '<div class="sb-note">%s</div>' % e(d.get('results_note') or 'نتايج ماتشات الدوري المصري — من في الجول'))
