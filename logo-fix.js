@@ -21,12 +21,24 @@
     s.textContent = initials(teamNameOf(img));
     if (img.parentNode) img.parentNode.replaceChild(s, img);
   }
+  /* بادج ظهر بـ«؟» لأن الاسم مكانش متمرر → نجيبه من اسم الفريق اللي جنبه */
+  function fixQuestionBadges() {
+    var ph = document.querySelectorAll('.tlogo--ph, .mp__logo--ph, .lvc__lg--ph');
+    for (var i = 0; i < ph.length; i++) {
+      var s = ph[i], txt = (s.textContent || '').trim();
+      if (txt !== '؟' && txt !== '?' && txt !== '') continue;
+      var cell = s.parentNode;
+      var nm = cell ? cell.querySelector('.tname, .mp__name, .lvc__name, .sbr__name') : null;
+      if (nm && nm.textContent.trim()) s.textContent = initials(nm.textContent);
+    }
+  }
   function sweep() {
     var list = document.querySelectorAll('img.tlogo, img.mp__logo, img.lvc__lg');
     for (var i = 0; i < list.length; i++) {
       var img = list[i];
       if (img.complete && img.naturalWidth === 0) swap(img);
     }
+    fixQuestionBadges();
   }
   document.addEventListener('error', function (e) {
     var t = e.target;
