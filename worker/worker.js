@@ -158,6 +158,12 @@ export default {
   },
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname === '/check') {
+      const key = env.ONESIGNAL_REST_KEY;
+      if (!key) return new Response('no key', { status: 500 });
+      const r = await fetch('https://api.onesignal.com/apps/' + APP_ID, { headers: { authorization: 'Key ' + key } });
+      return new Response('get ' + r.status + ' ' + (await r.text()).slice(0, 300));
+    }
     if (u.pathname === '/setup') {
       const key = env.ONESIGNAL_REST_KEY;
       if (!key) return new Response('no key', { status: 500 });
