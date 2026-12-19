@@ -576,3 +576,12 @@ img{max-width:100%}
 .st tbody tr td.st-pts{background:rgba(209,154,18,.09);font-weight:900;color:#001a3f}
 .st .st-gd{color:#41556e}
 .st-note,.sb-note{color:#6b7c92}
+
+/* تلميع إضافي: شريط الدوري، خانة الوقت، وسطر آخر تحديث */
+.sb__stamp{color:#5b6a80;background:linear-gradient(180deg,#f7fafc,#eef4f9);border-bottom:1px solid #e2eaf3}
+.sb-league__h{background:linear-gradient(90deg,rgba(238,244,250,.9),rgba(238,244,250,0));border-radius:8px;
+  padding:7px 10px 7px 10px;margin:2px 0 10px;color:#0d2a4a}
+.sb-league__h span{color:#6b7c92}
+.mt__m b{background:linear-gradient(180deg,#fff6e0,#fdeec6);border:1px solid #f0dcae;color:#7a5a00}
+.mt.is-live .mt__m b{background:#fff;border-color:#f3c9c4;color:#a11212}
+.mt.is-done .mt__m b{background:#eef4fa;border-color:#dbe6f0;color:#001a3f}

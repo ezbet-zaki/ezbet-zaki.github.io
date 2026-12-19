@@ -254,10 +254,16 @@
     d.setUTCDate(d.getUTCDate() + days);
     return '' + d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
   }
+  /* وقت الماتش بأرقام لاتينية + ص/م (أوضح في القراية من الأرقام الهندية) */
   function timeAr(iso) {
+    var h, mi;
     try {
-      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
-    } catch (e) { var d = new Date(iso); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+      var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)).split(':');
+      h = parseInt(p[0], 10); mi = p[1];
+    } catch (e) { var d = new Date(iso); h = d.getHours(); mi = pad(d.getMinutes()); }
+    var sfx = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + mi + ' ' + sfx;
   }
   function dateAr(iso) {
     try {
@@ -313,7 +319,7 @@
     var cls = state === 'in' ? ' is-live' : (state === 'post' ? ' is-done' : ' is-pre');
     var st = state === 'in'
       ? '<span class="mt__st mt__st--live"><i></i>مباشر' + (o.clock ? ' ' + o.clock : '') + '</span>'
-      : (state === 'post' ? '<span class="mt__st">انتهت</span>' : '<span class="mt__st">لم تبدأ</span>');
+      : (state === 'post' ? '<span class="mt__st">انتهت</span>' : '');
     var mid = state === 'pre' ? (o.time || '—') : (o.score || '—');
     var meta = [o.date, o.round, o.venue].filter(Boolean).join(' · ');
     var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
