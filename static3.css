@@ -798,7 +798,9 @@ a.mp__name{color:inherit;text-decoration:none}
 .eznf:active{transform:translateX(-50%) scale(.97)}
 .eznf__i{writing-mode:horizontal-tb;font-size:15px;line-height:1}
 .eznf__t{white-space:nowrap}
-@media (max-width:420px){.eznf{font-size:13px;padding:12px 16px;bottom:92px}}
+@media (max-width:420px){.eznf{font-size:13px;padding:12px 16px;bottom:92px}
+  /* مساحة تحت الصفحة عشان الزرار العائم ما يغطيش آخر نص */
+  body.eznf-on{padding-bottom:96px}}
 
 /* بانر الماتش المباشر — مستطيل رفيع: فريق يمين، فريق شمال، والنص فيه المباشر والدقيقة وزرار الماتش */
 .ezls{max-width:1080px;margin:10px auto 0;padding:0 12px}

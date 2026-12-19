@@ -17,7 +17,8 @@ except Exception as _e:
     raise SystemExit('news.json فيه غلط ومش هينبني: %s\nالنسخة السليمة الأخيرة في news.backup.json' % _e)
 # رموز بتطلع مربع فاضي في خطوط العنونة — بنستبدلها بنص سليم قبل أي توليد
 _TXT_MAP = {'%': '\u066a', '|': '\u060c', '\u2013': '-', '\u2014': '-'}
-_WORD_MAP = [('Open-Meteo', 'أوبن ميتيو'), ('RainViewer', 'رين فيوَر'), ('OpenStreetMap', 'أوبن ستريت ماب')]
+_WORD_MAP = [('Open-Meteo', 'أوبن ميتيو'), ('RainViewer', 'رين فيوَر'), ('OpenStreetMap', 'أوبن ستريت ماب'),
+             ('ESPN', 'إي إس بي إن'), ('FilGoal', 'فيل جول')]
 
 
 def _norm(t):

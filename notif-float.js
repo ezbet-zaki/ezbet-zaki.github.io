@@ -4,7 +4,7 @@
   if (/follow\.html$/.test(location.pathname)) return;
   var el = null, panel = null, done = false;
 
-  function hide() { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; }
+  function hide() { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; try { document.body.classList.remove('eznf-on'); } catch (e) {} }
 
   function perm() {
     try { return (window.Notification && Notification.permission) || 'unsupported'; } catch (e) { return 'unsupported'; }
@@ -77,6 +77,7 @@
       setTimeout(afterAsk, 6000);
     });
     document.body.appendChild(el);
+    try { document.body.classList.add('eznf-on'); } catch (e) {}
   }
 
   function afterAsk() {
