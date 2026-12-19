@@ -8,9 +8,12 @@
 
   function isOn(OS) {
     try {
+      /* إذن المتصفح ممنوح = المستخدم فعّل الإشعارات على الجهاز ده */
+      if (window.Notification && Notification.permission === 'granted') return true;
       var s = OS && OS.User && OS.User.PushSubscription;
       if (s && s.optedIn === true) return true;
-      if (s && s.id && OS.Notifications && OS.Notifications.permission === true) return true;
+      if (s && s.id) return true;
+      if (OS && OS.Notifications && OS.Notifications.permission === true) return true;
       return false;
     } catch (e) { return false; }
   }
@@ -24,13 +27,20 @@
     el.innerHTML = '<span class="eznf__i" aria-hidden="true">🔔</span><span class="eznf__t">فعّل الإشعارات</span>';
     el.addEventListener('click', function () {
       var OS = window.OneSignal;
+      var asked = false;
       try {
         if (OS && OS.Notifications && OS.Notifications.requestPermission) {
-          OS.Notifications.requestPermission();
+          OS.Notifications.requestPermission(); asked = true;
         } else if (OS && OS.Slidedown && OS.Slidedown.promptPush) {
-          OS.Slidedown.promptPush();
+          OS.Slidedown.promptPush(); asked = true;
         }
       } catch (e) {}
+      if (!asked && window.Notification && Notification.requestPermission) {
+        try { Notification.requestPermission(); } catch (e) {}
+      }
+      if (window.Notification && Notification.permission === 'denied' && el) {
+        el.setAttribute('title', 'الإشعارات مقفولة من إعدادات المتصفح — افتح إعدادات الموقع واسمح بالإشعارات');
+      }
       setTimeout(check, 1500);
       setTimeout(check, 4000);
       setTimeout(check, 9000);

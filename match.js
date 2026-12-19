@@ -30,6 +30,18 @@
     return VENUES[k] || v || '';
   }
 
+  /* أسماء اللاعبين بالعربي (المصدر بيدي أسماء لاتينية) */
+  var PLAYERS = {"Mohamed Awad": "محمد عواد", "Omar Gaber": "عمر جابر", "Mahmoud El-Wensh": "محمود الونش", "Mohamed Ismail": "محمد إسماعيل", "Ahmed Fatouh": "أحمد فتوح", "Abdallah Said": "عبد الله السعيد", "Nasser Maher": "ناصر ماهر", "Mahmoud Gehad": "محمود جهاد", "Mohamed Shehata": "محمد شحاتة", "Ahmed Sherif": "أحمد شريف", "Chico Banza": "شيكو بانزا", "Mohamed El Sayed": "محمد السيد", "Hossam Ashraf": "حسام أشرف", "Ahmed Rabie": "أحمد ربيع", "Mahdy Soliman": "مهدي سليمان", "El Sayed Osama": "السيد أسامة", "Mohamed Farag": "محمد فرج", "Ahmed Esho": "أحمد عيشو", "Oday Dabbagh": "عدي الدباغ", "Stephane Aziz Ki": "ستيفاني عزيز كي", "Clement Mzize": "كليمنت مزيزي", "Dickson Job": "ديكسون جوب", "Duke Abuya": "دوك أبويا", "Mudathiri Yahya": "موداثيري يحيى", "Housseine Zakouani": "حسين زاكواني", "Ibrahim Hamad": "إبراهيم حمد", "Kouassi Attohoula": "كواسي أتوهولا", "Peter Shalulile": "بيتر شالوليل", "Bakari Mwamnyeto": "بيكاري موامنيتو", "Aziz Andabwile": "عزيز أندابويل", "Hussein Masaranga": "حسين ماسارانجا", "Ibrahim Kazimoto": "إبراهيم كازيموتو", "Juma Issa Abushiri": "جوما عيسى أبوشيري", "Selemani Mwalimu": "سليماني مواليمو", "Abdutwalib Mshery": "عبد التواب مشري", "Edson Erick Mwijage": "إدسون إريك مويجاجي", "Fred Ngoma": "فريد نجوما", "Issaka Boka": "إيساكا بوكا", "Ahmed El Shenawy": "أحمد الشناوي", "Ahmed Samy": "أحمد سامي", "Mahmoud Marei": "محمود ماري", "Mohamed Chibi": "محمد الشيبي", "Karim Hafez": "كريم حافظ", "Walid El Karti": "وليد الكرتي", "Mohanad Lashin": "مهند لاشين", "Mostafa Fathi": "مصطفى فتحي", "Mostafa Zico": "مصطفى زيكو", "Ahmed El Moctar": "أحمد المختار", "Mohammed Rawa": "محمد راوة", "Salaheldin Adil": "صلاح الدين عادل", "Farid Ouédraogo": "فريد ويدراوغو", "Aprocius Petrus": "أبروسيوس بيتروس", "Ernest Luzolo": "إرنست لوزولو", "Steve Ebuela": "ستيف إيبويلا", "Adama Coulibaly": "أداما كوليبالي", "Ivan Jordan Nana": "إيفان جوردان نانا", "Mustafa Karshoum": "مصطفى كرشوم", "Yaser Awad Boshara": "ياسر عوض بوشارة", "Mohamed Abdel Rahman": "محمد عبد الرحمن", "Mohamed Mustafa": "محمد مصطفى", "Mahmoud Saber": "محمود صابر", "Ahmed Atef": "أحمد عاطف", "Ahmed Radwan": "أحمد رضوان", "Eyad El Askalany": "إياد الأسقلاني", "Mahmoud Gad": "محمود جاد", "Odeh Fakhoury": "عودة فاخوري", "Haman Mandjan": "هامان مانجان", "Sunday Adetunji": "صنداي أديتونجي", "Ansumana Samura": "أنسومانا سامورا", "Babé Diarra": "بابي ديارا", "Kamaradini Mamudu": "كاماراديني مامودو", "Abdel Raouf": "عبد الرؤوف", "Abdelrahman Magdy": "عبد الرحمن مجدي", "Youssef Ibrahim Obama": "يوسف إبراهيم أوباما", "Ahmed M'Bareck": "أحمد امبارك", "Hamed Mohamed Mahmoud Hamdan": "حامد محمد محمود حمدان"};
+  function playerAr(n) {
+    var k = String(n == null ? '' : n).trim();
+    if (PLAYERS[k]) return PLAYERS[k];
+    var low = k.toLowerCase();
+    for (var key in PLAYERS) {
+      if (key.toLowerCase() === low) return PLAYERS[key];
+    }
+    return k;
+  }
+
   function esc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -124,7 +136,7 @@
       var subs = roster.filter(function (p) { return !p.starter; });
       var formation = r.formation || '';
       function li(p) {
-        var nm = (p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '';
+        var nm = playerAr((p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '');
         var no = p.jersey || '';
         var pos = (p.position && p.position.abbreviation) || '';
         return '<li>' + (no ? '<span class="mp__num">' + esc(no) + '</span>' : '') + esc(nm) + (pos ? ' <em>' + esc(pos) + '</em>' : '') + '</li>';
@@ -316,7 +328,7 @@
     var cards = details.filter(function (x) { return x.yellowCard || x.redCard; });
     if (goals.length) {
       out += '<div class="mp__sec"><h3>أهداف الماتش</h3><ul class="mp__ev">' + goals.map(function (g) {
-        var who = (g.participants && g.participants[0] && g.participants[0].athlete && g.participants[0].athlete.displayName) || '';
+        var who = playerAr((g.participants && g.participants[0] && g.participants[0].athlete && g.participants[0].athlete.displayName) || '');
         var team = teamAr((g.team && g.team.displayName) || '');
         var clock = (g.clock && g.clock.displayValue) || '';
         var tag = g.ownGoal ? ' (في مرماه)' : (g.penaltyKick ? ' (ضربة جزاء)' : '');
@@ -325,7 +337,7 @@
     }
     if (cards.length) {
       out += '<div class="mp__sec"><h3>بطاقات</h3><ul class="mp__ev">' + cards.map(function (k) {
-        var who = (k.participants && k.participants[0] && k.participants[0].athlete && k.participants[0].athlete.displayName) || '';
+        var who = playerAr((k.participants && k.participants[0] && k.participants[0].athlete && k.participants[0].athlete.displayName) || '');
         var team = teamAr((k.team && k.team.displayName) || '');
         var clock = (k.clock && k.clock.displayValue) || '';
         var kind = k.redCard ? 'بطاقة حمراء' : 'بطاقة صفراء';

@@ -387,7 +387,9 @@
 
   function logoImg(src, name) {
     if (!src) return badge('tlogo', name);
-    return '<img class="tlogo" data-nm="' + esc(String(name == null ? '' : name)) + '" src="' + src + '" alt="" width="26" height="26" loading="lazy">';
+    var remote = src;
+    src = localLogo(src);
+    return '<img class="tlogo" data-nm="' + esc(String(name == null ? '' : name)) + '" data-remote="' + esc(remote) + '" src="' + esc(src) + '" alt="" width="26" height="26" loading="lazy">';
   }
 
   /* أي شعار يفشل تحميله يتحول بادج بحروف الفريق بدل أيقونة صورة مكسورة */
