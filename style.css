@@ -1217,3 +1217,12 @@ a.arch{background:rgba(9,25,46,.54) !important}
 .mp__evt{color:#eaf2fb !important}
 .mp__evs{color:#cfe0f0 !important;display:inline-flex;align-items:center;gap:5px}
 .mp__evlg{width:20px;height:20px;object-fit:contain;background:transparent}
+
+/* ===== 2026-12-20 (م): خلفية كل صفحة معبّرة عنها ===== */
+body[data-pg="home"]{background-image:linear-gradient(rgba(4,12,24,.42),rgba(3,8,18,.58)),url('bg-village.jpg') !important}
+body[data-pg="news"]{background-image:linear-gradient(rgba(4,12,24,.44),rgba(3,8,18,.60)),url('bg-news.jpg') !important}
+body[data-pg="sport"]{background-image:linear-gradient(rgba(4,12,24,.34),rgba(3,8,18,.50)),url('stadium-stands.jpg') !important}
+body[data-pg="weather"]{background-image:linear-gradient(rgba(4,12,24,.40),rgba(3,8,18,.56)),url('bg-weather-sun.jpg') !important}
+body[data-pg="weather"][data-wx="rain"]{background-image:linear-gradient(rgba(4,12,24,.40),rgba(3,8,18,.56)),url('bg-weather-rain.jpg') !important}
+body[data-pg="weather"][data-wx="night"]{background-image:linear-gradient(rgba(4,12,24,.40),rgba(3,8,18,.56)),url('bg-weather-night.jpg') !important}
+body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4,12,24,.40),rgba(3,8,18,.56)),url('bg-weather-rain.jpg') !important}

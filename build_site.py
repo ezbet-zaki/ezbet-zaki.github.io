@@ -511,6 +511,7 @@ def shell(title, desc, active, body, og=None):
 {OS_SNIPPET}<script src="notif-float.js?v={NFV}" defer></script>
 <script src="logo-fix.js?v={NFV}" defer></script>
 <script src="live-strip.js?v={LSV}" defer></script>
+<script src="page-bg.js?v=1" defer></script>
 </body>
 </html>
 ''')
@@ -1416,7 +1417,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'page-bg.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))
