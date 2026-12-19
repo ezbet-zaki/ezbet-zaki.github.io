@@ -1154,3 +1154,22 @@ a.arch{background:rgba(9,25,46,.54) !important}
   border:1px solid rgba(209,154,18,.48) !important;
   -webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
 .sb .mt *,.sb-league .mt *{text-shadow:0 1px 2px rgba(0,0,0,.55)}
+
+/* ===== 2026-12-20 (ط): صفحة الماتش بنفس هوية قسم الماتشات — كروت شفافة والنص فاتح ===== */
+.mp__sec,.mp__board,.mp__panel,.mp__side{
+  background:linear-gradient(180deg,rgba(9,25,46,.62),rgba(5,15,29,.70)) !important;
+  border:1px solid rgba(209,154,18,.45) !important;
+  -webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);color:#eaf2fb !important}
+.mp__sec h3{color:#f6d165 !important}
+.mp__lh{color:#f6d165 !important}
+.mp__xi li{color:#eaf2fb !important;font-weight:700}
+.mp__xi li em{color:#b9c8da !important;font-weight:600}
+.mp__num{background:#0d2a4a !important;color:#f6d165 !important;min-width:24px;
+  border:1px solid rgba(209,154,18,.55) !important;border-radius:8px !important;font-size:11.5px !important}
+.mp__form{background:rgba(246,209,101,.18) !important;color:#f6d165 !important;border-color:rgba(209,154,18,.55) !important}
+.mp__evt{color:#eaf2fb !important}
+.mp__evs{color:#b9c8da !important}
+.mp__note,.mp__src{color:#cfe0f0 !important}
+.mp__board *{text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.mp__fbtn{background:rgba(255,255,255,.10) !important;color:#eaf2fb !important;border:1px solid rgba(209,154,18,.5) !important}
+.mp__fbtn.is-on{background:rgba(209,154,18,.24) !important;color:#f6d165 !important}
