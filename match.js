@@ -101,6 +101,22 @@
 
   /* زراير المتابعة: الماتش + الفريقين */
   /* زراير المتابعة في صفحة الماتش: الماتش + كل فريق باسمه */
+  /* أزرار المتابعة جوه بلوك النتيجة: زرار تحت كل شعار + زرار الماتش في النص */
+  function followParts(o) {
+    var F = window.EZFollow;
+    if (!F) return { h: '', a: '', m: '' };
+    function btn(label, on, attr, extra) {
+      return '<button type="button" class="mp__fbtn' + (extra || '') + (on ? ' is-on' : '') + '" ' + attr + '>' + esc(label) + '</button>';
+    }
+    var payload = esc(JSON.stringify({ id: o.id, home: o.home || '', away: o.away || '', date: o.date || '', comp: o.comp || '', homeLogo: o.hLogo || '', awayLogo: o.aLogo || '' }));
+    var mOn = F.hasMatch(o.id, o);
+    return {
+      h: o.home ? btn(F.hasTeam(o.home) ? '✓ متابعة' : 'متابعة', F.hasTeam(o.home), 'data-team-follow="' + esc(o.home) + '" data-off="متابعة" aria-label="متابعة ' + esc(o.home) + '"', ' mp__fbtn--team') : '',
+      a: o.away ? btn(F.hasTeam(o.away) ? '✓ متابعة' : 'متابعة', F.hasTeam(o.away), 'data-team-follow="' + esc(o.away) + '" data-off="متابعة" aria-label="متابعة ' + esc(o.away) + '"', ' mp__fbtn--team') : '',
+      m: (o.state === 'post') ? '' : btn(mOn ? 'متابَع ✓' : 'متابعة الماتش', mOn, 'data-fav="' + payload + '" data-off="متابعة الماتش" aria-label="متابعة الماتش"', ' mp__fbtn--match')
+    };
+  }
+
   function followBar(o) {
     var F = window.EZFollow;
     if (!F) return '';
@@ -373,6 +389,7 @@
     var as = (a.score == null || a.score === '') ? '' : a.score;
     var showScore = !(state === 'pre' || hs === '' || as === '');
 
+    var FB = followParts({ id: id, state: state, home: teamAr(h.team && h.team.displayName), away: teamAr(a.team && a.team.displayName), date: c.date, comp: comp });
     var out = '';
     out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(comp) + '</span></div>';
     /* هدف كل فريق جنب فريقه هو — مش رقمين في النص يتحولوا بالعكس في RTL */
@@ -380,15 +397,18 @@
       '<div class="mp__half mp__half--h"><div class="mp__side">' + logo(h.team, teamAr(h.team && h.team.displayName)) +
         '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(teamAr(h.team && h.team.displayName)) + '">' + esc(teamAr(h.team && h.team.displayName)) + '</a>' +
         (h.records && h.records[0] && h.records[0].summary ? '<span class="mp__rec">' + esc(h.records[0].summary) + '</span>' : '') +
+        FB.h +
       '</div>' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(hs) + '</b>' : '') + '</div>' +
       '<div class="mp__mid">' +
         '<span class="mp__min' + (state === 'in' ? ' is-live' : '') + '">' + (state === 'in' ? '<i></i>' : '') + esc(minute) + '</span>' +
         (!showScore && c.date ? '<span class="mp__time">' + esc(timeAr(c.date)) + '</span>' : '') +
+        FB.m +
       '</div>' +
       '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(as) + '</b>' : '') +
         '<div class="mp__side">' + logo(a.team, teamAr(a.team && a.team.displayName)) +
         '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(teamAr(a.team && a.team.displayName)) + '">' + esc(teamAr(a.team && a.team.displayName)) + '</a>' +
         (a.records && a.records[0] && a.records[0].summary ? '<span class="mp__rec">' + esc(a.records[0].summary) + '</span>' : '') +
+        FB.a +
       '</div></div>' +
     '</div>';
 
@@ -396,7 +416,6 @@
     if (venue) metaBits.push(venueAr(venue));
     if (kick) metaBits.push(kick);
     if (metaBits.length) out += '<div class="mp__meta">' + metaBits.map(esc).join(' · ') + '</div>';
-    out += followBar({ id: id, state: state, home: teamAr(h.team && h.team.displayName), away: teamAr(a.team && a.team.displayName), date: c.date, comp: comp });
 
     var details = (c.details || []);
     var goals = details.filter(function (x) { return x.scoringPlay; });
