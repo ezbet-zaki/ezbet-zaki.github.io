@@ -344,9 +344,10 @@
   document.addEventListener('error', function (e) {
     var t = e.target;
     if (!t || t.tagName !== 'IMG') return;
-    var cls = t.className || '';
-    if (cls.indexOf('tlogo') > -1) { t.className = cls + ' is-missing'; t.removeAttribute('src'); }
-    else if (cls.indexOf('lvc__lg') > -1) { t.className = 'lvc__lg lvc__lg--ph'; t.removeAttribute('src'); }
+    var cls = t.className || '', ph;
+    if (cls.indexOf('tlogo') > -1) { ph = document.createElement('span'); ph.className = 'tlogo tlogo--ph'; }
+    else if (cls.indexOf('lvc__lg') > -1) { ph = document.createElement('span'); ph.className = 'lvc__lg lvc__lg--ph'; }
+    if (ph && t.parentNode) t.parentNode.replaceChild(ph, t);
   }, true);
 
   /* كارت الماتش: شعار واسم كل فريق، وهدف كل فريق جنبه هو (مش سلسلة واحدة في النص

@@ -40,10 +40,10 @@
   /* أي صورة شعار تفشل تتحول دايرة فاضية بدل ما تبان مكسورة */
   document.addEventListener('error', function (e) {
     var t = e.target;
-    if (t && t.tagName === 'IMG' && (t.className || '').indexOf('mp__logo') > -1) {
-      t.className = 'mp__logo mp__logo--ph';
-      t.removeAttribute('src');
-    }
+    if (!t || t.tagName !== 'IMG' || (t.className || '').indexOf('mp__logo') === -1) return;
+    var ph = document.createElement('span');
+    ph.className = 'mp__logo mp__logo--ph';
+    if (t.parentNode) t.parentNode.replaceChild(ph, t);
   }, true);
 
   function render(d) {
