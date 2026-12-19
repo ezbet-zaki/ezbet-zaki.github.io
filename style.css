@@ -729,14 +729,6 @@ img{max-width:100%}
 a.mt{display:block;color:inherit;text-decoration:none}
 
 /* ===== المتابعة والإشعارات ===== */
-.mt{position:relative}
-.mt__fav{position:absolute;top:6px;left:6px;z-index:2;border:1px solid #dbe2ee;background:#fff;color:#b9c4d4;
-  width:26px;height:26px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;padding:0}
-.mt__fav.is-on{background:#fdf3d3;border-color:#d19a12;color:#d19a12}
-.lvc__fav{position:absolute;top:8px;left:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);
-  color:#ffe9a8;width:26px;height:26px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;padding:0}
-.lvc__fav.is-on{background:#d19a12;border-color:#d19a12;color:#001a3f}
-.lvc{position:relative}
 .fbtn{border:1px solid #d19a12;background:#fff;color:#8a6410;font:inherit;font-size:13px;font-weight:700;
   padding:7px 12px;border-radius:20px;cursor:pointer;flex:0 0 auto}
 .fbtn.is-on{background:#d19a12;color:#001a3f;border-color:#d19a12}
@@ -765,11 +757,17 @@ a.mt{display:block;color:inherit;text-decoration:none}
 .ez-notif p{margin:0 0 10px;font-size:13px;color:#63788f}
 .ez-notif button{border:0;background:#d19a12;color:#001a3f;font:inherit;font-weight:800;padding:9px 16px;border-radius:22px;cursor:pointer}
 
-.mt__fav-lbl{display:none}
 .mp__follow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
-.mp__follow .mt__fav{position:static;width:auto;height:auto;border-radius:20px;padding:7px 12px;font-size:13px;
-  font-weight:700;border-color:#d19a12;color:#8a6410;background:#fff}
+.mp__follow .mt__fav{padding:7px 12px;font-size:13px}
 .mp__follow .mt__fav.is-on{background:#d19a12;color:#001a3f}
-.mp__follow .mt__fav-lbl{display:inline}
 
 a.mp__name{color:inherit;text-decoration:none}
+
+/* زرار المتابعة: شريط صغير تحت الكارت، مش فوق أي نص */
+.mt__foot{display:flex;justify-content:flex-start;margin-top:8px;padding-top:7px;border-top:1px dashed #e6edf6}
+.mt__fav{border:1px solid #cfd9e6;background:#fff;color:#33506e;font:inherit;font-size:12px;font-weight:700;
+  padding:5px 14px;border-radius:16px;cursor:pointer;line-height:1.2}
+.mt__fav.is-on{background:#e8f5ec;border-color:#2f8f4e;color:#1f6b39}
+.lvc__foot{display:flex;justify-content:flex-start;margin-top:6px}
+.lvc .mt__fav{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#ffe9a8}
+.lvc .mt__fav.is-on{background:rgba(47,143,78,.85);border-color:#2f8f4e;color:#fff}

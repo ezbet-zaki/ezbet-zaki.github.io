@@ -42,7 +42,8 @@
       if (!m || !m.id) return '';
       var on = api.hasMatch(m.id) ? ' is-on' : '';
       var payload = esc(JSON.stringify({ id: m.id, home: m.home || '', away: m.away || '', date: m.date || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
-      return '<button type="button" class="mt__fav' + on + '" data-fav="' + payload + '" aria-label="متابعة الماتش" title="متابعة الماتش">★<span class="mt__fav-lbl"> متابعة الماتش</span></button>';
+      return '<div class="mt__foot"><button type="button" class="mt__fav' + on + '" data-fav="' + payload + '" aria-label="متابعة الماتش">' +
+        (on ? 'متابَع ✓' : 'متابعة') + '</button></div>';
     },
     /* زرار متابعة الفريق */
     teamBtn: function (name) {
@@ -99,8 +100,7 @@
         var on = api.toggleMatch(m);
         f.classList.toggle('is-on', on);
         f.setAttribute('title', on ? 'متابع — دوس للإلغاء' : 'متابعة الماتش');
-        var lb = f.querySelector('.mt__fav-lbl');
-        if (lb) lb.textContent = on ? ' بتتابع الماتش' : ' متابعة الماتش';
+        f.textContent = on ? 'متابَع ✓' : 'متابعة';
         if (location.search.indexOf('follow') > -1 || document.getElementById('ezf-page')) renderFollow();
       }
       return;
