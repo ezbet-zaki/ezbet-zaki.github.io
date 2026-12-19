@@ -314,7 +314,8 @@ ADSENSE_CLIENT = 'ca-pub-5746991777980617'
 
 def _cssv():
     try:
-        return hashlib.md5(open(os.path.join(ROOT, 'static3.css'), 'rb').read()).hexdigest()[:8]
+        _p = os.path.join(ROOT, 'static3.css')
+        return hashlib.md5(open(_p, 'rb').read()).hexdigest()[:8] + str(int(os.path.getmtime(_p)))[-5:]
     except Exception:
         return '1'
 
