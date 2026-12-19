@@ -55,22 +55,24 @@
     ['k','ك'],['l','ل'],['m','م'],['n','ن'],['o','و'],['p','ب'],['q','ق'],['r','ر'],['s','س'],['t','ت'],
     ['u','و'],['v','ف'],['w','و'],['x','كس'],['y','ي'],['z','ز']
   ];
-  function translit(name) {
-    var s2 = String(name || '').replace(/[’']/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!s2) return '';
-    var out = '';
-    var low = s2.toLowerCase();
-    var i = 0;
+  function translitWord(w) {
+    var out = '', low = w.toLowerCase(), i = 0;
     while (i < low.length) {
-      var two = low.substr(i, 3), hit = false;
+      var hit = false;
       for (var k = 0; k < TR.length; k++) {
         var src = TR[k][0];
         if (low.substr(i, src.length) === src) { out += TR[k][1]; i += src.length; hit = true; break; }
       }
-      if (!hit) { i++; }
+      if (!hit) i++;
     }
-    return out.replace(/اا+/g, 'ا').replace(/\s+/g, ' ').trim();
+    return out;
   }
+  function translit(name) {
+    var s2 = String(name || '').replace(/[’']/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s2) return '';
+    return s2.split(' ').map(translitWord).filter(Boolean).join(' ');
+  }
+
   function nameAr(n) {
     var k = String(n == null ? '' : n).trim();
     if (!k) return '';
@@ -81,7 +83,7 @@
   }
 
   /* أسماء اللاعبين بالعربي (المصدر بيدي أسماء لاتينية) */
-  var PLAYERS = {"Mohamed Awad": "محمد عواد", "Omar Gaber": "عمر جابر", "Mahmoud El-Wensh": "محمود الونش", "Mohamed Ismail": "محمد إسماعيل", "Ahmed Fatouh": "أحمد فتوح", "Abdallah Said": "عبد الله السعيد", "Nasser Maher": "ناصر ماهر", "Mahmoud Gehad": "محمود جهاد", "Mohamed Shehata": "محمد شحاتة", "Ahmed Sherif": "أحمد شريف", "Chico Banza": "شيكو بانزا", "Mohamed El Sayed": "محمد السيد", "Hossam Ashraf": "حسام أشرف", "Ahmed Rabie": "أحمد ربيع", "Mahdy Soliman": "مهدي سليمان", "El Sayed Osama": "السيد أسامة", "Mohamed Farag": "محمد فرج", "Ahmed Esho": "أحمد عيشو", "Oday Dabbagh": "عدي الدباغ", "Stephane Aziz Ki": "ستيفاني عزيز كي", "Clement Mzize": "كليمنت مزيزي", "Dickson Job": "ديكسون جوب", "Duke Abuya": "دوك أبويا", "Mudathiri Yahya": "موداثيري يحيى", "Housseine Zakouani": "حسين زاكواني", "Ibrahim Hamad": "إبراهيم حمد", "Kouassi Attohoula": "كواسي أتوهولا", "Peter Shalulile": "بيتر شالوليل", "Bakari Mwamnyeto": "بيكاري موامنيتو", "Aziz Andabwile": "عزيز أندابويل", "Hussein Masaranga": "حسين ماسارانجا", "Ibrahim Kazimoto": "إبراهيم كازيموتو", "Juma Issa Abushiri": "جوما عيسى أبوشيري", "Selemani Mwalimu": "سليماني مواليمو", "Abdutwalib Mshery": "عبد التواب مشري", "Edson Erick Mwijage": "إدسون إريك مويجاجي", "Fred Ngoma": "فريد نجوما", "Issaka Boka": "إيساكا بوكا", "Ahmed El Shenawy": "أحمد الشناوي", "Ahmed Samy": "أحمد سامي", "Mahmoud Marei": "محمود ماري", "Mohamed Chibi": "محمد الشيبي", "Karim Hafez": "كريم حافظ", "Walid El Karti": "وليد الكرتي", "Mohanad Lashin": "مهند لاشين", "Mostafa Fathi": "مصطفى فتحي", "Mostafa Zico": "مصطفى زيكو", "Ahmed El Moctar": "أحمد المختار", "Mohammed Rawa": "محمد راوة", "Salaheldin Adil": "صلاح الدين عادل", "Farid Ouédraogo": "فريد ويدراوغو", "Aprocius Petrus": "أبروسيوس بيتروس", "Ernest Luzolo": "إرنست لوزولو", "Steve Ebuela": "ستيف إيبويلا", "Adama Coulibaly": "أداما كوليبالي", "Ivan Jordan Nana": "إيفان جوردان نانا", "Mustafa Karshoum": "مصطفى كرشوم", "Yaser Awad Boshara": "ياسر عوض بوشارة", "Mohamed Abdel Rahman": "محمد عبد الرحمن", "Mohamed Mustafa": "محمد مصطفى", "Mahmoud Saber": "محمود صابر", "Ahmed Atef": "أحمد عاطف", "Ahmed Radwan": "أحمد رضوان", "Eyad El Askalany": "إياد الأسقلاني", "Mahmoud Gad": "محمود جاد", "Odeh Fakhoury": "عودة فاخوري", "Haman Mandjan": "هامان مانجان", "Sunday Adetunji": "صنداي أديتونجي", "Ansumana Samura": "أنسومانا سامورا", "Babé Diarra": "بابي ديارا", "Kamaradini Mamudu": "كاماراديني مامودو", "Abdel Raouf": "عبد الرؤوف", "Abdelrahman Magdy": "عبد الرحمن مجدي", "Youssef Ibrahim Obama": "يوسف إبراهيم أوباما", "Ahmed M'Bareck": "أحمد امبارك", "Hamed Mohamed Mahmoud Hamdan": "حامد محمد محمود حمدان"};
+  var PLAYERS = {"Mohamed Awad": "محمد عواد", "Omar Gaber": "عمر جابر", "Mahmoud El-Wensh": "محمود الونش", "Mohamed Ismail": "محمد إسماعيل", "Ahmed Fatouh": "أحمد فتوح", "Abdallah Said": "عبد الله السعيد", "Nasser Maher": "ناصر ماهر", "Mahmoud Gehad": "محمود جهاد", "Mohamed Shehata": "محمد شحاتة", "Ahmed Sherif": "أحمد شريف", "Chico Banza": "شيكو بانزا", "Mohamed El Sayed": "محمد السيد", "Hossam Ashraf": "حسام أشرف", "Ahmed Rabie": "أحمد ربيع", "Mahdy Soliman": "مهدي سليمان", "El Sayed Osama": "السيد أسامة", "Mohamed Farag": "محمد فرج", "Ahmed Esho": "أحمد عيشو", "Oday Dabbagh": "عدي الدباغ", "Stephane Aziz Ki": "ستيفاني عزيز كي", "Clement Mzize": "كليمنت مزيزي", "Dickson Job": "ديكسون جوب", "Duke Abuya": "دوك أبويا", "Mudathiri Yahya": "موداثيري يحيى", "Housseine Zakouani": "حسين زاكواني", "Ibrahim Hamad": "إبراهيم حمد", "Kouassi Attohoula": "كواسي أتوهولا", "Peter Shalulile": "بيتر شالوليل", "Bakari Mwamnyeto": "بيكاري موامنيتو", "Aziz Andabwile": "عزيز أندابويل", "Hussein Masaranga": "حسين ماسارانجا", "Ibrahim Kazimoto": "إبراهيم كازيموتو", "Juma Issa Abushiri": "جوما عيسى أبوشيري", "Selemani Mwalimu": "سليماني مواليمو", "Abdutwalib Mshery": "عبد التواب مشري", "Edson Erick Mwijage": "إدسون إريك مويجاجي", "Fred Ngoma": "فريد نجوما", "Issaka Boka": "إيساكا بوكا", "Ahmed El Shenawy": "أحمد الشناوي", "Ahmed Samy": "أحمد سامي", "Mahmoud Marei": "محمود ماري", "Mohamed Chibi": "محمد الشيبي", "Karim Hafez": "كريم حافظ", "Walid El Karti": "وليد الكرتي", "Mohanad Lashin": "مهند لاشين", "Mostafa Fathi": "مصطفى فتحي", "Mostafa Zico": "مصطفى زيكو", "Ahmed El Moctar": "أحمد المختار", "Mohammed Rawa": "محمد راوة", "Salaheldin Adil": "صلاح الدين عادل", "Farid Ouédraogo": "فريد ويدراوغو", "Aprocius Petrus": "أبروسيوس بيتروس", "Ernest Luzolo": "إرنست لوزولو", "Steve Ebuela": "ستيف إيبويلا", "Adama Coulibaly": "أداما كوليبالي", "Ivan Jordan Nana": "إيفان جوردان نانا", "Mustafa Karshoum": "مصطفى كرشوم", "Yaser Awad Boshara": "ياسر عوض بوشارة", "Mohamed Abdel Rahman": "محمد عبد الرحمن", "Mohamed Mustafa": "محمد مصطفى", "Mahmoud Saber": "محمود صابر", "Ahmed Atef": "أحمد عاطف", "Ahmed Radwan": "أحمد رضوان", "Eyad El Askalany": "إياد الأسقلاني", "Mahmoud Gad": "محمود جاد", "Odeh Fakhoury": "عودة فاخوري", "Haman Mandjan": "هامان مانجان", "Sunday Adetunji": "صنداي أديتونجي", "Ansumana Samura": "أنسومانا سامورا", "Babé Diarra": "بابي ديارا", "Kamaradini Mamudu": "كاماراديني مامودو", "Abdel Raouf": "عبد الرؤوف", "Abdelrahman Magdy": "عبد الرحمن مجدي", "Youssef Ibrahim Obama": "يوسف إبراهيم أوباما", "Ahmed M'Bareck": "أحمد امبارك", "Hamed Mohamed Mahmoud Hamdan": "حامد محمد محمود حمدان", "Mohamed Hussein": "محمد حسين"};
   function playerAr(n) {
     var k = String(n == null ? '' : n).trim();
     if (PLAYERS[k]) return PLAYERS[k];
