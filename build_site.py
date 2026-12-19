@@ -21,6 +21,28 @@ _WORD_MAP = [('Open-Meteo', 'أوبن ميتيو'), ('RainViewer', 'رين في�
              ('ESPN', 'إي إس بي إن'), ('FilGoal', 'فيل جول')]
 
 
+
+# أسماء المواقع بالعربي — بنستخدمها بدل ما يظهر رابط إنجليزي للزائر
+_DOMAIN_AR = [
+    ('youm7', 'اليوم السابع'), ('vetogate', 'فيتو'), ('elbalad', 'البلاد'), ('almasryalyoum', 'المصري اليوم'),
+    ('cairo24', 'القاهرة 24'), ('masrawy', 'مصراوي'), ('akhbarak', 'أخبارك'), ('elfagr', 'الفجر'),
+    ('shorouknews', 'الشروق'), ('alwatannews', 'الوطن'), ('elwatannews', 'الوطن'), ('dostor', 'الدستور'),
+    ('albawabhnews', 'البوابة نيوز'), ('mobtada', 'مبتدا'), ('filgoal', 'في الجول'), ('facebook', 'فيسبوك'),
+    ('khalfelhadth', 'خلف الحدث'), ('open-meteo', 'أوبن ميتيو'), ('espn', 'إي إس بي إن'), ('google', 'جوجل'),
+]
+_URL_LIKE = re.compile(r'^(https?://|www\.)|^[\w.-]+\.[a-z]{2,}(/|$)', re.I)
+
+
+def _src_label(label, url):
+    t = str(label or '').strip()
+    if t and not _URL_LIKE.match(t):
+        return t
+    hay = (t + ' ' + str(url or '')).lower()
+    for key, ar in _DOMAIN_AR:
+        if key in hay:
+            return ar
+    return 'المصدر الأصلي'
+
 def _norm(t):
     if not isinstance(t, str):
         return t
@@ -676,7 +698,7 @@ def story(s):
     if srcs:
         srcs_html = ('<div class="srcs"><b>روابط المصادر</b><ul>' + ''.join(
             '<li><a href="%s" target="_blank" rel="noopener nofollow">%s</a> — %s</li>'
-            % (e(u), e(t), e(dd)) for t, u, dd in srcs) + '</ul></div>')
+            % (e(u), e(_src_label(t, u)), e(dd)) for t, u, dd in srcs) + '</ul></div>')
     portrait = ' is-portrait' if s['cover'].startswith(('cover-', 'poster-')) else ''
     upd = ''
     _corr = s.get('correction') or {}
