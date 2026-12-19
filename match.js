@@ -19,13 +19,25 @@
   function back() { return '<a class="mp__back" href="sports.html">→ صفحة الرياضة</a>'; }
 
   /* زراير المتابعة: الماتش + الفريقين */
+  /* زراير المتابعة في صفحة الماتش: الماتش + كل فريق باسمه */
   function followBar(o) {
     var F = window.EZFollow;
     if (!F) return '';
+    function btn(label, on, attr) {
+      return '<button type="button" class="mp__fbtn' + (on ? ' is-on' : '') + '" ' + attr + '>' + esc(label) + '</button>';
+    }
+    var payload = esc(JSON.stringify({ id: o.id, home: o.home || '', away: o.away || '', date: o.date || '', comp: o.comp || '', homeLogo: o.hLogo || '', awayLogo: o.aLogo || '' }));
+    var mOn = F.hasMatch(o.id);
     var h = '<div class="mp__follow">';
-    if (o.id) h += F.chip({ id: o.id, home: o.home, away: o.away, date: o.date || '', comp: o.comp || '', homeLogo: o.hLogo || '', awayLogo: o.aLogo || '' });
-    if (o.home) h += F.teamBtn(o.home);
-    if (o.away) h += F.teamBtn(o.away);
+    h += btn(mOn ? 'متابَع ✓' : 'متابعة الماتش', mOn, 'data-fav="' + payload + '" aria-label="متابعة الماتش"');
+    if (o.home) {
+      var hon = F.hasTeam(o.home);
+      h += btn(hon ? '✓ بتتابع ' + o.home : 'متابعة ' + o.home, hon, 'data-team-follow="' + esc(o.home) + '"');
+    }
+    if (o.away) {
+      var aon = F.hasTeam(o.away);
+      h += btn(aon ? '✓ بتتابع ' + o.away : 'متابعة ' + o.away, aon, 'data-team-follow="' + esc(o.away) + '"');
+    }
     h += '</div>';
     return h;
   }

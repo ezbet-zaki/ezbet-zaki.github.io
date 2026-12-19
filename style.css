@@ -757,9 +757,15 @@ a.mt{display:block;color:inherit;text-decoration:none}
 .ez-notif p{margin:0 0 10px;font-size:13px;color:#63788f}
 .ez-notif button{border:0;background:#d19a12;color:#001a3f;font:inherit;font-weight:800;padding:9px 16px;border-radius:22px;cursor:pointer}
 
-.mp__follow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0 4px}
-.mp__follow .mt__fav{padding:7px 12px;font-size:13px}
-.mp__follow .mt__fav.is-on{background:#d19a12;color:#001a3f}
+.mp__follow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px}
+.mp__fbtn{border:1px solid #cfd9e4;background:#fff;color:#123a63;font:inherit;font-weight:800;font-size:12.5px;
+  padding:9px 8px;border-radius:12px;cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp__fbtn.is-on{background:#d19a12;border-color:#d19a12;color:#001a3f}
+@media (max-width:430px){
+  .mp__follow{grid-template-columns:1fr 1fr;gap:7px}
+  .mp__follow .mp__fbtn:first-child{grid-column:1 / -1}
+  .mp__fbtn{font-size:12px;padding:9px 6px}
+}
 
 a.mp__name{color:inherit;text-decoration:none}
 
