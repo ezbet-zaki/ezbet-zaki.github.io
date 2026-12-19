@@ -50,9 +50,6 @@
       try { localStorage.setItem('ezfollow-tags', JSON.stringify(Object.keys(want))); } catch (e) {}
     });
   }
-  api.teamTag = teamTag;
-  api.syncTags = syncTags;
-
   var api = {
     data: load,
     hasTeam: function (n) { return load().teams.some(function (t) { return same(t, n); }); },
@@ -88,6 +85,8 @@
         (api.hasTeam(name) ? '✓ بتتابع الفريق' : '★ متابعة الفريق') + '</button>';
     }
   };
+  api.teamTag = teamTag;
+  api.syncTags = syncTags;
   window.EZFollow = api;
 
   /* تفعيل الإشعارات */

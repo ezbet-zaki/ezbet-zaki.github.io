@@ -156,7 +156,7 @@
     var state = ty.state || 'pre';
     var comp = compAr(c.altGameNote) || lgParam || 'ماتش كورة';
     var minute = state === 'in' ? ('د ' + (st.displayClock || ''))
-      : (state === 'post' ? 'انتهت' : (ty.shortDetail || 'لم تبدأ'));
+      : (state === 'post' ? 'انتهت' : timeAr(c.date));
     var venue = (d.gameInfo && d.gameInfo.venue && (d.gameInfo.venue.fullName || d.gameInfo.venue.displayName)) ||
                 (c.venue && (c.venue.fullName || c.venue.displayName)) || '';
     var kick = c.date ? (dateAr(c.date) + ' — ' + timeAr(c.date)) : '';
@@ -211,7 +211,11 @@
       }).join('') + '</ul></div>';
     }
 
-    var rosters = d.rosters || [];
+    var rosters = (d.rosters || []).filter(function (r) { return (r.roster || []).length; });
+    if (!rosters.length) {
+      out += '<div class="mp__sec"><h3>التشكيل</h3><p class="mp__note">' +
+        (state === 'pre' ? 'التشكيل هيتعلن قبل الماتش.' : 'التشكيل مش متاح من المصدر للماتش ده.') + '</p></div>';
+    }
     if (rosters.length) {
       out += '<div class="mp__sec"><h3>التشكيل</h3><div class="mp__lineups">' + rosters.map(function (r) {
         var roster = (r.roster || []);

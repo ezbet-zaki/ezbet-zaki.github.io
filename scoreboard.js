@@ -418,7 +418,12 @@
     var aSc = (state === 'pre' || o.as == null || o.as === '') ? '' : '<b class="mt__sc">' + o.as + '</b>';
     var meta = [o.date, o.round, o.venue].filter(Boolean).join(' · ');
     var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
-    var open = o.fg && o.id ? ' href="match.html?fg=' + encodeURIComponent(o.id) + '"' : '';
+    var open = '';
+    if (o.id) {
+      open = o.fg
+        ? ' href="match.html?fg=' + encodeURIComponent(o.id) + '"'
+        : ' href="match.html?id=' + encodeURIComponent(o.id) + '&l=' + encodeURIComponent(o.league || '') + '"';
+    }
     var tag = open ? 'a' : 'div';
     var fav = (window.EZFollow && o.id)
       ? window.EZFollow.chip({ id: o.id, home: o.home, away: o.away, date: o.kickoff || '', comp: o.league || '', homeLogo: hL, awayLogo: aL })
@@ -484,6 +489,33 @@
     }).map(fgMatch);
   }
 
+  function normName(v) {
+    return String(v == null ? '' : v).replace(/[\u0640\u064b-\u0652]/g, '').replace(/^ال/, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  }
+  function sameTeam(a, b) {
+    var x = normName(a), y = normName(b);
+    if (!x || !y) return false;
+    return x === y || x.indexOf(y) > -1 || y.indexOf(x) > -1;
+  }
+
+  /* ESPN عندها بطولات أفريقيا تحت مسار خاص بيها (مش ظاهرة في /all) — بنجيبها لوحدها
+     عشان تشمل ماتشات الأندية المصرية وبتدي صفحة ماتش فيها التشكيل */
+  var CAF_SLUGS = ['caf.champions', 'caf.confed'];
+  function fetchCafDay(date) {
+    return Promise.all(CAF_SLUGS.map(function (sl) {
+      return get('https://site.api.espn.com/apis/site/v2/sports/soccer/' + sl + '/scoreboard?dates=' + date);
+    })).then(function (js) {
+      var out = [];
+      js.forEach(function (j) {
+        ((j && j.events) || []).forEach(function (ev) {
+          var m = fbMatch(ev);
+          if (m) out.push(m);
+        });
+      });
+      return out;
+    });
+  }
+
   function fetchDay(date) {
     var key = 'ezfb:day:' + date;
     var url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=' + date;
@@ -503,14 +535,33 @@
         return { list: out, stale: false, at: Date.now() };
       });
     }
-    return Promise.all([attempt(1), filgoalAll()]).then(function (r) {
+    return Promise.all([attempt(1), filgoalAll(), fetchCafDay(date)]).then(function (r) {
       var res = r[0] || { list: [] };
       var day = fgForDay(r[1], date);
+      var caf = r[2] || [];
+      var base = (res.list || []).filter(function (m) { return m.order !== 6 && m.order !== 7; });
+      var merged = base.concat(caf);
       if (day.length) {
-        // فيل جول بيغطي أفريقيا كاملة، فبنستبدل ماتشات أفريقيا اللي جاية من ESPN
-        res.list = (res.list || []).filter(function (m) { return m.order !== 6 && m.order !== 7; }).concat(day);
+        // نفس الماتش بيتعرف عليه بالوقت (الأسماء مختلفة بين المصدرين: عربي/إنجليزي).
+        // لو ESPN عندها الماتش، بناخد نسختها (فيها صفحة ماتش وتشكيل) ونلبّسها الأسماء والشعارات العربية من فيل جول.
+        day.forEach(function (f) {
+          var hit = null;
+          caf.forEach(function (x) {
+            if (hit) return;
+            var dx = new Date(x.kickoff).getTime(), df = new Date(f.kickoff).getTime();
+            if (isFinite(dx) && isFinite(df) && Math.abs(dx - df) < 25 * 60000) hit = x;
+          });
+          if (hit) {
+            hit.home = f.home; hit.away = f.away;
+            hit.hLogo = f.homeLogo || hit.hLogo; hit.aLogo = f.awayLogo || hit.aLogo;
+            hit.league = f.comp || hit.league;
+          } else {
+            merged.push(f);
+          }
+        });
         res.fgUsed = true;
       }
+      res.list = merged;
       return res;
     });
   }
