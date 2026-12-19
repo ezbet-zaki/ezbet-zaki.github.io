@@ -1,7 +1,11 @@
 import json, os, shutil, html, re, urllib.request, datetime, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = ROOT
+# PREVIEW=1 بيبني نسخة معاينة في مجلد preview/ (noindex، مش في السايت ماب) عشان نجرّب قبل النشر
+PREVIEW = os.environ.get('PREVIEW') == '1'
+OUT = os.path.join(ROOT, 'preview') if PREVIEW else ROOT
+if PREVIEW:
+    os.makedirs(OUT, exist_ok=True)
 FB = 'https://www.facebook.com/share/1Qpw6sFY4F/'
 MSG = 'https://m.me/100076150025976'
 
@@ -1206,3 +1210,37 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
     '<link rel="canonical" href="' + SITE_BASE + 'sports.html">'
     '<title>الرياضة — عزبة زكي</title></head><body>'
     '<p><a href="sports.html">الرياضة — نشرة الرياضة اليومية</a></p></body></html>')
+
+# ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
+if PREVIEW:
+    import glob as _glob
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'caf.json', 'egypt.json'):
+        _src = os.path.join(ROOT, _f)
+        if os.path.exists(_src):
+            shutil.copy2(_src, os.path.join(OUT, _f))
+    for _f in ('sitemap.xml', 'CNAME', 'robots.txt', 'ads.txt', 'site.webmanifest'):
+        _p = os.path.join(OUT, _f)
+        if os.path.exists(_p):
+            os.remove(_p)
+    open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8').write('User-agent: *\nDisallow: /\n')
+    _IMG = ('.jpg', '.jpeg', '.png', '.webp', '.svg', '.gif', '.ico', '.mp4')
+    def _abs_assets(h):
+        def _rep(m):
+            attr, val = m.group(1), m.group(2)
+            if val.startswith(('http', '//', 'data:', '#', '/')):
+                return m.group(0)
+            if val.split('?')[0].lower().endswith(_IMG) or val.startswith('logos/'):
+                return '%s="/%s"' % (attr, val)
+            return m.group(0)
+        h = re.sub(r'(src|poster)="([^"]+)"', _rep, h)
+        h = re.sub(r'(href)="([^"]+\.(?:jpg|jpeg|png|webp|svg|ico))"', _rep, h)
+        h = h.replace('<body', '<body data-root="/"', 1)
+        if 'name="robots"' not in h:
+            h = h.replace('<head>', '<head>\n<meta name="robots" content="noindex,nofollow">', 1)
+        return h
+    for _p in _glob.glob(os.path.join(OUT, '*.html')):
+        _h = open(_p, encoding='utf-8').read()
+        _h2 = _abs_assets(_h)
+        if _h2 != _h:
+            open(_p, 'w', encoding='utf-8').write(_h2)
+    print('preview built in preview/')

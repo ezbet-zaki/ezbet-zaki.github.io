@@ -745,13 +745,14 @@
     'وادي دجلة': 'logos/1016.png'
   };
 
+  var ASSET_ROOT = (document.body && document.body.getAttribute && document.body.getAttribute('data-root')) || '';
   function logoOf(name) {
     var n = String(name == null ? '' : name).replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
-    if (LOGOS[n]) return LOGOS[n];
+    if (LOGOS[n]) return ASSET_ROOT + LOGOS[n];
     for (var k in LOGOS) {
       if (!Object.prototype.hasOwnProperty.call(LOGOS, k)) continue;
       var kk = k.replace(/\u0640/g, '');
-      if (kk === n || kk.indexOf(n) > -1 || n.indexOf(kk) > -1) return LOGOS[k];
+      if (kk === n || kk.indexOf(n) > -1 || n.indexOf(kk) > -1) return ASSET_ROOT + LOGOS[k];
     }
     return '';
   }
