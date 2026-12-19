@@ -881,7 +881,7 @@ def sports_page():
         _sports_html.replace('</body>', '<script src="scoreboard.js?v=%s" defer></script>\n</body>' % JSV))
 
     _match_html = shell('تفاصيل الماتش — عزبة زكي',
-                        'تفاصيل ماتش كورة القدم: النتيجة، الدقيقة، الهدافين، والملعب والتشكيل من بيانات ESPN.',
+                        'تفاصيل ماتش كورة القدم: النتيجة، الدقيقة، الملعب، والتشكيل من بيانات ESPN وFilGoal.',
                         'sports',
                         '<section class="page"><div id="mp"><div class="mp__load">بنحمّل بيانات الماتش…</div></div></section>')
     open(os.path.join(OUT, 'match.html'), 'w', encoding='utf-8').write(

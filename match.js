@@ -18,6 +18,10 @@
   }
   function back() { return '<a class="mp__back" href="sports.html">→ صفحة الرياضة</a>'; }
 
+  /* ماتشات فيل جول (أفريقيا والدوري المصري): بياناتها من caf.json */
+  var fgId = q.get('fg');
+  if (fgId) { renderFg(fgId); return; }
+
   if (!id) {
     box.innerHTML = '<div class="mp__err">مفيش ماتش محدد.' + back() + '</div>';
     return;
@@ -62,6 +66,68 @@
     ph.textContent = initials(t.getAttribute('data-nm') || '');
     if (t.parentNode) t.parentNode.replaceChild(ph, t);
   }, true);
+
+
+  /* ---------- صفحة ماتش من فيل جول ---------- */
+  function renderFg(fgId) {
+    var want = String(fgId).indexOf('fg-') === 0 ? String(fgId) : ('fg-' + fgId);
+    var tries = 0;
+    function load() {
+      tries++;
+      fetch('caf.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var m = null;
+          ((j && j.matches) || []).forEach(function (x) { if (x.id === want) m = x; });
+          if (!m) {
+            if (tries < 3) { setTimeout(load, 4000); return; }
+            box.innerHTML = '<div class="mp__err">مفيش بيانات للماتش ده دلوقتي. جرّب تحديث الصفحة.' + back() + '</div>';
+            return;
+          }
+          draw(m);
+        })
+        .catch(function () {
+          box.innerHTML = '<div class="mp__err">مقدرناش نجيب تفاصيل الماتش دلوقتي. جرّب تحديث الصفحة.' + back() + '</div>';
+        });
+    }
+    function draw(m) {
+      var st = m.status === 'post' ? 'post' : (m.status === 'in' ? 'in' : 'pre');
+      var hs = (m.hs == null || m.hs === '') ? '' : String(m.hs);
+      var as = (m.as == null || m.as === '') ? '' : String(m.as);
+      var showScore = st !== 'pre' && hs !== '' && as !== '';
+      var mid = st === 'in'
+        ? '<span class="mp__min is-live"><i></i>' + (m.minute ? ('د ' + m.minute) : 'مباشر') + '</span>'
+        : (st === 'post' ? '<span class="mp__min">انتهت</span>'
+          : '<span class="mp__min">' + esc(timeAr(m.date)) + '</span>');
+      var meta = [m.comp, m.venue, m.round].filter(Boolean);
+
+      var out = '';
+      out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(m.comp || 'ماتش كورة') + '</span></div>';
+      out += '<div class="mp__board' + (st === 'in' ? ' is-live' : '') + '">' +
+        '<div class="mp__half mp__half--h"><div class="mp__side">' + logo({ logo: m.homeLogo }, m.home) +
+          '<span class="mp__name" dir="auto">' + esc(m.home) + '</span></div>' +
+          (showScore ? '<b class="mp__g" dir="ltr">' + esc(hs) + '</b>' : '') + '</div>' +
+        '<div class="mp__mid">' + mid + '</div>' +
+        '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(as) + '</b>' : '') +
+          '<div class="mp__side">' + logo({ logo: m.awayLogo }, m.away) +
+          '<span class="mp__name" dir="auto">' + esc(m.away) + '</span></div></div>' +
+        '</div>';
+      out += '<div class="mp__meta">' + meta.map(esc).join(' · ') + '</div>';
+      if (st === 'post') {
+        out += '<div class="mp__sec"><h3>النتيجة النهائية</h3><p class="mp__note">' +
+          esc(m.home) + ' ' + esc(hs) + ' — ' + esc(as) + ' ' + esc(m.away) + '</p></div>';
+      } else if (st === 'pre') {
+        out += '<div class="mp__sec"><h3>موعد الماتش</h3><p class="mp__note">' +
+          esc(dateAr(m.date)) + ' — ' + esc(timeAr(m.date)) + ' بتوقيت القاهرة' + '</p></div>';
+      }
+      out += '<div class="mp__sec"><p class="mp__note">بيانات الماتش من FilGoal' +
+        (st === 'in' ? ' — الصفحة بتحدّث نفسها كل دقيقة' : '') + '</p></div>';
+      box.innerHTML = out;
+      document.title = esc(m.home) + ' × ' + esc(m.away) + ' — ' + esc(m.comp || 'ماتش') + ' | عزبة زكي';
+      if (st === 'in') setTimeout(load, 60000);
+    }
+    load();
+  }
 
   function render(d) {
     var c = ((d.header || {}).competitions || [])[0] || {};

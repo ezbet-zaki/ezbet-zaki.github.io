@@ -418,21 +418,24 @@
     var aSc = (state === 'pre' || o.as == null || o.as === '') ? '' : '<b class="mt__sc">' + o.as + '</b>';
     var meta = [o.date, o.round, o.venue].filter(Boolean).join(' · ');
     var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
-    return '<div class="mt' + cls + '">' +
+    var open = o.fg && o.id ? ' href="match.html?fg=' + encodeURIComponent(o.id) + '"' : '';
+    var tag = open ? 'a' : 'div';
+    return '<' + tag + ' class="mt' + cls + '"' + open + '>' +
       '<div class="mt__r">' +
         '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL, o.home) + '</span>' + hSc + '</div>' +
         '<div class="mt__m">' + center + '</div>' +
         '<div class="mt__s mt__s--a">' + aSc + '<span class="tcell">' + logoImg(aL) + '<span class="tname">' + o.away + '</span></span></div>' +
       '</div>' +
       (meta ? '<div class="mt__meta">' + meta + '</div>' : '') +
-    '</div>';
+    '</' + tag + '>';
   }
 
   function matchRow(m) {
     return mtCard({
       home: m.home, away: m.away, hLogo: m.hLogo, aLogo: m.aLogo,
       state: m.state, hs: m.hs, as: m.as, time: timeAr(m.kickoff), clock: m.clock,
-      round: m.round, venue: m.venue, date: m.showDate ? m.dateAr : ''
+      round: m.round, venue: m.venue, date: m.showDate ? m.dateAr : '',
+      fg: m.fg, id: m.id
     });
   }
 
@@ -468,7 +471,7 @@
       hs: f.hs, as: f.as, state: st,
       clock: f.minute ? (f.minute + "'") : '',
       kickoff: f.date, venue: f.venue || '', round: f.round || '',
-      dateAr: dateAr(f.date), id: '', fg: true
+      dateAr: dateAr(f.date), id: f.id || '', fg: true
     };
   }
   function fgForDay(list, date) {
@@ -549,9 +552,11 @@
     var cards = live.map(function (m) {
       var hs = (m.hs == null ? 0 : m.hs), as = (m.as == null ? 0 : m.as);
       var hL = m.hLogo || logoOf(m.home), aL = m.aLogo || logoOf(m.away);
-      var href = 'match.html?id=' + encodeURIComponent(m.id || '') + '&l=' + encodeURIComponent(m.league || '');
-      var tag = m.fg ? 'div' : 'a';
-      return '<' + tag + ' class="lvc"' + (m.fg ? '' : ' href="' + href + '"') + '>' +
+      var href = m.fg
+        ? 'match.html?fg=' + encodeURIComponent(m.id || '')
+        : ('match.html?id=' + encodeURIComponent(m.id || '') + '&l=' + encodeURIComponent(m.league || ''));
+      var tag = 'a';
+      return '<' + tag + ' class="lvc" href="' + href + '">' +
         '<div class="lvc__hd"><span class="lvc__comp">' + (m.league || '') + '</span>' +
           '<span class="lvc__min"><i></i>' + (m.clock ? 'د ' + m.clock : 'مباشر') + '</span></div>' +
         '<div class="lvc__bd">' +

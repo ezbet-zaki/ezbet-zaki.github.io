@@ -725,3 +725,5 @@ img{max-width:100%}
   background:linear-gradient(150deg,#12324a,#0a1e2c);color:#f3c94f;font-weight:800;line-height:1;
   border:1px solid rgba(243,201,79,.55);border-radius:50%;letter-spacing:0;text-align:center;overflow:hidden}
 @media(max-width:560px){.mp__logo--ph{font-size:16px}.lvc__lg--ph{font-size:11px}.tlogo--ph{font-size:9px}}
+
+a.mt{display:block;color:inherit;text-decoration:none}
