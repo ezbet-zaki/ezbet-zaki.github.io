@@ -420,9 +420,7 @@ img{max-width:100%}
 .tlogo--ph{font-size:10px}
 .lvc__lg--ph{font-size:12px}
 .mp__logo--ph{font-size:20px;padding:0}
-.tlogo--ph,.lvc__lg--ph,.mp__logo--ph{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
-  background:linear-gradient(150deg,#12324a,#0a1e2c);color:#f3c94f;font-weight:800;line-height:1;
-  border:1px solid rgba(243,201,79,.55);border-radius:50%;letter-spacing:0;text-align:center;overflow:hidden}
+
 .tname{white-space:nowrap}
 .rs-side .tcell{gap:7px}
 .rs-side--a .tcell{flex-direction:row-reverse}
@@ -721,4 +719,9 @@ img{max-width:100%}
 .mp__g{flex:0 0 auto;font-size:30px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;min-width:26px;text-align:center}
 @media(max-width:560px){.mp__g{font-size:24px;min-width:20px}.mp__half{gap:7px}}
 
+@media(max-width:560px){.mp__logo--ph{font-size:16px}.lvc__lg--ph{font-size:11px}.tlogo--ph{font-size:9px}}
+
+.tlogo--ph,.lvc__lg--ph,.mp__logo--ph{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  background:linear-gradient(150deg,#12324a,#0a1e2c);color:#f3c94f;font-weight:800;line-height:1;
+  border:1px solid rgba(243,201,79,.55);border-radius:50%;letter-spacing:0;text-align:center;overflow:hidden}
 @media(max-width:560px){.mp__logo--ph{font-size:16px}.lvc__lg--ph{font-size:11px}.tlogo--ph{font-size:9px}}
