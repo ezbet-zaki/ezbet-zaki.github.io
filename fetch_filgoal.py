@@ -120,6 +120,16 @@ def main():
                 'venue': clean_venue(m.get('StadiumName')),
                 'round': m.get('RoundName') or ''
             })
+    if quick:
+        # في التحديث السريع بنحدّث نافذة الأيام القريبة بس، ونسيب باقي الأيام زي ما هي
+        lo_d = days[0]
+        hi_d = days[-1]
+        try:
+            prev = json.load(open('caf.json', encoding='utf-8')).get('matches', [])
+        except Exception:
+            prev = []
+        keep = [m for m in prev if not (lo_d <= (m.get('date') or '')[:10] <= hi_d)]
+        out = keep + out
     out.sort(key=lambda x: x['date'])
     data = {
         'updated_iso': datetime.datetime.now(TZ).replace(microsecond=0).isoformat(),
