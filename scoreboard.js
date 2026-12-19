@@ -322,7 +322,7 @@
       hLogo: espnLogo(home.team), aLogo: espnLogo(away.team),
       hs: home.score, as: away.score, state: ty.state, clock: st.displayClock || '', kickoff: c.date || ev.date,
       venue: (c.venue && (c.venue.fullName || c.venue.displayName)) || '', round: info.round,
-      dateAr: dateAr(c.date || ev.date) };
+      dateAr: dateAr(c.date || ev.date), id: ev.id };
   }
 
   function scoreText(m) { return m.state === 'pre' ? '—' : (m.hs == null ? 0 : m.hs) + ' - ' + (m.as == null ? 0 : m.as); }
@@ -417,27 +417,35 @@
     }).join('');
   }
 
-  /* شريط المباشر: كل ماتش في سطر لوحده — الدقيقة بادج، وكل فريق واسمه وجنبه هدفه */
+  /* كروت المباشر: كارت لكل ماتش شغال — شعار فوق اسم كل فريق، النتيجة، الدقيقة، والبطولة.
+     الضغط على الكارت بيفتح صفحة تفاصيل الماتش. */
   function liveRibbon(matches) {
     var live = matches.filter(function (m) { return m.state === 'in'; });
     var ribbon = $('#sb-live');
     if (!ribbon) return false;
     if (!live.length) { ribbon.hidden = true; ribbon.innerHTML = ''; return false; }
-    var rows = live.map(function (m) {
+    var cards = live.map(function (m) {
       var hs = (m.hs == null ? 0 : m.hs), as = (m.as == null ? 0 : m.as);
-      var min = m.clock ? ('د ' + m.clock) : 'مباشر';
-      return '<div class="sbr__row">' +
-        '<span class="sbr__min">' + min + '</span>' +
-        '<span class="sbr__side sbr__side--h"><span class="sbr__name" dir="auto">' + m.home + '</span>' +
-          '<b class="sbr__sc" dir="ltr">' + hs + '</b></span>' +
-        '<span class="sbr__sep">:</span>' +
-        '<span class="sbr__side sbr__side--a"><b class="sbr__sc" dir="ltr">' + as + '</b>' +
-          '<span class="sbr__name" dir="auto">' + m.away + '</span></span>' +
-      '</div>';
+      var hL = m.hLogo || logoOf(m.home), aL = m.aLogo || logoOf(m.away);
+      var href = 'match.html?id=' + encodeURIComponent(m.id || '') + '&l=' + encodeURIComponent(m.league || '');
+      return '<a class="lvc" href="' + href + '">' +
+        '<div class="lvc__hd"><span class="lvc__comp">' + (m.league || '') + '</span>' +
+          '<span class="lvc__min"><i></i>' + (m.clock ? 'د ' + m.clock : 'مباشر') + '</span></div>' +
+        '<div class="lvc__bd">' +
+          '<div class="lvc__t">' + lvcLogo(hL) + '<span class="lvc__nm" dir="auto">' + m.home + '</span></div>' +
+          '<div class="lvc__sc"><b dir="ltr">' + hs + '</b><span class="lvc__sep">:</span><b dir="ltr">' + as + '</b></div>' +
+          '<div class="lvc__t">' + lvcLogo(aL) + '<span class="lvc__nm" dir="auto">' + m.away + '</span></div>' +
+        '</div>' +
+      '</a>';
     }).join('');
     ribbon.hidden = false;
-    ribbon.innerHTML = '<div class="sbr__t">مباشر الآن</div>' + rows;
+    ribbon.innerHTML = '<div class="sbr__t">مباشر الآن</div><div class="sbr__list">' + cards + '</div>';
     return true;
+  }
+
+  function lvcLogo(src) {
+    if (!src) return '<span class="lvc__lg lvc__lg--ph"></span>';
+    return '<img class="lvc__lg" src="' + src + '" alt="" width="34" height="34" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
   }
 
   function renderToday(matches) {
@@ -766,6 +774,15 @@
         }).join('') + '</div><div class="sb-note">' + (d.note || '') + (d.updated ? ' — آخر تحديث: ' + d.updated : '') + '</div>';
     });
   }
+
+  /* أدوات مشتركة تستخدمها صفحة تفاصيل الماتش (match.js) */
+  window.EZSports = {
+    teamAr: teamAr,
+    logoOf: logoOf,
+    timeAr: timeAr,
+    dateAr: dateAr,
+    compAr: function (note) { var i = compInfo(note); return i ? i.ar : ''; }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

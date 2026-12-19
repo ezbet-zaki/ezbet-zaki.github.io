@@ -278,6 +278,14 @@ def _wjsv():
 
 WJSV = _wjsv()
 
+def _mjsv():
+    try:
+        return hashlib.md5(open(os.path.join(ROOT, 'match.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+MJSV = _mjsv()
+
 def _safe_imgs(h):
     # أي صورة مسارها مش موجود متبانش كأيقونة مكسورة كبيرة
     return re.sub(r'<img (?![^>]*onerror)', '<img onerror="this.style.visibility=\'hidden\'" ', h)
@@ -868,9 +876,18 @@ def sports_page():
     open(os.path.join(OUT, 'sports.html'), 'w', encoding='utf-8').write(
         _sports_html.replace('</body>', '<script src="scoreboard.js?v=%s" defer></script>\n</body>' % JSV))
 
+    _match_html = shell('تفاصيل الماتش — عزبة زكي',
+                        'تفاصيل ماتش كورة القدم: النتيجة، الدقيقة، الهدافين، والملعب والتشكيل من بيانات ESPN.',
+                        'sports',
+                        '<section class="page"><div id="mp"><div class="mp__load">بنحمّل بيانات الماتش…</div></div></section>')
+    open(os.path.join(OUT, 'match.html'), 'w', encoding='utf-8').write(
+        _match_html.replace('</body>',
+                            '<script src="scoreboard.js?v=%s" defer></script>\n'
+                            '<script src="match.js?v=%s" defer></script>\n</body>' % (JSV, MJSV)))
+
 
 # ---------------- build ----------------
-GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'archive.html', 'sports.html', 'style.css']
+GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'archive.html', 'sports.html', 'match.html', 'style.css']
 for f in GEN:
     p = os.path.join(OUT, f)
     if os.path.exists(p):

@@ -1,0 +1,127 @@
+/* صفحة تفاصيل الماتش — كل البيانات من ESPN (ملخص الماتش)، والأسماء العربية من scoreboard.js */
+(function () {
+  'use strict';
+  var box = document.getElementById('mp');
+  if (!box) return;
+  var S = window.EZSports || {};
+  var teamAr = S.teamAr || function (n) { return n || ''; };
+  var compAr = S.compAr || function () { return ''; };
+  var timeAr = S.timeAr || function () { return ''; };
+  var dateAr = S.dateAr || function () { return ''; };
+
+  var q = new URLSearchParams(location.search);
+  var id = q.get('id');
+  var lgParam = q.get('l') || '';
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function back() { return '<a class="mp__back" href="sports.html">→ صفحة الرياضة</a>'; }
+
+  if (!id) {
+    box.innerHTML = '<div class="mp__err">مفيش ماتش محدد.' + back() + '</div>';
+    return;
+  }
+
+  fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=' + encodeURIComponent(id), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (!d) throw new Error('no data'); render(d); })
+    .catch(function () {
+      box.innerHTML = '<div class="mp__err">مقدرناش نجيب تفاصيل الماتش دلوقتي. جرّب تحديث الصفحة.' + back() + '</div>';
+    });
+
+  function logo(t) {
+    if (!t) return '<span class="mp__logo mp__logo--ph"></span>';
+    var u = t.logo || (t.logos && t.logos[0] && t.logos[0].href) || (t.id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + t.id + '.png' : '');
+    return u ? '<img class="mp__logo" src="' + u + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+             : '<span class="mp__logo mp__logo--ph"></span>';
+  }
+
+  function render(d) {
+    var c = ((d.header || {}).competitions || [])[0] || {};
+    var st = c.status || {}, ty = st.type || {};
+    var h = null, a = null;
+    (c.competitors || []).forEach(function (x) {
+      if (x.homeAway === 'home') h = x;
+      if (x.homeAway === 'away') a = x;
+    });
+    if (!h || !a) { box.innerHTML = '<div class="mp__err">بيانات الماتش ناقصة.' + back() + '</div>'; return; }
+
+    var state = ty.state || 'pre';
+    var comp = compAr(c.altGameNote) || lgParam || 'ماتش كورة';
+    var minute = state === 'in' ? ('د ' + (st.displayClock || ''))
+      : (state === 'post' ? 'انتهت' : (ty.shortDetail || 'لم تبدأ'));
+    var venue = (d.gameInfo && d.gameInfo.venue && (d.gameInfo.venue.fullName || d.gameInfo.venue.displayName)) ||
+                (c.venue && (c.venue.fullName || c.venue.displayName)) || '';
+    var kick = c.date ? (dateAr(c.date) + ' — ' + timeAr(c.date)) : '';
+    var hs = (h.score == null || h.score === '') ? '' : h.score;
+    var as = (a.score == null || a.score === '') ? '' : a.score;
+    var scoreHtml = (state === 'pre' || hs === '' || as === '')
+      ? '<div class="mp__time">' + (c.date ? timeAr(c.date) : '—') + '</div>'
+      : '<div class="mp__sc"><b dir="ltr">' + esc(hs) + '</b><span class="mp__dash">:</span><b dir="ltr">' + esc(as) + '</b></div>';
+
+    var out = '';
+    out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(comp) + '</span></div>';
+    out += '<div class="mp__board' + (state === 'in' ? ' is-live' : '') + '">' +
+      '<div class="mp__side">' + logo(h.team) + '<span class="mp__name" dir="auto">' + esc(teamAr(h.team && h.team.displayName)) + '</span>' +
+        (h.records && h.records[0] && h.records[0].summary ? '<span class="mp__rec">' + esc(h.records[0].summary) + '</span>' : '') + '</div>' +
+      '<div class="mp__mid">' + scoreHtml +
+        '<span class="mp__min' + (state === 'in' ? ' is-live' : '') + '">' + (state === 'in' ? '<i></i>' : '') + esc(minute) + '</span>' +
+      '</div>' +
+      '<div class="mp__side">' + logo(a.team) + '<span class="mp__name" dir="auto">' + esc(teamAr(a.team && a.team.displayName)) + '</span>' +
+        (a.records && a.records[0] && a.records[0].summary ? '<span class="mp__rec">' + esc(a.records[0].summary) + '</span>' : '') + '</div>' +
+    '</div>';
+
+    var metaBits = [];
+    if (venue) metaBits.push(venue);
+    if (kick) metaBits.push(kick);
+    if (metaBits.length) out += '<div class="mp__meta">' + metaBits.map(esc).join(' · ') + '</div>';
+
+    var details = (c.details || []);
+    var goals = details.filter(function (x) { return x.scoringPlay; });
+    var cards = details.filter(function (x) { return x.yellowCard || x.redCard; });
+    if (goals.length) {
+      out += '<div class="mp__sec"><h3>أهداف الماتش</h3><ul class="mp__ev">' + goals.map(function (g) {
+        var who = (g.participants && g.participants[0] && g.participants[0].athlete && g.participants[0].athlete.displayName) || '';
+        var team = teamAr((g.team && g.team.displayName) || '');
+        var clock = (g.clock && g.clock.displayValue) || '';
+        var tag = g.ownGoal ? ' (في مرماه)' : (g.penaltyKick ? ' (ضربة جزاء)' : '');
+        return '<li><span class="mp__evm">د ' + esc(clock) + '</span><span class="mp__evt">' + esc(who) + esc(tag) + '</span><span class="mp__evs">' + esc(team) + '</span></li>';
+      }).join('') + '</ul></div>';
+    }
+    if (cards.length) {
+      out += '<div class="mp__sec"><h3>بطاقات</h3><ul class="mp__ev">' + cards.map(function (k) {
+        var who = (k.participants && k.participants[0] && k.participants[0].athlete && k.participants[0].athlete.displayName) || '';
+        var team = teamAr((k.team && k.team.displayName) || '');
+        var clock = (k.clock && k.clock.displayValue) || '';
+        var kind = k.redCard ? 'بطاقة حمراء' : 'بطاقة صفراء';
+        return '<li><span class="mp__evm">د ' + esc(clock) + '</span><span class="mp__evt">' + esc(who) + ' — ' + kind + '</span><span class="mp__evs">' + esc(team) + '</span></li>';
+      }).join('') + '</ul></div>';
+    }
+
+    var rosters = d.rosters || [];
+    if (rosters.length) {
+      out += '<div class="mp__sec"><h3>التشكيل</h3><div class="mp__lineups">' + rosters.map(function (r) {
+        var roster = (r.roster || []);
+        var starters = roster.filter(function (p) { return p.starter; });
+        var subs = roster.filter(function (p) { return !p.starter; });
+        var formation = r.formation || '';
+        function li(p) {
+          var nm = (p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '';
+          var no = p.jersey || '';
+          var pos = (p.position && p.position.abbreviation) || '';
+          return '<li>' + (no ? '<span class="mp__num">' + esc(no) + '</span>' : '') + esc(nm) + (pos ? ' <em>' + esc(pos) + '</em>' : '') + '</li>';
+        }
+        return '<div class="mp__lineup"><div class="mp__lh">' + esc(teamAr((r.team && r.team.displayName) || '')) +
+          (formation ? '<span class="mp__form">' + esc(formation) + '</span>' : '') + '</div>' +
+          (starters.length ? '<ul class="mp__xi">' + starters.map(li).join('') + '</ul>' : '') +
+          (subs.length ? '<details class="mp__subs"><summary>البدلاء (' + subs.length + ')</summary><ul class="mp__xi">' + subs.map(li).join('') + '</ul></details>' : '') +
+        '</div>';
+      }).join('') + '</div></div>';
+    }
+
+    out += '<div class="mp__src">البيانات من ESPN — بتتحدث لوحدها مع الصفحة.</div>';
+    box.innerHTML = out;
+    document.title = teamAr(h.team && h.team.displayName) + ' × ' + teamAr(a.team && a.team.displayName) + ' — عزبة زكي';
+  }
+})();
