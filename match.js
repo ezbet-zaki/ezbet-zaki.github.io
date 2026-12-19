@@ -69,6 +69,33 @@
     return '<img class="mp__logo" data-nm="' + esc(nm) + '" src="' + u + '" alt="" loading="lazy">';
   }
 
+  /* التشكيلات: بنفس الشكل في صفحة ESPN وفي صفحة فيل جول لما نلاقي مصدر تاني */
+  function lineupsHtml(rosters, state) {
+    var list = (rosters || []).filter(function (r) { return (r.roster || []).length; });
+    var head = '<div class="mp__sec"><h3>التشكيل</h3>';
+    if (!list.length) {
+      return head + '<p class="mp__note">' +
+        (state === 'pre' ? 'التشكيل هيتعلن قبل الماتش.' : 'التشكيل مش متاح من المصدر للماتش ده.') + '</p></div>';
+    }
+    return head + '<div class="mp__lineups">' + list.map(function (r) {
+      var roster = (r.roster || []);
+      var starters = roster.filter(function (p) { return p.starter; });
+      var subs = roster.filter(function (p) { return !p.starter; });
+      var formation = r.formation || '';
+      function li(p) {
+        var nm = (p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '';
+        var no = p.jersey || '';
+        var pos = (p.position && p.position.abbreviation) || '';
+        return '<li>' + (no ? '<span class="mp__num">' + esc(no) + '</span>' : '') + esc(nm) + (pos ? ' <em>' + esc(pos) + '</em>' : '') + '</li>';
+      }
+      return '<div class="mp__lineup"><div class="mp__lh">' + esc(teamAr((r.team && r.team.displayName) || '')) +
+        (formation ? '<span class="mp__form">' + esc(formation) + '</span>' : '') + '</div>' +
+        (starters.length ? '<ul class="mp__xi">' + starters.map(li).join('') + '</ul>' : '') +
+        (subs.length ? '<details class="mp__subs"><summary>البدلاء (' + subs.length + ')</summary><ul class="mp__xi">' + subs.map(li).join('') + '</ul></details>' : '') +
+      '</div>';
+    }).join('') + '</div></div>';
+  }
+
   /* أي صورة شعار تفشل تتحول دايرة فاضية بدل ما تبان مكسورة */
   document.addEventListener('error', function (e) {
     var t = e.target;
@@ -103,6 +130,52 @@
           box.innerHTML = '<div class="mp__err">مقدرناش نجيب تفاصيل الماتش دلوقتي. جرّب تحديث الصفحة.' + back() + '</div>';
         });
     }
+    /* مصدر تاني للتشكيل: بندوّر على نفس الماتش في ESPN (بالوقت) وناخد التشكيل منها */
+    function fgLineups(m, st) {
+      var wrap = document.getElementById('mpFgLine');
+      if (!wrap || !m || !m.date) return;
+      var mt = new Date(m.date).getTime();
+      if (!isFinite(mt)) return;
+      var d0 = String(m.date).slice(0, 10).replace(/-/g, '');
+      var days = [d0];
+      function dayShift(n) {
+        var x = new Date(mt + n * 86400000);
+        var p = function (v) { return (v < 10 ? '0' : '') + v; };
+        return '' + x.getUTCFullYear() + p(x.getUTCMonth() + 1) + p(x.getUTCDate());
+      }
+      days.push(dayShift(-1), dayShift(1));
+      var slugs = ['caf.champions', 'caf.confed', 'all'];
+      var urls = [];
+      days.forEach(function (d) {
+        slugs.forEach(function (sl) {
+          urls.push('https://site.api.espn.com/apis/site/v2/sports/soccer/' + sl + '/scoreboard?dates=' + d);
+        });
+      });
+      function get(u) {
+        return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      }
+      Promise.all(urls.map(get)).then(function (js) {
+        var hit = null;
+        js.forEach(function (j) {
+          ((j && j.events) || []).forEach(function (ev) {
+            if (hit) return;
+            var t = new Date(ev.date).getTime();
+            if (isFinite(t) && Math.abs(t - mt) < 25 * 60000) hit = ev;
+          });
+        });
+        if (!hit) return;
+        return get('https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=' + encodeURIComponent(hit.id))
+          .then(function (d) {
+            var list = ((d && d.rosters) || []).filter(function (r) { return (r.roster || []).length; });
+            if (!list.length) return;
+            var el = document.getElementById('mpFgLine');
+            if (!el) return;
+            el.innerHTML = lineupsHtml(list, st) +
+              '<p class="mp__note mp__note--sm">التشكيل من ESPN — المصدر التاني للماتش.</p>';
+          });
+      }).catch(function () {});
+    }
+
     function draw(m) {
       var st = m.status === 'post' ? 'post' : (m.status === 'in' ? 'in' : 'pre');
       var hs = (m.hs == null || m.hs === '') ? '' : String(m.hs);
@@ -134,10 +207,12 @@
         out += '<div class="mp__sec"><h3>موعد الماتش</h3><p class="mp__note">' +
           esc(dateAr(m.date)) + ' — ' + esc(timeAr(m.date)) + ' بتوقيت القاهرة' + '</p></div>';
       }
+      out += '<div id="mpFgLine">' + lineupsHtml(null, st) + '</div>';
       out += '<div class="mp__sec"><p class="mp__note">بيانات الماتش من FilGoal' +
         (st === 'in' ? ' — الدقيقة والنتيجة بيتحدّثوا مع تحديث الموقع (كل ربع ساعة في أوقات الماتشات)' : '') + '</p></div>';
       box.innerHTML = out;
       document.title = esc(m.home) + ' × ' + esc(m.away) + ' — ' + esc(m.comp || 'ماتش') + ' | عزبة زكي';
+      fgLineups(m, st);
       if (st === 'in') setTimeout(load, 60000);
     }
     load();
@@ -211,30 +286,7 @@
       }).join('') + '</ul></div>';
     }
 
-    var rosters = (d.rosters || []).filter(function (r) { return (r.roster || []).length; });
-    if (!rosters.length) {
-      out += '<div class="mp__sec"><h3>التشكيل</h3><p class="mp__note">' +
-        (state === 'pre' ? 'التشكيل هيتعلن قبل الماتش.' : 'التشكيل مش متاح من المصدر للماتش ده.') + '</p></div>';
-    }
-    if (rosters.length) {
-      out += '<div class="mp__sec"><h3>التشكيل</h3><div class="mp__lineups">' + rosters.map(function (r) {
-        var roster = (r.roster || []);
-        var starters = roster.filter(function (p) { return p.starter; });
-        var subs = roster.filter(function (p) { return !p.starter; });
-        var formation = r.formation || '';
-        function li(p) {
-          var nm = (p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '';
-          var no = p.jersey || '';
-          var pos = (p.position && p.position.abbreviation) || '';
-          return '<li>' + (no ? '<span class="mp__num">' + esc(no) + '</span>' : '') + esc(nm) + (pos ? ' <em>' + esc(pos) + '</em>' : '') + '</li>';
-        }
-        return '<div class="mp__lineup"><div class="mp__lh">' + esc(teamAr((r.team && r.team.displayName) || '')) +
-          (formation ? '<span class="mp__form">' + esc(formation) + '</span>' : '') + '</div>' +
-          (starters.length ? '<ul class="mp__xi">' + starters.map(li).join('') + '</ul>' : '') +
-          (subs.length ? '<details class="mp__subs"><summary>البدلاء (' + subs.length + ')</summary><ul class="mp__xi">' + subs.map(li).join('') + '</ul></details>' : '') +
-        '</div>';
-      }).join('') + '</div></div>';
-    }
+    out += lineupsHtml(d.rosters, state);
 
     out += '<div class="mp__src">البيانات من ESPN — بتتحدث لوحدها مع الصفحة.</div>';
     box.innerHTML = out;
