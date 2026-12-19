@@ -892,3 +892,33 @@ header,.topbar,.nav,.wrap,main,footer,.page,.story{position:relative;z-index:1}
 .mt__sc{display:inline-block;min-width:30px;padding:2px 8px;border-radius:9px;
   background:linear-gradient(180deg,#e3ac1c,#c8920e);color:#001a3f;font-weight:900}
 .mt.is-done .mt__sc{box-shadow:0 2px 6px rgba(0,0,0,.12)}
+
+/* ===== 2026-12-20: إصلاحات من ملاحظات زياد على الموبايل ===== */
+/* ١) صورة ملعب واضحة كخلفية لقسم الماتشات، والكروت فاتحة فوقها بمسافات */
+.sb{background-color:#0b1c33;
+  background-image:linear-gradient(180deg,rgba(6,20,40,.30),rgba(6,20,40,.50)),url('stadium.jpg');
+  background-size:cover;background-position:center;background-repeat:no-repeat;padding:12px}
+.sb>.mt,.sb-league .mt{margin:10px 0}
+.sb .mt{background:rgba(255,255,255,.97);box-shadow:0 3px 12px rgba(3,12,26,.28)}
+
+/* ٢) أسماء الفرق ما تتقطعش: أعمدة الشبكة تقدر تصغر والنص يلف */
+.mt__r{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr)}
+.mt__s{min-width:0;overflow:visible}
+.mt__s .tcell{min-width:0;max-width:100%;flex-wrap:nowrap}
+.mt__s .tname{white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0;flex:1 1 auto}
+@media(max-width:560px){
+  .mt__r{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:5px}
+  .mt__s .tname{font-size:12px;line-height:1.3}
+}
+
+/* ٣) زرار الإشعارات يبقى شريط ثابت تحت، مش عايم فوق الكروت */
+.eznf{left:0 !important;right:0 !important;bottom:0 !important;transform:none !important;width:100%;
+  justify-content:center;border-radius:14px 14px 0 0;padding:13px 16px;box-shadow:0 -4px 16px rgba(3,12,26,.22)}
+.eznf:active{transform:none !important}
+body.eznf-on{padding-bottom:72px !important}
+.eznf__panel{bottom:76px !important}
+@media(max-width:420px){.eznf{bottom:0 !important;font-size:14px;padding:13px 16px}
+  .eznf__panel{bottom:76px !important}}
+
+/* ٤) شعار الهيدر مش يتكرر: البانر فيه الشعار خلاص، فالننسخ المخفي على الموبايل */
+@media(max-width:768px){.header__logo{display:none !important}}
