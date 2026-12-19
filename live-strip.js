@@ -25,7 +25,11 @@
   function esc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  function logo(id) { return id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + id + '.png' : ''; }
+  function logo(url) {
+    if (!url) return '';
+    if (url.indexOf('//') === 0) url = 'https:' + url;
+    return url;
+  }
 
   function render(list) {
     if (!list || !list.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
@@ -78,6 +82,7 @@
             as: a.score == null ? '' : String(a.score),
             clock: (c.status || {}).displayClock || '',
             home: hn, away: an,
+            kickoff: ev.date || c.date || '',
             homeId: (h.team || {}).id || '', awayId: (a.team || {}).id || '',
             link: 'match.html?id=' + encodeURIComponent(ev.id) + '&l=' + slugs[idx]
           });
@@ -101,7 +106,8 @@
           state: m.status === 'in' ? 'in' : 'post',
           hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
           clock: m.minute || '', home: m.home, away: m.away,
-          homeId: '', awayId: '',
+          homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '',
+          kickoff: m.date || '',
           link: 'match.html?fg=' + encodeURIComponent(m.id)
         });
       });
@@ -113,7 +119,23 @@
 
   function tick() {
     Promise.all([fromEspn(), fromCaf()]).then(function (r) {
-      var all = (r[0] || []).concat(r[1] || []);
+      var espn = r[0] || [], caf = r[1] || [];
+      /* الأسماء العربية والشعارات من فيل جول لما نفس الماتش موجود (بفرق وقت ±25 دقيقة) */
+      espn.forEach(function (m) {
+        var t = new Date(m.kickoff).getTime();
+        if (!isFinite(t)) return;
+        var hitCaf = null;
+        caf.forEach(function (c) {
+          if (hitCaf) return;
+          var tc = new Date(c.kickoff).getTime();
+          if (isFinite(tc) && Math.abs(tc - t) < 25 * 60000) hitCaf = c;
+        });
+        if (hitCaf) {
+          m.home = hitCaf.home; m.away = hitCaf.away;
+          m.homeLogo = hitCaf.homeLogo || ''; m.awayLogo = hitCaf.awayLogo || '';
+        }
+      });
+      var all = espn.concat(caf);
       var seen = {};
       var list = [];
       all.forEach(function (m) {
