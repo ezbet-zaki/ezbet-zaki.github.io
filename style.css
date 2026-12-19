@@ -425,7 +425,7 @@ img{max-width:100%}
   .st .st-hide{display:none}
   .st{min-width:0;font-size:12.5px}
   .st .st-team{min-width:120px}
-  .st-card__hint{display:inline}
+  .st-card__hint{display:none}
   .tlogo{width:22px;height:22px}
   .hub__panel{padding:8px}
 }
