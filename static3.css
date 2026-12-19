@@ -873,6 +873,10 @@ header,.topbar,.nav,.wrap,main,footer,.page,.story{position:relative;z-index:1}
 }
 .mt,.sb-league{background:rgba(255,255,255,.95)}
 .hub__panel>div,.sb>div{background:transparent}
+/* مجموعات الماتشات شفافة عشان صورة الملعب تبان بين الكروت */
+.sb-league{background:transparent;border:0;box-shadow:none;padding:0 0 8px}
+.sb-league .mt{margin:8px 0}
+.sb>.mt{margin:8px 0}
 /* مسافة بين الكروت عشان صورة الملعب تبان في الإطار حوالين كل كارت */
 .sb{padding:10px}
 .sb .mt{margin:9px 0}
