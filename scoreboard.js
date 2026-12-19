@@ -262,10 +262,79 @@
       var sl = stripped.toLowerCase();
       if (TEAM_KEYS_LOW[sl]) return TEAM_KEYS_LOW[sl];
     }
-    return n;
+    return arText(n);
   }
 
   function teamAr(name) { return arTeam(name); }
+
+  /* ---------- تحويل أي اسم لاتيني لعربي ----------
+     زياد بيرفض أي نص إنجليزي يظهر للزائر، فأي اسم مش في القاموس بيترسم بالحروف العربي */
+  var TR_MULTI = [
+    ['tch', 'تش'], ['sch', 'ش'], ['ch', 'تش'], ['sh', 'ش'], ['th', 'ث'], ['ph', 'ف'],
+    ['kh', 'خ'], ['gh', 'غ'], ['dj', 'ج'], ['ou', 'و'], ['oo', 'و'], ['ea', 'ي'],
+    ['ee', 'ي'], ['ie', 'ي'], ['ai', 'اي'], ['ay', 'اي'], ['ei', 'ي'], ['ey', 'ي'],
+    ['oa', 'و'], ['au', 'او'], ['aw', 'او'], ['ue', 'و'], ['ui', 'وي'], ['qu', 'ك']
+  ];
+  var TR_ONE = {
+    a: 'ا', b: 'ب', c: 'ك', d: 'د', e: 'ي', f: 'ف', g: 'ج', h: 'ه', i: 'ي', j: 'ج',
+    k: 'ك', l: 'ل', m: 'م', n: 'ن', o: 'و', p: 'ب', q: 'ك', r: 'ر', s: 'س', t: 'ت',
+    u: 'و', v: 'ف', w: 'و', x: 'كس', y: 'ي', z: 'ز',
+    '\u00e0': 'ا', '\u00e1': 'ا', '\u00e2': 'ا', '\u00e4': 'ا', '\u00e5': 'ا',
+    '\u00e9': 'ي', '\u00e8': 'ي', '\u00ea': 'ي', '\u00eb': 'ي',
+    '\u00ed': 'ي', '\u00ec': 'ي', '\u00ee': 'ي', '\u00ef': 'ي',
+    '\u00f3': 'و', '\u00f2': 'و', '\u00f4': 'و', '\u00f6': 'و', '\u00f8': 'و',
+    '\u00fa': 'و', '\u00f9': 'و', '\u00fb': 'و', '\u00fc': 'و',
+    '\u00e7': 'س', '\u00f1': 'ن', '\u00df': 'س', '\u00e6': 'اي', '\u0151': 'و', '\u0171': 'و'
+  };
+  function translit(txt) {
+    var t = String(txt == null ? '' : txt);
+    if (!/[A-Za-z\u00c0-\u024f]/.test(t)) return t;
+    t = t.toLowerCase();
+    var out = '', i = 0;
+    while (i < t.length) {
+      var ch3 = t.substr(i, 3), ch2 = t.substr(i, 2);
+      var hit = null;
+      for (var k = 0; k < TR_MULTI.length; k++) {
+        if (ch3 === TR_MULTI[k][0]) { hit = TR_MULTI[k]; break; }
+      }
+      if (!hit) {
+        for (var k2 = 0; k2 < TR_MULTI.length; k2++) {
+          if (ch2 === TR_MULTI[k2][0]) { hit = TR_MULTI[k2]; break; }
+        }
+      }
+      if (hit) { out += hit[1]; i += hit[0].length; continue; }
+      var c = t.charAt(i);
+      if (TR_ONE[c]) { out += TR_ONE[c]; i++; continue; }
+      if (/[0-9]/.test(c)) { out += c; i++; continue; }
+      out += (c === ' ' || c === '-' || c === '\'') ? c : ' ';
+      i++;
+    }
+    return out.replace(/\s+/g, ' ').trim();
+  }
+
+  /* استادات مشهورة بأسمائها العربي */
+  var VENUE_AR = {
+    'cairo international stadium': 'استاد القاهرة الدولي',
+    'cairo stadium': 'استاد القاهرة الدولي',
+    'san siro': 'سان سيرو',
+    'giuseppe meazza': 'جوزيبي مياتزا',
+    'stade olympique de rades': 'الملعب الأولمبي برادس',
+    'stade municipal de berkane': 'الملعب البلدي ببركان',
+    'stade prince moulay abdallah': 'ملعب الأمير مولاي عبد الله',
+    'june stadium': 'استاد جونيو (الدفاع الجوي)',
+    'national heroes stadium': 'استاد الأبطال الوطني',
+    'estadio 11 de novembro': 'استاد 11 نوفمبر',
+    'stade d\'honneur de meknes': 'ملعب الشرف بمكناس'
+  };
+  function arText(txt) {
+    var t = String(txt == null ? '' : txt).trim();
+    if (!t || !/[A-Za-z\u00c0-\u024f]/.test(t)) return t;
+    var low = t.toLowerCase();
+    if (VENUE_AR[low]) return VENUE_AR[low];
+    return translit(t);
+  }
+
+
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -418,7 +487,7 @@
         : '<b class="mt__time">' + (o.time || '—') + '</b>');
     var hSc = (state === 'pre' || o.hs == null || o.hs === '') ? '' : '<b class="mt__sc">' + o.hs + '</b>';
     var aSc = (state === 'pre' || o.as == null || o.as === '') ? '' : '<b class="mt__sc">' + o.as + '</b>';
-    var meta = [o.date, o.round, o.venue].filter(Boolean).join(' · ');
+    var meta = [o.date, arText(o.round), arText(o.venue)].filter(Boolean).join(' · ');
     var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
     var open = '';
     if (o.id) {
@@ -941,7 +1010,7 @@
           (live ? '<span class="sb-live"><i></i>' + (st.displayClock || 'مباشر') + '</span>'
                 : (post ? '<span class="sb-ft">انتهت</span>' : '<span class="sb-time">' + timeAr(c.date || ev.date) + '</span>')) +
           '</div><div class="sb-team sb-team--a">' + teamAr(a.team.displayName) + '</div></div>' +
-          ((c.venue && c.venue.fullName) ? '<div class="sb-meta">' + c.venue.fullName + '</div>' : '');
+          ((c.venue && c.venue.fullName) ? '<div class="sb-meta">' + arText(c.venue.fullName) + '</div>' : '');
       }).join('');
     });
   }
