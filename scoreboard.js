@@ -299,8 +299,40 @@
   }
   function get(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
 
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /* آخر نسخة ناجحة لكل يوم بتتخزن في المتصفح، عشان الصفحة ماتفضلش «بيتحمّل» لو المصدر وقع */
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function clockOf(ts) {
+    try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' }).replace(/\u200f/g, ''); }
+    catch (e) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  }
+  function newestCache() {
+    var best = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf('ezfb:day:') !== 0) continue;
+        var v = lsGet(k);
+        if (v && v.ts && v.ts > best) best = v.ts;
+      }
+    } catch (e) {}
+    return best;
+  }
+  var loadTimers = {};
+  function armLoad(box, kind, onTimeout) {
+    clearTimeout(loadTimers[kind]);
+    if (!box) return;
+    loadTimers[kind] = setTimeout(function () { if (box.getAttribute('data-loaded') !== '1') onTimeout(); }, 10000);
+  }
+  function clearLoad(kind) { clearTimeout(loadTimers[kind]); }
+
   /* ---------------- كرة القدم: ماتشات ---------------- */
-  var fb = { date: null, timer: null, view: 'today' };
+  var fb = { date: null, timer: null, view: 'today', loadedOnce: false };
 
   function compInfo(alt) {
     if (!alt) return null;
@@ -417,20 +449,39 @@
   }
 
   function fetchDay(date) {
-    return get('https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=' + date).then(function (j) {
-      var out = [];
-      ((j && j.events) || []).forEach(function (ev) { var m = fbMatch(ev); if (m) out.push(m); });
-      return out;
-    });
+    var key = 'ezfb:day:' + date;
+    var url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=' + date;
+    function attempt(left) {
+      return get(url).then(function (j) {
+        if (!j && left > 0) {
+          return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return attempt(left - 1); });
+        }
+        if (!j) {
+          var c = lsGet(key);
+          if (c && c.list) return { list: c.list, stale: true, at: c.ts || 0 };
+          return { list: [], stale: false, at: 0, failed: true };
+        }
+        var out = [];
+        ((j.events) || []).forEach(function (ev) { var m = fbMatch(ev); if (m) out.push(m); });
+        lsSet(key, { ts: Date.now(), list: out });
+        return { list: out, stale: false, at: Date.now() };
+      });
+    }
+    return attempt(1);
   }
 
-  function stampNow(hasLive) {
+  function stampNow(hasLive, res) {
     var d = new Date();
     var t = '';
     try { t = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' }).replace(/\u200f/g, ''); }
     catch (e) { t = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
     var el = $('#sb-stamp');
-    if (el) el.textContent = 'آخر تحديث ' + t + ' بتوقيت القاهرة — بيتحدّث لوحده' + (hasLive ? ' كل 45 ثانية' : '');
+    if (!el) return;
+    if (res && res.stale) {
+      el.textContent = 'تعذّر تحديث النتايج من المصدر — بنعرض آخر نسخة محفوظة' + (res.at ? ' (' + clockOf(res.at) + ')' : '');
+      return;
+    }
+    el.textContent = 'آخر تحديث ' + t + ' بتوقيت القاهرة — بيتحدّث لوحده' + (hasLive ? ' كل 45 ثانية' : '');
   }
 
   /* بلوكات حسب الدوري — كل دوري في بلوك لوحده، ومرتب جوه البلوك بوقت الماتش */
@@ -481,22 +532,44 @@
     return '<img class="lvc__lg" data-nm="' + esc(String(name == null ? '' : name)) + '" src="' + src + '" alt="" width="34" height="34" loading="lazy">';
   }
 
-  function renderToday(matches) {
-    matches = matches.filter(keepComp);
+  function renderToday(res) {
+    res = res || { list: [] };
+    var matches = (res.list || []).filter(keepComp);
     var hasLive = liveRibbon(matches);
     var board = $('#sb-board');
     if (!matches.length) {
-      board.innerHTML = '<div class="sb-empty">مفيش ماتشات النهاردة في البطولات اللي بنتابعها. بص على تاب «القادمة».</div>';
+      board.innerHTML = '<div class="sb-empty">' + (res.failed
+        ? 'تعذّر تحديث النتايج دلوقتي، ومفيش نسخة محفوظة على الجهاز. جرّب تحديث الصفحة.'
+        : 'مفيش ماتشات النهاردة في البطولات اللي بنتابعها. بص على تاب «القادمة».') + '</div>';
     } else {
-      board.innerHTML = groupHtml(matches, 1);
+      board.innerHTML = groupHtml(matches, 1) + (res.stale
+        ? '<div class="sb-note">تعذّر تحديث النتايج — بنعرض آخر نسخة محفوظة' + (res.at ? ' (' + clockOf(res.at) + ')' : '') + '</div>'
+        : '');
     }
-    stampNow(hasLive);
+    board.setAttribute('data-loaded', '1');
+    clearLoad('today');
+    stampNow(hasLive, res);
     if (fb.timer) clearTimeout(fb.timer);
     fb.timer = setTimeout(function () { if (!document.hidden && fb.view === 'today') fbRefresh(); }, hasLive ? 45000 : 300000);
   }
 
   function fbRefresh() {
-    fetchDay(cairoToday()).then(renderToday);
+    var board = $('#sb-board');
+    if (!fb.loadedOnce) {
+      armLoad(board, 'today', function () {
+        var c = lsGet('ezfb:day:' + cairoToday());
+        if (c && c.list && c.list.length) {
+          board.innerHTML = groupHtml(c.list.filter(keepComp), 1) +
+            '<div class="sb-note">تعذّر تحديث النتايج — بنعرض آخر نسخة محفوظة (' + clockOf(c.ts) + ')</div>';
+          stampNow(false, { stale: true, at: c.ts });
+        } else {
+          board.innerHTML = '<div class="sb-empty">تعذّر تحديث النتايج دلوقتي. جرّب تحديث الصفحة.</div>';
+          stampNow(false, {});
+        }
+        board.setAttribute('data-loaded', '1');
+      });
+    }
+    fetchDay(cairoToday()).then(function (r) { fb.loadedOnce = true; renderToday(r); });
   }
 
   /* ---------- تاب ٢: الماتشات القادمة ---------- */
@@ -505,12 +578,18 @@
     if (!box) return;
     if (box.getAttribute('data-loaded') === '1' && !force) return;
     box.innerHTML = '<div class="sb-empty">بنحمّل الماتشات القادمة…</div>';
+    armLoad(box, 'up', function () {
+      box.innerHTML = '<div class="sb-empty">تعذّر تحديث الماتشات القادمة دلوقتي' +
+        (newestCache() ? ' — آخر نسخة محفوظة (' + clockOf(newestCache()) + ')' : '') + '. جرّب تحديث الصفحة.</div>';
+      box.setAttribute('data-loaded', '1');
+    });
     var days = [];
     for (var i = 0; i <= 3; i++) days.push(shiftDate(cairoToday(), i));
     Promise.all(days.map(fetchDay)).then(function (all) {
-      var now = Date.now(), list = [];
-      all.forEach(function (arr) {
-        arr.forEach(function (m) {
+      var now = Date.now(), list = [], stale = false, at = 0;
+      all.forEach(function (r) {
+        if (r.stale) { stale = true; at = Math.max(at, r.at || 0); }
+        (r.list || []).forEach(function (m) {
           if (m.state !== 'pre' || !keepComp(m)) return;
           if (!m.kickoff || new Date(m.kickoff).getTime() < now - 15 * 60000) return;
           m.showDate = true;
@@ -519,11 +598,17 @@
       });
       list.sort(function (a, b) { return new Date(a.kickoff) - new Date(b.kickoff); });
       box.innerHTML = list.length
-        ? groupHtml(list, 1) + '<div class="sb-note">المواعيد بتوقيت القاهرة — من ESPN</div>'
-        : '<div class="sb-empty">مفيش ماتشات قادمة مسجلة دلوقتي في البطولات اللي بنتابعها.</div>';
+        ? groupHtml(list, 1) + '<div class="sb-note">المواعيد بتوقيت القاهرة — من ESPN</div>' +
+          (stale ? '<div class="sb-note">بعض الماتشات من آخر نسخة محفوظة' + (at ? ' (' + clockOf(at) + ')' : '') + '</div>' : '')
+        : '<div class="sb-empty">' + (all.every(function (r) { return r.failed; })
+          ? 'تعذّر تحديث الماتشات القادمة دلوقتي. جرّب تحديث الصفحة.'
+          : 'مفيش ماتشات قادمة مسجلة دلوقتي في البطولات اللي بنتابعها.') + '</div>';
       box.setAttribute('data-loaded', '1');
+      clearLoad('up');
     }).catch(function () {
       box.innerHTML = '<div class="sb-empty">تعذّر تحميل الماتشات القادمة. جرّب تحديث الصفحة.</div>';
+      box.setAttribute('data-loaded', '1');
+      clearLoad('up');
     });
   }
 
@@ -533,12 +618,18 @@
     if (!box) return;
     if (box.getAttribute('data-loaded') === '1' && !force) return;
     box.innerHTML = '<div class="sb-empty">بنحمّل النتايج…</div>';
+    armLoad(box, 'done', function () {
+      box.innerHTML = '<div class="sb-empty">تعذّر تحديث النتايج دلوقتي' +
+        (newestCache() ? ' — آخر نسخة محفوظة (' + clockOf(newestCache()) + ')' : '') + '. جرّب تحديث الصفحة.</div>';
+      box.setAttribute('data-loaded', '1');
+    });
     var days = [];
     for (var i = 1; i <= 5; i++) days.push(shiftDate(cairoToday(), -i));
     Promise.all(days.map(fetchDay)).then(function (all) {
-      var list = [];
-      all.forEach(function (arr) {
-        arr.forEach(function (m) {
+      var list = [], stale = false, at = 0;
+      all.forEach(function (r) {
+        if (r.stale) { stale = true; at = Math.max(at, r.at || 0); }
+        (r.list || []).forEach(function (m) {
           if (m.state !== 'post' || !keepComp(m)) return;
           // النتيجة النهائية بس: لو الأرقام مش موجودة الماتش مايظهرش
           if (m.hs == null || m.as == null || m.hs === '' || m.as === '') return;
@@ -548,11 +639,17 @@
       });
       list.sort(function (a, b) { return new Date(b.kickoff) - new Date(a.kickoff); });
       box.innerHTML = list.length
-        ? groupHtml(list, -1) + '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من ESPN</div>'
-        : '<div class="sb-empty">مفيش نتايج مسجلة في آخر 5 أيام في البطولات اللي بنتابعها.</div>';
+        ? groupHtml(list, -1) + '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من ESPN</div>' +
+          (stale ? '<div class="sb-note">بعض النتايج من آخر نسخة محفوظة' + (at ? ' (' + clockOf(at) + ')' : '') + '</div>' : '')
+        : '<div class="sb-empty">' + (all.every(function (r) { return r.failed; })
+          ? 'تعذّر تحديث النتايج دلوقتي. جرّب تحديث الصفحة.'
+          : 'مفيش نتايج مسجلة في آخر 5 أيام في البطولات اللي بنتابعها.') + '</div>';
       box.setAttribute('data-loaded', '1');
+      clearLoad('done');
     }).catch(function () {
       box.innerHTML = '<div class="sb-empty">تعذّر تحميل النتايج. جرّب تحديث الصفحة.</div>';
+      box.setAttribute('data-loaded', '1');
+      clearLoad('done');
     });
   }
 
