@@ -90,51 +90,79 @@ async function filgoalMatches() {
   return out;
 }
 
-async function send(env, m, kind, prev) {
+async function send(env, m, kind) {
   const key = env.ONESIGNAL_REST_KEY;
-  if (!key) return { skipped: 'no key' };
+  if (!key) return 'no key';
   const t1 = norm(m.home), t2 = norm(m.away);
   const filters = [];
-  [t1, t2].forEach((t, i) => {
+  [t1, t2].forEach(function (t, i) {
     if (i) filters.push({ operator: 'OR' });
     filters.push({ field: 'tag', key: teamTag(t), relation: '=', value: '1' });
   });
   let head = '', body = '';
-  if (kind === 'start') {
-    head = 'بداية الماتش ⚽';
-    body = t1 + ' × ' + t2 + ' — الماتش بدأ دلوقتي';
-  } else if (kind === 'goal') {
-    head = 'جووول! ⚽';
-    body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2;
-  } else {
-    head = 'نهاية الماتش';
-    body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2;
-  }
-  const payload = {
+  if (kind === 'start') { head = 'بداية الماتش'; body = t1 + ' × ' + t2 + ' — الماتش بدأ دلوقتي'; }
+  else if (kind === 'goal') { head = 'جووول!'; body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2; }
+  else { head = 'نهاية الماتش'; body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2; }
+  const base = {
     app_id: APP_ID,
     headings: { ar: head, en: head },
     contents: { ar: body, en: body },
     chrome_web_icon: ICON,
     big_picture: m.homeLogo || ICON,
     url: m.link,
-    filters,
-    ttl: 3600,
-    android_channel_id: '',
-    ios_attachments: {}
+    ttl: 3600
   };
-  delete payload.android_channel_id;
-  delete payload.ios_attachments;
-  const r = await fetch('https://api.onesignal.com/notifications?c=web', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
-    body: JSON.stringify(payload)
+  async function post(body2) {
+    const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+      body: JSON.stringify(body2)
+    });
+    const t = await r.text();
+    return { status: r.status, text: t };
+  }
+  const withFilter = Object.assign({}, base, { filters: filters });
+  const res = await post(withFilter);
+  if (res.status >= 400 || /not subscribed/i.test(res.text) || /\"id\":\"\"/.test(res.text)) {
+    const all = Object.assign({}, base, { included_segments: ['Subscribed Users'] });
+    const res2 = await post(all);
+    return 'tag:' + res.status + ' all:' + res2.status + ' ' + res2.text.slice(0, 120);
+  }
+  return res.status + ' ' + res.text.slice(0, 120);
+}
+
+function mergeArabic(espn, caf) {
+  const used = {};
+  const list = espn.slice().sort(function (a, b) { return new Date(a.kickoff) - new Date(b.kickoff); });
+  list.forEach(function (m) {
+    const t = new Date(m.kickoff).getTime();
+    if (!isFinite(t)) return;
+    let best = null, bestD = 25 * 60000;
+    caf.forEach(function (c, i) {
+      if (used[i]) return;
+      const tc = new Date(c.date).getTime();
+      if (!isFinite(tc)) return;
+      const d = Math.abs(tc - t);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    if (best != null) {
+      used[best] = 1;
+      m.home = caf[best].home; m.away = caf[best].away;
+      m.homeLogo = caf[best].homeLogo || m.homeLogo;
+    }
   });
-  const txt = await r.text();
-  return { status: r.status, body: txt.slice(0, 200) };
+}
+
+async function cafMap() {
+  const j = await jget('https://ezbet-zaki.github.io/caf.json?t=' + Date.now());
+  return ((j && j.matches) || []).map(function (m) { return { home: m.home, away: m.away, date: m.date, homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }; });
 }
 
 async function tick(env) {
-  const all = (await espnMatches()).concat(await filgoalMatches());
+  const espn = await espnMatches();
+  const caf = await cafMap();
+  mergeArabic(espn, caf);
+  const all = espn.concat(await filgoalMatches());
   const sent = [];
   for (const m of all) {
     if (!m.home || !m.away) continue;
@@ -164,6 +192,26 @@ export default {
       const id = u.searchParams.get('id') || '';
       const r = await fetch('https://api.onesignal.com/notifications/' + encodeURIComponent(id) + '?app_id=' + APP_ID, { headers: { authorization: 'Key ' + key } });
       return new Response(await r.text(), { headers: { 'content-type': 'application/json' } });
+    }
+    if (u.pathname === '/recent') {
+      const key = env.ONESIGNAL_REST_KEY;
+      if (!key) return new Response('no key', { status: 500 });
+      const r = await fetch('https://api.onesignal.com/notifications?app_id=' + APP_ID + '&limit=6', { headers: { authorization: 'Key ' + key } });
+      const j = await r.json().catch(function () { return null; });
+      const list = ((j && j.notifications) || []).map(function (n) {
+        return { id: n.id, head: (n.headings && n.headings.ar) || '', body: (n.contents && n.contents.ar) || '', at: n.queued_at, ok: n.successful, fail: n.failed };
+      });
+      return new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } });
+    }
+    if (u.pathname === '/probe') {
+      const espn = await espnMatches();
+      const caf = await cafMap();
+      mergeArabic(espn, caf);
+      const id = u.searchParams.get('id') || 'espn-401932152';
+      const m = espn.filter(function (x) { return x.id === id; })[0];
+      if (!m) return new Response('not found', { status: 404 });
+      const res = await send(env, m, u.searchParams.get('kind') || 'goal');
+      return new Response(JSON.stringify({ home: m.home, away: m.away, hs: m.hs, as: m.as, res: res }), { headers: { 'content-type': 'application/json' } });
     }
     if (u.pathname === '/check') {
       const key = env.ONESIGNAL_REST_KEY;
