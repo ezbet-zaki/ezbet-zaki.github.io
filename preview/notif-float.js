@@ -63,6 +63,8 @@
     });
   }
 
+  window.EZNF = { check: check };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
