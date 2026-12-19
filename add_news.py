@@ -7,7 +7,7 @@ python add_news.py --title "عنوان الخبر" --section sherbin --date "ا�
 """
 import argparse, json, os, re, subprocess, sys
 
-SECTIONS = ['ezba', 'sherbin', 'dakahlia', 'accidents', 'sports', 'variety']
+SECTIONS = ['ezba', 'sherbin', 'dakahlia', 'damietta', 'accidents', 'sports', 'variety']
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
