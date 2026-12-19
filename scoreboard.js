@@ -417,18 +417,27 @@
     }).join('');
   }
 
+  /* شريط المباشر: كل ماتش في سطر لوحده — الدقيقة بادج، وكل فريق واسمه وجنبه هدفه */
   function liveRibbon(matches) {
     var live = matches.filter(function (m) { return m.state === 'in'; });
     var ribbon = $('#sb-live');
     if (!ribbon) return false;
-    if (live.length) {
-      ribbon.hidden = false;
-      ribbon.innerHTML = '<span class="sbr__t">مباشر الآن</span>' + live.map(function (m) {
-        var hs = (m.hs == null ? 0 : m.hs), as = (m.as == null ? 0 : m.as);
-        return '<span class="sbr__m"><i></i>' + m.home + ' <b>' + hs + '</b> — ' + m.away + ' <b>' + as + '</b> <em>' + (m.clock || '') + '</em></span>';
-      }).join('');
-    } else { ribbon.hidden = true; ribbon.innerHTML = ''; }
-    return live.length > 0;
+    if (!live.length) { ribbon.hidden = true; ribbon.innerHTML = ''; return false; }
+    var rows = live.map(function (m) {
+      var hs = (m.hs == null ? 0 : m.hs), as = (m.as == null ? 0 : m.as);
+      var min = m.clock ? ('د ' + m.clock) : 'مباشر';
+      return '<div class="sbr__row">' +
+        '<span class="sbr__min">' + min + '</span>' +
+        '<span class="sbr__side sbr__side--h"><span class="sbr__name" dir="auto">' + m.home + '</span>' +
+          '<b class="sbr__sc" dir="ltr">' + hs + '</b></span>' +
+        '<span class="sbr__sep">:</span>' +
+        '<span class="sbr__side sbr__side--a"><b class="sbr__sc" dir="ltr">' + as + '</b>' +
+          '<span class="sbr__name" dir="auto">' + m.away + '</span></span>' +
+      '</div>';
+    }).join('');
+    ribbon.hidden = false;
+    ribbon.innerHTML = '<div class="sbr__t">مباشر الآن</div>' + rows;
+    return true;
   }
 
   function renderToday(matches) {
