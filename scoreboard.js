@@ -337,8 +337,17 @@
 
   function logoImg(src) {
     if (!src) return '';
-    return '<img onerror="this.style.visibility=\'hidden\'" class="tlogo" src="' + src + '" alt="" width="26" height="26" loading="lazy">';
+    return '<img class="tlogo" src="' + src + '" alt="" width="26" height="26" loading="lazy">';
   }
+
+  /* أي شعار يفشل تحميله يتحول دايرة فاضية بدل أيقونة صورة مكسورة */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG') return;
+    var cls = t.className || '';
+    if (cls.indexOf('tlogo') > -1) { t.className = cls + ' is-missing'; t.removeAttribute('src'); }
+    else if (cls.indexOf('lvc__lg') > -1) { t.className = 'lvc__lg lvc__lg--ph'; t.removeAttribute('src'); }
+  }, true);
 
   /* كارت الماتش: شعار واسم كل فريق، وهدف كل فريق جنبه هو (مش سلسلة واحدة في النص
      عشان محدش يقراها بالعكس)، وفي النص وقت الماتش أو «مباشر» أو «انتهت». */
@@ -445,7 +454,7 @@
 
   function lvcLogo(src) {
     if (!src) return '<span class="lvc__lg lvc__lg--ph"></span>';
-    return '<img class="lvc__lg" src="' + src + '" alt="" width="34" height="34" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
+    return '<img class="lvc__lg" src="' + src + '" alt="" width="34" height="34" loading="lazy">';
   }
 
   function renderToday(matches) {

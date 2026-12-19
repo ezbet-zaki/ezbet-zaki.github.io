@@ -33,9 +33,18 @@
   function logo(t) {
     if (!t) return '<span class="mp__logo mp__logo--ph"></span>';
     var u = t.logo || (t.logos && t.logos[0] && t.logos[0].href) || (t.id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + t.id + '.png' : '');
-    return u ? '<img class="mp__logo" src="' + u + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
-             : '<span class="mp__logo mp__logo--ph"></span>';
+    if (!u) return '<span class="mp__logo mp__logo--ph"></span>';
+    return '<img class="mp__logo" src="' + u + '" alt="" loading="lazy">';
   }
+
+  /* أي صورة شعار تفشل تتحول دايرة فاضية بدل ما تبان مكسورة */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && (t.className || '').indexOf('mp__logo') > -1) {
+      t.className = 'mp__logo mp__logo--ph';
+      t.removeAttribute('src');
+    }
+  }, true);
 
   function render(d) {
     var c = ((d.header || {}).competitions || [])[0] || {};
@@ -56,20 +65,25 @@
     var kick = c.date ? (dateAr(c.date) + ' — ' + timeAr(c.date)) : '';
     var hs = (h.score == null || h.score === '') ? '' : h.score;
     var as = (a.score == null || a.score === '') ? '' : a.score;
-    var scoreHtml = (state === 'pre' || hs === '' || as === '')
-      ? '<div class="mp__time">' + (c.date ? timeAr(c.date) : '—') + '</div>'
-      : '<div class="mp__sc"><b dir="ltr">' + esc(hs) + '</b><span class="mp__dash">:</span><b dir="ltr">' + esc(as) + '</b></div>';
+    var showScore = !(state === 'pre' || hs === '' || as === '');
 
     var out = '';
     out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(comp) + '</span></div>';
+    /* هدف كل فريق جنب فريقه هو — مش رقمين في النص يتحولوا بالعكس في RTL */
     out += '<div class="mp__board' + (state === 'in' ? ' is-live' : '') + '">' +
-      '<div class="mp__side">' + logo(h.team) + '<span class="mp__name" dir="auto">' + esc(teamAr(h.team && h.team.displayName)) + '</span>' +
-        (h.records && h.records[0] && h.records[0].summary ? '<span class="mp__rec">' + esc(h.records[0].summary) + '</span>' : '') + '</div>' +
-      '<div class="mp__mid">' + scoreHtml +
+      '<div class="mp__half mp__half--h"><div class="mp__side">' + logo(h.team) +
+        '<span class="mp__name" dir="auto">' + esc(teamAr(h.team && h.team.displayName)) + '</span>' +
+        (h.records && h.records[0] && h.records[0].summary ? '<span class="mp__rec">' + esc(h.records[0].summary) + '</span>' : '') +
+      '</div>' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(hs) + '</b>' : '') + '</div>' +
+      '<div class="mp__mid">' +
         '<span class="mp__min' + (state === 'in' ? ' is-live' : '') + '">' + (state === 'in' ? '<i></i>' : '') + esc(minute) + '</span>' +
+        (!showScore && c.date ? '<span class="mp__time">' + esc(timeAr(c.date)) + '</span>' : '') +
       '</div>' +
-      '<div class="mp__side">' + logo(a.team) + '<span class="mp__name" dir="auto">' + esc(teamAr(a.team && a.team.displayName)) + '</span>' +
-        (a.records && a.records[0] && a.records[0].summary ? '<span class="mp__rec">' + esc(a.records[0].summary) + '</span>' : '') + '</div>' +
+      '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(as) + '</b>' : '') +
+        '<div class="mp__side">' + logo(a.team) +
+        '<span class="mp__name" dir="auto">' + esc(teamAr(a.team && a.team.displayName)) + '</span>' +
+        (a.records && a.records[0] && a.records[0].summary ? '<span class="mp__rec">' + esc(a.records[0].summary) + '</span>' : '') +
+      '</div></div>' +
     '</div>';
 
     var metaBits = [];

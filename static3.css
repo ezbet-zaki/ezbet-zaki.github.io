@@ -707,3 +707,11 @@ img{max-width:100%}
   .mp__lineups{grid-template-columns:1fr}
   .mp__sec{padding:10px 11px}
 }
+
+/* شعار فشل تحميله = دايرة فاضية، مش أيقونة مكسورة */
+img.tlogo.is-missing{opacity:0;background:#eef2f8}
+.mp__half{display:flex;align-items:center;gap:10px;min-width:0}
+.mp__half--h{justify-content:flex-end}
+.mp__half--a{justify-content:flex-start}
+.mp__g{flex:0 0 auto;font-size:30px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;min-width:26px;text-align:center}
+@media(max-width:560px){.mp__g{font-size:24px;min-width:20px}.mp__half{gap:7px}}
