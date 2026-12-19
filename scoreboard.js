@@ -391,8 +391,8 @@
     return '';
   }
 
-  function teamCell(name) {
-    var lg = logoOf(name);
+  function teamCell(name, lgUrl) {
+    var lg = lgUrl || logoOf(name);
     var img = lg
       ? '<img onerror="this.style.visibility=\'hidden\'" class="tlogo" src="' + lg + '" alt="" width="26" height="26" loading="lazy">'
       : '';
@@ -406,7 +406,7 @@
     if (!rows || !rows.length) return '<div class="sb-empty">مفيش بيانات ترتيب متاحة دلوقتي.</div>';
     var body = rows.map(function (r) {
       var gd = (r.gf == null || r.ga == null) ? '' : (r.gf - r.ga > 0 ? '+' : '') + (r.gf - r.ga);
-      return '<tr><td class="st-rank"><span class="st-rk">' + r.rank + '</span></td><td class="st-team">' + teamCell(r.team) + '</td>' +
+      return '<tr><td class="st-rank"><span class="st-rk">' + r.rank + '</span></td><td class="st-team">' + teamCell(r.team, r.logo) + '</td>' +
         '<td>' + r.played + '</td><td class="st-hide">' + r.won + '</td><td class="st-hide">' + r.drawn + '</td>' +
         '<td class="st-hide">' + r.lost + '</td><td class="st-hide">' + r.gf + '</td><td class="st-hide">' + r.ga + '</td>' +
         '<td class="st-gd">' + gd + '</td><td class="st-pts">' + r.points + '</td></tr>';
@@ -428,7 +428,9 @@
       var rows = entries.map(function (e, i) {
         var s = {};
         (e.stats || []).forEach(function (x) { s[x.name] = x.value; });
+        var lg = (e.team.logos && e.team.logos[0] && e.team.logos[0].href) || '';
         return {
+          logo: lg,
           rank: (s.rank != null ? s.rank : i + 1), team: teamAr(e.team.displayName || e.team.name),
           played: s.gamesPlayed, won: s.wins, drawn: s.ties, lost: s.losses,
           gf: s.pointsFor, ga: s.pointsAgainst, points: s.points
