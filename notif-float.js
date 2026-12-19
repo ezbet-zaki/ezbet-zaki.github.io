@@ -10,12 +10,11 @@
     try { return (window.Notification && Notification.permission) || 'unsupported'; } catch (e) { return 'unsupported'; }
   }
 
+  /* الزرار بيختفي بس لو الإذن مفعّل فعلًا (مش لمجرد إن فيه subscription id،
+     لأن ده كان بيخلي الزرار يختفي عند ناس لسه ما فعّلتش الإشعارات) */
   function isOn(OS) {
     try {
       if (perm() === 'granted') return true;
-      var s = OS && OS.User && OS.User.PushSubscription;
-      if (s && s.optedIn === true) return true;
-      if (s && s.id) return true;
       if (OS && OS.Notifications && OS.Notifications.permission === true) return true;
     } catch (e) {}
     return false;
