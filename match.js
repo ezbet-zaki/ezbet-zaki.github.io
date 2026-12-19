@@ -322,19 +322,19 @@
           : '<span class="mp__min">' + esc(timeAr(m.date)) + '</span>');
       var meta = [m.comp, venueAr(m.venue), m.round].filter(Boolean);
 
+      var FB2 = followParts({ id: m.id, state: st, home: m.home, away: m.away, date: m.date, comp: m.comp, hLogo: m.homeLogo, aLogo: m.awayLogo });
       var out = '';
       out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(m.comp || 'ماتش كورة') + '</span></div>';
       out += '<div class="mp__board' + (st === 'in' ? ' is-live' : '') + '">' +
         '<div class="mp__half mp__half--h"><div class="mp__side">' + logo({ logo: m.homeLogo }, m.home) +
-          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.home) + '">' + esc(m.home) + '</a></div>' +
+          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.home) + '">' + esc(m.home) + '</a>' + FB2.h + '</div>' +
           (showScore ? '<b class="mp__g" dir="ltr">' + esc(hs) + '</b>' : '') + '</div>' +
-        '<div class="mp__mid">' + mid + '</div>' +
+        '<div class="mp__mid">' + mid + FB2.m + '</div>' +
         '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(as) + '</b>' : '') +
           '<div class="mp__side">' + logo({ logo: m.awayLogo }, m.away) +
-          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.away) + '">' + esc(m.away) + '</a></div></div>' +
+          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.away) + '">' + esc(m.away) + '</a>' + FB2.a + '</div></div>' +
         '</div>';
       out += '<div class="mp__meta">' + meta.map(esc).join(' · ') + '</div>';
-      out += followBar({ id: m.id, state: st, home: m.home, away: m.away, date: m.date, comp: m.comp, hLogo: m.homeLogo, aLogo: m.awayLogo });
       if (st === 'post') {
         out += '<div class="mp__sec"><h3>النتيجة النهائية</h3><p class="mp__note">' +
           esc(m.home) + ' ' + esc(hs) + ' — ' + esc(as) + ' ' + esc(m.away) + '</p></div>';
