@@ -503,6 +503,7 @@ def shell(title, desc, active, body, og=None):
 </script>
 {WX_JS}
 {OS_SNIPPET}<script src="notif-float.js?v={NFV}" defer></script>
+<script src="logo-fix.js?v={NFV}" defer></script>
 <script src="live-strip.js?v={LSV}" defer></script>
 </body>
 </html>
@@ -790,26 +791,48 @@ TEAM_LOGOS = {
     'وادي دجلة': 'logos/1016.png',
 }
 
+def team_initials(name):
+    """أول حرفين من اسم الفريق — بادج بديل مصمم بدل علامة استفهام."""
+    words = [w for w in str(name or '').split() if w]
+    if not words:
+        return '؟'
+    if len(words) == 1:
+        return words[0][:2]
+    return (words[0][:1] + words[1][:1])
+
+def _logo_file_ok(path):
+    """نتأكد إن ملف الشعار موجود فعلًا في الريبو، مش بس مسجّل في القاموس."""
+    try:
+        return bool(path) and os.path.isfile(os.path.join(ROOT, path))
+    except Exception:
+        return False
+
 def team_logo(name):
-    """شعار النادي من ملفات الموقع (مصدرها في الجول). بيرجع المسار أو '' لو الفريق مش معروف."""
+    """شعار النادي من ملفات الموقع (مصدرها في الجول). بيرجع المسار أو '' لو الفريق مش معروف أو الملف ناقص."""
     n = str(name or '').strip()
+    cand = ''
     if n in TEAM_LOGOS:
-        return TEAM_LOGOS[n]
-    norm = n.replace('ـ', '').replace('  ', ' ').strip()
-    for k, v in TEAM_LOGOS.items():
-        kk = k.replace('ـ', '')
-        if kk == norm or kk in norm or norm in kk:
-            return v
-    return ''
+        cand = TEAM_LOGOS[n]
+    else:
+        norm = n.replace('ـ', '').replace('  ', ' ').strip()
+        for k, v in TEAM_LOGOS.items():
+            kk = k.replace('ـ', '')
+            if kk == norm or kk in norm or norm in kk:
+                cand = v
+                break
+    return cand if _logo_file_ok(cand) else ''
+
+def _ph_span(name, cls='tlogo'):
+    return '<span class="%s tlogo--ph" aria-hidden="true">%s</span>' % (cls, e(team_initials(name)))
 
 def _logo_img(name):
-    """صورة شعار النادي لو عندنا شعاره، وإلا سلسلة فاضية."""
+    """صورة شعار النادي لو عندنا شعاره، وإلا بادج بأول حرفين."""
     lg = team_logo(name)
-    return ('<img class="tlogo" src="%s" alt="" width="26" height="26" loading="lazy">' % lg) if lg else ''
+    return ('<img class="tlogo" src="%s" alt="" width="26" height="26" loading="lazy">' % lg) if lg else _ph_span(name)
 
 def team_cell(name, cls=''):
     lg = team_logo(name)
-    img = ('<img class="tlogo" src="%s" alt="" width="26" height="26" loading="lazy">' % lg) if lg else '<span class="tlogo tlogo--ph"></span>'
+    img = ('<img class="tlogo" src="%s" alt="" width="26" height="26" loading="lazy">' % lg) if lg else _ph_span(name)
     return '<span class="tcell %s">%s<span class="tname">%s</span></span>' % (cls, img, e(str(name)))
 
 def _egypt_table_html():
@@ -1387,7 +1410,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'live-strip.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))
