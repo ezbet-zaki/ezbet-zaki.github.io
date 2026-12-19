@@ -537,10 +537,22 @@
       var base = (res.list || []).filter(function (m) { return m.order !== 6 && m.order !== 7; });
       var merged = base.concat(caf);
       if (day.length) {
-        // فيل جول بيكمّل اللي ESPN مش لاقيه (ماتشات مش موجودة عندها خالص)
+        // نفس الماتش بيتعرف عليه بالوقت (الأسماء مختلفة بين المصدرين: عربي/إنجليزي).
+        // لو ESPN عندها الماتش، بناخد نسختها (فيها صفحة ماتش وتشكيل) ونلبّسها الأسماء والشعارات العربية من فيل جول.
         day.forEach(function (f) {
-          var dup = caf.some(function (x) { return sameTeam(x.home, f.home) && sameTeam(x.away, f.away); });
-          if (!dup) merged.push(f);
+          var hit = null;
+          caf.forEach(function (x) {
+            if (hit) return;
+            var dx = new Date(x.kickoff).getTime(), df = new Date(f.date).getTime();
+            if (isFinite(dx) && isFinite(df) && Math.abs(dx - df) < 25 * 60000) hit = x;
+          });
+          if (hit) {
+            hit.home = f.home; hit.away = f.away;
+            hit.hLogo = f.homeLogo || hit.hLogo; hit.aLogo = f.awayLogo || hit.aLogo;
+            hit.league = f.comp || hit.league;
+          } else {
+            merged.push(f);
+          }
         });
         res.fgUsed = true;
       }
