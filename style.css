@@ -834,3 +834,14 @@ a.mp__name{color:inherit;text-decoration:none}
   .ezls__fbtn--team{font-size:10px;padding:3px 7px}
   .ezls__fbtn--match{font-size:11px;padding:4px 10px}
 }
+
+/* لوحة شرح زرار الإشعارات */
+.eznf__panel{position:fixed;left:12px;bottom:130px;z-index:61;max-width:280px;background:#fff;color:#0d2a4a;
+  border:1px solid #d7e2ee;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:12px 14px;
+  font-size:13px;line-height:1.7;direction:rtl;text-align:right}
+.eznf__panel b{display:block;margin:0 0 4px;font-size:13.5px;color:#0d2a4a}
+.eznf__panel p{margin:0 0 6px;color:#4b6076}
+.eznf__panel .eznf__more{color:#8a6410;font-weight:800;text-decoration:none}
+.eznf__panel .eznf__x{position:absolute;top:6px;left:8px;border:0;background:transparent;font-size:18px;
+  line-height:1;color:#8fa3b8;cursor:pointer}
+@media (max-width:430px){.eznf__panel{left:8px;right:8px;max-width:none;bottom:120px}}
