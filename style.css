@@ -976,3 +976,7 @@ main.wrap{padding:10px 8px 16px}
 .wx-hourly>*{padding:8px 10px}
 .wx-radar{margin:0 0 10px}
 .wx-legend,.wx-note{padding:8px 12px;margin:0 0 10px}
+/* عناوين جوه صفحة الطقس: شرايط كحلي عشان تبان على الصورة */
+.wx h2,.wx h3{background:linear-gradient(90deg,#0d2a4a,#12496b);color:#fff !important;border-radius:8px;
+  padding:6px 10px;display:block;margin:12px 0 8px}
+.wx__head h2{background:transparent !important;padding:0;margin:0}
