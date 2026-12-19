@@ -1,0 +1,216 @@
+/* المتابعة: فرق وماتشات محفوظة في المتصفح + تفعيل الإشعارات (service worker) */
+(function () {
+  'use strict';
+  var KEY = 'ezfollow';
+  var S = window.EZSports || {};
+  var timeAr = S.timeAr || function (d) { try { return new Date(d).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' }); } catch (e) { return ''; } };
+  var dateAr = S.dateAr || function (d) { try { return new Date(d).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }); } catch (e) { return ''; } };
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function load() {
+    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.teams && d.matches) return d; } catch (e) {}
+    return { teams: [], matches: [] };
+  }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function norm(s) { return String(s || '').replace(/[\u0640\u064b-\u0652]/g, '').replace(/\s+/g, ' ').trim(); }
+  function same(a, b) { a = norm(a); b = norm(b); return a && b && (a === b || a.indexOf(b) > -1 || b.indexOf(a) > -1); }
+
+  var api = {
+    data: load,
+    hasTeam: function (n) { return load().teams.some(function (t) { return same(t, n); }); },
+    hasMatch: function (id) { return load().matches.some(function (m) { return m.id === id; }); },
+    toggleTeam: function (n) {
+      var d = load();
+      var i = -1;
+      d.teams.forEach(function (t, k) { if (same(t, n)) i = k; });
+      if (i > -1) d.teams.splice(i, 1); else d.teams.push(norm(n));
+      save(d);
+      return i === -1;
+    },
+    toggleMatch: function (m) {
+      var d = load();
+      var i = -1;
+      d.matches.forEach(function (x, k) { if (x.id === m.id) i = k; });
+      if (i > -1) d.matches.splice(i, 1); else d.matches.push(m);
+      save(d);
+      return i === -1;
+    },
+    /* زرار متابعة الماتش جوه الكارت */
+    chip: function (m) {
+      if (!m || !m.id) return '';
+      var on = api.hasMatch(m.id) ? ' is-on' : '';
+      var payload = esc(JSON.stringify({ id: m.id, home: m.home || '', away: m.away || '', date: m.date || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
+      return '<button type="button" class="mt__fav' + on + '" data-fav="' + payload + '" aria-label="متابعة الماتش" title="متابعة الماتش">★<span class="mt__fav-lbl"> متابعة الماتش</span></button>';
+    },
+    /* زرار متابعة الفريق */
+    teamBtn: function (name) {
+      var on = api.hasTeam(name) ? ' is-on' : '';
+      return '<button type="button" class="fbtn' + on + '" data-team-follow="' + esc(name) + '">' +
+        (api.hasTeam(name) ? '✓ بتتابع الفريق' : '★ متابعة الفريق') + '</button>';
+    }
+  };
+  window.EZFollow = api;
+
+  /* تفعيل الإشعارات */
+  var swReg = null;
+  function regSW() {
+    if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+    return navigator.serviceWorker.register('/sw.js').then(function (r) { swReg = r; return r; }).catch(function () { return null; });
+  }
+  function statusEl() { return document.getElementById('ez-notif-status'); }
+  function setStatus(txt) { var el = statusEl(); if (el) el.textContent = txt; }
+
+  function refreshNotif() {
+    if (!('Notification' in window)) { setStatus('المتصفح ده مش بيدعم الإشعارات.'); return; }
+    if (Notification.permission === 'granted') setStatus('الإشعارات مفعّلة على الجهاز ده.');
+    else if (Notification.permission === 'denied') setStatus('الإشعارات مرفوضة من إعدادات المتصفح — تقدر تسمح بيها من إعدادات الموقع.');
+    else setStatus('الإشعارات لسه مش مفعّلة.');
+  }
+
+  window.EZNotif = {
+    enable: function () {
+      if (!('Notification' in window)) { setStatus('المتصفح ده مش بيدعم الإشعارات.'); return Promise.resolve(false); }
+      return Notification.requestPermission().then(function (p) {
+        refreshNotif();
+        if (p !== 'granted') return false;
+        return regSW().then(function (r) {
+          if (r && r.showNotification) {
+            r.showNotification('عزبة زكي — الرياضة', {
+              body: 'الإشعارات اتفعّلت. هتلاقي هنا أي جديد في ماتشات فريقك.',
+              icon: '/icon-192.png', dir: 'rtl', lang: 'ar', data: { url: '/follow.html' }
+            });
+          }
+          return true;
+        });
+      });
+    }
+  };
+
+  /* ضغطة على زرار متابعة ماتش أو فريق */
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest ? e.target.closest('[data-fav]') : null;
+    if (f) {
+      e.preventDefault(); e.stopPropagation();
+      var m = null;
+      try { m = JSON.parse(f.getAttribute('data-fav')); } catch (err) {}
+      if (m) {
+        var on = api.toggleMatch(m);
+        f.classList.toggle('is-on', on);
+        f.setAttribute('title', on ? 'متابع — دوس للإلغاء' : 'متابعة الماتش');
+        var lb = f.querySelector('.mt__fav-lbl');
+        if (lb) lb.textContent = on ? ' بتتابع الماتش' : ' متابعة الماتش';
+        if (location.search.indexOf('follow') > -1 || document.getElementById('ezf-page')) renderFollow();
+      }
+      return;
+    }
+    var t = e.target.closest ? e.target.closest('[data-team-follow]') : null;
+    if (t) {
+      e.preventDefault(); e.stopPropagation();
+      var nm = t.getAttribute('data-team-follow');
+      var on2 = api.toggleTeam(nm);
+      t.classList.toggle('is-on', on2);
+      t.textContent = on2 ? '✓ بتتابع الفريق' : '★ متابعة الفريق';
+      var box = document.getElementById('ezf-page');
+      if (box) renderFollow();
+    }
+  }, true);
+
+  /* ---------- صفحة المتابعات ---------- */
+  function matchRow(m, live) {
+    var link = String(m.id).indexOf('fg-') === 0 ? ('match.html?fg=' + encodeURIComponent(m.id)) : ('match.html?id=' + encodeURIComponent(m.id));
+    var sc = (m.hs == null || m.hs === '' || m.as == null || m.as === '') ? '' :
+      ('<span class="ezf__sc" dir="ltr">' + esc(m.hs) + ' - ' + esc(m.as) + '</span>');
+    var when = m.status === 'in' ? ('مباشر' + (m.minute ? (' د ' + m.minute) : ''))
+      : (m.status === 'post' ? 'انتهت' : (dateAr(m.date) + ' — ' + timeAr(m.date)));
+    return '<a class="ezf__row" href="' + link + '">' +
+      '<span class="ezf__t">' + esc(m.home) + '</span>' + sc + '<span class="ezf__t">' + esc(m.away) + '</span>' +
+      '<span class="ezf__w">' + esc(when) + '</span>' +
+      '<span class="ezf__c">' + esc(m.comp || '') + '</span></a>';
+  }
+
+  function renderFollow() {
+    var box = document.getElementById('ezf-page');
+    if (!box) return;
+    var d = api.data();
+    fetch('caf.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var all = ((j && j.matches) || []).map(function (m) {
+          return { id: m.id, home: m.home, away: m.away, date: m.date, comp: m.comp, status: m.status, hs: m.hs, as: m.as, minute: m.minute, homeLogo: m.homeLogo, awayLogo: m.awayLogo };
+        });
+        var now = Date.now();
+        var out = '';
+
+        out += '<div class="ezf__sec"><h3>الفرق اللي بتتابعها</h3>';
+        if (!d.teams.length) out += '<p class="ezf__empty">لسه مفيش فرق. افتح صفحة فريق من صفحة الرياضة ودوس «متابعة الفريق».</p>';
+        d.teams.forEach(function (t) {
+          var mine = all.filter(function (m) { return same(m.home, t) || same(m.away, t); });
+          var next = mine.filter(function (m) { return m.status === 'pre' && new Date(m.date).getTime() > now - 3 * 3600e3; }).sort(function (a, b) { return new Date(a.date) - new Date(b.date); })[0];
+          var last = mine.filter(function (m) { return m.status === 'post'; }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); })[0];
+          out += '<div class="ezf__team"><div class="ezf__th"><a href="team.html?t=' + encodeURIComponent(t) + '">' + esc(t) + '</a>' +
+            '<button type="button" class="fbtn is-on" data-team-follow="' + esc(t) + '">✓ بتتابع الفريق</button></div>';
+          out += next ? ('<div class="ezf__lbl">الجاي</div>' + matchRow(next)) : '<div class="ezf__lbl">مفيش ماتش جاي معروف دلوقتي</div>';
+          out += last ? ('<div class="ezf__lbl">آخر نتيجة</div>' + matchRow(last)) : '';
+          out += '</div>';
+        });
+        out += '</div>';
+
+        out += '<div class="ezf__sec"><h3>ماتشات بتتابعها</h3>';
+        if (!d.matches.length) out += '<p class="ezf__empty">مفيش ماتشات. دوس ★ على أي كارت ماتش في صفحة الرياضة.</p>';
+        else {
+          d.matches.forEach(function (sm) {
+            var live = null;
+            all.forEach(function (m) { if (m.id === sm.id) live = m; });
+            out += matchRow(live || sm);
+          });
+        }
+        out += '</div>';
+        box.innerHTML = out;
+      })
+      .catch(function () {
+        box.innerHTML = '<p class="ezf__empty">مقدرناش نحمّل بيانات الماتشات دلوقتي. جرّب تحديث الصفحة.</p>';
+      });
+  }
+  api.renderFollow = renderFollow;
+
+  /* ---------- صفحة الفريق ---------- */
+  function renderTeam() {
+    var box = document.getElementById('ezteam');
+    if (!box) return;
+    var q = new URLSearchParams(location.search);
+    var name = q.get('t') || '';
+    if (!name) { box.innerHTML = '<div class="mp__err"><a href="sports.html">→ صفحة الرياضة</a></div>'; return; }
+    fetch('caf.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var all = (j && j.matches) || [];
+        var mine = all.filter(function (m) { return same(m.home, name) || same(m.away, name); });
+        var logo = '';
+        mine.forEach(function (m) { if (!logo) { if (same(m.home, name) && m.homeLogo) logo = m.homeLogo; else if (same(m.away, name) && m.awayLogo) logo = m.awayLogo; } });
+        var next = mine.filter(function (m) { return m.status !== 'post'; }).sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+        var done = mine.filter(function (m) { return m.status === 'post'; }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+        var out = '<div class="tpage__h">' + (logo ? '<img class="tpage__lg" src="' + esc(logo) + '" alt="">' : '') +
+          '<div><h2 class="tpage__n">' + esc(name) + '</h2><div class="tpage__s">الموقع الرسمي لصفحة الفريق على عزبة زكي</div></div>' +
+          api.teamBtn(name) + '</div>';
+        out += '<div class="ezf__sec"><h3>الماتشات الجاية</h3>' +
+          (next.length ? next.slice(0, 8).map(function (m) { return matchRow(m); }).join('') : '<p class="ezf__empty">مفيش ماتشات جاية معروفة دلوقتي.</p>') + '</div>';
+        out += '<div class="ezf__sec"><h3>آخر النتايج</h3>' +
+          (done.length ? done.slice(0, 8).map(function (m) { return matchRow(m); }).join('') : '<p class="ezf__empty">مفيش نتايج مسجلة.</p>') + '</div>';
+        out += '<p class="ezf__note">البيانات من FilGoal — بتتحدّث مع تحديث الموقع.</p>';
+        box.innerHTML = out;
+        document.title = name + ' — الماتشات والنتايج | عزبة زكي';
+      })
+      .catch(function () { box.innerHTML = '<p class="ezf__empty">مقدرناش نحمّل بيانات الفريق دلوقتي.</p>'; });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (document.getElementById('ezf-page')) renderFollow();
+    if (document.getElementById('ezteam')) renderTeam();
+    refreshNotif();
+    var b = document.getElementById('ez-notif-btn');
+    if (b) b.addEventListener('click', function () { window.EZNotif.enable(); });
+    if ('serviceWorker' in navigator) regSW();
+  });
+})();

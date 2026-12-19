@@ -420,7 +420,10 @@
     var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
     var open = o.fg && o.id ? ' href="match.html?fg=' + encodeURIComponent(o.id) + '"' : '';
     var tag = open ? 'a' : 'div';
-    return '<' + tag + ' class="mt' + cls + '"' + open + '>' +
+    var fav = (window.EZFollow && o.id)
+      ? window.EZFollow.chip({ id: o.id, home: o.home, away: o.away, date: o.kickoff || '', comp: o.league || '', homeLogo: hL, awayLogo: aL })
+      : '';
+    return '<' + tag + ' class="mt' + cls + '"' + open + '>' + fav +
       '<div class="mt__r">' +
         '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL, o.home) + '</span>' + hSc + '</div>' +
         '<div class="mt__m">' + center + '</div>' +
@@ -435,7 +438,7 @@
       home: m.home, away: m.away, hLogo: m.hLogo, aLogo: m.aLogo,
       state: m.state, hs: m.hs, as: m.as, time: timeAr(m.kickoff), clock: m.clock,
       round: m.round, venue: m.venue, date: m.showDate ? m.dateAr : '',
-      fg: m.fg, id: m.id
+      fg: m.fg, id: m.id, league: m.league
     });
   }
 
@@ -556,7 +559,10 @@
         ? 'match.html?fg=' + encodeURIComponent(m.id || '')
         : ('match.html?id=' + encodeURIComponent(m.id || '') + '&l=' + encodeURIComponent(m.league || ''));
       var tag = 'a';
-      return '<' + tag + ' class="lvc" href="' + href + '">' +
+      var favL = (window.EZFollow && m.id)
+        ? window.EZFollow.chip({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.league || '', homeLogo: hL, awayLogo: aL })
+        : '';
+      return '<' + tag + ' class="lvc" href="' + href + '">' + favL +
         '<div class="lvc__hd"><span class="lvc__comp">' + (m.league || '') + '</span>' +
           '<span class="lvc__min"><i></i>' + (m.clock ? 'د ' + m.clock : 'مباشر') + '</span></div>' +
         '<div class="lvc__bd">' +

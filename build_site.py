@@ -290,6 +290,14 @@ def _mjsv():
 
 MJSV = _mjsv()
 
+def _fjsv():
+    try:
+        return hashlib.md5(open(os.path.join(ROOT, 'follow.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+FJSV = _fjsv()
+
 def _safe_imgs(h):
     # أي صورة مسارها مش موجود متبانش كأيقونة مكسورة كبيرة
     return re.sub(r'<img (?![^>]*onerror)', '<img onerror="this.style.visibility=\'hidden\'" ', h)
@@ -878,7 +886,32 @@ def sports_page():
               'نشرة الرياضة اليومية: نتايج وترتيب الدوري المصري، ماتشات اليوم، الدوريات الأوروبية، السلة والألعاب الأخرى والمحترفين.',
               'sports', body)
     open(os.path.join(OUT, 'sports.html'), 'w', encoding='utf-8').write(
-        _sports_html.replace('</body>', '<script src="scoreboard.js?v=%s" defer></script>\n</body>' % JSV))
+        _sports_html.replace('</body>',
+                             '<script src="scoreboard.js?v=%s" defer></script>\n'
+                             '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
+
+    _follow_html = shell('متابعاتي — عزبة زكي',
+                        'تابع فرقك وماتشاتك على عزبة زكي: مواعيد الفريق الجاية، آخر نتايجه، وإشعارات ماتشاته.',
+                        'sports',
+                        '<section class="page"><h1 class="page__t">متابعاتي</h1>'
+                        '<div class="ez-notif"><h3>إشعارات الماتشات</h3>'
+                        '<p>فعّل الإشعارات وهنبلّغك بأي جديد في ماتشات الفرق اللي بتتابعها: بداية الماتش، الأهداف، والنتيجة النهائية.</p>'
+                        '<button type="button" id="ez-notif-btn">فعّل الإشعارات</button>'
+                        '<p id="ez-notif-status" style="margin:8px 0 0"></p></div>'
+                        '<div id="ezf-page"><p class="ezf__empty">بنحمّل متابعاتك…</p></div></section>')
+    open(os.path.join(OUT, 'follow.html'), 'w', encoding='utf-8').write(
+        _follow_html.replace('</body>',
+                             '<script src="scoreboard.js?v=%s" defer></script>\n'
+                             '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
+
+    _team_html = shell('صفحة الفريق — عزبة زكي',
+                       'ماتشات ونتايج الفريق: المواعيد الجاية وآخر النتايج وكل ماتشات الفريق في مكان واحد.',
+                       'sports',
+                       '<section class="page"><div id="ezteam"><p class="ezf__empty">بنحمّل بيانات الفريق…</p></div></section>')
+    open(os.path.join(OUT, 'team.html'), 'w', encoding='utf-8').write(
+        _team_html.replace('</body>',
+                           '<script src="scoreboard.js?v=%s" defer></script>\n'
+                           '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
 
     _match_html = shell('تفاصيل الماتش — عزبة زكي',
                         'تفاصيل ماتش كورة القدم: النتيجة، الدقيقة، الملعب، والتشكيل من بيانات ESPN وFilGoal.',
@@ -887,7 +920,8 @@ def sports_page():
     open(os.path.join(OUT, 'match.html'), 'w', encoding='utf-8').write(
         _match_html.replace('</body>',
                             '<script src="scoreboard.js?v=%s" defer></script>\n'
-                            '<script src="match.js?v=%s" defer></script>\n</body>' % (JSV, MJSV)))
+                            '<script src="follow.js?v=%s" defer></script>\n'
+                            '<script src="match.js?v=%s" defer></script>\n</body>' % (JSV, FJSV, MJSV)))
 
 
 # ---------------- build ----------------
@@ -1214,7 +1248,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'caf.json', 'egypt.json'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'sw.js', 'caf.json', 'egypt.json'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))

@@ -18,6 +18,19 @@
   }
   function back() { return '<a class="mp__back" href="sports.html">→ صفحة الرياضة</a>'; }
 
+  /* زراير المتابعة: الماتش + الفريقين */
+  function followBar(o) {
+    var F = window.EZFollow;
+    if (!F) return '';
+    var h = '<div class="mp__follow">';
+    if (o.id) h += F.chip({ id: o.id, home: o.home, away: o.away, date: o.date || '', comp: o.comp || '', homeLogo: o.hLogo || '', awayLogo: o.aLogo || '' });
+    if (o.home) h += F.teamBtn(o.home);
+    if (o.away) h += F.teamBtn(o.away);
+    h += '</div>';
+    return h;
+  }
+
+
   /* ماتشات فيل جول (أفريقيا والدوري المصري): بياناتها من caf.json */
   var fgId = q.get('fg');
   if (fgId) { renderFg(fgId); return; }
@@ -105,14 +118,15 @@
       out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(m.comp || 'ماتش كورة') + '</span></div>';
       out += '<div class="mp__board' + (st === 'in' ? ' is-live' : '') + '">' +
         '<div class="mp__half mp__half--h"><div class="mp__side">' + logo({ logo: m.homeLogo }, m.home) +
-          '<span class="mp__name" dir="auto">' + esc(m.home) + '</span></div>' +
+          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.home) + '">' + esc(m.home) + '</a></div>' +
           (showScore ? '<b class="mp__g" dir="ltr">' + esc(hs) + '</b>' : '') + '</div>' +
         '<div class="mp__mid">' + mid + '</div>' +
         '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(as) + '</b>' : '') +
           '<div class="mp__side">' + logo({ logo: m.awayLogo }, m.away) +
-          '<span class="mp__name" dir="auto">' + esc(m.away) + '</span></div></div>' +
+          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.away) + '">' + esc(m.away) + '</a></div></div>' +
         '</div>';
       out += '<div class="mp__meta">' + meta.map(esc).join(' · ') + '</div>';
+      out += followBar({ id: m.id, home: m.home, away: m.away, date: m.date, comp: m.comp, hLogo: m.homeLogo, aLogo: m.awayLogo });
       if (st === 'post') {
         out += '<div class="mp__sec"><h3>النتيجة النهائية</h3><p class="mp__note">' +
           esc(m.home) + ' ' + esc(hs) + ' — ' + esc(as) + ' ' + esc(m.away) + '</p></div>';
@@ -155,7 +169,7 @@
     /* هدف كل فريق جنب فريقه هو — مش رقمين في النص يتحولوا بالعكس في RTL */
     out += '<div class="mp__board' + (state === 'in' ? ' is-live' : '') + '">' +
       '<div class="mp__half mp__half--h"><div class="mp__side">' + logo(h.team, teamAr(h.team && h.team.displayName)) +
-        '<span class="mp__name" dir="auto">' + esc(teamAr(h.team && h.team.displayName)) + '</span>' +
+        '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(teamAr(h.team && h.team.displayName)) + '">' + esc(teamAr(h.team && h.team.displayName)) + '</a>' +
         (h.records && h.records[0] && h.records[0].summary ? '<span class="mp__rec">' + esc(h.records[0].summary) + '</span>' : '') +
       '</div>' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(hs) + '</b>' : '') + '</div>' +
       '<div class="mp__mid">' +
@@ -164,7 +178,7 @@
       '</div>' +
       '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(as) + '</b>' : '') +
         '<div class="mp__side">' + logo(a.team, teamAr(a.team && a.team.displayName)) +
-        '<span class="mp__name" dir="auto">' + esc(teamAr(a.team && a.team.displayName)) + '</span>' +
+        '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(teamAr(a.team && a.team.displayName)) + '">' + esc(teamAr(a.team && a.team.displayName)) + '</a>' +
         (a.records && a.records[0] && a.records[0].summary ? '<span class="mp__rec">' + esc(a.records[0].summary) + '</span>' : '') +
       '</div></div>' +
     '</div>';
@@ -173,6 +187,7 @@
     if (venue) metaBits.push(venue);
     if (kick) metaBits.push(kick);
     if (metaBits.length) out += '<div class="mp__meta">' + metaBits.map(esc).join(' · ') + '</div>';
+    out += followBar({ id: id, home: teamAr(h.team && h.team.displayName), away: teamAr(a.team && a.team.displayName), date: c.date, comp: comp });
 
     var details = (c.details || []);
     var goals = details.filter(function (x) { return x.scoringPlay; });
