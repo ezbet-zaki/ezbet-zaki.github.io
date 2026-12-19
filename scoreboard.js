@@ -327,6 +327,24 @@
 
   function scoreText(m) { return m.state === 'pre' ? '—' : (m.hs == null ? 0 : m.hs) + ' - ' + (m.as == null ? 0 : m.as); }
 
+
+  /* بادج بحروف الفريق لما الشعار مش متاح — بدل أي دايرة فاضية أو صورة مكسورة */
+  function initials(name) {
+    var s = String(name == null ? '' : name).replace(/\u0640/g, '').replace(/[.,()\[\]]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (!s) return '؟';
+    var w = s.split(' ').filter(Boolean);
+    var lat = /^[A-Za-z0-9]/.test(s);
+    if (w.length > 1) {
+      var a = w[0].charAt(0), b = w[1].charAt(0);
+      return lat ? (a + b).toUpperCase() : a + b;
+    }
+    return lat ? s.slice(0, 2).toUpperCase() : s.charAt(0);
+  }
+  function badge(cls, name) {
+    return '<span class="' + cls + '--ph" dir="auto">' + esc(initials(name)) + '</span>';
+  }
+
   /* شعار الفريق من نفس مصدر البيانات (ESPN) */
   function espnLogo(team) {
     if (!team) return '';
@@ -335,19 +353,24 @@
     return team.id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + team.id + '.png' : '';
   }
 
-  function logoImg(src) {
-    if (!src) return '';
-    return '<img class="tlogo" src="' + src + '" alt="" width="26" height="26" loading="lazy">';
+  function logoImg(src, name) {
+    if (!src) return badge('tlogo', name);
+    return '<img class="tlogo" data-nm="' + esc(String(name == null ? '' : name)) + '" src="' + src + '" alt="" width="26" height="26" loading="lazy">';
   }
 
-  /* أي شعار يفشل تحميله يتحول دايرة فاضية بدل أيقونة صورة مكسورة */
+  /* أي شعار يفشل تحميله يتحول بادج بحروف الفريق بدل أيقونة صورة مكسورة */
   document.addEventListener('error', function (e) {
     var t = e.target;
     if (!t || t.tagName !== 'IMG') return;
-    var cls = t.className || '', ph;
-    if (cls.indexOf('tlogo') > -1) { ph = document.createElement('span'); ph.className = 'tlogo tlogo--ph'; }
-    else if (cls.indexOf('lvc__lg') > -1) { ph = document.createElement('span'); ph.className = 'lvc__lg lvc__lg--ph'; }
-    if (ph && t.parentNode) t.parentNode.replaceChild(ph, t);
+    var cls = t.className || '', base = '', nm = t.getAttribute('data-nm') || '', ph;
+    if (cls.indexOf('tlogo') > -1) base = 'tlogo';
+    else if (cls.indexOf('lvc__lg') > -1) base = 'lvc__lg';
+    if (!base) return;
+    ph = document.createElement('span');
+    ph.className = base + ' ' + base + '--ph';
+    ph.setAttribute('dir', 'auto');
+    ph.textContent = initials(nm);
+    if (t.parentNode) t.parentNode.replaceChild(ph, t);
   }, true);
 
   /* كارت الماتش: شعار واسم كل فريق، وهدف كل فريق جنبه هو (مش سلسلة واحدة في النص
@@ -365,7 +388,7 @@
     var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
     return '<div class="mt' + cls + '">' +
       '<div class="mt__r">' +
-        '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL) + '</span>' + hSc + '</div>' +
+        '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL, o.home) + '</span>' + hSc + '</div>' +
         '<div class="mt__m">' + center + '</div>' +
         '<div class="mt__s mt__s--a">' + aSc + '<span class="tcell">' + logoImg(aL) + '<span class="tname">' + o.away + '</span></span></div>' +
       '</div>' +
@@ -442,9 +465,9 @@
         '<div class="lvc__hd"><span class="lvc__comp">' + (m.league || '') + '</span>' +
           '<span class="lvc__min"><i></i>' + (m.clock ? 'د ' + m.clock : 'مباشر') + '</span></div>' +
         '<div class="lvc__bd">' +
-          '<div class="lvc__t">' + lvcLogo(hL) + '<span class="lvc__nm" dir="auto">' + m.home + '</span></div>' +
+          '<div class="lvc__t">' + lvcLogo(hL, m.home) + '<span class="lvc__nm" dir="auto">' + m.home + '</span></div>' +
           '<div class="lvc__sc"><b dir="ltr">' + hs + '</b><span class="lvc__sep">:</span><b dir="ltr">' + as + '</b></div>' +
-          '<div class="lvc__t">' + lvcLogo(aL) + '<span class="lvc__nm" dir="auto">' + m.away + '</span></div>' +
+          '<div class="lvc__t">' + lvcLogo(aL, m.away) + '<span class="lvc__nm" dir="auto">' + m.away + '</span></div>' +
         '</div>' +
       '</a>';
     }).join('');
@@ -453,9 +476,9 @@
     return true;
   }
 
-  function lvcLogo(src) {
-    if (!src) return '<span class="lvc__lg lvc__lg--ph"></span>';
-    return '<img class="lvc__lg" src="' + src + '" alt="" width="34" height="34" loading="lazy">';
+  function lvcLogo(src, name) {
+    if (!src) return badge('lvc__lg', name);
+    return '<img class="lvc__lg" data-nm="' + esc(String(name == null ? '' : name)) + '" src="' + src + '" alt="" width="34" height="34" loading="lazy">';
   }
 
   function renderToday(matches) {
@@ -599,9 +622,7 @@
 
   function teamCell(name, lgUrl) {
     var lg = lgUrl || logoOf(name);
-    var img = lg
-      ? '<img onerror="this.style.visibility=\'hidden\'" class="tlogo" src="' + lg + '" alt="" width="26" height="26" loading="lazy">'
-      : '';
+    var img = logoImg(lg, name);
     return '<span class="tcell">' + img + '<span class="tname">' + name + '</span></span>';
   }
 

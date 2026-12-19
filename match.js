@@ -30,11 +30,26 @@
       box.innerHTML = '<div class="mp__err">مقدرناش نجيب تفاصيل الماتش دلوقتي. جرّب تحديث الصفحة.' + back() + '</div>';
     });
 
-  function logo(t) {
-    if (!t) return '<span class="mp__logo mp__logo--ph"></span>';
+  /* بادج بحروف الفريق لما الشعار مش متاح */
+  function initials(name) {
+    var s = String(name == null ? '' : name).replace(/\u0640/g, '').replace(/[.,()\[\]]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (!s) return '؟';
+    var w = s.split(' ').filter(Boolean);
+    var lat = /^[A-Za-z0-9]/.test(s);
+    if (w.length > 1) {
+      var a = w[0].charAt(0), b = w[1].charAt(0);
+      return lat ? (a + b).toUpperCase() : a + b;
+    }
+    return lat ? s.slice(0, 2).toUpperCase() : s.charAt(0);
+  }
+
+  function logo(t, name) {
+    var nm = String(name == null ? '' : name);
+    if (!t) return '<span class="mp__logo mp__logo--ph" dir="auto">' + esc(initials(nm)) + '</span>';
     var u = t.logo || (t.logos && t.logos[0] && t.logos[0].href) || (t.id ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + t.id + '.png' : '');
-    if (!u) return '<span class="mp__logo mp__logo--ph"></span>';
-    return '<img class="mp__logo" src="' + u + '" alt="" loading="lazy">';
+    if (!u) return '<span class="mp__logo mp__logo--ph" dir="auto">' + esc(initials(nm)) + '</span>';
+    return '<img class="mp__logo" data-nm="' + esc(nm) + '" src="' + u + '" alt="" loading="lazy">';
   }
 
   /* أي صورة شعار تفشل تتحول دايرة فاضية بدل ما تبان مكسورة */
@@ -43,6 +58,8 @@
     if (!t || t.tagName !== 'IMG' || (t.className || '').indexOf('mp__logo') === -1) return;
     var ph = document.createElement('span');
     ph.className = 'mp__logo mp__logo--ph';
+    ph.setAttribute('dir', 'auto');
+    ph.textContent = initials(t.getAttribute('data-nm') || '');
     if (t.parentNode) t.parentNode.replaceChild(ph, t);
   }, true);
 
@@ -71,7 +88,7 @@
     out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(comp) + '</span></div>';
     /* هدف كل فريق جنب فريقه هو — مش رقمين في النص يتحولوا بالعكس في RTL */
     out += '<div class="mp__board' + (state === 'in' ? ' is-live' : '') + '">' +
-      '<div class="mp__half mp__half--h"><div class="mp__side">' + logo(h.team) +
+      '<div class="mp__half mp__half--h"><div class="mp__side">' + logo(h.team, teamAr(h.team && h.team.displayName)) +
         '<span class="mp__name" dir="auto">' + esc(teamAr(h.team && h.team.displayName)) + '</span>' +
         (h.records && h.records[0] && h.records[0].summary ? '<span class="mp__rec">' + esc(h.records[0].summary) + '</span>' : '') +
       '</div>' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(hs) + '</b>' : '') + '</div>' +
@@ -80,7 +97,7 @@
         (!showScore && c.date ? '<span class="mp__time">' + esc(timeAr(c.date)) + '</span>' : '') +
       '</div>' +
       '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(as) + '</b>' : '') +
-        '<div class="mp__side">' + logo(a.team) +
+        '<div class="mp__side">' + logo(a.team, teamAr(a.team && a.team.displayName)) +
         '<span class="mp__name" dir="auto">' + esc(teamAr(a.team && a.team.displayName)) + '</span>' +
         (a.records && a.records[0] && a.records[0].summary ? '<span class="mp__rec">' + esc(a.records[0].summary) + '</span>' : '') +
       '</div></div>' +
