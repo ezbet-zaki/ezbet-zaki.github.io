@@ -543,7 +543,7 @@
           var hit = null;
           caf.forEach(function (x) {
             if (hit) return;
-            var dx = new Date(x.kickoff).getTime(), df = new Date(f.date).getTime();
+            var dx = new Date(x.kickoff).getTime(), df = new Date(f.kickoff).getTime();
             if (isFinite(dx) && isFinite(df) && Math.abs(dx - df) < 25 * 60000) hit = x;
           });
           if (hit) {
