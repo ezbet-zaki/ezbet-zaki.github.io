@@ -335,6 +335,18 @@
     });
   }
 
+  /* البطولات اللي بنعرضها في تابات الماتشات (الدوريات الكبيرة والبطولات القارية) */
+  var KEEP_ORDERS = { 1: 1, 2: 1, 3: 1, 6: 1, 7: 1, 10: 1, 15: 1, 16: 1, 20: 1, 30: 1, 31: 1, 40: 1, 41: 1, 50: 1, 51: 1, 70: 1 };
+  function keepComp(m) { return !!KEEP_ORDERS[m.order]; }
+
+  /* عدّ الماتشات بالعربي الصح */
+  function matchCount(n) {
+    if (n === 1) return 'ماتش واحد';
+    if (n === 2) return 'ماتشين';
+    if (n >= 3 && n <= 10) return n + ' ماتشات';
+    return n + ' ماتش';
+  }
+
   function fetchDay(date) {
     return get('https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=' + date).then(function (j) {
       var out = [];
@@ -353,16 +365,19 @@
   }
 
   /* بلوكات حسب الدوري — كل دوري في بلوك لوحده */
-  function groupHtml(matches) {
+  function groupHtml(matches, dir) {
     var groups = {};
     matches.forEach(function (m) { (groups[m.league] = groups[m.league] || { order: m.order, list: [] }).list.push(m); });
+    var rank = { in: 0, pre: 1, post: 2 };
     return Object.keys(groups).sort(function (a, b) { return groups[a].order - groups[b].order; }).map(function (n) {
       var g = groups[n];
-      var ordered = g.list.filter(function (m) { return m.state === 'in'; })
-        .concat(g.list.filter(function (m) { return m.state === 'pre'; }))
-        .concat(g.list.filter(function (m) { return m.state === 'post'; }));
-      return '<div class="sb-league"><div class="sb-league__h">' + n + '<span>' + g.list.length +
-        (g.list.length === 1 ? ' ماتش' : ' ماتشات') + '</span></div>' + ordered.map(matchRow).join('') + '</div>';
+      var ordered = g.list.slice().sort(function (a, b) {
+        var ra = rank[a.state] == null ? 3 : rank[a.state], rb = rank[b.state] == null ? 3 : rank[b.state];
+        if (ra !== rb) return ra - rb;
+        return (new Date(a.kickoff) - new Date(b.kickoff)) * (dir || 1);
+      });
+      return '<div class="sb-league"><div class="sb-league__h">' + n + '<span>' + matchCount(g.list.length) +
+        '</span></div>' + ordered.map(matchRow).join('') + '</div>';
     }).join('');
   }
 
@@ -381,12 +396,13 @@
 
   /* ---------- تاب ١: ماتشات النهاردة (ومباشر دلوقتي) ---------- */
   function renderToday(matches) {
+    matches = matches.filter(keepComp);
     var hasLive = liveRibbon(matches);
     var board = $('#sb-board');
     if (!matches.length) {
       board.innerHTML = '<div class="sb-empty">مفيش ماتشات النهاردة في البطولات اللي بنتابعها. بص على تاب «القادمة».</div>';
     } else {
-      board.innerHTML = groupHtml(matches);
+      board.innerHTML = groupHtml(matches, 1);
     }
     stampNow(hasLive);
     if (fb.timer) clearTimeout(fb.timer);
@@ -404,12 +420,12 @@
     if (box.getAttribute('data-loaded') === '1' && !force) return;
     box.innerHTML = '<div class="sb-empty">بنحمّل الماتشات القادمة…</div>';
     var days = [];
-    for (var i = 0; i <= 6; i++) days.push(shiftDate(cairoToday(), i));
+    for (var i = 0; i <= 3; i++) days.push(shiftDate(cairoToday(), i));
     Promise.all(days.map(fetchDay)).then(function (all) {
       var now = Date.now(), list = [];
       all.forEach(function (arr) {
         arr.forEach(function (m) {
-          if (m.state !== 'pre') return;
+          if (m.state !== 'pre' || !keepComp(m)) return;
           if (!m.kickoff || new Date(m.kickoff).getTime() < now - 15 * 60000) return;
           m.showDate = true;
           list.push(m);
@@ -417,7 +433,7 @@
       });
       list.sort(function (a, b) { return new Date(a.kickoff) - new Date(b.kickoff); });
       box.innerHTML = list.length
-        ? groupHtml(list) + '<div class="sb-note">المواعيد بتوقيت القاهرة — من ESPN</div>'
+        ? groupHtml(list, 1) + '<div class="sb-note">المواعيد بتوقيت القاهرة — من ESPN</div>'
         : '<div class="sb-empty">مفيش ماتشات قادمة مسجلة دلوقتي في البطولات اللي بنتابعها.</div>';
       box.setAttribute('data-loaded', '1');
     }).catch(function () {
@@ -437,7 +453,7 @@
       var list = [];
       all.forEach(function (arr) {
         arr.forEach(function (m) {
-          if (m.state !== 'post') return;
+          if (m.state !== 'post' || !keepComp(m)) return;
           // النتيجة النهائية بس: لو الأرقام مش موجودة الماتش مايظهرش
           if (m.hs == null || m.as == null || m.hs === '' || m.as === '') return;
           m.showDate = true;
@@ -446,7 +462,7 @@
       });
       list.sort(function (a, b) { return new Date(b.kickoff) - new Date(a.kickoff); });
       box.innerHTML = list.length
-        ? groupHtml(list) + '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من ESPN</div>'
+        ? groupHtml(list, -1) + '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من ESPN</div>'
         : '<div class="sb-empty">مفيش نتايج مسجلة في آخر 5 أيام في البطولات اللي بنتابعها.</div>';
       box.setAttribute('data-loaded', '1');
     }).catch(function () {
@@ -691,7 +707,7 @@
       var box = $('#sb-egypt');
       if (!d || !d.fixtures || !d.fixtures.length) { box.innerHTML = '<div class="sb-empty">مفيش ماتشات مصرية مسجلة دلوقتي.</div>'; return; }
       box.innerHTML = '<div class="sb-league"><div class="sb-league__h">الدوري المصري<span>' +
-        d.fixtures.length + (d.fixtures.length === 1 ? ' ماتش' : ' ماتشات') + '</span></div>' +
+        matchCount(d.fixtures.length) + '</span></div>' +
         d.fixtures.map(function (f) {
           var live = f.status === 'live', done = f.status === 'done';
           var hs = (f.hs === 0 || f.hs) ? f.hs : null, as = (f.as === 0 || f.as) ? f.as : null;

@@ -748,8 +748,8 @@ def _egypt_results_html():
                        e(r.get('home', '')), _logo_img(r.get('home', '')), e(hs), e(as_),
                        _logo_img(r.get('away', '')), e(r.get('away', '')),
                        ('<div class="mt__meta">%s</div>' % e(meta)) if meta else ''))
-    return ('<div class="sb-league"><div class="sb-league__h">الدوري المصري<span>%d %s</span></div>' % (
-                len(rows), 'ماتش' if len(rows) == 1 else 'ماتشات') + ''.join(out) + '</div>'
+    return ('<div class="sb-league"><div class="sb-league__h">الدوري المصري<span>%s</span></div>' % (
+                ('ماتش واحد' if len(rows) == 1 else ('ماتشين' if len(rows) == 2 else (('%d ماتشات' % len(rows)) if len(rows) <= 10 else ('%d ماتش' % len(rows)))))) + ''.join(out) + '</div>'
             '<div class="sb-note">%s</div>' % e(d.get('results_note') or 'نتايج ماتشات الدوري المصري — من في الجول'))
 
 
