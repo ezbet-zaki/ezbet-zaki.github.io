@@ -465,7 +465,7 @@ def shell(title, desc, active, body, og=None):
 <header class="header">
   <h1 class="sr">عزبة زكي — أخبار كفر الترعة الجديد ومركز شربين ومحافظة الدقهلية</h1>
   <picture>
-    <source media="(max-width:899px)" srcset="header-m.jpg">
+    <source media="(max-width:899px)" srcset="header-m2.jpg">
     <img class="header__img" src="header.jpg" alt="عزبة زكي — الموقع الإخباري الرسمي — كفر الترعة الجديد، مركز شربين، دقهلية">
   </picture>
   <img class="header__logo" src="logo.png" alt="شعار صفحة عزبة زكي">
