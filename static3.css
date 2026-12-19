@@ -959,3 +959,20 @@ h2.sec,h3.sec,.sec-h{background:linear-gradient(90deg,#0d2a4a,#12496b);color:#ff
 main.wrap{padding:10px 8px 16px}
 .wx{border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(3,12,26,.18)}
 @media(max-width:560px){main.wrap{padding:8px 6px 14px}}
+/* ===== صفحة الطقس بأسلوب قسم الماتشات: صورة خلفية والكروت فوقها ===== */
+.wx{background:transparent !important;border:0 !important;box-shadow:none !important;overflow:visible !important;padding:0 0 10px}
+.wx__head{background:linear-gradient(90deg,#0d2a4a,#12496b) !important;color:#fff !important;
+  border-radius:12px;padding:8px 12px;margin:0 0 10px;border:0 !important}
+.wx__head h2,.wx__head *{color:#fff !important}
+.wx-hero,.wx-places>*,.wx-hourly>*,.wx-daily>*,.wx-radar,.wx-note,.wx-legend{
+  background:rgba(255,255,255,.97) !important;border-radius:14px;box-shadow:0 3px 12px rgba(3,12,26,.25)
+}
+.wx-hero{margin:0 0 10px;padding:14px}
+.wx-places{gap:10px}
+.wx-places>*{padding:10px}
+.wx-daily{gap:10px}
+.wx-daily>*{padding:10px}
+.wx-hourly{gap:10px;padding:0 0 10px}
+.wx-hourly>*{padding:8px 10px}
+.wx-radar{margin:0 0 10px}
+.wx-legend,.wx-note{padding:8px 12px;margin:0 0 10px}
