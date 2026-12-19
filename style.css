@@ -789,14 +789,16 @@ a.mp__name{color:inherit;text-decoration:none}
   font-weight:800;font-size:13.5px;padding:9px 16px;border-radius:22px;text-decoration:none}
 .nlmore{display:inline-block;margin-top:8px;color:#8a6410;font-weight:700;text-decoration:none}
 
-/* زرار عائم لتفعيل الإشعارات — على جنب الشاشة، بيختفي بعد التفعيل */
-.eznf{position:fixed;left:0;bottom:86px;z-index:60;display:flex;align-items:center;gap:6px;
-  background:linear-gradient(180deg,#d19a12,#b9860c);color:#001a3f;border:0;border-radius:0 12px 12px 0;
-  padding:10px 6px;font:inherit;font-weight:800;font-size:12px;line-height:1;cursor:pointer;
-  writing-mode:vertical-rl;text-orientation:mixed;box-shadow:0 6px 16px rgba(0,0,0,.18)}
-.eznf__i{writing-mode:horizontal-tb;font-size:13px;line-height:1}
-.eznf__t{letter-spacing:.2px}
-@media (max-width:420px){.eznf{font-size:11px;padding:9px 5px;bottom:74px}}
+/* زرار عائم لتفعيل الإشعارات — بيلف تحت على الشمال، أفقي وواضح، وبيختفي بعد التفعيل */
+.eznf{position:fixed;left:14px;bottom:14px;z-index:9999;display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,#e3ac1c,#c8920e);color:#001a3f;border:0;border-radius:26px;
+  padding:13px 18px;font:inherit;font-weight:800;font-size:13.5px;line-height:1;cursor:pointer;
+  writing-mode:horizontal-tb;text-orientation:mixed;box-shadow:0 8px 22px rgba(0,0,0,.28);
+  max-width:calc(100vw - 28px);-webkit-tap-highlight-color:transparent}
+.eznf:active{transform:scale(.97)}
+.eznf__i{writing-mode:horizontal-tb;font-size:15px;line-height:1}
+.eznf__t{white-space:nowrap}
+@media (max-width:420px){.eznf{font-size:13px;padding:12px 16px;bottom:12px;left:12px}}
 
 /* بانر الماتش المباشر — مستطيل رفيع: فريق يمين، فريق شمال، والنص فيه المباشر والدقيقة وزرار الماتش */
 .ezls{max-width:1080px;margin:10px auto 0;padding:0 12px}
@@ -836,7 +838,7 @@ a.mp__name{color:inherit;text-decoration:none}
 }
 
 /* لوحة شرح زرار الإشعارات */
-.eznf__panel{position:fixed;left:12px;bottom:130px;z-index:61;max-width:280px;background:#fff;color:#0d2a4a;
+.eznf__panel{position:fixed;left:12px;bottom:74px;z-index:10000;max-width:300px;background:#fff;color:#0d2a4a;
   border:1px solid #d7e2ee;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:12px 14px;
   font-size:13px;line-height:1.7;direction:rtl;text-align:right}
 .eznf__panel b{display:block;margin:0 0 4px;font-size:13.5px;color:#0d2a4a}
@@ -844,4 +846,4 @@ a.mp__name{color:inherit;text-decoration:none}
 .eznf__panel .eznf__more{color:#8a6410;font-weight:800;text-decoration:none}
 .eznf__panel .eznf__x{position:absolute;top:6px;left:8px;border:0;background:transparent;font-size:18px;
   line-height:1;color:#8fa3b8;cursor:pointer}
-@media (max-width:430px){.eznf__panel{left:8px;right:8px;max-width:none;bottom:120px}}
+@media (max-width:430px){.eznf__panel{left:10px;right:10px;max-width:none;bottom:72px}}
