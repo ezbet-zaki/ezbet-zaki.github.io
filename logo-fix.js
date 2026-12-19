@@ -9,13 +9,21 @@
       .replace(/[.,()\[\]\u060C:;\-\u2013\u2014]/g, ' ')
       .replace(/\s+/g, ' ').trim();
   }
+  function wordInit(w) {
+    var x = String(w || '').replace(/^ال/, '');
+    if (!x) x = String(w || '');
+    return x.charAt(0);
+  }
   function initials(name) {
     var s = clean(name);
     if (!s) return '';
     var w = s.split(' ').filter(function (x) { return x.length > 1 || /[A-Za-z0-9]/.test(x); });
     if (!w.length) w = s.split(' ');
-    if (w.length === 1) return w[0].slice(0, 2);
-    return w[0].charAt(0) + w[1].charAt(0);
+    if (w.length === 1) {
+      var one = w[0].replace(/^ال/, '') || w[0];
+      return one.slice(0, 2);
+    }
+    return wordInit(w[0]) + wordInit(w[1]);
   }
   function nameNear(el) {
     var n = el, hops = 0;
