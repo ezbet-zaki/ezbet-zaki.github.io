@@ -418,7 +418,12 @@
     var aSc = (state === 'pre' || o.as == null || o.as === '') ? '' : '<b class="mt__sc">' + o.as + '</b>';
     var meta = [o.date, o.round, o.venue].filter(Boolean).join(' · ');
     var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
-    var open = o.fg && o.id ? ' href="match.html?fg=' + encodeURIComponent(o.id) + '"' : '';
+    var open = '';
+    if (o.id) {
+      open = o.fg
+        ? ' href="match.html?fg=' + encodeURIComponent(o.id) + '"'
+        : ' href="match.html?id=' + encodeURIComponent(o.id) + '&l=' + encodeURIComponent(o.league || '') + '"';
+    }
     var tag = open ? 'a' : 'div';
     var fav = (window.EZFollow && o.id)
       ? window.EZFollow.chip({ id: o.id, home: o.home, away: o.away, date: o.kickoff || '', comp: o.league || '', homeLogo: hL, awayLogo: aL })
