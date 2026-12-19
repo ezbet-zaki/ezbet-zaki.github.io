@@ -203,16 +203,6 @@ export default {
       });
       return new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } });
     }
-    if (u.pathname === '/probe') {
-      const espn = await espnMatches();
-      const caf = await cafMap();
-      mergeArabic(espn, caf);
-      const id = u.searchParams.get('id') || 'espn-401932152';
-      const m = espn.filter(function (x) { return x.id === id; })[0];
-      if (!m) return new Response('not found', { status: 404 });
-      const res = await send(env, m, u.searchParams.get('kind') || 'goal');
-      return new Response(JSON.stringify({ home: m.home, away: m.away, hs: m.hs, as: m.as, res: res }), { headers: { 'content-type': 'application/json' } });
-    }
     if (u.pathname === '/check') {
       const key = env.ONESIGNAL_REST_KEY;
       if (!key) return new Response('no key', { status: 500 });
