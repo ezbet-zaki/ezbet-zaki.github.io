@@ -927,8 +927,13 @@
       var list = r[0] || [], d = r[1];
       var box = $('#sb-egypt');
       if (!box) return;
-      var eg = list.filter(function (f) { return f.order === 5; });
+      var eg = list.filter(function (f) { return f.order === 5 && String(f.comp || '').indexOf('سيدات') === -1; });
       if (eg.length) {
+        // الأقرب الأول: من النهاردة ورايح، ولو مفيش يبقى آخر النتايج
+        var todayKey = cairoToday();
+        var ahead = eg.filter(function (f) { return String(f.date || '').slice(0, 10).replace(/-/g, '') >= todayKey; });
+        var use = ahead.length ? ahead : eg.slice(-8);
+        eg = use.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 12);
         var days = {};
         eg.forEach(function (f) { var k = String(f.date || '').slice(0, 10); (days[k] = days[k] || []).push(f); });
         box.innerHTML = Object.keys(days).sort().map(function (k) {

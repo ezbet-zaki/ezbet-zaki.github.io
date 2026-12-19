@@ -88,6 +88,8 @@ def main():
     for d in days:
         for m in fetch(d):
             champ = m.get('ChampionshipName') or ''
+            if 'سيدات' in champ or 'ناشئين' in champ or 'شباب' in champ:
+                continue
             order = CAF.get(champ)
             if order is None:
                 if 'الدوري المصري' in champ and 'القسم' not in champ:
