@@ -795,49 +795,39 @@ a.mp__name{color:inherit;text-decoration:none}
 .eznf__t{letter-spacing:.2px}
 @media (max-width:420px){.eznf{font-size:11px;padding:9px 5px;bottom:74px}}
 
-/* شريط الماتش المباشر — بانر أفقي: فريق يمين، فريق شمال، النتيجة والدقيقة في النص، و3 زراير تحت */
+/* بانر الماتش المباشر — مستطيل رفيع: فريق يمين، فريق شمال، والنص فيه المباشر والدقيقة وزرار الماتش */
 .ezls{max-width:1080px;margin:10px auto 0;padding:0 12px}
-.ezls__card{background-image:linear-gradient(180deg,rgba(3,20,40,.68),rgba(3,20,40,.86)),url(stadium.jpg);
-  background-size:cover;background-position:center;border-radius:16px;margin:0 0 8px;
-  border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 24px rgba(0,0,0,.22);overflow:hidden}
+.ezls__card{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+  background-image:linear-gradient(180deg,rgba(3,20,40,.62),rgba(3,20,40,.86)),url(stadium.jpg);
+  background-size:cover;background-position:center;border-radius:12px;margin:0 0 8px;padding:7px 12px;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .ezls__card.is-live{border-color:#d19a12}
-.ezls__row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
-  padding:14px 16px 8px;text-decoration:none;color:#fff}
-.ezls__side{display:flex;align-items:center;gap:10px;min-width:0;font-weight:900;font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
-.ezls__row .ezls__side:last-child{justify-content:flex-start}
-.ezls__nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ezls__logo{display:none}
-.ezls__img{width:40px;height:40px;object-fit:contain;margin-inline-start:-40px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
-.ezls__mid{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:150px}
-.ezls__score{display:inline-flex;align-items:center;gap:12px;font-size:34px;font-weight:900;color:#fff;line-height:1}
-.ezls__sc{display:inline-flex;align-items:center;gap:5px}
-.ezls__sc .ezls__logo,.ezls__sc .ezls__img{width:26px;height:26px}
-.ezls__sc .ezls__img{margin-inline-start:-26px}
-.ezls__score i{opacity:.5;font-style:normal;font-size:18px}
-.ezls__min{font-size:14.5px;font-weight:900;color:#ffd76a}
-.ezls__live{display:inline-flex;align-items:center;gap:5px;background:#c8102e;color:#fff;font-weight:800;
-  font-size:11.5px;padding:3px 10px;border-radius:20px}
-.ezls__live i{width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block;animation:ezpulse 1.2s infinite}
-.ezls__ft{background:#5b6f86;color:#fff;font-weight:800;font-size:11.5px;padding:3px 10px;border-radius:20px}
+.ezls__side{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.ezls__line{display:flex;align-items:center;gap:7px;text-decoration:none;color:#fff;font-weight:900;
+  font-size:14px;text-shadow:0 1px 5px rgba(0,0,0,.55);min-width:0}
+.ezls__nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.ezls__img{width:26px;height:26px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 2px 5px rgba(0,0,0,.5))}
+.ezls__g{font-size:17px;color:#ffd76a;min-width:14px;text-align:center}
+.ezls__mid{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:120px}
+.ezls__live{display:inline-flex;align-items:center;gap:4px;background:#c8102e;color:#fff;font-weight:800;
+  font-size:10.5px;padding:2px 8px;border-radius:20px}
+.ezls__live i{width:5px;height:5px;border-radius:50%;background:#fff;display:inline-block;animation:ezpulse 1.2s infinite}
+.ezls__ft{background:#5b6f86;color:#fff;font-weight:800;font-size:10.5px;padding:2px 8px;border-radius:20px}
+.ezls__min{font-size:12px;font-weight:900;color:#ffd76a}
 @keyframes ezpulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
-.ezls__btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px 14px}
-.ezls__fbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.10);color:#fff;font:inherit;
-  font-weight:800;font-size:12.5px;padding:8px 6px;border-radius:10px;cursor:pointer;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ezls__fbtn.is-on{background:#d19a12;border-color:#d19a12;color:#001a3f}
+.ezls__fbtn{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font:inherit;
+  font-weight:800;border-radius:8px;cursor:pointer;white-space:nowrap}
+.ezls__fbtn--team{font-size:10.5px;padding:3px 10px}
+.ezls__fbtn--match{font-size:12px;padding:5px 14px;background:#d19a12;border-color:#d19a12;color:#001a3f}
+.ezls__fbtn.is-on{background:rgba(209,154,18,.9);border-color:#d19a12;color:#001a3f}
 @media (max-width:430px){
   .ezls{padding:0 8px}
-  .ezls__row{padding:12px 10px 6px;gap:6px;grid-template-columns:1fr auto 1fr}
-  .ezls__side{font-size:12.5px;gap:6px;flex-direction:column;text-align:center;line-height:1.2}
-  .ezls__nm{white-space:normal}
-  .ezls__logo,.ezls__img{width:34px;height:34px}
-  .ezls__img{margin-inline-start:-34px}
-  .ezls__mid{min-width:96px}
-  .ezls__score{font-size:20px;gap:6px}
-  .ezls__btns{grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 12px}
-  .ezls__btns .ezls__fbtn:nth-child(2){grid-column:1 / -1;grid-row:2;order:3}
-  .ezls__btns .ezls__fbtn:nth-child(1){grid-column:1;grid-row:1}
-  .ezls__btns .ezls__fbtn:nth-child(3){grid-column:2;grid-row:1}
-  .ezls__fbtn{font-size:11.5px;padding:8px 4px}
-  .ezls__score{font-size:26px}
+  .ezls__card{padding:6px 8px;gap:6px;border-radius:10px}
+  .ezls__line{font-size:11.5px;gap:5px}
+  .ezls__nm{max-width:86px}
+  .ezls__img{width:22px;height:22px}
+  .ezls__g{font-size:15px}
+  .ezls__mid{min-width:88px}
+  .ezls__fbtn--team{font-size:10px;padding:3px 7px}
+  .ezls__fbtn--match{font-size:11px;padding:4px 10px}
 }
