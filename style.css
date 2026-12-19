@@ -1057,3 +1057,51 @@ main.wrap h2 a,main.wrap h3 a{color:#fff !important}
 }
 body.eznf-on{padding-bottom:0 !important}
 .eznf__panel{left:10px !important;right:10px !important;max-width:none;bottom:166px !important}
+
+/* ===== 2026-12-20 (هـ): صورة الملعب تبان جوه الكروت والشرايط — كحلي شفاف ٦٥-٧٥% ===== */
+body{background-image:linear-gradient(rgba(6,20,40,.20),rgba(6,20,40,.42)),url('stadium.jpg') !important}
+.sb,.hub__panel,.nlvid,.st-card{
+  background-color:#0a1a2e !important;
+  background-image:linear-gradient(180deg,rgba(4,14,28,.34),rgba(3,10,20,.50)),url('stadium.jpg') !important;
+  background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important}
+/* الكروت: كحلي شفاف ٧٢% عشان الصورة تبان جوه الكارت */
+.mt,.nled,.scard,.latest,.panel{
+  background:linear-gradient(180deg,rgba(10,28,52,.68),rgba(6,18,34,.74)) !important;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  border:1px solid rgba(209,154,18,.45) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45)}
+/* شرايط عناوين الأقسام */
+.sb-league__h,.hub__h,main.wrap h2,main.wrap h3{
+  background:linear-gradient(90deg,rgba(13,42,74,.70),rgba(18,73,107,.58)) !important;
+  color:#fff !important;border-right:4px solid #d19a12 !important;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.nld__d,.latest__sec{background-image:linear-gradient(180deg,rgba(13,42,74,.72),rgba(13,42,74,.72)),url('stadium.jpg') !important;background-size:cover !important}
+.slider,.slide,.nlvid--link,.hub__tabs{background-image:linear-gradient(180deg,rgba(3,14,30,.62),rgba(3,14,30,.76)),url('stadium.jpg') !important}
+/* أزرار التابات والمفاتيح */
+.hub__sub-btn{background:rgba(10,28,52,.70) !important;color:#dce8f6 !important;border:1px solid rgba(209,154,18,.40) !important}
+.hub__sub-btn.is-on{background:linear-gradient(180deg,#f6d165,#d19a12) !important;color:#0b1c33 !important;border-color:#d19a12 !important;text-shadow:none !important}
+.hub__tab{background:rgba(255,255,255,.10) !important;color:#dce8f6 !important;border:1px solid rgba(255,255,255,.14) !important}
+.hub__tab.is-on{background:linear-gradient(180deg,#f6d165,#d19a12) !important;color:#0b1c33 !important;border-color:#d19a12 !important;text-shadow:none !important}
+.sb-tabs{background:rgba(255,255,255,.10) !important}
+/* كارت الطقس */
+.wcard__head{background:rgba(13,42,74,.72) !important;color:#eaf2fb !important;border-bottom:1px solid rgba(209,154,18,.35) !important}
+.wcard__row{background:rgba(255,255,255,.07) !important;color:#e9f1fa !important;border:1px solid rgba(255,255,255,.10) !important}
+.wx-cell{background:rgba(10,28,52,.68) !important;color:#eaf2fb !important;border:1px solid rgba(209,154,18,.38) !important}
+.wx-cell *{color:#eaf2fb !important}
+/* لينكات الأرشيف */
+a.arch{background:rgba(10,28,52,.70) !important;color:#e9f1fa !important;border:1px solid rgba(209,154,18,.38) !important}
+/* جدول الترتيب */
+.sb-table th{background:rgba(255,255,255,.10) !important;color:#f3d68a !important}
+.sb-table td{background:transparent !important;color:#e9f1fa !important;border-bottom:1px solid rgba(255,255,255,.10) !important}
+.sb-row.is-live,.sb-row.is-done{background:rgba(255,255,255,.06) !important}
+.sb-team,.sb-mid b,.sb-time,.sb-ft,.sb-note,.sb-meta,.sb-empty,.sb__stamp{color:#e9f1fa !important}
+/* صفحات المقالات: كحلي شفاف والنص فاتح */
+.page,.story{background:linear-gradient(180deg,rgba(10,28,52,.78),rgba(6,18,34,.84)) !important;
+  border:1px solid rgba(209,154,18,.40) !important;color:#eaf2fb !important;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.page h1,.page h2,.page h3,.page h4,.story h1,.story h2,.story h3{color:#f6d165 !important}
+.page p,.page li,.page td,.page blockquote,.story p,.story li{color:#e9f1fa !important}
+.page a,.story a{color:#f6d165 !important}
+.story__meta,.story__kicker{color:#cfe0f0 !important}
+.srcs,.src{background:rgba(255,255,255,.08) !important;color:#e9f1fa !important;border:1px solid rgba(209,154,18,.30) !important}
+.srcs *,.src *{color:#e9f1fa !important}
