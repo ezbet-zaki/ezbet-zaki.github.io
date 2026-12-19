@@ -33,6 +33,9 @@ def _norm_story(st):
     for k in ('title', 'excerpt', 'kicker', 'note', 'caption', 'source'):
         if isinstance(st.get(k), str):
             st[k] = _norm(st[k])
+    for src in (st.get('sources') or []):
+        if isinstance(src, (list, tuple)) and src and isinstance(src[0], str):
+            src[0] = _norm(src[0])
     for b in (st.get('blocks') or []):
         if isinstance(b, dict):
             for k in ('text', 'title', 'caption'):
