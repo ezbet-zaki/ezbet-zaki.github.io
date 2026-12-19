@@ -377,10 +377,15 @@ ONESIGNAL_SNIPPET = (
 )
 
 def _nfv():
+    """بصمة إصدار لملفات الجافاسكريبت المشتركة (إشعارات + شعارات) عشان المتصفح ما يخزّنش نسخة قديمة."""
     import hashlib
+    h = hashlib.md5()
     try:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'notif-float.js'), 'rb') as f:
-            return hashlib.md5(f.read()).hexdigest()[:8]
+        base = os.path.dirname(os.path.abspath(__file__))
+        for fn in ('notif-float.js', 'logo-fix.js'):
+            with open(os.path.join(base, fn), 'rb') as f:
+                h.update(f.read())
+        return h.hexdigest()[:8]
     except Exception:
         return '1'
 
