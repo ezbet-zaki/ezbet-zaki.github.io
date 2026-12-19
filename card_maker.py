@@ -25,7 +25,10 @@ HEAD_TOP_MIN = 300                              # تحت الشعار والتا
 # بدائل للرموز اللي الخط مفيهاش
 REPL = {'\u00ab': '', '\u00bb': '', '\u2026': '..', '\u2022': '-', '\u2013': '-',
         '\u2014': '-', '\u200f': '', '\u200e': '', '\u00a0': ' ', '\u060c': '\u060c',
-        '(': '', ')': '', '[': '', ']': '', '{': '', '}': ''}
+        '(': '', ')': '', '[': '', ']': '', '{': '', '}': '',
+        # رموز مش موجودة في خط Noto Sans Arabic — بتطلع مربع فاضي، فبنبدلها بحاجة سليمة
+        '%': '\u066a', '|': '\u060c', '/': '\u060c ', '#': '', '_': ' ',
+        '\\': '\u060c', '~': '', '<': '', '>': ''}
 
 
 @lru_cache(maxsize=None)
@@ -34,15 +37,22 @@ def _font(size, latin=False):
 
 
 @lru_cache(maxsize=None)
+def _notdef(size):
+    """شكل مربع الحرف الناقص في الخط — بنقارن بيه أي حرف"""
+    im = Image.new('L', (size * 3, size * 3), 0)
+    ImageDraw.Draw(im).text((size // 2, size // 2), '\ue000', font=_font(size), fill=255)
+    return im.tobytes()
+
+
+@lru_cache(maxsize=None)
 def _supported(ch, size):
-    """هل الحرف موجود فعلاً في الخط؟ (مقارنة بمربع الحرف الناقص)"""
+    """هل الحرف موجود فعلاً في الخط؟ (بنرسمه ونقارن بمربع الحرف الناقص)"""
     if ch.isspace():
         return True
-    f = _font(size)
     try:
-        ref = f.getmask('\ue000')
-        m = f.getmask(ch)
-        return m.size != ref.size or m.tobytes() != ref.tobytes()
+        im = Image.new('L', (size * 3, size * 3), 0)
+        ImageDraw.Draw(im).text((size // 2, size // 2), ch, font=_font(size), fill=255)
+        return im.tobytes() != _notdef(size)
     except Exception:
         return True
 

@@ -3,6 +3,13 @@ from PIL import Image, ImageDraw, ImageFont
 B = '/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf'
 
 
+MAP = {'%': '\u066a', '|': '\u060c', '/': '\u060c', '\u2013': '-', '\u2014': '-'}
+
+
+def fix(t):
+    return ''.join(MAP.get(c, c) for c in str(t))
+
+
 def F(s):
     return ImageFont.truetype(B, s)
 
@@ -46,12 +53,12 @@ def poster(path, headline, sub, date, tags, badge='عاجل', badge_color='#c810
     s = 170 / max(lg.size)
     lg = lg.resize((int(lg.size[0] * s), int(lg.size[1] * s)), Image.LANCZOS)
     im.paste(lg, (40, 40), lg)
-    d.text((W - 40, 90), date, font=F(42), fill='#ffffff', anchor='ra', direction='rtl', language='ar')
+    d.text((W - 40, 90), fix(date), font=F(42), fill='#ffffff', anchor='ra', direction='rtl', language='ar')
     fh = F(70)
     fs = F(34)
     ft = F(28)
-    hl = wrap(d, headline, fh, W - 140)
-    sl = wrap(d, sub, fs, W - 220)[:2]
+    hl = wrap(d, fix(headline), fh, W - 140)
+    sl = wrap(d, fix(sub), fs, W - 220)[:2]
     foot_y = H - 60
     tag_y = H - 130
     div_y = H - 185
@@ -71,7 +78,7 @@ def poster(path, headline, sub, date, tags, badge='عاجل', badge_color='#c810
         d.text((W - 70, y + 20), ln, font=fs, fill='#c9d6e8', anchor='rm', direction='rtl', language='ar')
         y += 46
     d.line([(70, div_y), (W - 70, div_y)], fill='#2a4a76', width=3)
-    d.text((W - 70, tag_y), tags, font=ft, fill='#f9cd4f', anchor='rm', direction='rtl', language='ar')
+    d.text((W - 70, tag_y), fix(tags), font=ft, fill='#f9cd4f', anchor='rm', direction='rtl', language='ar')
     d.text((70, foot_y), 'صفحة عزبة زكي - أخبار الدقهلية', font=F(30), fill='#9fb3cc', anchor='lm', direction='rtl', language='ar')
     im.save(path, quality=90, optimize=True)
 

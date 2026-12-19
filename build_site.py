@@ -15,6 +15,31 @@ try:
     shutil.copy2(_NEWS, os.path.join(ROOT, 'news.backup.json'))
 except Exception as _e:
     raise SystemExit('news.json فيه غلط ومش هينبني: %s\nالنسخة السليمة الأخيرة في news.backup.json' % _e)
+# رموز بتطلع مربع فاضي في خطوط العنونة — بنستبدلها بنص سليم قبل أي توليد
+_TXT_MAP = {'%': '\u066a', '|': '\u060c', '\u2013': '-', '\u2014': '-'}
+
+
+def _norm(t):
+    if not isinstance(t, str):
+        return t
+    return ''.join(_TXT_MAP.get(c, c) for c in t)
+
+
+def _norm_story(st):
+    for k in ('title', 'excerpt', 'kicker', 'note', 'caption'):
+        if isinstance(st.get(k), str):
+            st[k] = _norm(st[k])
+    for b in (st.get('blocks') or []):
+        if isinstance(b, dict):
+            for k in ('text', 'title', 'caption'):
+                if isinstance(b.get(k), str):
+                    b[k] = _norm(b[k])
+    return st
+
+
+for _st in (_DATA.get('stories') or []):
+    _norm_story(_st)
+
 try:
     from zoneinfo import ZoneInfo
     CAIRO = ZoneInfo('Africa/Cairo')
