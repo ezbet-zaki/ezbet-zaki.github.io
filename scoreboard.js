@@ -114,7 +114,7 @@
     /* أندية أفريقية كانت بتترسم بالحروف العربي بالترجمة الحرفية — الأسماء المتعارف عليها */
     'Maghreb As De Fès': 'المغرب الفاسي', 'Maghreb de Fès': 'المغرب الفاسي', 'MAgreb de Fès': 'المغرب الفاسي',
     'RSB Berkane': 'نهضة بركان', 'Renaissance Berkane': 'نهضة بركان',
-    'Club Africain': 'النادي الإفريقي', 'Horoya': 'هورويا', 'Horoya AC': 'هورويا',
+    'Club Africain': 'النادي الإفريقي', 'Horoya': 'هوريا', 'Horoya AC': 'هوريا',
     'ASKO Kara': 'أسكو دو كارا', 'Al Ahli Tripoli': 'الأهلي طرابلس', 'Azam FC': 'أزام',
     'CD Primeiro de Agosto': 'بريميرو دي أجوستو', 'Red Arrows': 'ريد أروز',
     'Singida Black Stars': 'سينجيدا بلاك ستارز', 'TP Mazembe': 'مازيمبي',
@@ -594,7 +594,7 @@
     return {
       league: f.comp || 'ماتشات أفريقيا', order: f.order || 6,
       home: f.home || '', away: f.away || '',
-      hLogo: f.homeLogo || '', aLogo: f.awayLogo || '',
+      hLogo: logoOf(f.home) || f.homeLogo || '', aLogo: logoOf(f.away) || f.awayLogo || '',
       hs: f.hs, as: f.as, state: st,
       clock: '',   /* فيل جول بيبعت دقيقة الشوط الحالي مش دقيقة الماتش — بنسيب الدقيقة من ESPN بس */
       kickoff: f.date, venue: f.venue || '', round: f.round || '',
