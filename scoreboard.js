@@ -368,19 +368,52 @@
   var stTimer = null;
   var stCurrent = 'egy';
 
+  /* شعارات أندية الدوري المصري — ملفات في الموقع، مصدرها في الجول (نفس اللي في build_site.py) */
+  var LOGOS = {
+    'أبو قير للأسمدة': 'logos/812.png', 'الأهلي': 'logos/1.png', 'الاتحاد السكندري': 'logos/13.png',
+    'البنك الأهلي': 'logos/2188.png', 'الجونة': 'logos/617.png', 'الزمالك': 'logos/2.png',
+    'الشرقية إنبي': 'logos/150.png', 'القناة': 'logos/12.png', 'المصري': 'logos/8.png',
+    'المقاولون العرب': 'logos/11.png', 'بترول أسيوط': 'logos/610.png', 'بيراميدز': 'logos/1451.png',
+    'زد': 'logos/1683.png', 'سموحة': 'logos/860.png', 'سيراميكا كليوباترا': 'logos/12723.png',
+    'طلائع الجيش': 'logos/304.png', 'غزل المحلة': 'logos/7.png',
+    'منتخب السويس بتروجيت': 'logos/653.png', 'مودرن سبورت': 'logos/12724.png',
+    'وادي دجلة': 'logos/1016.png'
+  };
+
+  function logoOf(name) {
+    var n = String(name == null ? '' : name).replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
+    if (LOGOS[n]) return LOGOS[n];
+    for (var k in LOGOS) {
+      if (!Object.prototype.hasOwnProperty.call(LOGOS, k)) continue;
+      var kk = k.replace(/\u0640/g, '');
+      if (kk === n || kk.indexOf(n) > -1 || n.indexOf(kk) > -1) return LOGOS[k];
+    }
+    return '';
+  }
+
+  function teamCell(name) {
+    var lg = logoOf(name);
+    var img = lg
+      ? '<img onerror="this.style.visibility=\'hidden\'" class="tlogo" src="' + lg + '" alt="" width="26" height="26" loading="lazy">'
+      : '<span class="tlogo tlogo--ph"></span>';
+    return '<span class="tcell">' + img + '<span class="tname">' + name + '</span></span>';
+  }
+
   function tableHtml(rows) {
     if (!rows || !rows.length) return '<div class="sb-empty">مفيش بيانات ترتيب متاحة دلوقتي.</div>';
     var body = rows.map(function (r) {
       var gd = (r.gf == null || r.ga == null) ? '' : (r.gf - r.ga > 0 ? '+' : '') + (r.gf - r.ga);
-      return '<tr><td class="st-rank">' + r.rank + '</td><td class="st-team">' + r.team + '</td>' +
+      return '<tr><td class="st-rank"><span class="st-rk">' + r.rank + '</span></td><td class="st-team">' + teamCell(r.team) + '</td>' +
         '<td>' + r.played + '</td><td class="st-hide">' + r.won + '</td><td class="st-hide">' + r.drawn + '</td>' +
         '<td class="st-hide">' + r.lost + '</td><td class="st-hide">' + r.gf + '</td><td class="st-hide">' + r.ga + '</td>' +
-        '<td>' + gd + '</td><td class="st-pts">' + r.points + '</td></tr>';
+        '<td class="st-gd">' + gd + '</td><td class="st-pts">' + r.points + '</td></tr>';
     }).join('');
-    return '<div class="st-wrap"><table class="st"><thead><tr><th>#</th><th class="st-team">الفريق</th><th>لعب</th>' +
+    return '<div class="st-card"><div class="st-card__head"><span class="st-card__t">جدول الترتيب</span>' +
+      '<span class="st-card__hint">اسحب الجدول أفقيًا على الموبايل</span></div>' +
+      '<div class="st-wrap"><table class="st"><thead><tr><th>#</th><th class="st-team">الفريق</th><th>لعب</th>' +
       '<th class="st-hide">فوز</th><th class="st-hide">تعادل</th><th class="st-hide">خسارة</th>' +
       '<th class="st-hide">له</th><th class="st-hide">عليه</th><th>+/-</th><th>نقاط</th></tr></thead><tbody>' +
-      body + '</tbody></table></div>';
+      body + '</tbody></table></div></div>';
   }
 
   function espnStandings(slug) {
@@ -412,7 +445,8 @@
       get('egypt.json?t=' + Date.now()).then(function (d) {
         var rows = ((d && d.standings) || []);
         if (!rows.length) return;                      // نسيب الجدول المكتوب في الصفحة زي ما هو
-        box.innerHTML = tableHtml(rows) + '<div class="sb-note">' + ((d && d.standings_source) || 'الدوري المصري') +
+        box.innerHTML = tableHtml(rows).replace('<span class="st-card__t">جدول الترتيب</span>',
+          '<span class="st-card__t">جدول ترتيب الدوري المصري الممتاز</span>') + '<div class="sb-note">' + ((d && d.standings_source) || 'الدوري المصري') +
           (d && d.updated ? ' — آخر تحديث: ' + d.updated : '') + '</div>';
       });
       clearTimeout(stTimer);
