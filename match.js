@@ -379,14 +379,36 @@
     });
     if (!h || !a) { box.innerHTML = '<div class="mp__err">بيانات الماتش ناقصة.' + back() + '</div>'; return; }
 
-    /* أسماء عربية وشعارات محلية من فيل جول لنفس الماتش (بفرق وقت ±25 دقيقة) */
+    /* مقارنة أسماء الفرق: نفس الفريق بأسماء عربي مختلفة (فيل جول × إي إس بي إن) */
+  function nmNorm(x) {
+    return String(x || '').replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, '')
+      .replace(/[أإآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[^\u0621-\u064A]/g, '');
+  }
+  function nmLetters(x) {
+    var m = {}, out = [];
+    nmNorm(x).split('').forEach(function (ch) { if (!m[ch]) { m[ch] = 1; out.push(ch); } });
+    return out;
+  }
+  function sameTeam(x, y) {
+    var A = nmLetters(x), B = nmLetters(y);
+    if (!A.length || !B.length) return false;
+    var inter = A.filter(function (ch) { return B.indexOf(ch) > -1; }).length;
+    return inter / Math.min(A.length, B.length) >= 0.65;
+  }
+
+  /* أسماء عربية وشعارات محلية من فيل جول لنفس الماتش (بفرق وقت ±25 دقيقة) */
     var fg = null;
     try {
       var kt = new Date(c.date).getTime();
+      var eh = teamAr(h.team && h.team.displayName), ea = teamAr(a.team && a.team.displayName);
       (caf || []).forEach(function (m) {
         if (fg) return;
         var mt = new Date(m.date).getTime();
-        if (isFinite(kt) && isFinite(mt) && Math.abs(kt - mt) < 25 * 60000) fg = m;
+        if (!isFinite(kt) || !isFinite(mt) || Math.abs(kt - mt) >= 25 * 60000) return;
+        /* لازم نفس الفريقين — الوقت لوحده كان بيجيب ماتش تاني في نفس التوقيت */
+        if (!((sameTeam(eh, m.home) && sameTeam(ea, m.away)) || (sameTeam(eh, m.away) && sameTeam(ea, m.home)))) return;
+        fg = m;
       });
     } catch (e) {}
     if (fg) {
