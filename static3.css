@@ -1147,3 +1147,10 @@ body{background-image:linear-gradient(rgba(4,12,24,.34),rgba(3,8,18,.50)),url('s
 .wcard__head{background:rgba(11,38,68,.58) !important}
 .wx-cell{background:rgba(9,25,46,.54) !important}
 a.arch{background:rgba(9,25,46,.54) !important}
+
+/* ===== 2026-12-20 (ح): قاعدة .sb .mt القديمة كانت أقوى من الجديدة — هنا التصفية النهائية ===== */
+.sb .mt,.sb-league .mt,.sb>.mt,.hub__panel .mt{
+  background:linear-gradient(180deg,rgba(9,25,46,.55),rgba(5,15,29,.64)) !important;
+  border:1px solid rgba(209,154,18,.48) !important;
+  -webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+.sb .mt *,.sb-league .mt *{text-shadow:0 1px 2px rgba(0,0,0,.55)}
