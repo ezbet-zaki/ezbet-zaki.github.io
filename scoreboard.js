@@ -975,6 +975,27 @@
     'وادي دجلة': 'logos/1016.png'
   };
 
+  /* شعارات أندية أفريقيا — ملفات محلية من فيل جول/ESPN بدل بادج الحروف */
+  Object.assign(LOGOS, {
+    'أبو قير للأسمدة': 'logos/teams/fg-812.png', 'أسكو دو كارا': 'logos/teams/fg-835.png', 'أورلاندو بايرتس': 'logos/teams/fg-565.png',
+    'أورلاندو بيراتس': 'logos/teams/espn-7085.png', 'اتحاد العاصمة': 'logos/teams/fg-1125.png', 'الأهلي': 'logos/teams/fg-1.png',
+    'الأهلي طرابلس': 'logos/teams/fg-863.png', 'الإفريقي': 'logos/teams/fg-430.png', 'الاتحاد السكندري': 'logos/teams/fg-13.png',
+    'البنك الأهلي': 'logos/teams/fg-2188.png', 'الترجي': 'logos/teams/fg-254.png', 'الترجي التونسي': 'logos/teams/espn-8377.png',
+    'الجونة': 'logos/teams/fg-617.png', 'الجيش الملكي': 'logos/teams/fg-440.png', 'الرجاء البيضاوي': 'logos/teams/fg-451.png',
+    'الزمالك': 'logos/teams/fg-2.png', 'الشرقية إنبي': 'logos/teams/fg-150.png', 'الصفاقسي': 'logos/teams/fg-428.png',
+    'القناة': 'logos/teams/fg-12.png', 'المصري': 'logos/teams/fg-8.png', 'المغرب الفاسي': 'logos/teams/fg-932.png',
+    'المقاولون العرب': 'logos/teams/fg-11.png', 'الهلال': 'logos/teams/fg-458.png', 'بترو أتلتيكو': 'logos/teams/fg-566.png',
+    'بترول أسيوط': 'logos/teams/fg-610.png', 'بريميرو دي أجوستو': 'logos/teams/fg-833.png', 'بلاك بولز': 'logos/teams/fg-13065.png',
+    'بيراميدز': 'logos/teams/fg-1451.png', 'ديربان سيتي': 'logos/teams/fg-14348.png', 'ريال باماكو': 'logos/teams/fg-1430.png',
+    'ريد أروز': 'logos/teams/fg-457.png', 'زد': 'logos/teams/fg-1683.png', 'سموحة': 'logos/teams/fg-860.png',
+    'سيراميكا كليوباترا': 'logos/teams/fg-12723.png', 'سيمبا': 'logos/teams/fg-461.png', 'سينجيدا بلاك ستارز': 'logos/teams/fg-13428.png',
+    'طلائع الجيش': 'logos/teams/fg-304.png', 'عزام': 'logos/teams/fg-1697.png', 'غزل المحلة': 'logos/teams/fg-7.png',
+    'كولمبي سبورتيف': 'logos/teams/fg-13212.png', 'م.السـويس بتروجت': 'logos/teams/fg-653.png', 'مودرن سبورت': 'logos/teams/fg-12724.png',
+    'مولودية الجزائر': 'logos/teams/fg-432.png', 'نهضة بركان': 'logos/teams/fg-1529.png', 'نواذيبو': 'logos/teams/fg-2286.png',
+    'هوريا': 'logos/teams/fg-1337.png', 'وادي دجلة': 'logos/teams/fg-1016.png', 'ويلييتي سبورت': 'logos/teams/fg-14451.png',
+    'يانج أفريكانز': 'logos/teams/fg-713.png'
+  });
+
   var ASSET_ROOT = (document.body && document.body.getAttribute && document.body.getAttribute('data-root')) || '';
   function logoOf(name) {
     var n = String(name == null ? '' : name).replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
