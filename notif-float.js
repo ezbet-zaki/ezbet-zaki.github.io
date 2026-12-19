@@ -34,6 +34,11 @@
         '<p>١. دوس على <b>علامة القفل</b> اللي جنب عنوان الموقع.<br>٢. اختار <b>الإشعارات</b>.<br>٣. اختار <b>السماح</b>.<br>٤. اعمل تحديث للصفحة.</p>' +
         '<p>ولو مش لاقي الخيار: كروم ← الإعدادات ← إعدادات المواقع ← الإشعارات ← دوّر على ezbet-zaki.github.io واسمح لها.</p>' +
         '<a class="eznf__more" href="follow.html">صفحة متابعاتي فيها التفاصيل</a>';
+    } else if (kind === 'ask') {
+      body = '<b>محتاجين إذنك للإشعارات</b>' +
+        '<p>لو المتصفح سألك «هل تسمح بالإشعارات؟» اختار <b>السماح</b>.</p>' +
+        '<p>ولو مفيش رسالة ظهرت: دوس على <b>علامة القفل</b> اللي جنب عنوان الموقع ← <b>الإشعارات</b> ← <b>السماح</b> ← واعمل تحديث للصفحة.</p>' +
+        '<a class="eznf__more" href="follow.html">صفحة متابعاتي فيها التفاصيل</a>';
     } else if (kind === 'unsupported') {
       body = '<b>المتصفح ده مش بيدعم الإشعارات</b><p>جرّب كروم على أندرويد، أو سفاري على آيفون iOS 16.4 أو أحدث بعد إضافة الموقع للشاشة الرئيسية.</p>';
     } else {
@@ -60,17 +65,25 @@
       if (p === 'unsupported') { showPanel('unsupported'); return; }
       var OS = window.OneSignal;
       var asked = false;
+      showPanel('ask');
       try {
         if (OS && OS.Notifications && OS.Notifications.requestPermission) { OS.Notifications.requestPermission(); asked = true; }
       } catch (err) {}
       if (!asked && window.Notification && Notification.requestPermission) {
         try { Notification.requestPermission(); asked = true; } catch (err) {}
       }
-      setTimeout(check, 800);
-      setTimeout(check, 2500);
-      setTimeout(check, 6000);
+      setTimeout(afterAsk, 1200);
+      setTimeout(afterAsk, 3000);
+      setTimeout(afterAsk, 6000);
     });
     document.body.appendChild(el);
+  }
+
+  function afterAsk() {
+    var p = perm();
+    if (p === 'granted' || isOn(window.OneSignal)) { done = true; hide(); closePanel(); showPanel('on'); return; }
+    if (p === 'denied') { showPanel('denied'); return; }
+    if (p === 'unsupported') { showPanel('unsupported'); }
   }
 
   function check() {
@@ -93,7 +106,7 @@
     });
   }
 
-  window.EZNF = { check: check, perm: perm, panel: showPanel };
+  window.EZNF = { check: check, perm: perm, panel: showPanel, afterAsk: afterAsk };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
