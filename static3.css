@@ -1129,3 +1129,21 @@ body{background-image:linear-gradient(rgba(4,12,24,.30),rgba(3,8,18,.48)),url('s
 .wx-cell{background:rgba(10,28,52,.58) !important}
 a.arch{background:rgba(10,28,52,.58) !important}
 .page,.story{background:linear-gradient(180deg,rgba(10,28,52,.80),rgba(6,18,34,.86)) !important}
+
+/* ===== 2026-12-20 (ز): ضبط أخير — الصورة كلها مدرجات وملعب، والكروت شفافة أكتر ===== */
+body{background-image:linear-gradient(rgba(4,12,24,.34),rgba(3,8,18,.50)),url('stadium-dark.jpg') !important;
+  background-size:cover !important;background-position:center !important;background-attachment:fixed !important}
+.sb,.hub__panel,.nlvid,.st-card{
+  background-image:linear-gradient(180deg,rgba(4,14,28,.16),rgba(3,10,20,.30)),url('stadium-dark.jpg') !important;
+  background-size:cover !important;background-position:center !important}
+.mt,.nled,.scard,.latest,.panel{
+  background:linear-gradient(180deg,rgba(9,25,46,.54),rgba(5,15,29,.62)) !important;
+  border:1px solid rgba(209,154,18,.48) !important;
+  -webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);
+  text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.sb-league__h,.hub__h,main.wrap h2,main.wrap h3{
+  background:linear-gradient(90deg,rgba(11,38,68,.56),rgba(16,66,98,.42)) !important}
+.hub__sub-btn{background:rgba(9,25,46,.54) !important}
+.wcard__head{background:rgba(11,38,68,.58) !important}
+.wx-cell{background:rgba(9,25,46,.54) !important}
+a.arch{background:rgba(9,25,46,.54) !important}
