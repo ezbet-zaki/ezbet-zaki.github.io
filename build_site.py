@@ -537,6 +537,7 @@ def shell(title, desc, active, body, og=None):
 {WX_JS}
 {OS_SNIPPET}<script src="notif-float.js?v={NFV}" defer></script>
 <script src="logo-fix.js?v={NFV}" defer></script>
+<script src="scoreboard.js?v={JSV}" defer></script>
 <script src="live-strip.js?v={LSV}" defer></script>
 <script src="page-bg.js?v={PBV}" defer></script>
 <script src="myfollows.js?v={MJV}" defer></script>

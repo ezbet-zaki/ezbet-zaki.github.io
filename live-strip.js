@@ -7,9 +7,19 @@
   var TARGETS = [
     { ar: 'الأهلي', keys: ['al ahly', 'ahly', 'الأهلي', 'الاهلي'] },
     { ar: 'الزمالك', keys: ['zamalek', 'الزمالك'] },
-    { ar: 'بيراميدز', keys: ['pyramids', 'بيراميدز'] },
     { ar: 'منتخب مصر', keys: ['egypt', 'مصر'] }
   ];
+  /* الدوريات المهمة بس اللي تظهر على الرئيسية (أي دوري تاني بيتشال) */
+  var LEAGUES = {
+    'caf.champions': 'دوري أبطال أفريقيا',
+    'caf.confed': 'كأس الكونفدرالية',
+    'eng.1': 'الدوري الإنجليزي',
+    'esp.1': 'الدوري الإسباني',
+    'ita.1': 'الدوري الإيطالي',
+    'ger.1': 'الدوري الألماني',
+    'uefa.champions': 'دوري أبطال أوروبا'
+  };
+  var CAF_IMPORTANT = ['الدوري المصري', 'دوري أبطال أفريقيا', 'كأس الكونفدرالية'];
   var FINAL_SHOW_MS = 30 * 60 * 1000;
 
   function hit(name) {
@@ -102,7 +112,7 @@
   function fromEspn() {
     var d = new Date();
     var ymd = d.toISOString().slice(0, 10).replace(/-/g, '');
-    var slugs = ['caf.champions', 'caf.confed', 'all'];
+    var slugs = Object.keys(LEAGUES);
     return Promise.all(slugs.map(function (sl) {
       return jget('https://site.api.espn.com/apis/site/v2/sports/soccer/' + sl + '/scoreboard?dates=' + ymd);
     })).then(function (js) {
@@ -131,6 +141,7 @@
             home: hn, away: an,
             kickoff: ev.date || c.date || '',
             homeId: (h.team || {}).id || '', awayId: (a.team || {}).id || '',
+            comp: LEAGUES[slugs[idx]] || '', important: true,
             link: 'match.html?id=' + encodeURIComponent(ev.id) + '&l=' + slugs[idx]
           });
         });
@@ -234,6 +245,7 @@
           if (!isFinite(done) || Date.now() - done > FINAL_SHOW_MS) return;
         }
         if (!m.home || !m.away) return;
+        if (!hit(m.home) && !hit(m.away) && CAF_IMPORTANT.indexOf(String(m.comp || '')) === -1) return;
         list.push({
           state: m.status === 'in' ? 'in' : 'post',
           hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
@@ -243,8 +255,14 @@
         });
       });
 
-      /* ممنوع أي اسم إنجليزي يظهر للزائر: الماتشات اللي مالاقيناش لها اسم عربي بتتشال */
+      /* الأسماء العربية: بنترجم الإنجليزي بالخريطة المعتمدة، وممنوع أي اسم إنجليزي
+         يظهر للزائر — اللي مالوش اسم عربي بيتشال */
+      var S = window.EZSports || {};
       var latin = /[A-Za-z]/;
+      list.forEach(function (m) {
+        if (S.teamAr) { try { m.home = S.teamAr(m.home); m.away = S.teamAr(m.away); } catch (e) {} }
+        if (!m.comp) m.comp = '';
+      });
       list = list.filter(function (m) { return !latin.test(m.home || '') && !latin.test(m.away || ''); });
 
       /* ٣) فلتر أخير للتكرار: نفس الاسمين ونفس الوقت = كارت واحد */
