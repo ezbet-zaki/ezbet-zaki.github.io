@@ -280,6 +280,8 @@ def nav(active):
         items.append((href, slug, label, TILE_ICON[slug]))
     items.append(('sports.html#scoreboard', 'scoreboard', 'جدول المباشر', 'ball'))
     items.append(('weather.html', 'weather', 'الطقس', 'cloud'))
+    # «متابعاتي» في الشريط العلوي نفسه — الوصول لكل المتابعات من أي صفحة
+    items.append(('follow.html', 'follows', 'إشعاراتي', 'star'))
     items.append(('about.html', 'about', 'من نحن', 'users'))
     items.append(('contact.html', 'contact', 'اتصل بنا', 'phone'))
     out = []
@@ -1124,10 +1126,10 @@ def sports_page():
                      'sports', '<section class="page">%s</section>' % _sn_body)
     open(os.path.join(OUT, 'sports-news.html'), 'w', encoding='utf-8').write(_sn_html)
 
-    _follow_html = shell('متابعاتي — عزبة زكي',
+    _follow_html = shell('إشعاراتي — عزبة زكي',
                         'تابع فرقك وماتشاتك على عزبة زكي: مواعيد الفريق الجاية، آخر نتايجه، وإشعارات ماتشاته.',
                         'sports',
-                        '<section class="page"><h1 class="page__t">متابعاتي</h1>'
+                        '<section class="page"><h1 class="page__t">إشعاراتي</h1>'
                         '<div class="ez-notif"><h3>إشعارات الماتشات</h3>'
                         '<p>فعّل الإشعارات وهنبلّغك بأي جديد في ماتشات الفرق اللي بتتابعها: بداية الماتش، الأهداف، والنتيجة النهائية.</p>'
                         '<p class="ez-notif__hint">التنبيهات بتوصل في حدود دقيقة من الهدف أو بداية الماتش أو النهاية، في أوقات الماتشات.</p>'
