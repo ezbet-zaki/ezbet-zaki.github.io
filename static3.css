@@ -1474,3 +1474,10 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   border-radius:12px;padding:13px 16px;font-weight:900;font-size:15px;border:1px solid #8f0b20;
   box-shadow:0 4px 16px rgba(200,16,46,.4)}
 .mp__livewatch__dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:ezpulse 1.4s infinite}
+
+/* ===== 2026-12-20 (م): «مشاهدة الآن» زرار أحمر صغير مش بانر ===== */
+.mp__livewatch{display:inline-flex !important;width:auto !important;margin:8px auto 6px !important;
+  padding:8px 18px !important;font-size:13.5px !important;font-weight:800 !important;border-radius:20px !important;
+  gap:7px !important;box-shadow:0 3px 10px rgba(200,16,46,.32) !important;line-height:1.2 !important}
+.mp__board + .mp__livewatch{display:inline-flex !important}
+.mp__livewatch__dot{width:7px !important;height:7px !important}
