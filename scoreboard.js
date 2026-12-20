@@ -564,9 +564,13 @@
     /* نقل حروف مختلف لنفس الفريق: «كولومب سبور» = «كولمبي سبورتيف».
        بنشترط بداية مشتركة ٤ حروف على الأقل واسمين طويلين — عشان «ليل» مايتطابقش مع «ليون» */
     if (A.length < 5 || B.length < 5) return false;
-    var n = 0;
-    while (n < A.length && n < B.length && A[n] === B[n]) n++;
-    return n >= 4;
+    /* معامل دايس على الحروف المتشابهة: «كولومب سبور» و«كولمبي سبورتيف» نفس الفريق */
+    var ua = {}, ub = {}, i, inter = 0;
+    for (i = 0; i < A.length; i++) ua[A[i]] = 1;
+    for (i = 0; i < B.length; i++) ub[B[i]] = 1;
+    var ka = Object.keys(ua), kb = Object.keys(ub);
+    ka.forEach(function (c) { if (ub[c]) inter++; });
+    return (2 * inter) / (ka.length + kb.length) >= 0.8;
   }
   /* الوقت بتوقيت القاهرة — المصدرين بيكتبوا المناطق بشكل مختلف (Z و+02:00) */
   function hhmm(m) {
