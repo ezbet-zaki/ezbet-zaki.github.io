@@ -87,9 +87,14 @@
 
   function render() {
     var teams = teamsList();
-    if (!teams.length) { box.hidden = true; box.innerHTML = ''; return; }
-    box.hidden = false;
-    box.innerHTML = '<div class="hub__h">متابعاتي</div><div class="myf__grid" id="myf-grid">' +
+    var tabOn = document.querySelector('.sb-tab.is-on[data-v="follows"]');
+    if (!teams.length) {
+      box.innerHTML = '<div class="myf__empty">لسه مفيش فرق بتتابعها. دوس «متابعة» تحت أي فريق وهتلاقيه هنا.</div>';
+      box.hidden = !tabOn;
+      return;
+    }
+    box.hidden = !tabOn;
+    box.innerHTML = '<div class="myf__grid" id="myf-grid">' +
       teams.slice(0, 6).map(function (t) {
         return '<div class="myf__card" data-team="' + esc(t) + '"><div class="myf__hd">' +
           (logoFor(t) ? '<img class="myf__lg" src="' + esc(logoFor(t)) + '" alt="" width="34" height="34" loading="lazy">' : '<span class="myf__lg myf__lg--ph">' + esc(initials(t)) + '</span>') +
@@ -146,6 +151,7 @@
     }).catch(function () {});
   }
 
+  window.EZMyFollows = { render: render };
   window.addEventListener('EZFollowChanged', render);
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-team-follow],[data-fav]') : null;

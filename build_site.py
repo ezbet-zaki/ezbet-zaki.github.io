@@ -995,8 +995,6 @@ def sports_page():
     <button type="button" class="hub__tab" data-sport="tennis">{ic('ball')}التنس</button>
   </div>
 
-  <div id="my-follows" class="myf" hidden></div>
-
   <div class="hub__panel" data-panel="football">
     <div class="hub__sub" id="fb-views">
       <button type="button" class="hub__sub-btn is-on" data-view="matches">الماتشات</button>
@@ -1017,6 +1015,7 @@ def sports_page():
           {results_block}
         </div>
       </div>
+      <div id="my-follows" class="myf" hidden></div>
       <div class="hub__h">الدوري المصري</div>
       <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
     </div>

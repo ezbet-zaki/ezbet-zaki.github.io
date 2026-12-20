@@ -938,7 +938,7 @@
 
   /* ---------- تابات الماتشات: النهاردة / القادمة / انتهت ---------- */
   function fbTabs() {
-    var items = [{ k: 'today', t: 'ماتشات النهاردة' }, { k: 'upcoming', t: 'القادمة' }, { k: 'done', t: 'انتهت' }];
+    var items = [{ k: 'today', t: 'ماتشات النهاردة' }, { k: 'upcoming', t: 'القادمة' }, { k: 'done', t: 'انتهت' }, { k: 'follows', t: 'متابعة' }];
     var box = $('#sb-tabs');
     if (!box) return;
     box.innerHTML = items.map(function (x) {
@@ -958,6 +958,11 @@
     if (done) done.hidden = v !== 'done';
     var ribbon = $('#sb-live');
     if (ribbon && v !== 'today') { ribbon.hidden = true; }
+    /* تاب «متابعة»: بيخفي باقي أقسام كورة القدم ويوري متابعات الزائر بس */
+    var wrap = $('#fb-matches'), myf = $('#my-follows');
+    if (wrap) wrap.classList.toggle('is-follows', v === 'follows');
+    if (myf) myf.hidden = v !== 'follows';
+    if (v === 'follows' && window.EZMyFollows && window.EZMyFollows.render) window.EZMyFollows.render();
     if (v === 'today') { if (fb.timer) clearTimeout(fb.timer); fbRefresh(); }
     if (v === 'upcoming') loadUpcoming();
     if (v === 'done') loadFinished();

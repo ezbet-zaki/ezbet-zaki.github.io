@@ -1254,3 +1254,8 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .myf__mline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0}
 .myf__tn{font-size:13.5px;color:#eef3ff;font-weight:600}
 .myf__g{min-width:22px;text-align:center;font-size:14px;font-weight:800;color:#ffd88a}
+
+/* تاب «متابعة»: القسم بيظهر لوحده جوه تابات الماتشات */
+#fb-matches.is-follows > .sb, #fb-matches.is-follows > .hub__h{display:none !important}
+#fb-matches.is-follows > #my-follows{display:block}
+#my-follows.myf{padding:10px 0 4px}
