@@ -19,11 +19,16 @@
       .replace(/[أإآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه').replace(/[^\u0621-\u064A]/g, '');
   }
   function letters(x) { var m = {}, o = []; norm(x).split('').forEach(function (c) { if (!m[c]) { m[c] = 1; o.push(c); } }); return o; }
+  /* مطابقة اسم الفريق: مساواة بعد توحيد الحروف — مش تشابه حروف
+     (التشابه كان بيخلي «الزمالك» يتطابق مع «أمازولو») */
+  function bare(x) { return norm(x).replace(/^ال/, ''); }
   function same(a, b) {
-    var A = letters(a), B = letters(b);
-    if (!A.length || !B.length) return false;
-    var i = A.filter(function (c) { return B.indexOf(c) > -1; }).length;
-    return i / Math.min(A.length, B.length) >= 0.7;
+    var A = bare(a), B = bare(b);
+    if (!A || !B) return false;
+    if (A === B) return true;
+    if (A.length >= 4 && B.indexOf(A) === 0 && B.length - A.length <= 6) return true;
+    if (B.length >= 4 && A.indexOf(B) === 0 && A.length - B.length <= 6) return true;
+    return false;
   }
   function logoFor(name) {
     var L = window.EZLOGOS || {};
@@ -90,7 +95,7 @@
       fetch('news.json?t=' + Math.floor(now / 300000)).then(function (r) { return r.json(); }).catch(function () { return {}; })
     ]).then(function (res) {
       var eg = res[0] || {}, nw = res[1] || {};
-      var items = nw.items || nw.news || (Array.isArray(nw) ? nw : []);
+      var items = nw.stories || nw.items || nw.news || (Array.isArray(nw) ? nw : []);
       teams.slice(0, 6).forEach(function (t) {
         var card = box.querySelector('[data-team="' + t.replace(/"/g, '\\"') + '"] .myf__bd');
         if (!card) return;
@@ -106,7 +111,7 @@
         (items || []).forEach(function (n) {
           if (news) return;
           var txt = String(n.title || n.t || '') + ' ' + String(n.excerpt || n.desc || '');
-          if (txt.indexOf(t) > -1) news = n;
+          if (txt.indexOf(t) > -1 || txt.indexOf(bare(t)) > -1) news = n;
         });
         var h = '';
         if (live) h += '<div class="myf__lbl">مباشر دلوقتي</div>' + matchRow(live, 'in');
@@ -115,7 +120,7 @@
         if (row) h += '<div class="myf__lbl">ترتيبه في الدوري</div><div class="myf__st">المركز ' + row.rank +
           ' — ' + row.points + ' نقطة من ' + row.played + ' ماتش</div>';
         if (news) {
-          var link = news.url || news.link || (news.slug ? 'news-' + news.slug + '.html' : '');
+          var link = news.url || news.link || (news.id ? 'news-' + news.id + '.html' : '');
           h += '<div class="myf__lbl">آخر خبر عنه</div><div class="myf__news">' +
             (link ? '<a href="' + esc(link) + '">' + esc(news.title || news.t || '') + '</a>' : esc(news.title || news.t || '')) + '</div>';
         }
