@@ -9,8 +9,10 @@
   function esc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  /* المتابعات الافتراضية: الأهلي والزمالك (زياد طلبهم) — الزائر يقدر يشيل أو يضيف */
-  var DEFAULT_TEAMS = ['الأهلي', 'الزمالك'];
+  /* مفيش متابعات افتراضية: كل جهاز/مشترك بيبدأ من غير متابعات،
+     وزياد كان طلب الأهلي والزمالك افتراضي زمان — لكن ده كان بيخلي أي جهاز
+     جديد يبان كأنه متابع نفس حاجة الجهاز التاني */
+  var DEFAULT_TEAMS = [];
   function load() {
     try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.teams && d.matches) return d; } catch (e) {}
     return { teams: DEFAULT_TEAMS.slice(), matches: [] };
@@ -72,23 +74,39 @@
       setTimeout(function () { res(window.OneSignal || null); }, 8000);
     });
   }
+  /* مزامنة وسوم الفرق مع الاشتراك نفسه (الوسوم بتاعة كل مشترك/جهاز لوحده).
+     بنقرأ الوسوم الحالية ونصلّح الفرق: نضيف المتابَع ونشيل اللي اتلغى.
+     لو الاشتراك مش متصل، الحالة بتفضل محفوظة محليًا وهتتزامن أول ما يتصل. */
   function syncTags() {
     osReady().then(function (OS) {
       if (!OS || !OS.User) return;
+      var p = OS.User.PushSubscription;
+      if (!p || !p.optedIn) return;
       var d = api.data();
       var want = {};
       d.teams.forEach(function (t) { want[teamTag(t)] = '1'; });
-      Object.keys(want).forEach(function (k) {
-        try { OS.User.addTag(k, '1'); } catch (e) {}
-      });
       var known = [];
       try { known = JSON.parse(localStorage.getItem('ezfollow-tags') || '[]'); } catch (e) {}
-      known.forEach(function (k) {
-        if (!want[k]) { try { OS.User.removeTag(k); } catch (e) {} }
-      });
-      try { localStorage.setItem('ezfollow-tags', JSON.stringify(Object.keys(want))); } catch (e) {}
+      var reading = (OS.User.getTags ? Promise.resolve(OS.User.getTags()) : Promise.resolve({}));
+      reading.catch(function () { return {}; }).then(function (tags) {
+        var have = tags || {};
+        var ops = [];
+        Object.keys(want).forEach(function (k) {
+          if (have[k] !== '1') ops.push(Promise.resolve(OS.User.addTag(k, '1')).catch(function () {}));
+        });
+        var toRemove = {};
+        Object.keys(have).forEach(function (k) { if (k.indexOf('team_') === 0 && !want[k]) toRemove[k] = 1; });
+        known.forEach(function (k) { if (k.indexOf('team_') === 0 && !want[k]) toRemove[k] = 1; });
+        Object.keys(toRemove).forEach(function (k) {
+          ops.push(Promise.resolve(OS.User.removeTag(k)).catch(function () {}));
+        });
+        return Promise.all(ops);
+      }).then(function () {
+        try { localStorage.setItem('ezfollow-tags', JSON.stringify(Object.keys(want))); } catch (e) {}
+      }).catch(function () {});
     });
   }
+
   /* نفس الماتش: بالـ id لو الاتنين عندهم id، وإلا بنفس الفريقين والتاريخ (عشان الماتشات اللي اتسجلت من غير id) */
   function sameMatch(a, b) {
     if (!a || !b) return false;
