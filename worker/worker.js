@@ -172,7 +172,22 @@ async function tick(env) {
   const espn = await espnMatches();
   const caf = await cafMap();
   mergeArabic(espn, caf);
-  const all = espn.concat(await filgoalMatches());
+  const raw = espn.concat(await filgoalMatches());
+  /* منع تكرار نفس الماتش: مرة واحدة بس لو جه من ESPN وفيل جول (أو من أكتر من مسابقة) */
+  const seenId = new Set();
+  const all = [];
+  for (const m of raw) {
+    if (m.id && seenId.has(m.id)) continue;
+    if (m.id) seenId.add(m.id);
+    const t = new Date(m.kickoff).getTime();
+    let dup = false;
+    for (const x of all) {
+      const tx = new Date(x.kickoff).getTime();
+      if (isFinite(t) && isFinite(tx) && Math.abs(tx - t) < 25 * 60000 && x.home === m.home && x.away === m.away) { dup = true; break; }
+    }
+    if (dup) continue;
+    all.push(m);
+  }
   const sent = [];
   for (const m of all) {
     if (!m.home || !m.away) continue;

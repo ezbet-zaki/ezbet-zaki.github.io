@@ -57,7 +57,7 @@
   function render(list) {
     if (!list || !list.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
     box.style.display = '';
-    box.innerHTML = list.slice(0, 2).map(function (m) {
+    box.innerHTML = list.slice(0, 6).map(function (m) {
       var live = m.state === 'in';
       var F = window.EZFollow;
       var payload = esc(JSON.stringify({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
@@ -114,7 +114,7 @@
           var h = comp.filter(function (x) { return x.homeAway === 'home'; })[0] || comp[0] || {};
           var a = comp.filter(function (x) { return x.homeAway === 'away'; })[0] || comp[1] || {};
           var hn = (h.team || {}).displayName || '', an = (a.team || {}).displayName || '';
-          if (!hit(hn) && !hit(an)) return;
+          if (!hn || !an) return;
           var st = ((c.status || ev.status || {}).type || {});
           var state = st.state === 'in' ? 'in' : (st.state === 'post' ? 'post' : 'pre');
           if (state === 'pre') return;
@@ -173,37 +173,67 @@
 
   function seenKey(m) { return (m.home + '|' + m.away); }
 
+  /* مفتاح موحّد للماتش: اسمين + وقت متقرّب لـ10 دقايق — عشان نفس الماتش ما يتكررش
+     لو جه من مصدرين مختلفين أو من نفس المصدر بإدخالين */
+  function nk(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u0640\u064b-\u0652]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+      .replace(/\u0649/g, '\u064a')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function matchKey(m) {
+    var t = new Date(m.kickoff || m.date || 0).getTime();
+    var bucket = isFinite(t) ? Math.round(t / 600000) : 0;
+    return nk(m.home) + '>' + nk(m.away) + '@' + bucket;
+  }
+
   function tick() {
     Promise.all([fromEspn(), cafAll()]).then(function (r) {
       var espn = r[0] || [], caf = r[1] || [];
-      /* الأسماء العربية والشعارات من فيل جول لنفس الماتش (بفرق وقت ±25 دقيقة) */
+
+      /* ١) نفس ماتش ESPN ممكن يرجع من أكتر من مسابقة (caf.champions و all) —
+         بنشيل التكرار بالـid بتاع الحدث */
+      var byId = {};
+      espn = espn.filter(function (m) {
+        var k = m.id ? ('id:' + m.id) : matchKey(m);
+        if (byId[k]) return false;
+        byId[k] = 1;
+        return true;
+      });
+
+      /* ٢) الأسماء العربية والشعارات من فيل جول لنفس الماتش (أقرب وقت، وكل ماتش
+         من فيل جول بيتستخدم مرة واحدة) */
+      var used = {};
       espn.forEach(function (m) {
         var t = new Date(m.kickoff).getTime();
         if (!isFinite(t)) return;
-        var hitCaf = null;
-        caf.forEach(function (c) {
-          if (hitCaf) return;
+        var best = -1, bestD = 1e9;
+        caf.forEach(function (c, i) {
+          if (used[i]) return;
           var tc = new Date(c.date).getTime();
-          if (isFinite(tc) && Math.abs(tc - t) < 25 * 60000) hitCaf = c;
+          if (!isFinite(tc)) return;
+          var d = Math.abs(tc - t);
+          if (d < bestD) { bestD = d; best = i; }
         });
-        if (hitCaf) {
-          m.home = hitCaf.home; m.away = hitCaf.away;
-          m.homeLogo = hitCaf.homeLogo || ''; m.awayLogo = hitCaf.awayLogo || '';
+        if (best > -1 && bestD <= 25 * 60000) {
+          used[best] = 1;
+          var c2 = caf[best];
+          m.home = c2.home; m.away = c2.away;
+          m.homeLogo = c2.homeLogo || ''; m.awayLogo = c2.awayLogo || '';
         }
       });
+
       var list = espn.slice();
-      caf.forEach(function (m) {
+      caf.forEach(function (m, i) {
+        if (used[i]) return;
         if (m.status === 'pre') return;
         if (m.status === 'post') {
           var done = new Date(m.date || 0).getTime() + 115 * 60000;
           if (!isFinite(done) || Date.now() - done > FINAL_SHOW_MS) return;
         }
-        if (!hit(m.home) && !hit(m.away)) return;
-        var dup = list.some(function (x) {
-          var t1 = new Date(x.kickoff || 0).getTime(), t2 = new Date(m.date || 0).getTime();
-          return isFinite(t1) && isFinite(t2) && Math.abs(t1 - t2) < 25 * 60000;
-        });
-        if (dup) return;
+        if (!m.home || !m.away) return;
         list.push({
           state: m.status === 'in' ? 'in' : 'post',
           hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
@@ -212,7 +242,25 @@
           link: 'match.html?fg=' + encodeURIComponent(m.id)
         });
       });
-      list.sort(function (a, b) { return (a.state === 'in' ? 0 : 1) - (b.state === 'in' ? 0 : 1); });
+
+      /* ممنوع أي اسم إنجليزي يظهر للزائر: الماتشات اللي مالاقيناش لها اسم عربي بتتشال */
+      var latin = /[A-Za-z]/;
+      list = list.filter(function (m) { return !latin.test(m.home || '') && !latin.test(m.away || ''); });
+
+      /* ٣) فلتر أخير للتكرار: نفس الاسمين ونفس الوقت = كارت واحد */
+      var seen = {};
+      list = list.filter(function (m) {
+        var k = matchKey(m);
+        if (seen[k]) return false;
+        seen[k] = 1;
+        return true;
+      });
+
+      list.sort(function (a, b) {
+        var d = (a.state === 'in' ? 0 : 1) - (b.state === 'in' ? 0 : 1);
+        if (d) return d;
+        return new Date(a.kickoff || 0) - new Date(b.kickoff || 0);
+      });
       render(list);
     }).catch(function () {});
   }
