@@ -1308,3 +1308,9 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 /* خانة الوقت في كارت الماتش: سطر واحد مش متكسر */
 .mt__m{min-width:74px}
 .mt__time{white-space:nowrap;display:inline-block;font-variant-numeric:tabular-nums}
+
+/* كارت «سؤال للناس»: كحلي شفاف ونص واضح (كان أبيض بنص فاتح مش مقروء) */
+.question{background:rgba(10,28,52,.85) !important;border:1px solid rgba(209,154,18,.45) !important;
+  border-inline-start:4px solid #d19a12 !important;border-radius:12px !important}
+.question b{color:#f6d165 !important}
+.question p{color:#eef4ff !important}
