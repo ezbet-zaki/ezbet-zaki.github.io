@@ -152,19 +152,75 @@
   window.EZFollow = api;
 
   /* تفعيل الإشعارات */
-  var swReg = null;
-  function regSW() {
-    if (!('serviceWorker' in navigator)) return Promise.resolve(null);
-    return navigator.serviceWorker.register('/sw.js').then(function (r) { swReg = r; return r; }).catch(function () { return null; });
+  /* مهم: ممنوع نسجل /sw.js على نفس النطاق، لأنه بيطرد service worker
+     بتاع OneSignal (OneSignalSDKWorker.js) ووقتها الإشعارات بتبطل توصل خالص.
+     الدالة دي بتشيل أي sw.js قديم كان اتسجل بالغلط، وتعمل تحديث مرة واحدة. */
+  function healWorker() {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.getRegistrations) return;
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      var bad = [];
+      (regs || []).forEach(function (r) {
+        var u = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || '';
+        if (/\/sw\.js$/.test(u)) bad.push(r);
+      });
+      if (!bad.length) return;
+      return Promise.all(bad.map(function (r) { return r.unregister().catch(function () { return false; }); })).then(function () {
+        var key = 'ezsw-healed';
+        try {
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, '1');
+        } catch (e) { return; }
+        setTimeout(function () { location.reload(); }, 300);
+      });
+    }).catch(function () {});
   }
+  healWorker();
+
   function statusEl() { return document.getElementById('ez-notif-status'); }
   function setStatus(txt) { var el = statusEl(); if (el) el.textContent = txt; }
 
+  /* حالة الاشتراك الحقيقية في OneSignal — مش إذن المتصفح بس */
+  function subState(OS) {
+    var s = { os: false, optedIn: false, hasId: false };
+    try {
+      var p = OS && OS.User && OS.User.PushSubscription;
+      if (p) { s.os = true; s.optedIn = !!p.optedIn; s.hasId = !!p.id; }
+    } catch (e) {}
+    return s;
+  }
+
+  /* لو الإذن مسموح والاشتراك مش متصل، بنوصّله لوحده */
+  function ensureSubscribed(OS) {
+    var p = OS && OS.User && OS.User.PushSubscription;
+    if (!p) return Promise.resolve(false);
+    var step = Promise.resolve();
+    try { if (!p.optedIn && p.optIn) step = Promise.resolve(p.optIn()); } catch (e) {}
+    return step.then(function () {
+      return new Promise(function (res) { setTimeout(res, 800); });
+    }).then(function () {
+      var st = subState(OS);
+      if (st.optedIn || st.hasId) { syncTags(); return true; }
+      return false;
+    }).catch(function () { return false; });
+  }
+
   function refreshNotif() {
     if (!('Notification' in window)) { setStatus('المتصفح ده مش بيدعم الإشعارات.'); return; }
-    if (Notification.permission === 'granted') setStatus('الإشعارات مفعّلة على الجهاز ده.');
-    else if (Notification.permission === 'denied') setStatus('الإشعارات مرفوضة من إعدادات المتصفح — تقدر تسمح بيها من إعدادات الموقع.');
-    else setStatus('الإشعارات لسه مش مفعّلة.');
+    if (Notification.permission === 'denied') { setStatus('الإشعارات مرفوضة من إعدادات المتصفح — تقدر تسمح بيها من إعدادات الموقع.'); return; }
+    if (Notification.permission !== 'granted') { setStatus('الإشعارات لسه مش مفعّلة.'); return; }
+    setStatus('بنتأكد من الاشتراك…');
+    osReady().then(function (OS) {
+      var st = subState(OS);
+      if (!st.os) {
+        setStatus('إذن الإشعارات مسموح، بس الاشتراك لسه مش متسجل. اعمل تحديث للصفحة، ولو فضلت الرسالة دي دوس «فعّل الإشعارات» تاني.');
+        return;
+      }
+      if (st.optedIn && st.hasId) { setStatus('الإشعارات مفعّلة على الجهاز ده — الاشتراك متصل.'); return; }
+      ensureSubscribed(OS).then(function (ok) {
+        setStatus(ok ? 'الإشعارات مفعّلة على الجهاز ده — الاشتراك اتصل دلوقتي.'
+                     : 'إذن الإشعارات مسموح، بس الاشتراك مش متصل. دوس «فعّل الإشعارات» تاني، ولو ما اتصلش ابعتلنا صورة للشاشة دي.');
+      });
+    });
   }
 
   window.EZNotif = {
@@ -174,16 +230,12 @@
         ? OneSignal.Notifications.requestPermission()
         : Promise.resolve(Notification.permission === 'granted');
       return ask.then(function (p) {
-        refreshNotif();
         if (p === false || p === 'denied') { refreshNotif(); return false; }
-        return regSW().then(function (r) {
-          if (r && r.showNotification) {
-            r.showNotification('عزبة زكي — الرياضة', {
-              body: 'الإشعارات اتفعّلت. هتلاقي هنا أي جديد في ماتشات فريقك.',
-              icon: '/icon-192.png', dir: 'rtl', lang: 'ar', data: { url: '/follow.html' }
-            });
-          }
-          return true;
+        return osReady().then(function (OS) {
+          return ensureSubscribed(OS).then(function (ok) {
+            refreshNotif();
+            return ok;
+          });
         });
       });
     }
@@ -327,7 +379,6 @@
     refreshNotif();
     var b = document.getElementById('ez-notif-btn');
     if (b) b.addEventListener('click', function () { window.EZNotif.enable(); });
-    if ('serviceWorker' in navigator) regSW();
     syncTags();
   });
 })();

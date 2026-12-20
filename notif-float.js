@@ -10,12 +10,15 @@
     try { return (window.Notification && Notification.permission) || 'unsupported'; } catch (e) { return 'unsupported'; }
   }
 
-  /* الزرار بيختفي بس لو الإذن مفعّل فعلًا (مش لمجرد إن فيه subscription id،
-     لأن ده كان بيخلي الزرار يختفي عند ناس لسه ما فعّلتش الإشعارات) */
+  /* الزرار بيختفي بس لو الإذن مفعّل والاشتراك متصل فعلًا في OneSignal.
+     لو الإذن مسموح والاشتراك مش متصل، الزرار يفضل ظاهر عشان الضغطة تصلّح الاشتراك */
   function isOn(OS) {
     try {
-      if (perm() === 'granted') return true;
-      if (OS && OS.Notifications && OS.Notifications.permission === true) return true;
+      var granted = (perm() === 'granted') || !!(OS && OS.Notifications && OS.Notifications.permission === true);
+      if (!granted) return false;
+      var p = OS && OS.User && OS.User.PushSubscription;
+      if (p && p.optedIn === false && !p.id) return false;
+      return true;
     } catch (e) {}
     return false;
   }

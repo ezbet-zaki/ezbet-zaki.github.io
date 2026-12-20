@@ -184,7 +184,7 @@ async function tick(env) {
     if (prev) {
       if (m.state === 'in' && prev.state !== 'in') sent.push({ m: m.id, kind: 'start', res: await send(env, m, 'start', prev) });
       else if (m.state === 'in' && min >= 45 && !prev.ht) sent.push({ m: m.id, kind: 'ht', res: await send(env, m, 'ht', prev) });
-      else if (m.state === 'in' && (m.hs !== prev.hs || m.as !== prev.as)) sent.push({ m: m.id, kind: 'goal', res: await send(env, m, 'goal', prev) });
+      else if (m.state === 'in' && m.hs !== '' && m.as !== '' && prev.hs !== '' && prev.as !== '' && (m.hs !== prev.hs || m.as !== prev.as)) sent.push({ m: m.id, kind: 'goal', res: await send(env, m, 'goal', prev) });
       else if (m.state === 'post' && prev.state !== 'post') sent.push({ m: m.id, kind: 'end', res: await send(env, m, 'end', prev) });
     }
     await env.EZ_STATE.put(k, JSON.stringify({ state: m.state, hs: m.hs, as: m.as, kickoff: m.kickoff, ht: min >= 45 ? 1 : 0 }), { expirationTtl: 172800 });
