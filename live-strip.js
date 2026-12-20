@@ -127,6 +127,17 @@
     });
   }
 
+  /* شبكة أمان: أي شعار كارت بيفشل تحميله (حتى لو اترسم من كود تاني) يتحول بادج بحروف الفريق */
+  document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG' || (img.className || '').indexOf('ezls__img') < 0) return;
+    if (!img.parentNode) return;
+    var sp = document.createElement('span');
+    sp.className = 'ezls__logo';
+    sp.textContent = initials(img.getAttribute('data-nm') || '');
+    img.parentNode.replaceChild(sp, img);
+  }, true);
+
   function render(list) {
     if (!box) return;
     if (!list || !list.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
