@@ -420,7 +420,7 @@ async function liveFeed() {
       });
     }
   }
-  const o = { at: Date.now(), matches: out };
+  const o = { at: Date.now(), ts: new Date().toISOString(), matches: out };
   try { await EZ_STATE.put(key, JSON.stringify(o), { expirationTtl: 600 }); } catch (e) {}
   return o;
 }

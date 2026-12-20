@@ -365,26 +365,41 @@
   /* ---------- تحديث لحظي: كل ٤٥ ثانية طول ما فيه ماتش مباشر ---------- */
   var LIVE_URL = 'https://ezbet-push.yf41439.workers.dev/live';
   var liveTimer = null;
-  function applyLive(list) {
+  /* الدقيقة ماتنقصش أبدًا: بنسجّل آخر رقم لكل ماتش، وبنرفض أي رد أقدم */
+  var liveSeen = {}, lastFeedAt = 0;
+  function applyLive(payload) {
+    var list = (payload && payload.matches) ? payload.matches : (payload || []);
+    var at = (payload && payload.at) ? payload.at : Date.now();
+    if (at < lastFeedAt) return;      /* رد أقدم من اللي اتعرض — بيتشال */
+    lastFeedAt = at;
     var by = {};
     (list || []).forEach(function (m) { if (m && m.id) by[m.id] = m; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-lid]'), function (box) {
-      var m = by[box.getAttribute('data-lid')];
+      var id = box.getAttribute('data-lid');
+      var m = by[id];
       if (!m) return;
+      var seen = liveSeen[id] || { min: null, at: 0 };
       var hs = box.querySelector('[data-hs]'), as = box.querySelector('[data-as]'), mn = box.querySelector('[data-min]');
       if (hs && m.hs !== '' && m.hs != null && hs.textContent !== String(m.hs)) hs.textContent = m.hs;
       if (as && m.as !== '' && m.as != null && as.textContent !== String(m.as)) as.textContent = m.as;
-      if (mn && m.state === 'in' && m.minute) {
-        var bdi = mn.querySelector('bdi');
-        if (bdi) { if (bdi.textContent !== String(m.minute)) bdi.textContent = m.minute; }
-        else {
+      if (m.state === 'in' && m.minute) {
+        var num = parseInt(String(m.minute).replace(/[^0-9]/g, ''), 10);
+        if (isFinite(num)) {
+          /* نفس الشوط: ممنوع الرقم ينزل. لو عدّى 45 ورجع تحت 45 يبقى المصدر اتأخر — بنسيب الأكبر */
+          if (seen.min != null && num < seen.min) num = seen.min;
+          if (at >= (seen.at || 0)) { seen.min = num; seen.at = at; liveSeen[id] = seen; }
+        }
+        if (mn) {
+          var bdi = mn.querySelector('bdi');
           var inline = mn.getAttribute('data-min-fmt') === 'inline';
-          var want = inline ? (' · د' + m.minute) : ('د ' + m.minute);
-          if (mn.textContent !== want) mn.textContent = want;
+          var want = inline ? (' · د' + num) : ('د ' + num);
+          if (bdi) { if (bdi.textContent !== String(num)) bdi.textContent = num; }
+          else if (mn.textContent !== want) mn.textContent = want;
         }
       }
     });
   }
+
   function scheduleLive() {
     clearTimeout(liveTimer);
     var liveOnPage = !!(document.querySelector('.ezls__card.is-live') || document.querySelector('.mp__board.is-live') || document.querySelector('[data-live="1"]'));
@@ -401,7 +416,7 @@
     fetch(LIVE_URL + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
-        if (j && j.matches) applyLive(j.matches);
+        if (j && j.matches) applyLive(j);
         if (j && j.cool) { clearTimeout(liveTimer); liveTimer = setTimeout(pollLive, 30000); return true; }
         return false;
       })
