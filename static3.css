@@ -1495,3 +1495,16 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   font-size:11.5px !important;font-weight:800 !important;white-space:nowrap !important;
   text-align:center !important;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:360px){#sb-tabs .sb-tab{font-size:11px !important;padding:8px 2px !important}}
+
+/* ===== 2026-12-20 (ع): صف التابات: ٤ مربعات متساوية نضيفة، من غير شريط المباشر ===== */
+#sb-tabs{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:8px !important;
+  background:transparent !important;padding:0 !important;border-radius:0 !important;flex-wrap:nowrap !important}
+#sb-tabs .sb-tab{min-width:0 !important;width:auto !important;height:44px !important;
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  padding:0 6px !important;border-radius:12px !important;font-size:12.5px !important;font-weight:800 !important;
+  white-space:nowrap !important;border:1px solid rgba(255,255,255,.18) !important;
+  background:rgba(255,255,255,.08) !important;color:#dce8f6 !important;box-shadow:none !important}
+#sb-tabs .sb-tab.is-on{background:linear-gradient(180deg,#f6d165,#d19a12) !important;color:#0b1c33 !important;
+  border-color:#d19a12 !important;box-shadow:0 3px 10px rgba(209,154,18,.28) !important}
+#sb-tabs .sb-tab:active{transform:scale(.98)}
+@media(max-width:360px){#sb-tabs .sb-tab{font-size:11.5px !important;height:42px !important;padding:0 3px !important}}
