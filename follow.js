@@ -219,13 +219,15 @@
   /* ---------- صفحة المتابعات ---------- */
   function matchRow(m, live) {
     var link = String(m.id).indexOf('fg-') === 0 ? ('match.html?fg=' + encodeURIComponent(m.id)) : ('match.html?id=' + encodeURIComponent(m.id));
-    var sc = (m.hs == null || m.hs === '' || m.as == null || m.as === '') ? '' :
-      ('<span class="ezf__sc" dir="ltr">' + esc(m.hs) + ' - ' + esc(m.as) + '</span>');
+    /* النتيجة جنب كل فريق — مش سطر واحد مجمّع (بيتقري مقلوب في RTL) */
+    var hs = (m.hs == null || m.hs === '') ? '' : ('<b class="ezf__sc">' + esc(m.hs) + '</b>');
+    var as = (m.as == null || m.as === '') ? '' : ('<b class="ezf__sc">' + esc(m.as) + '</b>');
     var when = m.status === 'in' ? ('مباشر' + (m.minute ? (' د ' + m.minute) : ''))
       : (m.status === 'post' ? 'انتهت' : (dateAr(m.date) + ' — ' + timeAr(m.date)));
     return '<a class="ezf__row" href="' + link + '">' +
-      '<span class="ezf__t">' + esc(m.home) + '</span>' + sc + '<span class="ezf__t">' + esc(m.away) + '</span>' +
-      '<span class="ezf__w">' + esc(when) + '</span>' +
+      '<span class="ezf__t">' + esc(m.home) + hs + '</span>' +
+      '<span class="ezf__mid">' + esc(when) + '</span>' +
+      '<span class="ezf__t ezf__t--a">' + as + esc(m.away) + '</span>' +
       '<span class="ezf__c">' + esc(m.comp || '') + '</span></a>';
   }
 
@@ -257,14 +259,27 @@
         out += '</div>';
 
         out += '<div class="ezf__sec"><h3>ماتشات بتتابعها</h3>';
-        if (!d.matches.length) out += '<p class="ezf__empty">مفيش ماتشات. دوس ★ على أي كارت ماتش في صفحة الرياضة.</p>';
-        else {
-          d.matches.forEach(function (sm) {
-            var live = null;
-            all.forEach(function (m) { if (m.id === sm.id) live = m; });
-            out += matchRow(live || sm);
+        /* ماتشات الفرق المتابَعة + أي ماتشات متعلّم عليها ★، من غير تكرار */
+        var seen = {}, picks = [];
+        d.teams.forEach(function (t) {
+          all.filter(function (m) { return same(m.home, t) || same(m.away, t); }).forEach(function (m) {
+            if (seen[m.id]) return; seen[m.id] = 1; picks.push(m);
           });
-        }
+        });
+        d.matches.forEach(function (sm) {
+          var live = null;
+          all.forEach(function (m) { if (m.id === sm.id) live = m; });
+          var mm = live || sm;
+          if (mm && mm.id && !seen[mm.id]) { seen[mm.id] = 1; picks.push(mm); }
+        });
+        picks.sort(function (a, b) {
+          var A = new Date(a.date).getTime(), B = new Date(b.date).getTime();
+          var fa = A >= now - 3 * 3600e3 ? 0 : 1, fb = B >= now - 3 * 3600e3 ? 0 : 1;
+          if (fa !== fb) return fa - fb;
+          return fa === 0 ? A - B : B - A;
+        });
+        if (!picks.length) out += '<p class="ezf__empty">مفيش ماتشات لفرقك دلوقتي. دوس «متابعة» تحت أي فريق في صفحة الرياضة.</p>';
+        else picks.slice(0, 12).forEach(function (m) { out += matchRow(m); });
         out += '</div>';
         box.innerHTML = out;
       })
