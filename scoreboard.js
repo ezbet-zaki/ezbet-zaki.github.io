@@ -558,11 +558,15 @@
      متشابهة جدًا (نقل حروف مختلف زي «كولومب سبور» و«كولمبي سبورتيف»).
      التشابه لازم يكون عالي (0.85) عشان مايبلعش ماتشات مختلفة في نفس الوقت. */
   function closeName(a, b) {
-    if (sameNameStrict(a, b)) return true;
-    var A = lettersOf(a), B = lettersOf(b);
-    if (!A.length || !B.length) return false;
-    var inter = A.filter(function (c) { return B.indexOf(c) > -1; }).length;
-    return inter / Math.min(A.length, B.length) >= 0.85;
+    var A = normTeam(a).replace(/\s+/g, ''), B = normTeam(b).replace(/\s+/g, '');
+    if (!A || !B) return false;
+    if (A === B) return true;
+    /* نقل حروف مختلف لنفس الفريق: «كولومب سبور» = «كولمبي سبورتيف».
+       بنشترط بداية مشتركة ٤ حروف على الأقل واسمين طويلين — عشان «ليل» مايتطابقش مع «ليون» */
+    if (A.length < 5 || B.length < 5) return false;
+    var n = 0;
+    while (n < A.length && n < B.length && A[n] === B[n]) n++;
+    return n >= 4;
   }
   /* الوقت بتوقيت القاهرة — المصدرين بيكتبوا المناطق بشكل مختلف (Z و+02:00) */
   function hhmm(m) {
