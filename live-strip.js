@@ -94,46 +94,49 @@
       '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' + (score || '') + '</span>';
   }
 
-  /* كارت الماتش — نفس الكارت المستخدم في الرئيسية وصفحة الرياضة (التصميم القديم) */
+  /* كارت الماتش: شعار+اسم+زرار الفريق على كل جنب، النتيجة كبيرة في النص، وأزرار الماتش تحت */
   function cardHtml(m) {
     var live = m.state === 'in';
     var F = window.EZFollow;
     var payload = esc(JSON.stringify({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
     var mOn = F ? F.hasMatch(m.id, { id: m.id, home: m.home, away: m.away, date: m.kickoff || '' }) : false;
-    var followed = [];
-    function side(name, url, score, link, which) {
+    function side(name, url, link) {
       var on = (F && name) ? F.hasTeam(name) : false;
-      if (on) followed.push(name);
       return '<div class="ezls__side">' +
         '<a class="ezls__line" href="' + esc(link) + '">' +
-          '<b class="ezls__g" dir="ltr" data-' + (which === 'a' ? 'as' : 'hs') + '>' + esc(score === '' || score == null ? '0' : score) + '</b>' +
-          '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' +
           (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" data-nm="' + esc(name) + '" alt="">' : '') +
+          '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' +
         '</a>' +
-        (on ? '' : '<button type="button" class="ezls__fbtn ezls__fbtn--team" data-team-follow="' + esc(name) + '" data-off="متابعة">متابعة</button>') +
+        (on
+          ? '<button type="button" class="ezls__fbtn ezls__fbtn--team ezls__fbtn--off" data-team-follow="' + esc(name) + '" data-force="off">إلغاء المتابعة</button>'
+          : '<button type="button" class="ezls__fbtn ezls__fbtn--team" data-team-follow="' + esc(name) + '" data-off="متابعة">متابعة</button>') +
       '</div>';
     }
+    var hasScore = m.state !== 'pre' && m.hs != null && m.hs !== '' && m.as != null && m.as !== '';
+    var mid = '<div class="ezls__mid">' +
+      (hasScore
+        ? '<b class="ezls__sc" dir="ltr"><span data-hs>' + esc(String(m.hs)) + '</span><i>:</i><span data-as>' + esc(String(m.as)) + '</span></b>'
+        : '<b class="ezls__sc ezls__sc--pre" dir="ltr">—</b>') +
+      (live
+        ? '<span class="ezls__live"><i></i>مباشر<span class="ezls__min2" data-min data-min-fmt="inline">' +
+            (function () {
+              var v = String(m.clock || '').replace(/[\u2019']/g, '');
+              var mm = memoMin(m.id);
+              if (mm && (!v || parseInt(v, 10) < mm)) v = String(mm);
+              return v ? ' · د' + esc(v) : '';
+            })() + '</span></span>'
+        : '<span class="ezls__ft">' + esc(m.state === 'post' ? 'انتهت' : (m.time || '—')) + '</span>') +
+      '</div>';
     var w = (!m.state || m.state !== 'post') ? watchOf(m.comp) : null;
     return '<div class="ezls__card' + (live ? ' is-live' : '') + '" data-lid="' + esc(m.id || '') + '">' +
-      side(m.home, m.homeLogo, m.hs, m.link, 'h') +
-      '<div class="ezls__mid">' +
-        (live
-          ? '<span class="ezls__live"><i></i>مباشر<span class="ezls__min2" data-min data-min-fmt="inline">' +
-              (function () {
-                var v = String(m.clock || '').replace(/[\u2019']/g, '');
-                var mm = memoMin(m.id);
-                if (mm && (!v || parseInt(v, 10) < mm)) v = String(mm);
-                return v ? ' · د' + esc(v) : '';
-              })() + '</span></span>'
-          : '<span class="ezls__ft">' + esc(m.state === 'post' ? 'انتهت' : (m.time || '—')) + '</span>') +
+      side(m.home, m.homeLogo, m.link) +
+      mid +
+      side(m.away, m.awayLogo, m.link) +
+      '<div class="ezls__foot">' +
         '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
           (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
-        followed.map(function (t) {
-          return '<button type="button" class="ezls__fbtn ezls__fbtn--off" data-team-follow="' + esc(t) + '" data-force="off" title="إلغاء متابعة ' + esc(t) + '">إلغاء المتابعة</button>';
-        }).join('') +
         (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">شاهد الماتش · ' + esc(w.name) + '</a>' : '') +
       '</div>' +
-      side(m.away, m.awayLogo, m.as, m.link, 'a') +
     '</div>';
   }
 
