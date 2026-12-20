@@ -371,10 +371,20 @@
   var LIVE_URL = 'https://ezbet-push.yf41439.workers.dev/live';
   var liveTimer = null;
   function memoMin(id) {
-    try { return parseInt(sessionStorage.getItem('ezmin:' + id) || '0', 10) || 0; } catch (e) { return 0; }
+    var v = 0;
+    try { v = parseInt(localStorage.getItem('ezmin:' + id) || '0', 10) || 0; } catch (e) {}
+    try {
+      var s2 = parseInt(sessionStorage.getItem('ezmin:' + id) || '0', 10) || 0;
+      if (s2 > v) v = s2;
+    } catch (e) {}
+    return v;
   }
   function setMemoMin(id, v) {
-    try { if (v) sessionStorage.setItem('ezmin:' + id, String(v)); } catch (e) {}
+    if (!v) return;
+    try {
+      var cur = memoMin(id);
+      if (v > cur) { localStorage.setItem('ezmin:' + id, String(v)); sessionStorage.setItem('ezmin:' + id, String(v)); }
+    } catch (e) {}
   }
 
   /* الدقيقة ماتنقصش أبدًا: بنسجّل آخر رقم لكل ماتش، وبنرفض أي رد أقدم */

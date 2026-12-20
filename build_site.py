@@ -1505,4 +1505,22 @@ def bust_assets():
             n += 1
     print('asset versions: %d pages' % n)
 
+
+def no_cache_meta():
+    """منع المتصفح من تخزين صفحات HTML — النسخة القديمة كانت بتفضل على الموبايل"""
+    import glob as _g3
+    tag = ('<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">'
+           '<meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">')
+    n = 0
+    for _p in _g3.glob(os.path.join(OUT, '*.html')):
+        h = open(_p, encoding='utf-8').read()
+        if 'http-equiv="Cache-Control"' in h:
+            continue
+        if '<head>' in h:
+            h2 = h.replace('<head>', '<head>' + tag, 1)
+            open(_p, 'w', encoding='utf-8').write(h2)
+            n += 1
+    print('no-cache meta: %d pages' % n)
+
 bust_assets()
+no_cache_meta()
