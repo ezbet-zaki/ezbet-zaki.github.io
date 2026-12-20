@@ -93,29 +93,27 @@ async function send(env, m, kind) {
   const minTxt = String(m.minute || '').replace(/[^0-9+]/g, '');
   let head = '', body = '';
   if (kind === 'remind') {
-    head = 'بعد ساعتين';
-    body = t1 + ' × ' + t2 + ' — ' + timeArCairo(m.kickoff) + (m.comp ? ' · ' + m.comp : '') + '. اضغط للتفاصيل';
+    head = 'ماتش ' + t1 + ' بعد نص ساعة';
+    body = t1 + ' × ' + t2 + ' · ' + timeArCairo(m.kickoff) + (m.comp ? (' · ' + m.comp) : '') + ' — اضغط للتفاصيل';
   } else if (kind === 'start') {
-    head = 'انطلاق المباراة';
-    body = t1 + ' × ' + t2 + ' — الماتش بدأ دلوقتي' + (m.comp ? ' · ' + m.comp : '');
+    head = 'بدأ ماتش ' + t1;
+    body = t1 + ' × ' + t2 + (m.comp ? (' · ' + m.comp) : '') + ' — النتيجة هتوصلك أول بأول';
   } else if (kind === 'goal') {
-    head = 'جووول!';
-    var who = (m._scorer ? (' — ' + m._scorer) : '');
-    body = t1 + ' ' + (m.hs || '0') + ' — ' + t2 + ' ' + (m.as || '0') + who +
-      (minTxt ? (' (د ' + minTxt + ')') : '');
+    head = m._goalTeam ? ('جووول ' + ('لل' + String(m._goalTeam).replace(/^ال/, ''))) : 'جووول!';
+    body = scoreLine + (m._scorer ? (' · ' + m._scorer) : '') + (minTxt ? (' · د ' + minTxt) : '');
   } else if (kind === 'ht') {
     head = 'نهاية الشوط الأول';
-    body = scoreLine + (m.comp ? ' · ' + m.comp : '');
+    body = scoreLine + ' — فاضل الشوط التاني';
   } else if (kind === 'h2') {
     head = 'بداية الشوط الثاني';
     body = scoreLine;
   } else if (kind === 'red') {
-    head = 'بطاقة حمراء';
+    head = 'كارت أحمر';
     body = (m._redPlayer || '') + (m._redTeam ? (' — ' + m._redTeam) : '') +
-      (m._redMinute ? (' (د ' + m._redMinute + ')') : '') + ' · ' + scoreLine;
+      (m._redMinute ? (' · د ' + m._redMinute) : '') + ' · ' + scoreLine;
   } else {
-    head = 'انتهت الماتش';
-    body = scoreLine;
+    head = 'انتهى الماتش';
+    body = scoreLine + (m.comp ? (' · ' + m.comp) : '');
   }
   const base = {
     app_id: APP_ID,
@@ -149,7 +147,7 @@ async function send(env, m, kind) {
 async function fgEvents(id) {
   const key = 'ev:' + id;
   try {
-    const raw = await EZ_STATE.get(key);
+    const raw = await stGet(key);
     if (raw) { const o = JSON.parse(raw); if (o && o.at && (Date.now() - o.at) < 60000) return o.list || []; }
   } catch (e) {}
   const mid = String(id || '').replace(/^fg-/, '');
@@ -179,7 +177,7 @@ async function fgEvents(id) {
       team: e.TeamName || '', minute: e.CalculatedTime || e.Time || '',
       extra: e.CalculatedAdditionalTime || 0, id: e.Id });
   }
-  try { await EZ_STATE.put(key, JSON.stringify({ at: Date.now(), list: out }), { expirationTtl: 300 }); } catch (e) {}
+  await stPut(key, { at: Date.now(), list: out }, 300);
   return out;
 }
 
@@ -192,7 +190,7 @@ async function tick(env) {
   for (const m of all) {
     if (!m.home || !m.away) continue;
     const k = 'm:' + m.id;
-    const prev = await env.EZ_STATE.get(k, 'json');
+    const prev = await stGet(k);
     const kick = Date.parse(m.kickoff);
     const cur = {
       state: m.state,
@@ -206,7 +204,7 @@ async function tick(env) {
     };
 
     /* ١) تذكير قبل الماتش بساعتين — مرة واحدة بس لكل ماتش */
-    if (!cur.reminded && m.state === 'pre' && isFinite(kick) && now >= kick - 2 * 3600 * 1000 && now < kick) {
+    if (!cur.reminded && m.state === 'pre' && isFinite(kick) && now >= kick - 30 * 60 * 1000 && now < kick) {
       cur.reminded = true;
       sent.push({ m: m.id, kind: 'remind', res: await send(env, m, 'remind') });
     }
@@ -237,7 +235,7 @@ async function tick(env) {
     /* ٣ب) نهاية الشوط الأول وبداية التاني */
     const stName = String(m.statusName || '');
     const wasHalf = (prev && prev.half) || '';
-    if (m.state === 'in' && /بين الشوطين|نهاية الشوط/.test(stName) && wasHalf !== 'ht') {
+    if (m.state === 'in' && prev && /بين الشوطين|نهاية الشوط/.test(stName) && wasHalf !== 'ht') {
       cur.half = 'ht';
       sent.push({ m: m.id, kind: 'ht', res: await send(env, m, 'ht') });
     } else if (m.state === 'in' && /الشوط الثاني/.test(stName) && wasHalf === 'ht') {
@@ -246,12 +244,13 @@ async function tick(env) {
     }
 
     /* ٣ج) اسم الهداف + الكروت الحمراء (من أحداث فيل جول، مرة واحدة لكل حدث) */
-    if (m.state === 'in') {
+    if (m.state === 'in' && prev) {
       const evs = await fgEvents(m.id);
       const goals = evs.filter(function (e) { return e.kind === 'goal'; });
       if (goals.length) {
         const g = goals[goals.length - 1];
-        m._scorer = g.player + (g.team ? (' (' + g.team + ')') : '');
+        m._scorer = g.player || '';
+        m._goalTeam = g.team || '';
         m._goalMinute = g.minute;
       }
       const reds = evs.filter(function (e) { return e.kind === 'red'; });
@@ -271,7 +270,7 @@ async function tick(env) {
       sent.push({ m: m.id, kind: 'end', res: await send(env, m, 'end') });
     }
 
-    await env.EZ_STATE.put(k, JSON.stringify(cur), { expirationTtl: 172800 });
+    await stPut(k, cur, 172800);
   }
   const newsSent = await newsTick(env);
   return { matches: all.length, sent, newsSent };
@@ -279,6 +278,24 @@ async function tick(env) {
 
 /* أخبار الرياضة الجديدة من news.json — إشعار مرة واحدة لكل خبر */
 /* إشعار الصبح: ماتشات النهاردة للفرق اللي المستخدم بیتابعها (OneSignal tags) */
+
+/* ===== حالة مؤقتة على Cache API بدل KV =====
+   KV في الخطة المجانية حده 1000 كتابة في اليوم، والكرون كل دقيقة بيكتب لكل ماتش
+   فكان بيخلص نص اليوم وتقف إشعارات الماتشات. الكاش ملهوش الحد ده. */
+async function stGet(k) {
+  try {
+    const r = await caches.default.match('https://ez-state.local/' + encodeURIComponent(k));
+    if (!r) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+async function stPut(k, obj, ttl) {
+  try {
+    await caches.default.put('https://ez-state.local/' + encodeURIComponent(k),
+      new Response(JSON.stringify(obj), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=' + (ttl || 172800) } }));
+  } catch (e) {}
+}
+
 function uniq(kind) {
   return kind + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
 }
@@ -299,7 +316,7 @@ async function morningDigest(env, force) {
   const key = 'morning:' + today;
   if (!force) {
     if (now.h !== 9) return { skipped: 'not 9am' };
-    if (await env.EZ_STATE.get(key)) return { skipped: 'already sent today' };
+    if (await stGet(key)) return { skipped: 'already sent today' };
   }
   const j = await jget(SITE + '/caf.json?t=' + Date.now());
   const list = ((j && j.matches) || []).filter(function (m) {
@@ -313,7 +330,7 @@ async function morningDigest(env, force) {
     const res = await sendMorning(env, m, head, body);
     out.push({ m: m.id, res });
   }
-  await env.EZ_STATE.put(key, JSON.stringify({ at: Date.now(), n: out.length }), { expirationTtl: 172800 });
+  await stPut(key, { at: Date.now(), n: out.length }, 172800);
   return { matches: list.length, sent: out };
 }
 async function sendMorning(env, m, head, body) {
@@ -346,19 +363,43 @@ async function newsTick(env) {
   const j = await jget(SITE + '/news.json?t=' + Date.now());
   const stories = (j && j.stories) || [];
   const out = [];
-  for (const n of stories.slice(0, 15)) {
+  for (const n of stories.slice(0, 20)) {
     const id = String(n.id || '');
     if (!id) continue;
     const k = 'n:' + id;
-    if (await env.EZ_STATE.get(k)) continue;
-    await env.EZ_STATE.put(k, '1', { expirationTtl: 60 * 86400 });
-    if (n.section !== 'sports' && n.section !== 'main') continue;
+    if (await stGet(k)) continue;
     const when = Date.parse(n.published || '');
-    if (isFinite(when) && (Date.now() - when) > 8 * 3600 * 1000) continue;
-    out.push({ id, res: await send(env, { body: n.title || '', link: SITE + '/news-' + id + '.html' }, 'news') });
-    if (out.length >= 2) break;
+    if (isFinite(when) && (Date.now() - when) > 12 * 3600 * 1000) { await stPut(k, 1, 60 * 86400); continue; }
+    const sec = String(n.section || '');
+    if (!sec || !SEC_LABEL[sec]) { await stPut(k, 1, 60 * 86400); continue; }
+    await stPut(k, 1, 60 * 86400);
+    out.push({ id: id, section: sec, res: await sendNews(env, n, sec) });
+    if (out.length >= 3) break;
   }
   return out;
+}
+async function sendNews(env, n, sec) {
+  const key = env.ONESIGNAL_REST_KEY;
+  if (!key) return 'no key';
+  const head = 'خبر جديد في ' + SEC_LABEL[sec];
+  const body = String(n.title || '').slice(0, 160);
+  const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+    body: JSON.stringify({
+      app_id: APP_ID,
+      headings: { ar: head, en: head },
+      contents: { ar: body, en: body },
+      chrome_web_icon: ICON,
+      web_push_topic: uniq('news'),
+      url: SITE + '/news-' + encodeURIComponent(n.id) + '.html',
+      priority: 10,
+      ttl: 86400,
+      filters: [{ field: 'tag', key: sectionTag(sec), relation: '=', value: '1' }]
+    })
+  });
+  const t = await r.text();
+  return r.status + ' ' + t.slice(0, 100);
 }
 
 
@@ -377,7 +418,7 @@ async function liveFeed() {
   const key = 'live:' + cairoDate(new Date());
   let last = null;
   try {
-    const raw = await EZ_STATE.get(key);
+    const raw = await stGet(key);
     if (raw) {
       last = JSON.parse(raw);
       if (last && last.at && (Date.now() - last.at) < 5000) return last;
@@ -385,7 +426,7 @@ async function liveFeed() {
   } catch (e) {}
   /* لو فيل جول حجبنا (429/403) بنستنى ٣٠ ثانية قبل ما نحاول تاني، وبنسلّم آخر نسخة */
   try {
-    const cool = await EZ_STATE.get('live:cool');
+    const cool = await stGet('live:cool');
     if (cool && Number(cool) > Date.now()) {
       return Object.assign({}, last || { matches: [] }, { cool: true, at: (last && last.at) || Date.now() });
     }
@@ -400,7 +441,7 @@ async function liveFeed() {
       else if (r.ok) j = await r.json();
     } catch (e) { blocked = true; }
     if (blocked) {
-      try { await EZ_STATE.put('live:cool', String(Date.now() + 30000), { expirationTtl: 120 }); } catch (e) {}
+      await stPut('live:cool', String(Date.now() + 30000), 120);
       return Object.assign({}, last || { matches: [] }, { cool: true, at: (last && last.at) || Date.now() });
     }
     const arr = Array.isArray(j) ? j : ((j && j.matches) || []);
@@ -443,7 +484,7 @@ async function liveFeed() {
     if (isFinite(pa) && isFinite(na) && pa > na) m.as = String(pa);
   });
   const o = { at: Date.now(), ts: new Date().toISOString(), matches: out };
-  try { await EZ_STATE.put(key, JSON.stringify(o), { expirationTtl: 600 }); } catch (e) {}
+  await stPut(key, o, 600);
   return o;
 }
 
@@ -452,16 +493,17 @@ async function liveFeed() {
 async function eventsFeed(id) {
   const key = 'evx:' + id;
   try {
-    const raw = await EZ_STATE.get(key);
+    const raw = await stGet(key);
     if (raw) { const o = JSON.parse(raw); if (o && o.at && (Date.now() - o.at) < 20000) return o; }
   } catch (e) {}
   const list = await fgEvents(id);
   const o = { at: Date.now(), id: id, events: list };
-  try { await EZ_STATE.put(key, JSON.stringify(o), { expirationTtl: 300 }); } catch (e) {}
+  await stPut(key, o, 300);
   return o;
 }
 
 /* ===== إشعارات الطقس — لكل منطقة على حدة، وللمتابعين بس (وسم area_) ===== */
+const SEC_LABEL = { ezba: 'أخبار العزبة', sherbin: 'أخبار شربين', dakahlia: 'أخبار الدقهلية', accidents: 'الحوادث', sports: 'الرياضة', variety: 'المنوعات', damietta: 'أخبار دمياط', education: 'تعليم' };
 const AREAS = [
   ['ezba', 'عزبة زكي', 31.1930, 31.5380],
   ['sherbin', 'شربين', 31.2039, 31.5255],
@@ -720,6 +762,24 @@ export default {
       try { o.get = String(await env.EZ_STATE.get('nope')); } catch (e) { o.getErr = String((e && e.message) || e); }
       try { await env.EZ_STATE.put('kvt:' + Date.now(), '1', { expirationTtl: 120 }); o.put = 'ok'; } catch (e) { o.putErr = String((e && e.message) || e); }
       return new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
+    }
+    if (u.pathname === '/trynews') {
+      const sec = u.searchParams.get('sec') || 'dakahlia';
+      const res = await sendNews(env, { id: 'test-news', title: 'خبر تجريبي: صيانة طريق كفر الترعة الجديد الأسبوع الجاي' }, sec);
+      return new Response(JSON.stringify({ sec: sec, at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
+    if (u.pathname === '/trykind') {
+      const q = u.searchParams;
+      const m = {
+        id: 'test-' + (q.get('kind') || 'x'),
+        home: q.get('home') || 'الأهلي', away: q.get('away') || 'الزمالك',
+        hs: q.get('hs') || '1', as: q.get('as') || '0',
+        comp: q.get('comp') || 'الدوري المصري', kickoff: new Date(Date.now() + 30 * 60000).toISOString(),
+        minute: q.get('min') || '34', link: SITE + '/sports.html',
+        _scorer: q.get('scorer') || '', _goalTeam: q.get('team') || '', _redPlayer: 'محمد شريف', _redTeam: 'الأهلي', _redMinute: '55'
+      };
+      const res = await send(env, m, q.get('kind') || 'goal');
+      return new Response(JSON.stringify({ kind: q.get('kind'), at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/one') {
       const area = u.searchParams.get('area') || 'ezba';
