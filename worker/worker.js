@@ -284,17 +284,34 @@ function fgMinute(m) {
 }
 async function liveFeed() {
   const key = 'live:' + cairoDate(new Date());
+  let last = null;
   try {
     const raw = await EZ_STATE.get(key);
     if (raw) {
-      const o = JSON.parse(raw);
-      if (o && o.at && (Date.now() - o.at) < 35000) return o;
+      last = JSON.parse(raw);
+      if (last && last.at && (Date.now() - last.at) < 12000) return last;
+    }
+  } catch (e) {}
+  /* لو فيل جول حجبنا (429/403) بنستنى ٣٠ ثانية قبل ما نحاول تاني، وبنسلّم آخر نسخة */
+  try {
+    const cool = await EZ_STATE.get('live:cool');
+    if (cool && Number(cool) > Date.now()) {
+      return Object.assign({}, last || { matches: [] }, { cool: true, at: (last && last.at) || Date.now() });
     }
   } catch (e) {}
   const out = [];
   const days = [cairoDate(new Date(Date.now() - 86400000)), cairoDate(new Date())];
   for (const day of days) {
-    const j = await jget('https://www.filgoal.com/matches/AjaxList?date=' + day);
+    let j = null, blocked = false;
+    try {
+      const r = await fetch('https://www.filgoal.com/matches/AjaxList?date=' + day, { headers: { 'user-agent': 'ezbet-zaki-push/1.0', 'x-requested-with': 'XMLHttpRequest' } });
+      if (r.status === 429 || r.status === 403) { blocked = true; }
+      else if (r.ok) j = await r.json();
+    } catch (e) { blocked = true; }
+    if (blocked) {
+      try { await EZ_STATE.put('live:cool', String(Date.now() + 30000), { expirationTtl: 120 }); } catch (e) {}
+      return Object.assign({}, last || { matches: [] }, { cool: true, at: (last && last.at) || Date.now() });
+    }
     const arr = Array.isArray(j) ? j : ((j && j.matches) || []);
     for (const m of arr) {
       const id = m.Id || m.id;

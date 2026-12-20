@@ -381,14 +381,18 @@
   function scheduleLive() {
     clearTimeout(liveTimer);
     var liveOnPage = !!(document.querySelector('.ezls__card.is-live') || document.querySelector('.mp__board.is-live') || document.querySelector('[data-live="1"]'));
-    liveTimer = setTimeout(pollLive, liveOnPage ? 45000 : 300000);
+    liveTimer = setTimeout(pollLive, liveOnPage ? 15000 : 300000);
   }
   function pollLive() {
     fetch(LIVE_URL + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.matches) applyLive(j.matches); })
-      .catch(function () {})
-      .then(scheduleLive);
+      .then(function (j) {
+        if (j && j.matches) applyLive(j.matches);
+        if (j && j.cool) { clearTimeout(liveTimer); liveTimer = setTimeout(pollLive, 30000); return true; }
+        return false;
+      })
+      .catch(function () { return false; })
+      .then(function (slowed) { if (!slowed) scheduleLive(); });
   }
   window.EZLS = window.EZLS || {};
   window.EZLS.pollLive = pollLive;
