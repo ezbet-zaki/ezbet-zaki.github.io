@@ -901,16 +901,24 @@
     if (!ribbon) return false;
     if (!live.length) { ribbon.hidden = true; ribbon.innerHTML = ''; return false; }
     var cards = live.map(function (m) {
-      var hs = (m.hs == null ? 0 : m.hs), as = (m.as == null ? 0 : m.as);
       var hL = m.hLogo || logoOf(m.home), aL = m.aLogo || logoOf(m.away);
       var href = m.fg
         ? 'match.html?fg=' + encodeURIComponent(m.id || '')
         : ('match.html?id=' + encodeURIComponent(m.id || '') + '&l=' + encodeURIComponent(m.league || ''));
-      var tag = 'a';
+      /* نفس كارت الرئيسية بالحرف */
+      if (window.EZLS && window.EZLS.card) {
+        return window.EZLS.card({
+          id: m.id || '', state: 'in', home: m.home || '', away: m.away || '',
+          hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
+          clock: m.clock || '', time: '', kickoff: m.kickoff || '',
+          homeLogo: hL, awayLogo: aL, comp: m.league || '', link: href
+        });
+      }
+      var hs = (m.hs == null ? 0 : m.hs), as = (m.as == null ? 0 : m.as);
       var favL = (window.EZFollow && m.id)
         ? window.EZFollow.chip({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.league || '', homeLogo: hL, awayLogo: aL })
         : '';
-      return '<' + tag + ' class="lvc" href="' + href + '">' +
+      return '<a class="lvc" href="' + href + '">' +
         '<div class="lvc__hd"><span class="lvc__comp">' + (m.league || '') + '</span>' +
           '<span class="lvc__min"><i></i>' + (m.clock ? 'د ' + m.clock : 'مباشر') + '</span></div>' +
         '<div class="lvc__bd">' +
@@ -918,7 +926,7 @@
           '<div class="lvc__sc"><b dir="ltr">' + hs + '</b><span class="lvc__sep">:</span><b dir="ltr">' + as + '</b></div>' +
           '<div class="lvc__t">' + lvcLogo(aL, m.away) + '<span class="lvc__nm" dir="auto">' + m.away + '</span></div>' +
         '</div>' + favL +
-      '</' + tag + '>';
+      '</a>';
     }).join('');
     ribbon.hidden = false;
     ribbon.innerHTML = '<div class="sbr__t">مباشر الآن</div><div class="sbr__list">' + cards + '</div>';

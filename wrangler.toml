@@ -1,0 +1,11 @@
+name = "ezbet-push"
+main = "worker/worker.js"
+compatibility_date = "2025-01-01"
+account_id = "469aa6228ada8dad7da6e3c059bbab86"
+
+[observability]
+enabled = true
+
+[[kv_namespaces]]
+binding = "EZ_STATE"
+id = "ea1d148b48494024a5721701567418c2"
