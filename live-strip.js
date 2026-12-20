@@ -233,6 +233,7 @@
           if (!isFinite(done) || Date.now() - done > FINAL_SHOW_MS) return;
         }
         out.push({
+          id: m.id || '',
           state: m.status === 'in' ? 'in' : 'post',
           hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
           clock: '', home: m.home, away: m.away,   /* دقيقة فيل جول = الشوط الحالي، فمش بنستخدمها */
