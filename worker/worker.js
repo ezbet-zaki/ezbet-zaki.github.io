@@ -1,4 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
+const VER = 'v3-ht-news';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -93,6 +94,14 @@ async function filgoalMatches() {
 async function send(env, m, kind) {
   const key = env.ONESIGNAL_REST_KEY;
   if (!key) return 'no key';
+  if (kind === 'news') {
+    const body = { app_id: APP_ID, headings: { ar: 'عزبة زكي', en: 'Ezbet Zaki' },
+      contents: { ar: m.body || '', en: m.body || '' }, chrome_web_icon: ICON, url: m.link || SITE, ttl: 86400 };
+    const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+      body: JSON.stringify(Object.assign({}, body, { included_segments: ['Subscribed Users'] })) });
+    return 'news:' + r.status + ' ' + (await r.text()).slice(0, 120);
+  }
   const t1 = norm(m.home), t2 = norm(m.away);
   const filters = [];
   [t1, t2].forEach(function (t, i) {
@@ -101,6 +110,7 @@ async function send(env, m, kind) {
   });
   let head = '', body = '';
   if (kind === 'start') { head = 'بداية الماتش'; body = t1 + ' × ' + t2 + ' — الماتش بدأ دلوقتي'; }
+  else if (kind === 'ht') { head = 'نهاية الشوط الأول'; body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2 + ' — الشوط الأول خلص'; }
   else if (kind === 'goal') { head = 'جووول!'; body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2; }
   else { head = 'نهاية الماتش'; body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2; }
   const base = {
@@ -168,16 +178,39 @@ async function tick(env) {
     if (!m.home || !m.away) continue;
     const k = 'm:' + m.id;
     const prev = await env.EZ_STATE.get(k, 'json');
-    const changed = !prev || prev.state !== m.state || prev.hs !== m.hs || prev.as !== m.as;
+    const min = parseInt(String(m.clock || '').replace(/[^0-9]/g, ''), 10);
+    const changed = !prev || prev.state !== m.state || prev.hs !== m.hs || prev.as !== m.as || prev.ht !== (min >= 45 ? 1 : 0);
     if (!changed) continue;
     if (prev) {
       if (m.state === 'in' && prev.state !== 'in') sent.push({ m: m.id, kind: 'start', res: await send(env, m, 'start', prev) });
+      else if (m.state === 'in' && min >= 45 && !prev.ht) sent.push({ m: m.id, kind: 'ht', res: await send(env, m, 'ht', prev) });
       else if (m.state === 'in' && (m.hs !== prev.hs || m.as !== prev.as)) sent.push({ m: m.id, kind: 'goal', res: await send(env, m, 'goal', prev) });
       else if (m.state === 'post' && prev.state !== 'post') sent.push({ m: m.id, kind: 'end', res: await send(env, m, 'end', prev) });
     }
-    await env.EZ_STATE.put(k, JSON.stringify({ state: m.state, hs: m.hs, as: m.as, kickoff: m.kickoff }), { expirationTtl: 172800 });
+    await env.EZ_STATE.put(k, JSON.stringify({ state: m.state, hs: m.hs, as: m.as, kickoff: m.kickoff, ht: min >= 45 ? 1 : 0 }), { expirationTtl: 172800 });
   }
-  return { matches: all.length, sent };
+  const newsSent = await newsTick(env);
+  return { matches: all.length, sent, newsSent };
+}
+
+/* أخبار الرياضة الجديدة من news.json — إشعار مرة واحدة لكل خبر */
+async function newsTick(env) {
+  const j = await jget(SITE + '/news.json?t=' + Date.now());
+  const stories = (j && j.stories) || [];
+  const out = [];
+  for (const n of stories.slice(0, 15)) {
+    const id = String(n.id || '');
+    if (!id) continue;
+    const k = 'n:' + id;
+    if (await env.EZ_STATE.get(k)) continue;
+    await env.EZ_STATE.put(k, '1', { expirationTtl: 60 * 86400 });
+    if (n.section !== 'sports' && n.section !== 'main') continue;
+    const when = Date.parse(n.published || '');
+    if (isFinite(when) && (Date.now() - when) > 8 * 3600 * 1000) continue;
+    out.push({ id, res: await send(env, { body: n.title || '', link: SITE + '/news-' + id + '.html' }, 'news') });
+    if (out.length >= 2) break;
+  }
+  return out;
 }
 
 export default {
@@ -224,6 +257,7 @@ export default {
       });
       return new Response('setup ' + r.status + ' ' + (await r.text()).slice(0, 300));
     }
+    if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/run') {
       const r = await tick(env);
       return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } });
