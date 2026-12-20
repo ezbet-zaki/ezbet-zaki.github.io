@@ -4,10 +4,12 @@
   'use strict';
   var box = document.getElementById('my-follows');
   if (!box) return;
-  var F = window.EZFollow;
 
   function teamsList() {
-    try { return (F && F.teamsList && F.teamsList()) || []; } catch (e) { return []; }
+    try {
+      var F = window.EZFollow;
+      return (F && F.teamsList && F.teamsList()) || [];
+    } catch (e) { return []; }
   }
   function esc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
