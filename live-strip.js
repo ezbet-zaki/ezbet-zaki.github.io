@@ -127,16 +127,21 @@
             })() + '</span></span>'
         : '<span class="ezls__ft">' + esc(m.state === 'post' ? 'انتهت' : (m.time || '—')) + '</span>') +
       '</div>';
-    var w = (!m.state || m.state !== 'post') ? watchOf(m.comp) : null;
-    return '<div class="ezls__card' + (live ? ' is-live' : '') + '" data-lid="' + esc(m.id || '') + '">' +
+    /* حسب حالة الماتش: المباشر بس اللي بيتفرج عليه، والماتش اللي خلص مابيتابعش،
+       والماتش الجاي بيتابع بس ومفيش «شاهد الماتش» ولا «مباشر» */
+    var post = m.state === 'post';
+    var w = live ? watchOf(m.comp) : null;
+    var foot = '';
+    if (!post) {
+      foot = '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
+          (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
+        (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">شاهد الماتش · ' + esc(w.name) + '</a>' : '');
+    }
+    return '<div class="ezls__card' + (live ? ' is-live' : '') + (post ? ' is-post' : '') + '" data-lid="' + esc(m.id || '') + '">' +
       side(m.home, m.homeLogo, m.link) +
       mid +
       side(m.away, m.awayLogo, m.link) +
-      '<div class="ezls__foot">' +
-        '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
-          (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
-        (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">شاهد الماتش · ' + esc(w.name) + '</a>' : '') +
-      '</div>' +
+      (foot ? '<div class="ezls__foot">' + foot + '</div>' : '') +
     '</div>';
   }
 
@@ -418,9 +423,32 @@
       var hs = box.querySelector('[data-hs]'), as = box.querySelector('[data-as]'), mn = box.querySelector('[data-min]');
       if (hs && m.hs !== '' && m.hs != null && hs.textContent !== String(m.hs)) hs.textContent = m.hs;
       if (as && m.as !== '' && m.as != null && as.textContent !== String(m.as)) as.textContent = m.as;
-      if (m.state === 'post' && mn) {
-        if (mn.textContent !== 'انتهت') mn.textContent = 'انتهت';
-      } else if (m.state === 'in' && m.minute) {
+      if (m.state === 'post') {
+        /* الماتش خلص وهو على الشاشة: نشيل زرار المتابعة ولينك المشاهدة،
+           ونبدّل شارة «مباشر» بـ«انتهت» — ممنوع يفضل أي كنترول لايف */
+        box.classList.remove('is-live');
+        box.classList.add('is-post');
+        var lv = box.querySelector('.ezls__live');
+        if (lv && lv.parentNode) {
+          var ft = document.createElement('span');
+          ft.className = 'ezls__ft';
+          ft.textContent = 'انتهت';
+          lv.parentNode.replaceChild(ft, lv);
+        }
+        var foot0 = box.querySelector('.ezls__foot');
+        if (foot0 && foot0.parentNode) foot0.parentNode.removeChild(foot0);
+      } else if (m.state === 'in') {
+        box.classList.add('is-live');
+        box.classList.remove('is-post');
+        var ft2 = box.querySelector('.ezls__ft');
+        if (ft2 && ft2.parentNode) {
+          var lv2 = document.createElement('span');
+          lv2.className = 'ezls__live';
+          lv2.innerHTML = '<i></i>مباشر<span class="ezls__min2" data-min data-min-fmt="inline"></span>';
+          ft2.parentNode.replaceChild(lv2, ft2);
+        }
+      }
+      if (m.state === 'in' && m.minute) {
         var num = parseInt(String(m.minute).replace(/[^0-9]/g, ''), 10);
         if (isFinite(num)) {
           /* ممنوع الرقم ينزل: بنقارن باللي على الشاشة وباللي محفوظ من الريفريش اللي فات */

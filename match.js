@@ -606,7 +606,9 @@
     /* شاهد الماتش: مشغل يوتيوب رسمي بس لو عندنا رابط رسمي متأكدين منه،
        وإلا زرار للقناة الناقلة، وإلا بنقول الحقيقة إن البث لسه متحددش */
     var watch = m.watch || {};
-    if (watch.youtube) {
+    if (state === 'post') {
+      /* الماتش خلص: مفيش قسم «شاهد الماتش» — بلاش كنترول لايف على ماتش منتهي */
+    } else if (watch.youtube) {
       out += '<div class="mp__sec mp__watch"><h3>شاهد الماتش</h3>' +
         '<div class="mp__frame"><iframe src="https://www.youtube.com/embed/' + esc(String(watch.youtube).replace(/[^\w-]/g, '')) +
         '?rel=0" title="بث الماتش" allow="accelerometer;autoplay;encrypted-media;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
