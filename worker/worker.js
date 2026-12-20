@@ -605,8 +605,22 @@ async function sendArea(env, tag, head, body, collapse) {
 }
 async function weatherDigest(env, kind) {
   const date = cairoDate(new Date());
-  const guard = 'wx:' + kind + ':' + date;
-  if (kind !== 'test' && await env.EZ_STATE.get(guard)) return { skipped: 'already sent today' };
+  /* من غير KV خالص: بنشوف إشعارات OneSignal نفسها لو اتبعت طقس النهاردة */
+  if (kind !== 'test') {
+    try {
+      const key0 = env.ONESIGNAL_REST_KEY;
+      if (key0) {
+        const rr = await fetch('https://onesignal.com/api/v1/notifications?app_id=' + APP_ID + '&limit=30', { headers: { authorization: 'Basic ' + key0 } });
+        const jj = await rr.json();
+        const startOfDay = new Date(date + 'T00:00:00+02:00').getTime() / 1000;
+        const done = ((jj && jj.notifications) || []).some(function (n) {
+          const h = (n.headings && n.headings.ar) || '';
+          return h.indexOf('طقس ') === 0 && Number(n.queued_at || 0) >= startOfDay;
+        });
+        if (done) return { skipped: 'already sent today' };
+      }
+    } catch (e) { /* لو فشل التشييك بنبعت — أحسن من إننا نسيب الناس من غير إشعار */ }
+  }
   const out = [];
   for (const a of AREAS) {
     const id = a[0], name = a[1], lat = a[2], lon = a[3];
@@ -619,7 +633,6 @@ async function weatherDigest(env, kind) {
     const res = await sendArea(env, areaTag(id), head, body, cid);
     out.push({ id: id, res: res, body: body });
   }
-  if (kind !== 'test') await env.EZ_STATE.put(guard, JSON.stringify({ at: Date.now(), n: out.length }), { expirationTtl: 172800 });
   return { kind: kind, areas: out.length, out: out };
 }
 
@@ -646,7 +659,8 @@ export default {
     if (u.pathname === '/recent') {
       const key = env.ONESIGNAL_REST_KEY;
       if (!key) return new Response('no key', { status: 500 });
-      const r = await fetch('https://api.onesignal.com/notifications?app_id=' + APP_ID + '&limit=6', { headers: { authorization: 'Key ' + key } });
+      const lim = u.searchParams.get('limit') || '6';
+      const r = await fetch('https://api.onesignal.com/notifications?app_id=' + APP_ID + '&limit=' + encodeURIComponent(lim), { headers: { authorization: 'Key ' + key } });
       const j = await r.json().catch(function () { return null; });
       const list = ((j && j.notifications) || []).map(function (n) {
         return { id: n.id, head: (n.headings && n.headings.ar) || '', body: (n.contents && n.contents.ar) || '', at: n.queued_at, ok: n.successful, fail: n.failed };
@@ -701,6 +715,12 @@ export default {
       });
       return new Response('setup ' + r.status + ' ' + (await r.text()).slice(0, 300));
     }
+    if (u.pathname === '/kvtest') {
+      const o = { hasEnv: !!(env && env.EZ_STATE), keys: Object.keys(env || {}) };
+      try { o.get = String(await env.EZ_STATE.get('nope')); } catch (e) { o.getErr = String((e && e.message) || e); }
+      try { await env.EZ_STATE.put('kvt:' + Date.now(), '1', { expirationTtl: 120 }); o.put = 'ok'; } catch (e) { o.putErr = String((e && e.message) || e); }
+      return new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
+    }
     if (u.pathname === '/one') {
       const area = u.searchParams.get('area') || 'ezba';
       const n = u.searchParams.get('n') || '1';
@@ -708,9 +728,6 @@ export default {
       return new Response(JSON.stringify({ n: n, at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/stack3') {
-      const gk = 'guard:' + u.pathname + ':' + Math.floor(Date.now() / 1800000);
-      if (await env.EZ_STATE.get(gk)) return new Response(JSON.stringify({ error: 'too soon' }), { status: 429, headers: { 'content-type': 'application/json' } });
-      await env.EZ_STATE.put(gk, '1', { expirationTtl: 1800 });
       const out = [];
       const tag = areaTag(u.searchParams.get('area') || 'ezba');
       for (let i = 1; i <= 3; i++) {
@@ -721,9 +738,6 @@ export default {
       return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/testall') {
-      const gk = 'guard:' + u.pathname + ':' + Math.floor(Date.now() / 1800000);
-      if (await env.EZ_STATE.get(gk)) return new Response(JSON.stringify({ error: 'too soon' }), { status: 429, headers: { 'content-type': 'application/json' } });
-      await env.EZ_STATE.put(gk, '1', { expirationTtl: 1800 });
       const out = [];
       const jobs = [];
       [['الأهلي', 'ماتش الأهلي النهاردة 8:00 م على beIN SPORTS — (تجربة إشعارات من عزبة زكي)'],
