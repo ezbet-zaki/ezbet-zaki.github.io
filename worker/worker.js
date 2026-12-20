@@ -781,6 +781,15 @@ export default {
         launch = 'intent://' + fb.replace(/^https?:\/\//i, '') +
           '#Intent;scheme=https;package=com.facebook.katana;S.browser_fallback_url=' +
           encodeURIComponent(fb) + ';end';
+      } else if (mode === 'facewebmodal') {
+        /* بيفتح البوست نفسه جوه التطبيق */
+        launch = 'fb://facewebmodal/f?href=' + encodeURIComponent(fb);
+      } else if (mode === 'post') {
+        const pid = (fb.match(/\/posts\/(\d+)/) || [])[1] || (fb.match(/[?&]story_fbid=(\d+)/) || [])[1];
+        launch = pid ? ('fb://post/' + pid) : ('fb://facewebmodal/f?href=' + encodeURIComponent(fb));
+      } else if (mode === 'reel') {
+        const rid = (fb.match(/\/reel\/(\d+)/) || [])[1] || (fb.match(/\/videos\/(\d+)/) || [])[1];
+        launch = rid ? ('fb://reel/' + rid) : ('fb://facewebmodal/f?href=' + encodeURIComponent(fb));
       } else if (mode === 'fb') {
         const mid = (fb.match(/[?&]id=(\d+)/) || [])[1] || (fb.match(/\/(\d{6,})/) || [])[1];
         launch = mid ? ('fb://profile/' + mid) : ('fb://facewebmodal/f?href=' + encodeURIComponent(fb));
