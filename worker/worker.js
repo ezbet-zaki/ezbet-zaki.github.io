@@ -122,6 +122,7 @@ async function send(env, m, kind) {
     headings: { ar: head, en: head },
     contents: { ar: body, en: body },
     chrome_web_icon: ICON,
+    web_push_topic: uniq('wpt'),
     big_picture: m.homeLogo || ICON,
     url: m.link,
     ttl: 3600
@@ -328,6 +329,7 @@ async function sendMorning(env, m, head, body) {
     headings: { ar: head, en: 'Match today' },
     contents: { ar: body, en: body },
     chrome_web_icon: ICON,
+    web_push_topic: uniq('wpt'),
     big_picture: m.homeLogo || ICON,
     url: SITE + '/match.html?fg=' + encodeURIComponent(m.id),
     ttl: 21600,
@@ -568,6 +570,9 @@ async function sendRaw(env, tag, head, body, url, collapse) {
       headings: { ar: head, en: head },
       contents: { ar: body, en: body },
       chrome_web_icon: ICON,
+      /* web_push_topic فريد لكل إشعار: من غيره OneSignal بيستخدم appId كـ tag
+         وكروم بيستبدل كل إشعار باللي قبله (OneSignal-Website-SDK issue #857) */
+      web_push_topic: uniq('wpt'),
       url: url || SITE,
       priority: 10,
       ttl: 43200,
@@ -588,6 +593,7 @@ async function sendArea(env, tag, head, body, collapse) {
       headings: { ar: head, en: head },
       contents: { ar: body, en: body },
       chrome_web_icon: ICON,
+      web_push_topic: uniq('wpt'),
       url: SITE + '/weather.html',
       priority: 10,
       ttl: 43200,
