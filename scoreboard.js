@@ -1048,7 +1048,8 @@
         return ta - tb;
       });
       box.innerHTML = list.length
-        ? groupHtml(list, 1) + '<div class="sb-note">المواعيد بتوقيت القاهرة — من إي إس بي إن</div>' +
+        ? ('<div class="sb-flat">' + list.map(matchRow).join('') + '</div>') +
+          '<div class="sb-note">المواعيد بتوقيت القاهرة — من إي إس بي إن</div>' +
           (stale ? '<div class="sb-note">بعض الماتشات من آخر نسخة محفوظة' + (at ? ' (' + clockOf(at) + ')' : '') + '</div>' : '')
         : '<div class="sb-empty">' + (all.every(function (r) { return r.failed; })
           ? 'تعذّر تحديث الماتشات القادمة دلوقتي. جرّب تحديث الصفحة.'
@@ -1082,8 +1083,8 @@
         if (r.stale) { stale = true; at = Math.max(at, r.at || 0); }
         (r.list || []).forEach(function (m) {
           if (m.state !== 'post' || !FINISHED_ORDERS[m.order]) return;
-          /* «انتهت» = ماتشات قبل النهاردة (بتوقيت القاهرة) */
-          if (m.kickoff && dayKeyCairo(m.kickoff) >= cairoToday()) return;
+          /* «انتهت» = كل اللي خلص، حتى ماتشات النهاردة — الأحدث فوق */
+          if (m.kickoff && dayKeyCairo(m.kickoff) > cairoToday()) return;
           // النتيجة النهائية بس: لو الأرقام مش موجودة الماتش مايظهرش
           if (m.hs == null || m.as == null || m.hs === '' || m.as === '') return;
           m.showDate = true;
@@ -1093,7 +1094,8 @@
       list = dedupe(list);
       list.sort(function (a, b) { return new Date(b.kickoff) - new Date(a.kickoff); });
       box.innerHTML = list.length
-        ? groupHtml(list, -1) + '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من إي إس بي إن</div>' +
+        ? ('<div class="sb-flat">' + list.map(matchRow).join('') + '</div>') +
+          '<div class="sb-note">النتايج النهائية بتوقيت القاهرة — من إي إس بي إن</div>' +
           (stale ? '<div class="sb-note">بعض النتايج من آخر نسخة محفوظة' + (at ? ' (' + clockOf(at) + ')' : '') + '</div>' : '')
         : '<div class="sb-empty">' + (all.every(function (r) { return r.failed; })
           ? 'تعذّر تحديث النتايج دلوقتي. جرّب تحديث الصفحة.'
