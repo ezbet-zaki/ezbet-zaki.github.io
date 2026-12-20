@@ -14,9 +14,22 @@
      جديد يبان كأنه متابع نفس حاجة الجهاز التاني */
   var DEFAULT_TEAMS = [];
   function load() {
-    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.teams && d.matches) return d; } catch (e) {}
-    return { teams: DEFAULT_TEAMS.slice(), matches: [] };
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d && d.teams && d.matches) {
+        if (!d.sections) d.sections = [];
+        if (!d.areas) d.areas = [];
+        return d;
+      }
+    } catch (e) {}
+    return { teams: DEFAULT_TEAMS.slice(), matches: [], sections: [], areas: [] };
   }
+  /* أقسام الموقع ومناطق الطقس: المفتاح إنجليزي ثابت (بيتبني منه وسم الإشعارات)
+     والاسم العربي للعرض بس */
+  var SEC_LABEL = { ezba: 'أخبار العزبة', sherbin: 'أخبار شربين', dakahlia: 'أخبار الدقهلية',
+    accidents: 'الحوادث', sports: 'الرياضة', variety: 'المنوعات', damietta: 'أخبار دمياط', education: 'تعليم' };
+  var AREA_LABEL = { ezba: 'عزبة زكي', kafr: 'كفر الترعة الجديد', sherbin: 'شربين', mansoura: 'المنصورة',
+    damietta: 'دمياط', portsaid: 'بورسعيد', cairo: 'القاهرة', delta: 'الدلتا' };
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function norm(s) { return String(s || '').replace(/[\u0640\u064b-\u0652]/g, '').replace(/\s+/g, ' ').trim(); }
   /* مطابقة اسم الفريق: دقيقة — توحيد شكل الحروف بس، وبعدها مساواة كاملة
@@ -66,6 +79,15 @@
     for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) >>> 0; }
     return 'team_' + h.toString(36);
   }
+  /* نفس الحساب لأي متابعة: sec_<hash> للأقسام و area_<hash> للمناطق */
+  function tagOf(prefix, name) {
+    var s = norm(name).toLowerCase();
+    var h = 0;
+    for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) >>> 0; }
+    return prefix + '_' + h.toString(36);
+  }
+  function sectionTag(k) { return tagOf('sec', k); }
+  function areaTag(k) { return tagOf('area', k); }
   function osReady() {
     return new Promise(function (res) {
       if (window.OneSignal) return res(window.OneSignal);
@@ -85,6 +107,8 @@
       var d = api.data();
       var want = {};
       d.teams.forEach(function (t) { want[teamTag(t)] = '1'; });
+      (d.sections || []).forEach(function (k) { want[sectionTag(k)] = '1'; });
+      (d.areas || []).forEach(function (k) { want[areaTag(k)] = '1'; });
       var known = [];
       try { known = JSON.parse(localStorage.getItem('ezfollow-tags') || '[]'); } catch (e) {}
       var reading = (OS.User.getTags ? Promise.resolve(OS.User.getTags()) : Promise.resolve({}));
@@ -95,8 +119,9 @@
           if (have[k] !== '1') ops.push(Promise.resolve(OS.User.addTag(k, '1')).catch(function () {}));
         });
         var toRemove = {};
-        Object.keys(have).forEach(function (k) { if (k.indexOf('team_') === 0 && !want[k]) toRemove[k] = 1; });
-        known.forEach(function (k) { if (k.indexOf('team_') === 0 && !want[k]) toRemove[k] = 1; });
+        function ours(k) { return k.indexOf('team_') === 0 || k.indexOf('sec_') === 0 || k.indexOf('area_') === 0; }
+        Object.keys(have).forEach(function (k) { if (ours(k) && !want[k]) toRemove[k] = 1; });
+        known.forEach(function (k) { if (ours(k) && !want[k]) toRemove[k] = 1; });
         Object.keys(toRemove).forEach(function (k) {
           ops.push(Promise.resolve(OS.User.removeTag(k)).catch(function () {}));
         });
@@ -133,6 +158,24 @@
       save(d);
       return i === -1;
     },
+    hasSection: function (k) { return load().sections.indexOf(k) > -1; },
+    sectionsList: function () { return (load().sections || []).slice(); },
+    hasArea: function (k) { return load().areas.indexOf(k) > -1; },
+    areasList: function () { return (load().areas || []).slice(); },
+    toggleSection: function (k) {
+      var d = load(), i = d.sections.indexOf(k);
+      if (i > -1) d.sections.splice(i, 1); else d.sections.push(k);
+      save(d); syncTags();
+      return i === -1;
+    },
+    toggleArea: function (k) {
+      var d = load(), i = d.areas.indexOf(k);
+      if (i > -1) d.areas.splice(i, 1); else d.areas.push(k);
+      save(d); syncTags();
+      return i === -1;
+    },
+    sectionLabel: function (k) { return SEC_LABEL[k] || k; },
+    areaLabel: function (k) { return AREA_LABEL[k] || k; },
     toggleMatch: function (m) {
       var d = load();
       var i = -1;
@@ -158,6 +201,18 @@
       return '<button type="button" class="mt__fav mt__fav--team' + on + '" data-team-follow="' + esc(name) + '" data-off="متابعة">' +
         (on ? '✓ متابعة' : 'متابعة') + '</button>';
     },
+    /* زرار متابعة قسم */
+    sectionBtn: function (k, cls) {
+      var on = api.hasSection(k);
+      return '<button type="button" class="fbtn' + (on ? ' is-on' : '') + (cls ? ' ' + cls : '') + '" data-section-follow="' + esc(k) + '" data-force="' + (on ? 'off' : 'on') + '" data-off="متابعة القسم">' +
+        (on ? '✓ بتتابع القسم' : 'متابعة القسم') + '</button>';
+    },
+    /* زرار متابعة منطقة */
+    areaBtn: function (k, cls) {
+      var on = api.hasArea(k);
+      return '<button type="button" class="fbtn' + (on ? ' is-on' : '') + (cls ? ' ' + cls : '') + '" data-area-follow="' + esc(k) + '" data-force="' + (on ? 'off' : 'on') + '" data-off="متابعة">' +
+        (on ? '✓ بتتابع' : 'متابعة') + '</button>';
+    },
     /* زرار متابعة الفريق */
     teamBtn: function (name) {
       var on = api.hasTeam(name) ? ' is-on' : '';
@@ -166,8 +221,27 @@
     }
   };
   api.teamTag = teamTag;
+  api.sectionTag = sectionTag;
+  api.areaTag = areaTag;
   api.syncTags = syncTags;
   window.EZFollow = api;
+
+  /* تعبئة أزرار المتابعة اللي بتتحط في الصفحات (أقسام / مناطق) بالحالة الحقيقية */
+  function paintButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-section-btn]'), function (el) {
+      var k = el.getAttribute('data-section-btn');
+      if (!k || !api.sectionLabel(k)) return;
+      el.innerHTML = api.sectionBtn(k, el.getAttribute('data-btn-class') || '');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-area-btn]'), function (el) {
+      var k = el.getAttribute('data-area-btn');
+      if (!k) return;
+      el.innerHTML = api.areaBtn(k, el.getAttribute('data-btn-class') || '');
+    });
+  }
+  api.paintButtons = paintButtons;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintButtons);
+  else paintButtons();
 
   /* تفعيل الإشعارات */
   /* مهم: ممنوع نسجل /sw.js على نفس النطاق، لأنه بيطرد service worker
@@ -298,6 +372,37 @@
       }
       return;
     }
+    var sf = e.target.closest ? e.target.closest('[data-section-follow]') : null;
+    if (sf) {
+      e.preventDefault(); e.stopPropagation();
+      var sk = sf.getAttribute('data-section-follow');
+      var sForce = sf.getAttribute('data-force') || '';
+      var sOn;
+      if (sForce === 'off') { if (api.hasSection(sk)) api.toggleSection(sk); sOn = false; }
+      else if (sForce === 'on') { if (!api.hasSection(sk)) api.toggleSection(sk); sOn = true; }
+      else { sOn = api.toggleSection(sk); }
+      sf.classList.toggle('is-on', sOn);
+      sf.textContent = sOn ? ('✓ بتتابع ' + api.sectionLabel(sk)) : (sf.getAttribute('data-off') || ('متابعة ' + api.sectionLabel(sk)));
+      paintButtons();
+      var fboxS = document.getElementById('ezf-page');
+      if (fboxS) renderFollow();
+      return;
+    }
+    var af = e.target.closest ? e.target.closest('[data-area-follow]') : null;
+    if (af) {
+      e.preventDefault(); e.stopPropagation();
+      var ak = af.getAttribute('data-area-follow');
+      var aForce = af.getAttribute('data-force') || '';
+      var aOn;
+      if (aForce === 'off') { if (api.hasArea(ak)) api.toggleArea(ak); aOn = false; }
+      else if (aForce === 'on') { if (!api.hasArea(ak)) api.toggleArea(ak); aOn = true; }
+      else { aOn = api.toggleArea(ak); }
+      af.classList.toggle('is-on', aOn);
+      af.textContent = aOn ? ('✓ بتتابع ' + api.areaLabel(ak)) : (af.getAttribute('data-off') || ('متابعة ' + api.areaLabel(ak)));
+      var fboxA = document.getElementById('ezf-page');
+      if (fboxA) renderFollow();
+      return;
+    }
     var t = e.target.closest ? e.target.closest('[data-team-follow]') : null;
     if (t) {
       e.preventDefault(); e.stopPropagation();
@@ -341,6 +446,29 @@
         '<button type="button" class="fbtn fbtn--off" data-team-follow="' + esc(t) + '" data-force="off">إلغاء المتابعة</button></div>' +
         '<div class="ezf__lbl">بيتم تحميل الماتشات…</div></div>';
     });
+    out += '</div>' + secGroups(d) + areaGroups(d);
+    return out;
+  }
+
+  /* مجموعتا الأقسام والمناطق — نفس شكل مجموعات الفرق ونفس زرار «إلغاء المتابعة» */
+  function secGroups(d) {
+    var out = '<div class="ezf__sec"><h3>الأقسام اللي بتتابعها</h3>';
+    if (!d.sections || !d.sections.length) return out + '<p class="ezf__empty">مش متابع أي قسم — دوس «متابعة» في صفحة أي قسم.</p></div>';
+    d.sections.forEach(function (k) {
+      out += '<div class="ezf__team"><div class="ezf__th"><a href="section-' + esc(k) + '.html">' + esc(api.sectionLabel(k)) + '</a>' +
+        '<button type="button" class="fbtn fbtn--off" data-section-follow="' + esc(k) + '" data-force="off">إلغاء المتابعة</button></div>' +
+        '<div class="ezf__lbl">هيوصلك إشعار بكل خبر جديد في القسم ده.</div></div>';
+    });
+    return out + '</div>';
+  }
+  function areaGroups(d) {
+    var out = '<div class="ezf__sec"><h3>المناطق اللي بتتابعها</h3>';
+    if (!d.areas || !d.areas.length) return out + '<p class="ezf__empty">مش متابع أي منطقة — دوس «متابعة» جنب أي منطقة في صفحة الطقس.</p></div>';
+    d.areas.forEach(function (k) {
+      out += '<div class="ezf__team"><div class="ezf__th"><a href="weather.html">' + esc(api.areaLabel(k)) + '</a>' +
+        '<button type="button" class="fbtn fbtn--off" data-area-follow="' + esc(k) + '" data-force="off">إلغاء المتابعة</button></div>' +
+        '<div class="ezf__lbl">هيوصلك إشعار بس لما يحصل تغيير مهم في الطقس.</div></div>';
+    });
     return out + '</div>';
   }
 
@@ -371,6 +499,7 @@
           out += '</div>';
         });
         out += '</div>';
+        out += secGroups(d) + areaGroups(d);
 
         /* قايمة كل الفرق — زرار «متابعة» للفرق اللي مش متابَعة */
         var names = [];

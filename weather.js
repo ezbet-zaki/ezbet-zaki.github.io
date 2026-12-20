@@ -4,6 +4,7 @@
   'use strict';
 
   var PLACES = [
+    { id: 'ezba', name: 'عزبة زكي', lat: 31.1930, lon: 31.5380, zoom: 13 },
     { id: 'sherbin', name: 'شربين', lat: 31.2039, lon: 31.5255, zoom: 9 },
     { id: 'kafr', name: 'كفر الترعة الجديد', lat: 31.1900, lon: 31.5400, zoom: 12 },
     { id: 'mansoura', name: 'المنصورة', lat: 31.0409, lon: 31.3785, zoom: 11 },
@@ -126,16 +127,18 @@
       var j = state.data[p.id];
       if (!j) return '<div class="wx-card is-load"><div class="wx-card__name">' + p.name + '</div><div class="wx-card__temp">…</div></div>';
       var c = j.current || {}, d = j.daily || {};
-      return '<button type="button" class="wx-card' + (p.id === state.place.id ? ' is-on' : '') + '" data-id="' + p.id + '">' +
+      return '<div class="wx-card' + (p.id === state.place.id ? ' is-on' : '') + '" data-id="' + p.id + '" role="button" tabindex="0">' +
         '<div class="wx-card__name">' + p.name + '</div>' +
         '<div class="wx-card__e">' + emo(c.weather_code) + '</div>' +
         '<div class="wx-card__temp">' + num(c.temperature_2m, 0) + '°</div>' +
         '<div class="wx-card__desc">' + desc(c.weather_code) + '</div>' +
         '<div class="wx-card__min">الصغرى ' + num((d.temperature_2m_min || [])[0], 0) + '° · رطوبة ' + num(c.relative_humidity_2m, 0) + '%</div>' +
-        '</button>';
+        '<span class="wx-card__fav" data-area-btn="' + p.id + '" data-btn-class="fbtn--sm"></span>' +
+        '</div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('.wx-card'), function (b) {
-      b.addEventListener('click', function () {
+      b.addEventListener('click', function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('[data-area-btn]')) return;
         var id = b.getAttribute('data-id');
         state.place = PLACES.filter(function (x) { return x.id === id; })[0];
         renderAll();

@@ -30,6 +30,41 @@ def team_tag(name):
     return 'team_' + out
 
 
+def tag_of(prefix, name):
+    """نفس حساب الوسم اللي في follow.js (norm + lowercase + h*31) — للأقسام والمناطق."""
+    s = re.sub(r'[\u0640\u064b-\u0652]', '', str(name or '')).replace('  ', ' ').strip().lower()
+    h = 0
+    for ch in s:
+        h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+    n, digits, out = h, '0123456789abcdefghijklmnopqrstuvwxyz', ''
+    while True:
+        out = digits[n % 36] + out
+        n //= 36
+        if n == 0:
+            break
+    return prefix + '_' + out
+
+
+def section_tag(key):
+    return tag_of('sec', key)
+
+
+def area_tag(key):
+    return tag_of('area', key)
+
+
+AREAS = [
+    ('ezba', 'عزبة زكي', 31.1930, 31.5380),
+    ('sherbin', 'شربين', 31.2039, 31.5255),
+    ('kafr', 'كفر الترعة الجديد', 31.1900, 31.5400),
+    ('mansoura', 'المنصورة', 31.0409, 31.3785),
+    ('damietta', 'دمياط', 31.4165, 31.8133),
+    ('portsaid', 'بورسعيد', 31.2653, 32.3019),
+    ('cairo', 'القاهرة', 30.0444, 31.2357),
+    ('delta', 'الدلتا', 30.7885, 30.9982),
+]
+
+
 def load_state():
     try:
         return json.load(open(STATE, encoding='utf-8'))
@@ -128,8 +163,6 @@ def push_news(st):
         if not sid or sid in seen:
             continue
         seen.add(sid)
-        if n.get('section') not in ('sports', 'main'):
-            continue
         pub = str(n.get('published') or '')
         try:
             when = datetime.datetime.fromisoformat(pub)
@@ -139,11 +172,79 @@ def push_news(st):
             pass
         title = n.get('title') or ''
         link = SITE + '/news-' + sid + '.html'
-        if send('خبر جديد', title, link, []):
+        sec = str(n.get('section') or '')
+        if not sec:
+            continue
+        if send('خبر جديد', title, link, [section_tag(sec)]):
             sent += 1
-        if sent >= 2:
+        if sent >= 4:
             break
     st['__news__'] = sorted(seen)[-400:]
+    return sent
+
+
+def push_weather(st):
+    """إشعارات الطقس: بس لما يحصل تغيير مهم في منطقة متابَعة — مش كل تحديث.
+    القواعد: مطر محتمل، هبوط/ارتفاع حرارة ٥ درجات أو أكتر، حرارة ٣٨+، رياح ٤٠+ كم/س.
+    كل حاجة بتتبعت مرة واحدة في اليوم لكل منطقة."""
+    today = datetime.datetime.now(TZ).strftime('%Y-%m-%d')
+    sent = 0
+    for key, name, lat, lon in AREAS:
+        try:
+            url = ('https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s'
+                   '&current=temperature_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,'
+                   'precipitation_probability_max,wind_speed_10m_max&timezone=Africa%%2FCairo&forecast_days=2') % (lat, lon)
+            with urllib.request.urlopen(url, timeout=20) as r:
+                j = json.loads(r.read().decode('utf-8'))
+        except Exception as e:
+            print('wx fail', key, e)
+            continue
+        d = j.get('daily') or {}
+        try:
+            tmax = float((d.get('temperature_2m_max') or [None])[0])
+            tmin = float((d.get('temperature_2m_min') or [None])[0])
+            rain = float((d.get('precipitation_probability_max') or [0])[0] or 0)
+            rain2 = float((d.get('precipitation_probability_max') or [0, 0])[1] or 0)
+            wind = float((d.get('wind_speed_10m_max') or [0])[0] or 0)
+        except Exception:
+            continue
+        prev = st.get('__wx__' + key) or {}
+        marks = st.get('__wxday__' + key) or {}
+        if marks.get('date') != today:
+            marks = {'date': today}
+        fired = []
+        tag = [area_tag(key)]
+        if rain >= 50 and not marks.get('rain'):
+            marks['rain'] = 1
+            if send('مطر محتمل', 'احتمال مطر النهاردة في %s — نسبة %d%%. خد بالك وانت نازل.' % (name, round(rain)), SITE + '/weather.html', tag):
+                fired.append('rain'); sent += 1
+        elif rain2 >= 50 and not marks.get('rain2'):
+            marks['rain2'] = 1
+            if send('مطر بكرة', 'احتمال مطر بكرة في %s — نسبة %d%%.' % (name, round(rain2)), SITE + '/weather.html', tag):
+                fired.append('rain2'); sent += 1
+        if tmax >= 38 and not marks.get('heat'):
+            marks['heat'] = 1
+            if send('حرارة شديدة', 'الحرارة النهاردة في %s توصل %d° — اشرب مياه وبلاش الشمس وقت الظهر.' % (name, round(tmax)), SITE + '/weather.html', tag):
+                fired.append('heat'); sent += 1
+        if wind >= 40 and not marks.get('wind'):
+            marks['wind'] = 1
+            if send('رياح قوية', 'رياح قوية النهاردة في %s — سرعة تصل %d كم/س.' % (name, round(wind)), SITE + '/weather.html', tag):
+                fired.append('wind'); sent += 1
+        pv = prev.get('tmax')
+        if pv is not None and not marks.get('tchange'):
+            diff = round(tmax - float(pv))
+            if diff <= -5:
+                marks['tchange'] = 1
+                if send('الحرارة نازلة', 'الحرارة نازلة النهاردة في %s بـ %d درجة عن امبارح (النهاردة %d°).' % (name, abs(diff), round(tmax)), SITE + '/weather.html', tag):
+                    fired.append('down'); sent += 1
+            elif diff >= 5:
+                marks['tchange'] = 1
+                if send('الحرارة طالعة', 'الحرارة طالعة النهاردة في %s بـ %d درجة عن امبارح (النهاردة %d°).' % (name, diff, round(tmax)), SITE + '/weather.html', tag):
+                    fired.append('up'); sent += 1
+        st['__wx__' + key] = {'tmax': tmax, 'tmin': tmin, 'date': today}
+        st['__wxday__' + key] = marks
+        if fired:
+            print('wx', key, fired)
     return sent
 
 
@@ -153,4 +254,5 @@ if __name__ == '__main__':
     _st = load_state()
     _st['__news__'] = _st.get('__news__') or []
     push_news(_st)
+    push_weather(_st)
     save_state(_st)

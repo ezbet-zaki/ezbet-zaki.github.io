@@ -612,7 +612,7 @@ def mostread_row(i, s):
 def scard(slug):
     label = SEC_LABEL[slug]
     items = by_sec(slug)
-    head = f'<div class="scard__head {SEC_COLOR[slug]}"><span>{label}{ic(TILE_ICON[slug])}</span></div>'
+    head = f'<div class="scard__head {SEC_COLOR[slug]}"><span>{label}{ic(TILE_ICON[slug])}</span><span class="secf secf--card" data-section-btn="{slug}"></span></div>'
     if not items:
         return f'<section class="scard">{head}<div class="empty">مفيش أخبار جديدة في القسم ده.</div></section>'
     s = items[0]
@@ -738,7 +738,7 @@ def section_page(slug, label):
         inner = '<div class="empty">مفيش أخبار جديدة في القسم ده.</div>'
     body = f'''<h1 class="sr">{e(label)} — عزبة زكي، كفر الترعة الجديد، مركز شربين، الدقهلية</h1>
 <section class="panel">
-  <div class="panel__head"><span>{ic(TILE_ICON[slug])}{e(label)}</span></div>
+  <div class="panel__head"><span>{ic(TILE_ICON[slug])}{e(label)}</span><span class="secf" data-section-btn="{slug}"></span></div>
   {inner}
 </section>'''
     open(os.path.join(OUT, f'section-{slug}.html'), 'w', encoding='utf-8').write(
@@ -1222,6 +1222,7 @@ def weather_page():
 </div>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="follow.js?v={FJSV}" defer></script>
 <script src="weather.js?v={WJSV}" defer></script>'''
     open(os.path.join(OUT, 'weather.html'), 'w', encoding='utf-8').write(
         shell('الطقس — عزبة زكي', 'حالة الطقس والتوقعات 7 أيام ورادار الأمطار لشربين وكفر الترعة الجديد والمنصورة ودمياط وبورسعيد والقاهرة والدلتا.', 'weather', body))
