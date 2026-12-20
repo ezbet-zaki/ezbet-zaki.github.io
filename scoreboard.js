@@ -1327,10 +1327,12 @@
         (c.competitors || []).forEach(function (x) { if (x.homeAway === 'home') h = x; if (x.homeAway === 'away') a = x; });
         if (!h || !a) return '';
         var live = ty.state === 'in', post = ty.state === 'post';
-        var score = ty.state === 'pre' ? '—' : h.score + ' - ' + a.score;
+        /* نتيجة صاحب الأرض الأول في DOM جوه حاوية rtl — فبتظهر على اليمين جنب فريقه */
+        var score = ty.state === 'pre' ? '—'
+          : ('<span class="sb-sh">' + h.score + '</span><i class="sb-sep">:</i><span class="sb-sa">' + a.score + '</span>');
         return '<div class="sb-row' + (live ? ' is-live' : (post ? ' is-done' : '')) + '">' +
           '<div class="sb-team sb-team--h">' + teamAr(h.team.displayName) + '</div>' +
-          '<div class="sb-mid"><b>' + score + '</b>' +
+          '<div class="sb-mid"><b dir="rtl">' + score + '</b>' +
           (live ? '<span class="sb-live"><i></i>' + (st.displayClock || 'مباشر') + '</span>'
                 : (post ? '<span class="sb-ft">انتهت</span>' : '<span class="sb-time">' + timeAr(c.date || ev.date) + '</span>')) +
           '</div><div class="sb-team sb-team--a">' + teamAr(a.team.displayName) + '</div></div>' +

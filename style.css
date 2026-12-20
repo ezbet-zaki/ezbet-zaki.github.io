@@ -1444,3 +1444,7 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .ngt__lb img{display:block;width:100%;height:auto}
 .ngt__lbx{position:fixed;top:8px;left:8px;z-index:10002;width:36px;height:36px;border-radius:50%;
   background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:34px;text-align:center;font-weight:700}
+
+/* ===== 2026-12-20 (ح): نتيجة صاحب الأرض على اليمين في كل مكان ===== */
+.sb-sep{font-style:normal;opacity:.75;margin:0 3px}
+.sb-mid b{display:inline-flex;align-items:center;justify-content:center;gap:2px;direction:rtl}
