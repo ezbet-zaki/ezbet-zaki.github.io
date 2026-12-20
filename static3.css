@@ -1226,3 +1226,26 @@ body[data-pg="weather"]{background-image:linear-gradient(rgba(4,12,24,.40),rgba(
 body[data-pg="weather"][data-wx="rain"]{background-image:linear-gradient(rgba(4,12,24,.40),rgba(3,8,18,.56)),url('bg-weather-rain.jpg') !important}
 body[data-pg="weather"][data-wx="night"]{background-image:linear-gradient(rgba(4,12,24,.40),rgba(3,8,18,.56)),url('bg-weather-night.jpg') !important}
 body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4,12,24,.40),rgba(3,8,18,.56)),url('bg-weather-rain.jpg') !important}
+
+/* ===== 2026-12-20 (ن): قسم «متابعاتي» — بيظهر بس لما الزائر يتابع فرق ===== */
+.myf{margin:0 0 12px}
+.myf[hidden]{display:none !important}
+.myf .hub__h{display:block}
+.myf__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:8px}
+.myf__card{background:linear-gradient(180deg,rgba(9,25,46,.66),rgba(5,15,29,.74)) !important;
+  border:1px solid rgba(209,154,18,.45);border-radius:14px;padding:10px 12px;color:#eaf2fb;
+  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.myf__hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.10);padding-bottom:7px}
+.myf__lg{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
+.myf__lg--ph{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#f3c94f;background:#0a1e2c}
+.myf__nm{font-weight:900;color:#f6d165;font-size:14px}
+.myf__lbl{font-size:11px;color:#b9c8da;margin:7px 0 3px;font-weight:800}
+.myf__m{background:rgba(255,255,255,.06);border-radius:10px;padding:7px 9px}
+.myf__mteams{font-size:13px;font-weight:800;color:#eaf2fb}
+.myf__msc{font-size:13px;font-weight:900;color:#f6d165;margin-top:2px}
+.myf__msc.is-live{color:#7ee787}
+.myf__mwhen{font-size:11px;color:#b9c8da;margin-top:2px}
+.myf__st,.myf__news{font-size:12.5px;color:#eaf2fb}
+.myf__news a{color:#f6d165;font-weight:800;text-decoration:none}
+.myf__empty{font-size:12px;color:#b9c8da}
+@media(max-width:520px){.myf__grid{grid-template-columns:1fr}}

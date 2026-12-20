@@ -100,6 +100,7 @@
   var api = {
     data: load,
     hasTeam: function (n) { return load().teams.some(function (t) { return same(t, n); }); },
+    teamsList: function () { return (load().teams || []).slice(); },
     hasMatch: function (id, o) {
       var probe = o ? { id: o.id || id, home: o.home || '', away: o.away || '', date: o.date || o.kickoff || '' } : { id: id };
       return load().matches.some(function (m) { return sameMatch(m, probe); });

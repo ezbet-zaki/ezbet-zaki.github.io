@@ -1,0 +1,134 @@
+/* قسم «متابعاتي»: بيظهر بس لما الزائر يتابع فرق — آخر ماتش ونتيجته، الماتش الجاي،
+   المباشر لو فيه، ترتيب الفريق في الدوري، وآخر خبر عنه. */
+(function () {
+  'use strict';
+  var box = document.getElementById('my-follows');
+  if (!box) return;
+  var F = window.EZFollow;
+
+  function teamsList() {
+    try { return (F && F.teamsList && F.teamsList()) || []; } catch (e) { return []; }
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function norm(x) {
+    return String(x || '').replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, '')
+      .replace(/[أإآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه').replace(/[^\u0621-\u064A]/g, '');
+  }
+  function letters(x) { var m = {}, o = []; norm(x).split('').forEach(function (c) { if (!m[c]) { m[c] = 1; o.push(c); } }); return o; }
+  function same(a, b) {
+    var A = letters(a), B = letters(b);
+    if (!A.length || !B.length) return false;
+    var i = A.filter(function (c) { return B.indexOf(c) > -1; }).length;
+    return i / Math.min(A.length, B.length) >= 0.7;
+  }
+  function logoFor(name) {
+    var L = window.EZLOGOS || {};
+    if (L[name]) return L[name];
+    for (var k in L) {
+      if (Object.prototype.hasOwnProperty.call(L, k) && (k.indexOf(name) > -1 || name.indexOf(k) > -1)) return L[k];
+    }
+    return '';
+  }
+  function initials(n) {
+    var w = String(n || '').replace(/^ال/, '').trim().split(/\s+/);
+    return ((w[0] || '')[0] || '') + ((w[1] || '')[0] || '');
+  }
+  function timeAr(ts) {
+    try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' }).replace(/\u200f/g, ''); }
+    catch (e) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  }
+  function dateAr(ts) {
+    try { return new Date(ts).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }).replace(/\u200f/g, ''); }
+    catch (e) { return ''; }
+  }
+
+  /* كل الماتشات اللي الصفحة حمّلتها وبتخزنها في المتصفح */
+  function cachedMatches() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf('ezfb:day:') !== 0) continue;
+        var v = null;
+        try { v = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
+        (v && v.list || []).forEach(function (m) { if (m && (m.home || m.away)) out.push(m); });
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  function matchRow(m, kind) {
+    var hs = m.hs == null ? '' : m.hs, as = m.as == null ? '' : m.as;
+    var sc = (kind === 'pre') ? timeAr(m.kickoff) : (hs + ' - ' + as);
+    var when = kind === 'pre' ? (dateAr(m.kickoff)) : (dateAr(m.kickoff));
+    return '<div class="myf__m">' +
+      '<div class="myf__mteams">' + esc(m.home) + ' × ' + esc(m.away) + '</div>' +
+      '<div class="myf__msc' + (kind === 'in' ? ' is-live' : '') + '">' + (kind === 'in' ? 'مباشر ' : '') + esc(sc) + '</div>' +
+      (when ? '<div class="myf__mwhen">' + esc(when) + '</div>' : '') +
+      '</div>';
+  }
+
+  function render() {
+    var teams = teamsList();
+    if (!teams.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="hub__h">متابعاتي</div><div class="myf__grid" id="myf-grid">' +
+      teams.slice(0, 6).map(function (t) {
+        return '<div class="myf__card" data-team="' + esc(t) + '"><div class="myf__hd">' +
+          (logoFor(t) ? '<img class="myf__lg" src="' + esc(logoFor(t)) + '" alt="" width="34" height="34" loading="lazy">' : '<span class="myf__lg myf__lg--ph">' + esc(initials(t)) + '</span>') +
+          '<span class="myf__nm">' + esc(t) + '</span></div><div class="myf__bd">بنحمّل بيانات الفريق…</div></div>';
+      }).join('') + '</div>';
+
+    var all = cachedMatches();
+    var now = Date.now();
+    Promise.all([
+      fetch('egypt.json?t=' + Math.floor(now / 300000)).then(function (r) { return r.json(); }).catch(function () { return {}; }),
+      fetch('news.json?t=' + Math.floor(now / 300000)).then(function (r) { return r.json(); }).catch(function () { return {}; })
+    ]).then(function (res) {
+      var eg = res[0] || {}, nw = res[1] || {};
+      var items = nw.items || nw.news || (Array.isArray(nw) ? nw : []);
+      teams.slice(0, 6).forEach(function (t) {
+        var card = box.querySelector('[data-team="' + t.replace(/"/g, '\\"') + '"] .myf__bd');
+        if (!card) return;
+        var mine = all.filter(function (m) { return same(m.home, t) || same(m.away, t); });
+        var live = mine.filter(function (m) { return m.state === 'in'; })[0];
+        var done = mine.filter(function (m) { return m.state === 'post' && m.hs != null && m.as != null; })
+          .sort(function (a, b) { return new Date(b.kickoff) - new Date(a.kickoff); })[0];
+        var next = mine.filter(function (m) { return m.state === 'pre' && new Date(m.kickoff).getTime() >= now - 600000; })
+          .sort(function (a, b) { return new Date(a.kickoff) - new Date(b.kickoff); })[0];
+        var row = null;
+        (eg.standings || []).forEach(function (s) { if (!row && same(s.team, t)) row = s; });
+        var news = null;
+        (items || []).forEach(function (n) {
+          if (news) return;
+          var txt = String(n.title || n.t || '') + ' ' + String(n.excerpt || n.desc || '');
+          if (txt.indexOf(t) > -1) news = n;
+        });
+        var h = '';
+        if (live) h += '<div class="myf__lbl">مباشر دلوقتي</div>' + matchRow(live, 'in');
+        if (next) h += '<div class="myf__lbl">الماتش الجاي</div>' + matchRow(next, 'pre');
+        if (done) h += '<div class="myf__lbl">آخر ماتش</div>' + matchRow(done, 'post');
+        if (row) h += '<div class="myf__lbl">ترتيبه في الدوري</div><div class="myf__st">المركز ' + row.rank +
+          ' — ' + row.points + ' نقطة من ' + row.played + ' ماتش</div>';
+        if (news) {
+          var link = news.url || news.link || (news.slug ? 'news-' + news.slug + '.html' : '');
+          h += '<div class="myf__lbl">آخر خبر عنه</div><div class="myf__news">' +
+            (link ? '<a href="' + esc(link) + '">' + esc(news.title || news.t || '') + '</a>' : esc(news.title || news.t || '')) + '</div>';
+        }
+        if (!h) h = '<div class="myf__empty">مفيش ماتشات أو أخبار للفريق ده في آخر أيام.</div>';
+        card.innerHTML = h;
+      });
+    }).catch(function () {});
+  }
+
+  window.addEventListener('EZFollowChanged', render);
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-team-follow],[data-fav]') : null;
+    if (b) setTimeout(render, 400);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
+  else setTimeout(render, 900);
+  setTimeout(render, 4000);
+})();
