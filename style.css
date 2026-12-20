@@ -1481,3 +1481,8 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   gap:7px !important;box-shadow:0 3px 10px rgba(200,16,46,.32) !important;line-height:1.2 !important}
 .mp__board + .mp__livewatch{display:inline-flex !important}
 .mp__livewatch__dot{width:7px !important;height:7px !important}
+
+/* ===== 2026-12-20 (ن): مدخل المباشر سطر لوحده فوق التابات ===== */
+#sb-tabs{flex-wrap:wrap !important}
+.sb-livebtn{flex:0 0 100% !important;order:-1;margin:0 0 8px !important;white-space:nowrap;
+  font-size:13.5px !important;padding:10px 12px !important}
