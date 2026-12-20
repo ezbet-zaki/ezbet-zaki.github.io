@@ -6,6 +6,13 @@ PREVIEW = os.environ.get('PREVIEW') == '1'
 OUT = os.path.join(ROOT, 'preview') if PREVIEW else ROOT
 if PREVIEW:
     os.makedirs(OUT, exist_ok=True)
+# فحص اتجاه النتيجة — البناء بيقف لو رقم فريق اتعرض جنب الفريق التاني (check_scores.py)
+import subprocess as _sp, sys as _sys
+_ck = _sp.run([_sys.executable, os.path.join(ROOT, 'check_scores.py')], capture_output=True, text=True)
+print((_ck.stdout or '').strip())
+if _ck.returncode != 0:
+    raise SystemExit('فحص اتجاه النتيجة فشل — البناء اتوقف:\n' + (_ck.stderr or _ck.stdout or '').strip())
+
 FB = 'https://www.facebook.com/share/1Qpw6sFY4F/'
 MSG = 'https://m.me/100076150025976'
 
@@ -427,6 +434,16 @@ def _lsv():
         return '1'
 
 
+def _scv():
+    import hashlib
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'score_render.js'), 'rb') as f:
+            return hashlib.md5(f.read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+
+SCV = _scv()
 LSV = _lsv()
 NFV = _nfv()
 OS_SNIPPET = ONESIGNAL_SNIPPET
@@ -537,6 +554,7 @@ def shell(title, desc, active, body, og=None):
 {WX_JS}
 {OS_SNIPPET}<script src="notif-float.js?v={NFV}" defer></script>
 <script src="logo-fix.js?v={NFV}" defer></script>
+<script src="score_render.js?v={SCV}" defer></script>
 <script src="live-strip.js?v={LSV}" defer></script>
 <script src="scoreboard.js?v={JSV}" defer></script>
 <script src="page-bg.js?v={PBV}" defer></script>
@@ -1513,7 +1531,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'score_render.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))
@@ -1549,7 +1567,7 @@ if PREVIEW:
 def bust_assets():
     import glob as _glob2
     js = ('follow.js', 'myfollows.js', 'scoreboard.js', 'live-strip.js', 'match.js',
-          'page-bg.js', 'logo-fix.js', 'notif-float.js', 'weather.js')
+          'page-bg.js', 'logo-fix.js', 'notif-float.js', 'weather.js', 'score_render.js')
     vers = {}
     for f in js:
         _p = os.path.join(ROOT, f)

@@ -113,12 +113,14 @@
       '</div>';
     }
     var hasScore = m.state !== 'pre' && m.hs != null && m.hs !== '' && m.as != null && m.as !== '';
-    var mid = '<div class="ezls__mid">' +
-      (hasScore
-        /* النتيجة مش متقلوبة: الحاوية rtl فنتيجة صاحب الأرض (hs) بتقعد على اليمين
-           جنب فريقه، ونتيجة الضيف على الشمال — من غير قلب النص */
+    /* النتيجة بتترسم من المكوّن الوحيد EZScore.pair — صاحب الأرض على اليمين دايماً */
+    var scoreHtml = (window.EZScore && window.EZScore.pair)
+      ? window.EZScore.pair(m.hs, m.as, { pre: !hasScore })
+      : (hasScore
         ? '<b class="ezls__sc" dir="rtl"><span data-hs>' + esc(String(m.hs)) + '</span><i>:</i><span data-as>' + esc(String(m.as)) + '</span></b>'
-        : '<b class="ezls__sc ezls__sc--pre" dir="rtl">—</b>') +
+        : '<b class="ezls__sc ezls__sc--pre" dir="rtl">—</b>');
+    var mid = '<div class="ezls__mid">' +
+      scoreHtml +
       (live
         ? '<span class="ezls__live"><i></i>مباشر<span class="ezls__min2" data-min data-min-fmt="inline">' +
             (function () {
