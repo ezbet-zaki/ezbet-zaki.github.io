@@ -391,6 +391,28 @@ def _nfv():
         return '1'
 
 
+def _mjv():
+    import hashlib
+    try:
+        return hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'myfollows.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+
+MJV = _mjv()
+
+
+def _pbv():
+    import hashlib
+    try:
+        return hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page-bg.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+
+PBV = _pbv()
+
+
 def _lsv():
     import hashlib
     try:
@@ -511,8 +533,8 @@ def shell(title, desc, active, body, og=None):
 {OS_SNIPPET}<script src="notif-float.js?v={NFV}" defer></script>
 <script src="logo-fix.js?v={NFV}" defer></script>
 <script src="live-strip.js?v={LSV}" defer></script>
-<script src="page-bg.js?v=1" defer></script>
-<script src="myfollows.js?v=1" defer></script>
+<script src="page-bg.js?v={PBV}" defer></script>
+<script src="myfollows.js?v={MJV}" defer></script>
 </body>
 </html>
 ''')
