@@ -1,0 +1,1781 @@
+{
+ "fg-375961": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "زد",
+    "player": "عبد الله بكري",
+    "player2": "",
+    "minute": 4,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "م.السـويس بتروجت",
+    "player": "بدر موسى",
+    "player2": "",
+    "minute": 10,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "زد",
+    "player": "أحمد عاطف",
+    "player2": "",
+    "minute": 36,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "زد",
+    "player": "عبد الرحمن جودة",
+    "player2": "",
+    "minute": 51,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "م.السـويس بتروجت",
+    "player": "عمر ضياء",
+    "player2": "",
+    "minute": 57,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "زد",
+    "player": "عبد الرحمن البانوبي",
+    "player2": "",
+    "minute": 75,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "زد",
+    "player": "عبد الرحمن البانوبي",
+    "player2": "",
+    "minute": 81,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "زد",
+    "player": "طارق علاء",
+    "player2": "",
+    "minute": 89,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "م.السـويس بتروجت",
+    "player": "أبو بكر ليادي",
+    "player2": "",
+    "minute": 90,
+    "extra": 1,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-375959": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سموحة",
+    "player": "عمرو السيسي",
+    "player2": "",
+    "minute": 26,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سموحة",
+    "player": "كليمنت نييجينا",
+    "player2": "",
+    "minute": 33,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "سموحة",
+    "player": "محمد سعيد",
+    "player2": "",
+    "minute": 74,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سموحة",
+    "player": "محمد رجب",
+    "player2": "",
+    "minute": 79,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سموحة",
+    "player": "عبد الغني محمد",
+    "player2": "",
+    "minute": 90,
+    "extra": 2,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-375963": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بترول أسيوط ",
+    "player": "زياد طارق",
+    "player2": "",
+    "minute": 5,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي",
+    "player": "أشرف بنشرقي",
+    "player2": "",
+    "minute": 7,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بترول أسيوط ",
+    "player": "تشي بوندي",
+    "player2": "",
+    "minute": 9,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بترول أسيوط ",
+    "player": "أحمد شكري",
+    "player2": "",
+    "minute": 15,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي",
+    "player": "علي محمود",
+    "player2": "",
+    "minute": 61,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي",
+    "player": "إمام عاشور",
+    "player2": "",
+    "minute": 63,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بترول أسيوط ",
+    "player": "محمد عيد",
+    "player2": "",
+    "minute": 71,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي",
+    "player": "محمد هاني",
+    "player2": "",
+    "minute": 75,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-375960": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بيراميدز",
+    "player": "مصطفى عبد الرؤوف زيكو",
+    "player2": "",
+    "minute": 30,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بيراميدز",
+    "player": "أحمد سامي",
+    "player2": "",
+    "minute": 66,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بيراميدز",
+    "player": "محمود مرعي",
+    "player2": "",
+    "minute": 83,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "البنك الأهلي",
+    "player": "أحمد أمين قفة",
+    "player2": "",
+    "minute": 83,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "البنك الأهلي",
+    "player": "أمير مدحت",
+    "player2": "",
+    "minute": 89,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بيراميدز",
+    "player": "عبد الرحمن مجدي",
+    "player2": "",
+    "minute": 90,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-375962": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "أبو قير للأسمدة",
+    "player": "محمد علاء",
+    "player2": "",
+    "minute": 13,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "إحراز ركلة جزاء",
+    "team": "الجونة",
+    "player": "نور السيد",
+    "player2": "",
+    "minute": 14,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الجونة",
+    "player": "مايكل إجيبمبا",
+    "player2": "",
+    "minute": 23,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "أبو قير للأسمدة",
+    "player": "أحمد داهش",
+    "player2": "",
+    "minute": 45,
+    "extra": 2,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الجونة",
+    "player": "ألفا توراي",
+    "player2": "",
+    "minute": 65,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "أبو قير للأسمدة",
+    "player": "أحمد عوض",
+    "player2": "",
+    "minute": 69,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "أبو قير للأسمدة",
+    "player": "زياد فرج",
+    "player2": "",
+    "minute": 90,
+    "extra": 9,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "أبو قير للأسمدة",
+    "player": "زياد فرج",
+    "player2": "",
+    "minute": 90,
+    "extra": 8,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-375964": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الاتحاد السكندري",
+    "player": "نور علاء الدين",
+    "player2": "",
+    "minute": 10,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "القناة",
+    "player": "مؤمن مهدي",
+    "player2": "",
+    "minute": 26,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الاتحاد السكندري",
+    "player": "حسام حسن",
+    "player2": "",
+    "minute": 36,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الاتحاد السكندري",
+    "player": "محمد فخري",
+    "player2": "",
+    "minute": 45,
+    "extra": 2,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "القناة",
+    "player": "محمد صادق",
+    "player2": "",
+    "minute": 76,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الاتحاد السكندري",
+    "player": "محمد توني",
+    "player2": "",
+    "minute": 90,
+    "extra": 5,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-375965": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "وادي دجلة",
+    "player": "إبراهيم البهنسي",
+    "player2": "",
+    "minute": 9,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سيراميكا كليوباترا",
+    "player": "أحمد بلحاج",
+    "player2": "",
+    "minute": 38,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "وادي دجلة",
+    "player": "محمود دياسطي",
+    "player2": "",
+    "minute": 56,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "سيراميكا كليوباترا",
+    "player": "محمد مغربي",
+    "player2": "",
+    "minute": 80,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-375966": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "مودرن سبورت",
+    "player": "آدم رجم",
+    "player2": "",
+    "minute": 6,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المقاولون العرب",
+    "player": "محمد إسماعيل حامد",
+    "player2": "",
+    "minute": 7,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "مودرن سبورت",
+    "player": "مايكل إيفسون",
+    "player2": "",
+    "minute": 32,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "مودرن سبورت",
+    "player": "محمود ممدوح",
+    "player2": "",
+    "minute": 45,
+    "extra": 4,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "المقاولون العرب",
+    "player": "محمد صندوقة",
+    "player2": "",
+    "minute": 50,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "مودرن سبورت",
+    "player": "محمود الحلواني",
+    "player2": "",
+    "minute": 52,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "مودرن سبورت",
+    "player": "علي فوزي",
+    "player2": "",
+    "minute": 73,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "مودرن سبورت",
+    "player": "أرنولد إيبا",
+    "player2": "",
+    "minute": 75,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "red",
+    "type": "بطاقة حمراء",
+    "team": "المقاولون العرب",
+    "player": "إدريسا تيام",
+    "player2": "",
+    "minute": 80,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "مودرن سبورت",
+    "player": "محمود ممدوح",
+    "player2": "",
+    "minute": 86,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "مودرن سبورت",
+    "player": "آدم رجم",
+    "player2": "",
+    "minute": 90,
+    "extra": 3,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-375967": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الشرقية إنبي",
+    "player": "محمد النحاس",
+    "player2": "",
+    "minute": 55,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "طلائع الجيش",
+    "player": "رجب عمران",
+    "player2": "",
+    "minute": 71,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "طلائع الجيش",
+    "player": "خالد أبو زيادة",
+    "player2": "",
+    "minute": 86,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الشرقية إنبي",
+    "player": "محمد سمير",
+    "player2": "",
+    "minute": 90,
+    "extra": 1,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-375968": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "غزل المحلة",
+    "player": "مصطفى أوفا",
+    "player2": "",
+    "minute": 23,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "إحراز ركلة جزاء",
+    "team": "غزل المحلة",
+    "player": "أحمد حامد شوشة",
+    "player2": "",
+    "minute": 45,
+    "extra": 4,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "غزل المحلة",
+    "player": "موري توريه",
+    "player2": "",
+    "minute": 55,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المصري",
+    "player": "خير الدين طوال",
+    "player2": "",
+    "minute": 58,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "المصري",
+    "player": "عبد الرحيم دغموم",
+    "player2": "",
+    "minute": 68,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "غزل المحلة",
+    "player": "مصطفى أوفا",
+    "player2": "",
+    "minute": 70,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "المصري",
+    "player": "عبد الله زياني",
+    "player2": "",
+    "minute": 77,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "المصري",
+    "player": "علي سليمان",
+    "player2": "",
+    "minute": 90,
+    "extra": 6,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المصري",
+    "player": "علي سليمان",
+    "player2": "",
+    "minute": 90,
+    "extra": 5,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379247": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بيراميدز",
+    "player": "أحمد سامي",
+    "player2": "",
+    "minute": 12,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الهلال",
+    "player": "أحمد مختار",
+    "player2": "",
+    "minute": 30,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بيراميدز",
+    "player": "محمد الشيبي",
+    "player2": "",
+    "minute": 34,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بيراميدز",
+    "player": "وليد الكرتي",
+    "player2": "",
+    "minute": 34,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الهلال",
+    "player": "أحمد سالم",
+    "player2": "",
+    "minute": 45,
+    "extra": 0,
+    "half": "الشوط الاول"
+   }
+  ]
+ },
+ "fg-379245": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الترجي",
+    "player": "عماد فراج",
+    "player2": "",
+    "minute": 5,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الترجي",
+    "player": "رائد الشيخاوي",
+    "player2": "",
+    "minute": 19,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الترجي",
+    "player": "لوكاس ريبيرو كوستا",
+    "player2": "",
+    "minute": 20,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بترو أتلتيكو",
+    "player": "جوناثان تورو",
+    "player2": "",
+    "minute": 45,
+    "extra": 3,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الترجي",
+    "player": "يوسف بلايلي",
+    "player2": "",
+    "minute": 45,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بترو أتلتيكو",
+    "player": "جوناثان تورو",
+    "player2": "",
+    "minute": 47,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بترو أتلتيكو",
+    "player": "تياجو ريس",
+    "player2": "",
+    "minute": 50,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الترجي",
+    "player": "حازم مستوري",
+    "player2": "",
+    "minute": 88,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379318": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "سينجيدا بلاك ستارز",
+    "player": "إبراهيم إيمورو",
+    "player2": "",
+    "minute": 23,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "ريد أروز",
+    "player": "ألاساني ديارا",
+    "player2": "",
+    "minute": 41,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سينجيدا بلاك ستارز",
+    "player": "جيمس موانشينغا",
+    "player2": "",
+    "minute": 45,
+    "extra": 1,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سينجيدا بلاك ستارز",
+    "player": "عبد الملك زكريا",
+    "player2": "",
+    "minute": 48,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "red",
+    "type": "بطاقة حمراء",
+    "team": "سينجيدا بلاك ستارز",
+    "player": "بنيامين تانيمو",
+    "player2": "",
+    "minute": 64,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379249": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الزمالك",
+    "player": "أحمد شريف",
+    "player2": "",
+    "minute": 6,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الزمالك",
+    "player": "شيكو بانزا",
+    "player2": "",
+    "minute": 31,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "يانج أفريكانز",
+    "player": "ستيفاني عزيز كي",
+    "player2": "",
+    "minute": 38,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الزمالك",
+    "player": "أحمد شريف",
+    "player2": "",
+    "minute": 42,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الزمالك",
+    "player": "عبد الله السعيد",
+    "player2": "",
+    "minute": 67,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الزمالك",
+    "player": "محمد شحاتة",
+    "player2": "",
+    "minute": 68,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الزمالك",
+    "player": "شيكو بانزا",
+    "player2": "",
+    "minute": 69,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الزمالك",
+    "player": "محمود جهاد",
+    "player2": "",
+    "minute": 86,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الزمالك",
+    "player": "حسام أشرف",
+    "player2": "",
+    "minute": 90,
+    "extra": 5,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379316": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بريميرو دي أجوستو",
+    "player": "أنطونيو مالامبا",
+    "player2": "",
+    "minute": 51,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بريميرو دي أجوستو",
+    "player": "باكسي",
+    "player2": "",
+    "minute": 86,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379243": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "مولودية الجزائر",
+    "player": "زكريا نعيجي",
+    "player2": "",
+    "minute": 54,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379242": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "نهضة بركان",
+    "player": "هيثم مناؤث",
+    "player2": "",
+    "minute": 17,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "نهضة بركان",
+    "player": "إسماعيل قندوس",
+    "player2": "",
+    "minute": 21,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سيمبا",
+    "player": "ليباسي نجوم",
+    "player2": "",
+    "minute": 34,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سيمبا",
+    "player": "روشين دي ريك",
+    "player2": "",
+    "minute": 53,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "other",
+    "type": "إحراز ركلة جزاء",
+    "team": "نهضة بركان",
+    "player": "أسامة لامليو",
+    "player2": "",
+    "minute": 54,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379246": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المغرب الفاسي",
+    "player": "أنس المهراوي",
+    "player2": "",
+    "minute": 3,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "هوريا",
+    "player": "لانسانا سيلا",
+    "player2": "",
+    "minute": 45,
+    "extra": 1,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المغرب الفاسي",
+    "player": "أنس المهراوي",
+    "player2": "",
+    "minute": 52,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المغرب الفاسي",
+    "player": "ديفين تيتوس",
+    "player2": "",
+    "minute": 63,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المغرب الفاسي",
+    "player": "سليمان علوش",
+    "player2": "",
+    "minute": 90,
+    "extra": 4,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "المغرب الفاسي",
+    "player": "أنس المهراوي",
+    "player2": "",
+    "minute": 90,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379314": {
+  "events": [
+   {
+    "kind": "other",
+    "type": "إحراز ركلة جزاء",
+    "team": "الأهلي طرابلس",
+    "player": "محمد المنير",
+    "player2": "",
+    "minute": 12,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي طرابلس",
+    "player": "فيستون ماييلي",
+    "player2": "",
+    "minute": 28,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي طرابلس",
+    "player": "جان كلود جيروموجيشا",
+    "player2": "",
+    "minute": 81,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "ديربان سيتي",
+    "player": "ليفا ماكوا",
+    "player2": "",
+    "minute": 83,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي طرابلس",
+    "player": "عز الدين المريامي",
+    "player2": "",
+    "minute": 83,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي طرابلس",
+    "player": "حمدو الهوني",
+    "player2": "",
+    "minute": 86,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الأهلي طرابلس",
+    "player": "فاخري لاكاي",
+    "player2": "",
+    "minute": 90,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379315": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الجيش الملكي",
+    "player": "عبد الفتاح حدراف",
+    "player2": "",
+    "minute": 29,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الجيش الملكي",
+    "player": "خالد آيت أورخان",
+    "player2": "",
+    "minute": 90,
+    "extra": 2,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379244": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "كولمبي سبورتيف",
+    "player": "مارك إيسونو",
+    "player2": "",
+    "minute": 17,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "أورلاندو بايرتس",
+    "player": "أسوين أبوليس",
+    "player2": "بهيكي مابوزا",
+    "minute": 46,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "أورلاندو بايرتس",
+    "player": "أسوين أبوليس",
+    "player2": "",
+    "minute": 50,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "أورلاندو بايرتس",
+    "player": "ثالينتي مباثا",
+    "player2": "",
+    "minute": 50,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "كولمبي سبورتيف",
+    "player": "جوردان كيندري دومينجو",
+    "player2": "ألويس ميوميس إيتونجو",
+    "minute": 58,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "كولمبي سبورتيف",
+    "player": "راندي نتوي",
+    "player2": "مارك إيسونو",
+    "minute": 69,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "كولمبي سبورتيف",
+    "player": "آدم موسى",
+    "player2": "زفيرين مفوندو",
+    "minute": 70,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "كولمبي سبورتيف",
+    "player": "أكوه أنجي",
+    "player2": "جان هيوز إيانجو",
+    "minute": 70,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "أورلاندو بايرتس",
+    "player": "بويتوميلو راديوبان",
+    "player2": "إيفيدنس ماكجوبا",
+    "minute": 73,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "أورلاندو بايرتس",
+    "player": "سيمفيوي سيليب",
+    "player2": "سيمفيوي ماسيليلا",
+    "minute": 73,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379248": {
+  "events": [
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "ويلييتي سبورت",
+    "player": "والتر مونتيرو",
+    "player2": "كارانجا",
+    "minute": 62,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "ويلييتي سبورت",
+    "player": "بوبا جامي",
+    "player2": "جولينهو",
+    "minute": 62,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "نواذيبو",
+    "player": "باب ندوي",
+    "player2": "كارتييه ديمبيلي",
+    "minute": 65,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "نواذيبو",
+    "player": "محمد ديوب",
+    "player2": "",
+    "minute": 67,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "نواذيبو",
+    "player": "مختار سيسي",
+    "player2": "محمد ديوب",
+    "minute": 71,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379313": {
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الرجاء البيضاوي",
+    "player": "إسماعيل المقدم",
+    "player2": "",
+    "minute": 9,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الأهلي",
+    "player": "أشرف داري",
+    "player2": "",
+    "minute": 20,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "الأهلي",
+    "player": "أشرف بنشرقي",
+    "player2": "",
+    "minute": 26,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الرجاء البيضاوي",
+    "player": "عادل بالطيب",
+    "player2": "",
+    "minute": 28,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "الرجاء البيضاوي",
+    "player": "محمد بو لاكسوت",
+    "player2": "",
+    "minute": 34,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "الرجاء البيضاوي",
+    "player": "آدم النفاتي",
+    "player2": "",
+    "minute": 42,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "الرجاء البيضاوي",
+    "player": "آدم النفاتي",
+    "player2": "",
+    "minute": 44,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "الأهلي",
+    "player": "أحمد سيد زيزو",
+    "player2": "",
+    "minute": 45,
+    "extra": 5,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "الأهلي",
+    "player": "علي محمود",
+    "player2": "",
+    "minute": 45,
+    "extra": 4,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "الأهلي",
+    "player": "أكرم توفيق",
+    "player2": "علي محمود",
+    "minute": 46,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الأهلي",
+    "player": "مروان عطية",
+    "player2": "",
+    "minute": 47,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "الرجاء البيضاوي",
+    "player": "إسماعيل خافي",
+    "player2": "عادل بالطيب",
+    "minute": 62,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي",
+    "player": "أحمد نبيل كوكا",
+    "player2": "",
+    "minute": 64,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الرجاء البيضاوي",
+    "player": "يونس الدحماني",
+    "player2": "",
+    "minute": 67,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الأهلي",
+    "player": "أكرم توفيق",
+    "player2": "",
+    "minute": 70,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "injury",
+    "type": "إصابة",
+    "team": "الأهلي",
+    "player": "طاهر محمد طاهر",
+    "player2": "",
+    "minute": 72,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "الأهلي",
+    "player": "عمر الساعي",
+    "player2": "إمام عاشور",
+    "minute": 73,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "الأهلي",
+    "player": "سفيان بنجديدة",
+    "player2": "أشرف بنشرقي",
+    "minute": 73,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379317": {
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بلاك بولز",
+    "player": "دانيلو موز",
+    "player2": "",
+    "minute": 12,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "بلاك بولز",
+    "player": "كريميلدو أنواريو",
+    "player2": "",
+    "minute": 12,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بلاك بولز",
+    "player": "ويسدوم مبينجانجيرا",
+    "player2": "",
+    "minute": 44,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "بلاك بولز",
+    "player": "كاندينيو",
+    "player2": "",
+    "minute": 44,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "ريال باماكو",
+    "player": "سوراكا كامارا",
+    "player2": "",
+    "minute": 45,
+    "extra": 3,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "ريال باماكو",
+    "player": "بوباكار تراوري",
+    "player2": "سليمان كابا",
+    "minute": 46,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "ريال باماكو",
+    "player": "فوسيني تانغارا",
+    "player2": "مودي دياكيتي",
+    "minute": 46,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "بلاك بولز",
+    "player": "أكبوروه روم",
+    "player2": "برايت باباتوندي",
+    "minute": 56,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "ريال باماكو",
+    "player": "بوباكار تراوري",
+    "player2": "",
+    "minute": 61,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "ريال باماكو",
+    "player": "فوسيني تانغارا",
+    "player2": "",
+    "minute": 61,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "بلاك بولز",
+    "player": "مختار ندياي",
+    "player2": "ستيفن سامح",
+    "minute": 66,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "بلاك بولز",
+    "player": "سيلتون",
+    "player2": "",
+    "minute": 69,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   }
+  ]
+ },
+ "fg-379319": {
+  "events": []
+ },
+ "fg-375969": {
+  "events": []
+ },
+ "fg-375970": {
+  "events": []
+ },
+ "fg-375971": {
+  "events": []
+ },
+ "fg-375972": {
+  "events": []
+ },
+ "fg-375973": {
+  "events": []
+ },
+ "fg-375974": {
+  "events": []
+ },
+ "fg-375975": {
+  "events": []
+ },
+ "fg-375976": {
+  "events": []
+ },
+ "fg-375977": {
+  "events": []
+ },
+ "fg-375978": {
+  "events": []
+ }
+}
