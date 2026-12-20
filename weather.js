@@ -136,6 +136,7 @@
         '<span class="wx-card__fav" data-area-btn="' + p.id + '" data-btn-class="fbtn--sm"></span>' +
         '</div>';
     }).join('');
+    if (window.EZFollow && window.EZFollow.paintButtons) window.EZFollow.paintButtons();
     Array.prototype.forEach.call(box.querySelectorAll('.wx-card'), function (b) {
       b.addEventListener('click', function (ev) {
         if (ev.target && ev.target.closest && ev.target.closest('[data-area-btn]')) return;
