@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-20T19:49:06+02:00",
+ "updated_iso": "2026-12-20T20:05:39+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -335,7 +335,7 @@
    "status": "in",
    "hs": 0,
    "as": 1,
-   "minute": 89,
+   "minute": 105,
    "venue": "استاد أحمدو أهيدجو",
    "round": "دور المجموعات"
   },
@@ -348,10 +348,10 @@
    "away": "نواذيبو",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/14451.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/2286.png",
-   "status": "in",
-   "hs": 0,
+   "status": "post",
+   "hs": 1,
    "as": 0,
-   "minute": 91,
+   "minute": null,
    "venue": "ستاد 11 نوفمبير",
    "round": "دور المجموعات"
   },
@@ -364,10 +364,10 @@
    "away": "الرجاء البيضاوي",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/451.png",
-   "status": "in",
-   "hs": 1,
+   "status": "post",
+   "hs": 3,
    "as": 1,
-   "minute": 84,
+   "minute": null,
    "venue": "استاد القاهرة الدولي",
    "round": "دور المجموعات"
   },
@@ -380,10 +380,10 @@
    "away": "بلاك بولز",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1430.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/13065.png",
-   "status": "in",
+   "status": "post",
    "hs": 1,
    "as": 3,
-   "minute": 86,
+   "minute": null,
    "venue": "",
    "round": "دور المجموعات"
   },

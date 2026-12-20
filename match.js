@@ -489,6 +489,10 @@
           .then(function (j) {
             if (j && j.events && j.events.length) {
               paintEvents({ events: j.events, squads: (window.__ezSquads || {}) });
+              /* لو التشكيل وصل بعد الأحداث، نرسم تاني عشان يظهر */
+              if (!window.__ezSquads || !Object.keys(window.__ezSquads).length) {
+                setTimeout(function () { try { refreshEvents(); } catch (e) {} }, 1500);
+              }
               return;
             }
             throw new Error('no events');

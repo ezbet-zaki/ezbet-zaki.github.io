@@ -404,7 +404,9 @@
       var hs = box.querySelector('[data-hs]'), as = box.querySelector('[data-as]'), mn = box.querySelector('[data-min]');
       if (hs && m.hs !== '' && m.hs != null && hs.textContent !== String(m.hs)) hs.textContent = m.hs;
       if (as && m.as !== '' && m.as != null && as.textContent !== String(m.as)) as.textContent = m.as;
-      if (m.state === 'in' && m.minute) {
+      if (m.state === 'post' && mn) {
+        if (mn.textContent !== 'انتهت') mn.textContent = 'انتهت';
+      } else if (m.state === 'in' && m.minute) {
         var num = parseInt(String(m.minute).replace(/[^0-9]/g, ''), 10);
         if (isFinite(num)) {
           /* ممنوع الرقم ينزل: بنقارن باللي على الشاشة وباللي محفوظ من الريفريش اللي فات */
