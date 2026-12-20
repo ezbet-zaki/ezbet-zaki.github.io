@@ -909,6 +909,12 @@
   }
 
   function liveRibbon(matches) {
+    /* الشريط المباشر تابع لتاب «النهاردة» بس — أي تاب تاني مايشوفهوش أبدًا */
+    if (fb.view !== 'today') {
+      var rb = $('#sb-live');
+      if (rb) { rb.hidden = true; rb.innerHTML = ''; }
+      return false;
+    }
     var live = matches.filter(function (m) { return m.state === 'in' && ribbonOk(m); });
     var ribbon = $('#sb-live');
     if (!ribbon) return false;
@@ -951,6 +957,13 @@
     return '<img class="lvc__lg" data-nm="' + esc(String(name == null ? '' : name)) + '" src="' + src + '" alt="" width="34" height="34" loading="lazy">';
   }
 
+  /* كل تاب بيوري حالته بس: النهاردة=مباشر، انتهت=خلصت، القادمة=لسه مابدأتش */
+  function viewFilter(list, v) {
+    if (v === 'done') return list.filter(function (m) { return m.state === 'post'; });
+    if (v === 'upcoming') return list.filter(function (m) { return m.state === 'pre'; });
+    return list.filter(function (m) { return m.state === 'in'; });
+  }
+
   function renderToday(res) {
     res = res || { list: [] };
     var todayKey = cairoToday();
@@ -959,14 +972,18 @@
       /* النهاردة = يوم النهاردة بتوقيت القاهرة بس */
       return !m.kickoff || dayKeyCairo(m.kickoff) === todayKey;
     }));
+    fb.todayAll = matches;
     var hasLive = liveRibbon(matches);
+    var shown = viewFilter(matches, fb.view);
     var board = $('#sb-board');
-    if (!matches.length) {
+    if (!shown.length) {
       board.innerHTML = '<div class="sb-empty">' + (res.failed
         ? 'تعذّر تحديث النتايج دلوقتي، ومفيش نسخة محفوظة على الجهاز. جرّب تحديث الصفحة.'
-        : 'مفيش ماتشات النهاردة في البطولات اللي بنتابعها. بص على تاب «القادمة».') + '</div>';
+        : (fb.view === 'today'
+            ? 'مفيش ماتشات مباشرة دلوقتي. بص على تاب «انتهت» أو «القادمة».'
+            : 'مفيش ماتشات في الحالة دي النهاردة.')) + '</div>';
     } else {
-      board.innerHTML = groupHtml(matches, 1) + (res.stale
+      board.innerHTML = groupHtml(shown, 1) + (res.stale
         ? '<div class="sb-note">تعذّر تحديث النتايج — بنعرض آخر نسخة محفوظة' + (res.at ? ' (' + clockOf(res.at) + ')' : '') + '</div>'
         : '');
     }
@@ -1117,7 +1134,20 @@
     if (wrap) wrap.classList.toggle('is-follows', v === 'follows');
     if (myf) myf.hidden = v !== 'follows';
     if (v === 'follows' && window.EZMyFollows && window.EZMyFollows.render) window.EZMyFollows.render();
-    if (v === 'today') { if (fb.timer) clearTimeout(fb.timer); fbRefresh(); }
+    if (v === 'today') {
+      var ribbon2 = $('#sb-live');
+      if (fb.todayAll) {
+        var shown2 = viewFilter(fb.todayAll, 'today');
+        var b2 = $('#sb-board');
+        if (b2) {
+          b2.innerHTML = shown2.length ? groupHtml(shown2, 1)
+            : '<div class="sb-empty">مفيش ماتشات مباشرة دلوقتي. بص على تاب «انتهت» أو «القادمة».</div>';
+        }
+        liveRibbon(fb.todayAll);
+      }
+      if (fb.timer) clearTimeout(fb.timer);
+      fbRefresh();
+    }
     if (v === 'upcoming') loadUpcoming();
     if (v === 'done') loadFinished();
   }
