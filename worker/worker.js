@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v6-live';
+const VER = 'v7-weather';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -457,12 +457,146 @@ async function eventsFeed(id) {
   return o;
 }
 
+/* ===== إشعارات الطقس — لكل منطقة على حدة، وللمتابعين بس (وسم area_) ===== */
+const AREAS = [
+  ['ezba', 'عزبة زكي', 31.1930, 31.5380],
+  ['sherbin', 'شربين', 31.2039, 31.5255],
+  ['kafr', 'كفر الترعة الجديد', 31.1900, 31.5400],
+  ['mansoura', 'المنصورة', 31.0409, 31.3785],
+  ['damietta', 'دمياط', 31.4165, 31.8133],
+  ['portsaid', 'بورسعيد', 31.2653, 32.3019],
+  ['cairo', 'القاهرة', 30.0444, 31.2357],
+  ['delta', 'الدلتا', 30.7885, 30.9982]
+];
+function areaTag(id) {
+  const s = norm(id).toLowerCase();
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 'area_' + h.toString(36);
+}
+function wxWord(c) {
+  c = Number(c);
+  if (c === 0) return 'الجو صافي';
+  if (c === 1) return 'صافي غالبًا';
+  if (c === 2) return 'غيوم متفرقة';
+  if (c === 3) return 'غائم';
+  if (c === 45 || c === 48) return 'شبورة';
+  if (c >= 51 && c <= 57) return 'رذاذ خفيف';
+  if (c >= 61 && c <= 67) return 'مطر';
+  if (c >= 71 && c <= 77) return 'تلج';
+  if (c >= 80 && c <= 82) return 'مطر متقطع';
+  if (c >= 95) return 'عواصف رعدية';
+  return 'الجو متقلب';
+}
+function cairoHourNow() {
+  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hour12: false }).format(new Date()));
+}
+async function wxData(lat, lon, date) {
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
+    '&hourly=temperature_2m' +
+    '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max' +
+    '&timezone=Africa%2FCairo&forecast_days=2';
+  const j = await jget(u);
+  if (!j || !j.daily || !j.daily.time || !j.daily.time.length) return null;
+  const cur = j.current || {};
+  const d = j.daily;
+  let i0 = d.time.indexOf(date);
+  if (i0 < 0) i0 = 0;
+  const num = v => (v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
+  const tmax = num((d.temperature_2m_max || [])[i0]);
+  const tmin = num((d.temperature_2m_min || [])[i0]);
+  if (tmax === null || tmin === null) return null;
+  const rain = Math.round(num((d.precipitation_probability_max || [])[i0]) || 0);
+  const windmax = Math.round(num((d.wind_speed_10m_max || [])[i0]) || 0);
+  const code = (cur.weather_code !== null && cur.weather_code !== undefined) ? cur.weather_code : (d.weather_code || [])[i0];
+  const tnow = Math.round(num(cur.temperature_2m) !== null ? num(cur.temperature_2m) : tmax);
+  const hum = Math.round(num(cur.relative_humidity_2m) || 0);
+  const wind = Math.round(num(cur.wind_speed_10m) || 0);
+  /* أعلى حرارة متوقعة من دلوقتي لآخر اليوم — منها بنقول هتزيد ولا لأ */
+  const hours = (j.hourly && j.hourly.time) || [];
+  const temps = (j.hourly && j.hourly.temperature_2m) || [];
+  const hNow = cairoHourNow();
+  let peak = null, peakH = null;
+  for (let i = 0; i < hours.length; i++) {
+    const hs = String(hours[i]);
+    if (hs.slice(0, 10) !== date) continue;
+    const hh = Number(hs.slice(11, 13));
+    if (hh < hNow) continue;
+    const t = num(temps[i]);
+    if (t === null) continue;
+    if (peak === null || t > peak) { peak = t; peakH = hh; }
+  }
+  if (peak === null) { peak = tmax; peakH = null; }
+  return { tnow, tmax: Math.round(tmax), tmin: Math.round(tmin), rain, wind, windmax, hum, cond: wxWord(code), peak: Math.round(peak), peakH };
+}
+function wxBody(kind, o) {
+  const p = [];
+  p.push('دلوقتي ' + o.tnow + '°');
+  p.push('العظمى ' + o.tmax + '° والصغرى ' + o.tmin + '°');
+  p.push(o.cond);
+  if (o.peak >= o.tnow + 2 && o.peakH !== null) {
+    p.push('الحرارة لسه هتزيد لحد ' + o.peak + '° حوالي الساعة ' + o.peakH + ':00');
+  } else if (o.tnow >= o.tmax - 1) {
+    p.push('دي أعلى حرارة النهاردة');
+  } else if (o.peakH === null) {
+    p.push('أعلى حرارة النهاردة ' + o.tmax + '° وعدّت خلاص');
+  } else {
+    p.push('مش هتزيد كتير عن كده');
+  }
+  if (o.rain >= 20) p.push('احتمال مطر ' + o.rain + '%');
+  p.push('رياح ' + o.wind + ' كم/س' + (o.windmax > o.wind + 5 ? ' (لحد ' + o.windmax + ')' : ''));
+  if (o.hum > 0) p.push('رطوبة ' + o.hum + '%');
+  return p.join(' · ');
+}
+async function sendArea(env, tag, head, body, collapse) {
+  const key = env.ONESIGNAL_REST_KEY;
+  if (!key) return 'no key';
+  const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+    body: JSON.stringify({
+      app_id: APP_ID,
+      headings: { ar: head, en: head },
+      contents: { ar: body, en: body },
+      chrome_web_icon: ICON,
+      url: SITE + '/weather.html',
+      ttl: 3600,
+      collapse_id: collapse,
+      /* للمتابعين المنطقة دي بس — مفيش أي إرسال لكل المشتركين */
+      filters: [{ field: 'tag', key: tag, relation: '=', value: '1' }]
+    })
+  });
+  return r.status + ' ' + (await r.text()).slice(0, 120);
+}
+async function weatherDigest(env, kind) {
+  const date = cairoDate(new Date());
+  const guard = 'wx:' + kind + ':' + date;
+  if (kind !== 'test' && await env.EZ_STATE.get(guard)) return { skipped: 'already sent today' };
+  const out = [];
+  for (const a of AREAS) {
+    const id = a[0], name = a[1], lat = a[2], lon = a[3];
+    let o = null;
+    try { o = await wxData(lat, lon, date); } catch (e) { o = null; }
+    if (!o) { out.push({ id: id, err: 'no data' }); continue; }
+    const head = 'طقس ' + name + ' النهاردة';
+    const body = wxBody(kind === 'night' ? 'night' : 'morning', o);
+    const res = await sendArea(env, areaTag(id), head, body, 'wx-' + kind + '-' + id + '-' + date);
+    out.push({ id: id, res: res, body: body });
+  }
+  if (kind !== 'test') await env.EZ_STATE.put(guard, JSON.stringify({ at: Date.now(), n: out.length }), { expirationTtl: 172800 });
+  return { kind: kind, areas: out.length, out: out };
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async function () {
       await tick(env);
       const n = cairoNow();
       if (n.h === 9 && n.m < 15) await morningDigest(env, false);
+      /* طقس: 12 بالليل و7 الصبح، مرة واحدة كل يوم */
+      if (n.h === 0 && n.m < 5) await weatherDigest(env, 'night');
+      if (n.h === 7 && n.m < 5) await weatherDigest(env, 'morning');
     })());
   },
   async fetch(req, env) {
@@ -504,6 +638,11 @@ export default {
         })
       });
       return new Response('setup ' + r.status + ' ' + (await r.text()).slice(0, 300));
+    }
+    if (u.pathname === '/wx') {
+      const kind = u.searchParams.get('kind') || 'test';
+      const r = await weatherDigest(env, kind);
+      return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/morning') {
       const r = await morningDigest(env, true);
