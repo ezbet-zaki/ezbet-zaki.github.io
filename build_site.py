@@ -274,14 +274,15 @@ def wdesc(c):
     return WCODE.get(c, 'أجواء متقلبة')
 
 def nav(active):
-    items = [('index.html', 'home', 'الرئيسية', 'home')]
+    items = [('index.html', 'home', 'الرئيسية', 'home'),
+             # «إشعاراتي» تاني عنصر — ظاهرة على الموبايل من غير سكرول
+             ('follow.html', 'follows', 'إشعاراتي', 'star')]
     for slug, label, _ in SECS:
         href = 'sports.html' if slug == 'sports' else f'section-{slug}.html'
         items.append((href, slug, label, TILE_ICON[slug]))
     items.append(('sports.html#scoreboard', 'scoreboard', 'جدول المباشر', 'ball'))
     items.append(('weather.html', 'weather', 'الطقس', 'cloud'))
     # «متابعاتي» في الشريط العلوي نفسه — الوصول لكل المتابعات من أي صفحة
-    items.append(('follow.html', 'follows', 'إشعاراتي', 'star'))
     items.append(('about.html', 'about', 'من نحن', 'users'))
     items.append(('contact.html', 'contact', 'اتصل بنا', 'phone'))
     out = []
