@@ -457,6 +457,23 @@
     if (kick) metaBits.push(kick);
     if (metaBits.length) out += '<div class="mp__meta">' + metaBits.map(esc).join(' · ') + '</div>';
 
+    /* شاهد الماتش: مشغل يوتيوب رسمي بس لو عندنا رابط رسمي متأكدين منه،
+       وإلا زرار للقناة الناقلة، وإلا بنقول الحقيقة إن البث لسه متحددش */
+    var watch = m.watch || {};
+    if (watch.youtube) {
+      out += '<div class="mp__sec mp__watch"><h3>شاهد الماتش</h3>' +
+        '<div class="mp__frame"><iframe src="https://www.youtube.com/embed/' + esc(String(watch.youtube).replace(/[^\w-]/g, '')) +
+        '?rel=0" title="بث الماتش" allow="accelerometer;autoplay;encrypted-media;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
+        (watch.note ? '<p class="mp__wnote">' + esc(watch.note) + '</p>' : '') + '</div>';
+    } else if (watch.channelUrl) {
+      out += '<div class="mp__sec mp__watch"><h3>شاهد الماتش</h3>' +
+        '<a class="mp__wbtn" href="' + esc(watch.channelUrl) + '" target="_blank" rel="noopener nofollow">شاهد على ' +
+        esc(watch.channel || 'القناة الناقلة') + '</a></div>';
+    } else {
+      out += '<div class="mp__sec mp__watch"><h3>شاهد الماتش</h3>' +
+        '<p class="mp__wnote">البث الرسمي للماتش ده لسه متحددش. أول ما يبقى فيه بث رسمي متاح هيظهر هنا.</p></div>';
+    }
+
     var details = (c.details || []);
     var goals = details.filter(function (x) { return x.scoringPlay; });
     var cards = details.filter(function (x) { return x.yellowCard || x.redCard; });
