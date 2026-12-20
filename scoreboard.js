@@ -542,6 +542,17 @@
     var inter = A.filter(function (c) { return B.indexOf(c) > -1; }).length;
     return inter / Math.min(A.length, B.length) >= 0.7;
   }
+  /* مطابقة اسم فريق صارمة — للتكرار بين المصادر.
+     التشابه الحرفي كان بيبلع ماتشات: «الأهلي/الرجاء البيضاوي» اتشالوا كتكرار
+     لـ«ريال باماكو/بلاك بولز» لأن الحروف متشابهة. */
+  function normTeam(x) {
+    return String(x || '').replace(/[\u0640\u064b-\u0652]/g, '').replace(/[أإآا]/g, 'ا')
+      .replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().replace(/^ال/, '');
+  }
+  function sameNameStrict(a, b) {
+    var A = normTeam(a), B = normTeam(b);
+    return !!A && A === B;
+  }
   function dayOf(m) { return String(m.kickoff || m.date || '').slice(0, 10); }
   function dedupe(list) {
     var seen = [];
@@ -549,8 +560,8 @@
       for (var i = 0; i < seen.length; i++) {
         var s = seen[i];
         if (s.day !== dayOf(m) || String(s.hs) !== String(m.hs) || String(s.as) !== String(m.as)) continue;
-        if ((simTeam(s.home, m.home) && simTeam(s.away, m.away)) ||
-            (simTeam(s.home, m.away) && simTeam(s.away, m.home))) return false;
+        if ((sameNameStrict(s.home, m.home) && sameNameStrict(s.away, m.away)) ||
+            (sameNameStrict(s.home, m.away) && sameNameStrict(s.away, m.home))) return false;
       }
       seen.push({ day: dayOf(m), hs: m.hs, as: m.as, home: m.home, away: m.away });
       return true;
