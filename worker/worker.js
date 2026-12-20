@@ -773,9 +773,25 @@ export default {
       const fb = String(body.fb || u.searchParams.get('fb') || '');
       /* رابط الفتح: صفحة open.html بتحوّله لـ intent:// على أندرويد (تفتح تطبيق فيسبوك)
          وبترجع للرابط الأصلي على الأيفون أو لو التطبيق مش متثبت */
-      const launch = /^https?:\/\//.test(fb) && body.raw ? fb : (SITE + '/open.html?u=' + encodeURIComponent(fb));
+      /* launch: رابط جاهز يتفتح زي ما هو (intent:// أو fb:// أو https) */
+      const mode = String(body.mode || u.searchParams.get('mode') || 'wrapper').toLowerCase();
+      let launch;
+      if (mode === 'intent') {
+        /* intent مباشر في حقل url — أندرويد بيفتح التطبيق ويرجع للمتصفح لو مش متثبت */
+        launch = 'intent://' + fb.replace(/^https?:\/\//i, '') +
+          '#Intent;scheme=https;package=com.facebook.katana;S.browser_fallback_url=' +
+          encodeURIComponent(fb) + ';end';
+      } else if (mode === 'fb') {
+        const mid = (fb.match(/[?&]id=(\d+)/) || [])[1] || (fb.match(/\/(\d{6,})/) || [])[1];
+        launch = mid ? ('fb://profile/' + mid) : ('fb://facewebmodal/f?href=' + encodeURIComponent(fb));
+      } else if (mode === 'https') {
+        launch = fb;
+      } else {
+        launch = SITE + '/open.html?u=' + encodeURIComponent(fb);
+      }
       const title = String(body.title || '');
-      if (!/^https?:\/\//.test(fb)) return new Response(JSON.stringify({ error: 'fb url required' }), { status: 400, headers: { 'content-type': 'application/json' } });
+      const launchPre = String(body.launch || u.searchParams.get('launch') || '');
+      if (!/^https?:\/\//.test(fb) && !/^(intent|fb):/i.test(launchPre)) return new Response(JSON.stringify({ error: 'fb url required' }), { status: 400, headers: { 'content-type': 'application/json' } });
       /* العنوان والنص بييجوا من اللي بينشر زي ما هما — مفيش أي توليد من الـworker.
          لو العنوان مش موجود بنحط عنوان افتراضي بسيط بس. */
       const headIn = String(body.head || u.searchParams.get('head') || '').trim();
