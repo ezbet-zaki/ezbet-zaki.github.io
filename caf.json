@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-20T18:32:44+02:00",
+ "updated_iso": "2026-12-20T18:48:43+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -335,7 +335,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 32,
+   "minute": 0,
    "venue": "استاد أحمدو أهيدجو",
    "round": "دور المجموعات"
   },
@@ -351,7 +351,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 32,
+   "minute": 0,
    "venue": "ستاد 11 نوفمبير",
    "round": "دور المجموعات"
   },
@@ -367,7 +367,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 32,
+   "minute": 47,
    "venue": "استاد القاهرة الدولي",
    "round": "دور المجموعات"
   },
@@ -382,8 +382,8 @@
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/13065.png",
    "status": "in",
    "hs": 0,
-   "as": 1,
-   "minute": 32,
+   "as": 2,
+   "minute": 47,
    "venue": "",
    "round": "دور المجموعات"
   },
