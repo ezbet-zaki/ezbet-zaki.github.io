@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v3-ht-news';
+const VER = 'v4-morning';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -99,7 +99,7 @@ async function send(env, m, kind) {
       contents: { ar: m.body || '', en: m.body || '' }, chrome_web_icon: ICON, url: m.link || SITE, ttl: 86400 };
     const r = await fetch('https://api.onesignal.com/notifications?c=web', {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
-      body: JSON.stringify(Object.assign({}, body, { included_segments: ['Subscribed Users'] })) });
+      body: JSON.stringify(Object.assign({}, body, { included_segments: ['Total Users'] })) });
     return 'news:' + r.status + ' ' + (await r.text()).slice(0, 120);
   }
   const t1 = norm(m.home), t2 = norm(m.away);
@@ -134,7 +134,7 @@ async function send(env, m, kind) {
   const withFilter = Object.assign({}, base, { filters: filters });
   const res = await post(withFilter);
   if (res.status >= 400 || /not subscribed/i.test(res.text) || /\"id\":\"\"/.test(res.text)) {
-    const all = Object.assign({}, base, { included_segments: ['Subscribed Users'] });
+    const all = Object.assign({}, base, { included_segments: ['Total Users'] });
     const res2 = await post(all);
     return 'tag:' + res.status + ' all:' + res2.status + ' ' + res2.text.slice(0, 120);
   }
@@ -194,6 +194,67 @@ async function tick(env) {
 }
 
 /* أخبار الرياضة الجديدة من news.json — إشعار مرة واحدة لكل خبر */
+/* إشعار الصبح: ماتشات النهاردة للفرق اللي المستخدم بیتابعها (OneSignal tags) */
+function cairoNow() {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  const [h, m] = p.split(':').map(Number);
+  return { h, m };
+}
+function timeArCairo(iso) {
+  try {
+    return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' })
+      .format(new Date(iso)).replace(/\u200f/g, '');
+  } catch (e) { return ''; }
+}
+async function morningDigest(env, force) {
+  const now = cairoNow();
+  const today = cairoDate(new Date());
+  const key = 'morning:' + today;
+  if (!force) {
+    if (now.h !== 9) return { skipped: 'not 9am' };
+    if (await env.EZ_STATE.get(key)) return { skipped: 'already sent today' };
+  }
+  const j = await jget(SITE + '/caf.json?t=' + Date.now());
+  const list = ((j && j.matches) || []).filter(function (m) {
+    return String(m.date || '').slice(0, 10) === today && m.status !== 'post' && m.home && m.away;
+  });
+  const out = [];
+  for (const m of list) {
+    const head = 'ماتش النهاردة';
+    const body = m.home + ' × ' + m.away + ' — ' + timeArCairo(m.date) + (m.venue ? ' · ' + m.venue : '') +
+      '. لمزيد من التفاصيل اضغط على الإشعار';
+    const res = await sendMorning(env, m, head, body);
+    out.push({ m: m.id, res });
+  }
+  await env.EZ_STATE.put(key, JSON.stringify({ at: Date.now(), n: out.length }), { expirationTtl: 172800 });
+  return { matches: list.length, sent: out };
+}
+async function sendMorning(env, m, head, body) {
+  const key = env.ONESIGNAL_REST_KEY;
+  if (!key) return 'no key';
+  const filters = [];
+  [m.home, m.away].forEach(function (t, i) {
+    if (i) filters.push({ operator: 'OR' });
+    filters.push({ field: 'tag', key: teamTag(t), relation: '=', value: '1' });
+  });
+  const payload = {
+    app_id: APP_ID,
+    headings: { ar: head, en: 'Match today' },
+    contents: { ar: body, en: body },
+    chrome_web_icon: ICON,
+    big_picture: m.homeLogo || ICON,
+    url: SITE + '/match.html?fg=' + encodeURIComponent(m.id),
+    ttl: 21600,
+    collapse_id: 'morning-' + cairoDate(new Date())
+  };
+  const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+    body: JSON.stringify(Object.assign({}, payload, { filters: filters }))
+  });
+  return r.status + ' ' + (await r.text()).slice(0, 100);
+}
+
 async function newsTick(env) {
   const j = await jget(SITE + '/news.json?t=' + Date.now());
   const stories = (j && j.stories) || [];
@@ -215,7 +276,11 @@ async function newsTick(env) {
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(tick(env));
+    ctx.waitUntil((async function () {
+      await tick(env);
+      const n = cairoNow();
+      if (n.h === 9 && n.m < 15) await morningDigest(env, false);
+    })());
   },
   async fetch(req, env) {
     const u = new URL(req.url);
@@ -256,6 +321,10 @@ export default {
         })
       });
       return new Response('setup ' + r.status + ' ' + (await r.text()).slice(0, 300));
+    }
+    if (u.pathname === '/morning') {
+      const r = await morningDigest(env, true);
+      return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } });
     }
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/run') {
