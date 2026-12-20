@@ -145,6 +145,8 @@
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
       appId: "71d3ffb3-872b-4015-8c1c-57fdbc1796ca",
+      serviceWorkerPath: "OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/" },
       autoPrompt: false,
       promptOptions: { slidedown: { enabled: false, autoPrompt: false } },
       notifyButton: { enable: false },
@@ -162,7 +164,7 @@
 <script src="scoreboard.js?v=94958f7e" defer></script>
 <script src="page-bg.js?v=817b1358" defer></script>
 <script src="myfollows.js?v=a5f6c9f5" defer></script>
-<script src="follow.js?v=3d1cd061" defer></script>
+<script src="follow.js?v=9bc025b8" defer></script>
 <script src="match.js?v=5031c16b" defer></script>
 </body>
 </html>

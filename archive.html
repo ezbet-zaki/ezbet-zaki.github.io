@@ -148,6 +148,8 @@
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
       appId: "71d3ffb3-872b-4015-8c1c-57fdbc1796ca",
+      serviceWorkerPath: "OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/" },
       autoPrompt: false,
       promptOptions: { slidedown: { enabled: false, autoPrompt: false } },
       notifyButton: { enable: false },

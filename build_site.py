@@ -398,6 +398,9 @@ ONESIGNAL_SNIPPET = (
     '  OneSignalDeferred.push(async function(OneSignal) {\n'
     '    await OneSignal.init({\n'
     '      appId: "%s",\n'
+    # مسار الـ service worker صريح: يمنع انحراف الـ scope ويضمن إن الإشعارات توصل والتطبيق مقفول
+    '      serviceWorkerPath: "OneSignalSDKWorker.js",\n'
+    '      serviceWorkerParam: { scope: "/" },\n'
     '      autoPrompt: false,\n      promptOptions: { slidedown: { enabled: false, autoPrompt: false } },\n'
     '      notifyButton: { enable: false },\n'
     '      welcomeNotification: {\n'

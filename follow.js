@@ -268,6 +268,21 @@
   }
   healWorker();
 
+  /* تأكيد إن عامل الخدمة بتاع OneSignal هو اللي شغال على النطاق — من غيره الإشعار
+     بيوصل للسيرفر ومبيتعرضش على الموبايل غير لما الصفحة تفتح */
+  function ensurePushWorker() {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.getRegistrations) return Promise.resolve(null);
+    return navigator.serviceWorker.getRegistrations().then(function (regs) {
+      var ok = (regs || []).some(function (r) {
+        var u = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || '';
+        return /OneSignalSDKWorker\.js$/.test(u);
+      });
+      if (ok) return 'ok';
+      return navigator.serviceWorker.register('/OneSignalSDKWorker.js', { scope: '/' }).then(function () { return 'registered'; }).catch(function () { return 'failed'; });
+    }).catch(function () { return null; });
+  }
+  api.ensurePushWorker = ensurePushWorker;
+
   function statusEl() { return document.getElementById('ez-notif-status'); }
   function setStatus(txt) { var el = statusEl(); if (el) el.textContent = txt; }
 
