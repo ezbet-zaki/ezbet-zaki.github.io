@@ -384,7 +384,13 @@
     /* ١٠ ثواني طول ما فيه ماتش مباشر على الصفحة، ودقيقتين لو مفيش */
     liveTimer = setTimeout(pollLive, liveOnPage ? 10000 : 120000);
   }
+  var liveTicks = 0;
   function pollLive() {
+    liveTicks++;
+    /* كل ٣ سحبات (~٣٠ ثانية) نحدّث أحداث صفحة الماتش كمان */
+    if (liveTicks % 3 === 0 && typeof window.__ezEventsRefresh === 'function') {
+      try { window.__ezEventsRefresh(); } catch (e) {}
+    }
     fetch(LIVE_URL + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {

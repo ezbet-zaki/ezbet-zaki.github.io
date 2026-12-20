@@ -473,13 +473,18 @@
         (st === 'in' ? ' — الدقيقة والنتيجة بيتحدّثوا مع تحديث الموقع (كل ربع ساعة في أوقات الماتشات)' : '') + '</p></div>';
       box.innerHTML = out;
       document.title = esc(m.home) + ' × ' + esc(m.away) + ' — ' + esc(m.comp || 'ماتش') + ' | عزبة زكي';
-      fetch('match-events.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          var sq = document.getElementById('mpFgSquads');
-          if (sq) sq.innerHTML = teamBlocks((j || {})[m.id] || {}, m);
-        })
-        .catch(function () {});
+      function refreshEvents() {
+        return fetch('match-events.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            var sq = document.getElementById('mpFgSquads');
+            if (sq) sq.innerHTML = teamBlocks((j || {})[m.id] || {}, m);
+          })
+          .catch(function () {});
+      }
+      /* الأحداث بتتحدّث مع السحب اللحظي كمان (مش بس مع البيلد كل ربع ساعة) */
+      window.__ezEventsRefresh = refreshEvents;
+      refreshEvents();
       /* التحديث اللحظي بقى من /live كل ١٠ ثواني — الريفريش القديم كل دقيقة بيتشال */
       if (st === 'in' && window.EZLS && window.EZLS.scheduleLive) window.EZLS.scheduleLive();
     }
