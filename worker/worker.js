@@ -376,7 +376,7 @@ async function liveFeed() {
     const raw = await EZ_STATE.get(key);
     if (raw) {
       last = JSON.parse(raw);
-      if (last && last.at && (Date.now() - last.at) < 12000) return last;
+      if (last && last.at && (Date.now() - last.at) < 5000) return last;
     }
   } catch (e) {}
   /* لو فيل جول حجبنا (429/403) بنستنى ٣٠ ثانية قبل ما نحاول تاني، وبنسلّم آخر نسخة */
@@ -423,6 +423,21 @@ async function liveFeed() {
       });
     }
   }
+  /* ممنوع نرجّع نسخة أقدم: الدقيقة والنتيجة مابينقصوش أبدًا لنفس الماتش */
+  const prevBy = {};
+  ((last && last.matches) || []).forEach(function (m) { if (m && m.id) prevBy[m.id] = m; });
+  out.forEach(function (m) {
+    const p = prevBy[m.id];
+    if (!p) return;
+    if (m.state === 'in' && p.state === 'in') {
+      const a = parseInt(String(p.minute || '').replace(/[^0-9]/g, ''), 10);
+      const b = parseInt(String(m.minute || '').replace(/[^0-9]/g, ''), 10);
+      if (isFinite(a) && (!isFinite(b) || a > b)) m.minute = String(a);
+    }
+    const ph = Number(p.hs), pa = Number(p.as), nh = Number(m.hs), na = Number(m.as);
+    if (isFinite(ph) && isFinite(nh) && ph > nh) m.hs = String(ph);
+    if (isFinite(pa) && isFinite(na) && pa > na) m.as = String(pa);
+  });
   const o = { at: Date.now(), ts: new Date().toISOString(), matches: out };
   try { await EZ_STATE.put(key, JSON.stringify(o), { expirationTtl: 600 }); } catch (e) {}
   return o;

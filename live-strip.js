@@ -119,7 +119,12 @@
       '<div class="ezls__mid">' +
         (live
           ? '<span class="ezls__live"><i></i>مباشر<span class="ezls__min2" data-min data-min-fmt="inline">' +
-              (m.clock ? ' · د' + esc(String(m.clock).replace(/[\u2019']/g, '')) : '') + '</span></span>'
+              (function () {
+                var v = String(m.clock || '').replace(/[\u2019']/g, '');
+                var mm = memoMin(m.id);
+                if (mm && (!v || parseInt(v, 10) < mm)) v = String(mm);
+                return v ? ' · د' + esc(v) : '';
+              })() + '</span></span>'
           : '<span class="ezls__ft">' + esc(m.state === 'post' ? 'انتهت' : (m.time || '—')) + '</span>') +
         '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
           (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
@@ -365,6 +370,13 @@
   /* ---------- تحديث لحظي: كل ٤٥ ثانية طول ما فيه ماتش مباشر ---------- */
   var LIVE_URL = 'https://ezbet-push.yf41439.workers.dev/live';
   var liveTimer = null;
+  function memoMin(id) {
+    try { return parseInt(sessionStorage.getItem('ezmin:' + id) || '0', 10) || 0; } catch (e) { return 0; }
+  }
+  function setMemoMin(id, v) {
+    try { if (v) sessionStorage.setItem('ezmin:' + id, String(v)); } catch (e) {}
+  }
+
   /* الدقيقة ماتنقصش أبدًا: بنسجّل آخر رقم لكل ماتش، وبنرفض أي رد أقدم */
   var liveSeen = {}, lastFeedAt = 0;
   function applyLive(payload) {
@@ -385,9 +397,12 @@
       if (m.state === 'in' && m.minute) {
         var num = parseInt(String(m.minute).replace(/[^0-9]/g, ''), 10);
         if (isFinite(num)) {
-          /* نفس الشوط: ممنوع الرقم ينزل. لو عدّى 45 ورجع تحت 45 يبقى المصدر اتأخر — بنسيب الأكبر */
+          /* ممنوع الرقم ينزل: بنقارن باللي على الشاشة وباللي محفوظ من الريفريش اللي فات */
+          var remembered = memoMin(id);
           if (seen.min != null && num < seen.min) num = seen.min;
+          if (remembered && num < remembered) num = remembered;
           if (at >= (seen.at || 0)) { seen.min = num; seen.at = at; liveSeen[id] = seen; }
+          setMemoMin(id, num);
         }
         if (mn) {
           var bdi = mn.querySelector('bdi');
