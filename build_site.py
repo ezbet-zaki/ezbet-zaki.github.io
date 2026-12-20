@@ -1296,6 +1296,68 @@ page('archive.html', 'الأرشيف — عزبة زكي', 'أرشيف أخبا�
 <p>{_arch_intro}</p>
 <ul class="archlist">{_arch_rows}</ul>''')
 
+page('notifications.html', 'تفعيل الإشعارات — عزبة زكي',
+     'خطوات تفعيل إشعارات موقع عزبة زكي بالصور على الآيفون (سفاري) والأندرويد (كروم).', '', """<h1>تفعيل الإشعارات</h1>
+<p class="note">اختار نوع موبايلك، وهتلاقي الخطوات بالصور خطوة بخطوة.</p>
+<div class="ngt__pick">
+  <button type="button" class="ngt__btn" data-dev="ios" aria-pressed="false">آيفون</button>
+  <button type="button" class="ngt__btn" data-dev="android" aria-pressed="false">أندرويد</button>
+</div>
+<div class="ngt__guide" id="ngt-ios" hidden>
+  <h3>آيفون — سفاري</h3>
+  <button type="button" class="ngt__zoom" aria-label="تكبير الصورة">
+    <img src="guide-notif-ios-071f625d.webp" alt="خطوات تفعيل الإشعارات على الآيفون من سفاري" width="1140" height="6040" loading="lazy">
+  </button>
+  <p class="ngt__note">لو الإشعارات كانت مرفوضة قبل كده: الإعدادات ← الإشعارات ← سفاري ← الإشعارات ← السماح. والإشعارات بتشتغل بعد ما تضيف الموقع للشاشة الرئيسية.</p>
+</div>
+<div class="ngt__guide" id="ngt-android" hidden>
+  <h3>أندرويد — كروم</h3>
+  <button type="button" class="ngt__zoom" aria-label="تكبير الصورة">
+    <img src="guide-notif-android-2c000355.webp" alt="خطوات تفعيل الإشعارات على الأندرويد من كروم" width="1140" height="6040" loading="lazy">
+  </button>
+  <p class="ngt__note">لو مفيش رسالة ظهرت من المتصفح: دوس على علامة القفل اللي جنب عنوان الموقع ← الإذارات ← السماح، وبعدها اعمل تحديث للصفحة.</p>
+</div>
+<div class="ngt__lb" id="ngt-lb" hidden><span class="ngt__lbx" aria-hidden="true">×</span></div>
+<script>
+(function () {
+  var KEY = 'eznotif:guide';
+  var guides = { ios: document.getElementById('ngt-ios'), android: document.getElementById('ngt-android') };
+  var btns = [].slice.call(document.querySelectorAll('.ngt__btn'));
+  function show(dev, save) {
+    if (!guides[dev]) return;
+    for (var k in guides) { if (guides.hasOwnProperty(k)) guides[k].hidden = (k !== dev); }
+    btns.forEach(function (b) {
+      var on = b.getAttribute('data-dev') === dev;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (save) { try { localStorage.setItem(KEY, dev); } catch (e) {} }
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () { show(b.getAttribute('data-dev'), true); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved) show(saved, false);
+  var lb = document.getElementById('ngt-lb');
+  document.addEventListener('click', function (e) {
+    var z = e.target.closest ? e.target.closest('.ngt__zoom') : null;
+    if (z && lb) {
+      e.preventDefault();
+      var img = z.querySelector('img');
+      lb.innerHTML = '<span class="ngt__lbx" aria-hidden="true">×</span>';
+      var big = document.createElement('img');
+      big.src = img.getAttribute('src');
+      big.alt = img.getAttribute('alt') || '';
+      lb.appendChild(big);
+      lb.hidden = false;
+      return;
+    }
+    if (lb && !lb.hidden) { lb.hidden = true; lb.innerHTML = '<span class="ngt__lbx" aria-hidden="true">×</span>'; }
+  });
+})();
+</script>""")
+
 page('terms.html', 'شروط الاستخدام — عزبة زكي', 'شروط استخدام موقع عزبة زكي: المحتوى، الملكية، الاستخدام المسموح، والمسؤولية.', '', """<h1>شروط الاستخدام</h1>
 <p class="note">آخر تحديث: 14 ديسمبر 2026</p>
 <p>باستخدامك الموقع ده، إنت موافق على الشروط دي. لو مش موافق، من فضلك متستخدمش الموقع.</p>

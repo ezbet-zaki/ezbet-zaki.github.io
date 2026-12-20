@@ -1445,3 +1445,22 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   font-size:12px !important;font-weight:800 !important;line-height:1 !important;letter-spacing:0 !important;color:#0b1c33 !important;
 }
 body.eznf-on{padding-bottom:0 !important}
+
+/* ===== 2026-12-20 (ز): صفحة تفعيل الإشعارات — اختيار آيفون/أندرويد وصور بالخطوات ===== */
+.ngt__pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
+.ngt__btn{appearance:none;-webkit-appearance:none;border:1px solid rgba(209,154,18,.55);background:rgba(255,255,255,.07);
+  color:#eef4ff;font:inherit;font-weight:900;font-size:16px;padding:16px 10px;border-radius:14px;cursor:pointer;
+  transition:background .15s,color .15s}
+.ngt__btn.is-on{background:linear-gradient(180deg,#f6d165,#d19a12) !important;color:#0b1c33 !important;border-color:#d19a12 !important}
+.ngt__guide h3{margin:6px 0 8px;color:#f6d165 !important;font-size:16px}
+.ngt__zoom{display:block;width:100%;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:12px;
+  background:rgba(255,255,255,.04);cursor:zoom-in;overflow:hidden;line-height:0}
+.ngt__zoom img{display:block;width:100%;height:auto;max-width:100%}
+.ngt__note{font-size:12.5px;color:#b9c8da !important;margin:10px 0 0;line-height:1.75}
+.ngt__guide[hidden]{display:none !important}
+.ngt__lb{position:fixed;inset:0;z-index:10001;background:rgba(2,8,18,.97);overflow:auto;
+  -webkit-overflow-scrolling:touch;padding:44px 0 24px}
+.ngt__lb[hidden]{display:none !important}
+.ngt__lb img{display:block;width:100%;height:auto}
+.ngt__lbx{position:fixed;top:8px;left:8px;z-index:10002;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:34px;text-align:center;font-weight:700}
