@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-20T22:48:43+02:00",
+ "updated_iso": "2026-12-20T23:17:41+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -396,10 +396,10 @@
    "away": "الصفاقسي",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1125.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/428.png",
-   "status": "in",
+   "status": "post",
    "hs": 2,
    "as": 2,
-   "minute": 89,
+   "minute": null,
    "venue": "",
    "round": "دور المجموعات"
   },
