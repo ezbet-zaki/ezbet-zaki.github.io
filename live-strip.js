@@ -96,39 +96,43 @@
 
   /* كارت الماتش — نفس الكارت المستخدم في الرئيسية وصفحة الرياضة */
   function cardHtml(m) {
-    {
-      var live = m.state === 'in';
-      var live = m.state === 'in';
-      var F = window.EZFollow;
-      var payload = esc(JSON.stringify({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
-      var mOn = F ? F.hasMatch(m.id, { id: m.id, home: m.home, away: m.away, date: m.kickoff || '' }) : false;
-      function side(name, url, score, link, which) {
-        var on = (F && name) ? F.hasTeam(name) : false;
-        return '<div class="ezls__side">' +
-          '<a class="ezls__line" href="' + esc(link) + '">' +
-            '<b class="ezls__g" dir="ltr" data-' + (which === 'a' ? 'as' : 'hs') + '>' + esc(score === '' ? '0' : score) + '</b>' +
-            '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' +
-            (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" data-nm="' + esc(name) + '" alt="">' : '') +
-          '</a>' +
-          '<button type="button" class="ezls__fbtn ezls__fbtn--team' + (on ? ' ezls__fbtn--off' : '') + '" data-team-follow="' + esc(name) + '"' + (on ? ' data-force="off"' : '') + ' data-off="متابعة">' +
-            (on ? 'إلغاء المتابعة' : 'متابعة') + '</button>' +
-        '</div>';
-      }
-      return '<div class="ezls__card' + (live ? ' is-live' : '') + '" data-lid="' + esc(m.id || '') + '">' +
-        side(m.home, m.homeLogo, m.hs, m.link, 'h') +
-        '<div class="ezls__mid">' +
-          (live ? '<span class="ezls__live"><i></i>مباشر</span>'
-                : '<span class="ezls__ft">' + esc(m.state === 'post' ? 'انتهت' : (m.time || '—')) + '</span>') +
-          (live && m.clock ? '<span class="ezls__min" data-min><bdi dir="ltr">' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</bdi> د</span>' : '') +
-          '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
-            (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
-          ((!m.state || m.state !== 'post') && watchOf(m.comp)
-            ? '<a class="ezls__watch" href="' + esc(watchOf(m.comp).url) + '" target="_blank" rel="noopener nofollow">شاهد الماتش · ' + esc(watchOf(m.comp).name) + '</a>'
-            : '') +
-        '</div>' +
-        side(m.away, m.awayLogo, m.as, m.link, 'a') +
+    var live = m.state === 'in';
+    var F = window.EZFollow;
+    var payload = esc(JSON.stringify({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
+    var mOn = F ? F.hasMatch(m.id, { id: m.id, home: m.home, away: m.away, date: m.kickoff || '' }) : false;
+    var followed = [];
+    function side(name, url, link) {
+      var on = (F && name) ? F.hasTeam(name) : false;
+      if (on) followed.push(name);
+      return '<div class="ezls__side">' +
+        '<a class="ezls__line" href="' + esc(link) + '">' +
+          (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" data-nm="' + esc(name) + '" alt="">' : '') +
+          '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' +
+        '</a>' +
+        (on ? '' : '<button type="button" class="ezls__fbtn ezls__fbtn--team" data-team-follow="' + esc(name) + '" data-off="متابعة">متابعة</button>') +
       '</div>';
     }
+    var hasScore = m.state !== 'pre' && m.hs != null && m.hs !== '' && m.as != null && m.as !== '';
+    var mid = '<div class="ezls__mid">' +
+      (hasScore
+        ? '<b class="ezls__sc" dir="ltr"><span data-hs>' + esc(String(m.hs)) + '</span><i>:</i><span data-as>' + esc(String(m.as)) + '</span></b>'
+        : '') +
+      (live
+        ? '<span class="ezls__live"><i></i>مباشر' + (m.clock ? ' · د<bdi dir="ltr" data-min>' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</bdi>' : '') + '</span>'
+        : '<span class="ezls__ft">' + esc(m.state === 'post' ? 'انتهت' : (m.time || '—')) + '</span>') +
+      '</div>';
+    var w = (!m.state || m.state !== 'post') ? watchOf(m.comp) : null;
+    return '<div class="ezls__card' + (live ? ' is-live' : '') + '" data-lid="' + esc(m.id || '') + '">' +
+      '<div class="ezls__top">' + side(m.home, m.homeLogo, m.link) + mid + side(m.away, m.awayLogo, m.link) + '</div>' +
+      '<div class="ezls__foot">' +
+        '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
+          (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
+        followed.map(function (t) {
+          return '<button type="button" class="ezls__fbtn ezls__fbtn--off" data-team-follow="' + esc(t) + '" data-force="off">إلغاء متابعة ' + esc(t) + '</button>';
+        }).join('') +
+        (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">شاهد الماتش · ' + esc(w.name) + '</a>' : '') +
+      '</div>' +
+    '</div>';
   }
 
   /* أي شعار مش موجود محليًا → بادج بحروف الفريق (مفيش صورة مكسورة ومفيش hotlink) */
