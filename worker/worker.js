@@ -168,12 +168,15 @@ async function fgEvents(id) {
     if (seen.has(e.Id)) continue;
     seen.add(e.Id);
     const t = String(e.MatchEventTypeName || '');
-    let kind = '';
+    let kind = 'other';
     if (t === 'هدف' || t === 'هدف عكسي' || t === 'ضربة جزاء' || t === 'ركلة جزاء') kind = 'goal';
     else if (t === 'بطاقة حمراء') kind = 'red';
-    if (!kind) continue;
-    out.push({ kind, player: e.PlayerAName || '', team: e.TeamName || '',
-      minute: e.CalculatedTime || e.Time || '', extra: e.CalculatedAdditionalTime || 0 });
+    else if (t === 'بطاقة صفراء') kind = 'yellow';
+    else if (t === 'تبديل') kind = 'sub';
+    else if (t === 'إصابة') kind = 'injury';
+    out.push({ kind, type: t, player: e.PlayerAName || '', player2: e.PlayerBName || '',
+      team: e.TeamName || '', minute: e.CalculatedTime || e.Time || '',
+      extra: e.CalculatedAdditionalTime || 0, id: e.Id });
   }
   try { await EZ_STATE.put(key, JSON.stringify({ at: Date.now(), list: out }), { expirationTtl: 300 }); } catch (e) {}
   return out;
@@ -425,6 +428,20 @@ async function liveFeed() {
   return o;
 }
 
+
+/* أحداث ماتش واحد للعرض اللحظي — كاش ٢٠ ثانية */
+async function eventsFeed(id) {
+  const key = 'evx:' + id;
+  try {
+    const raw = await EZ_STATE.get(key);
+    if (raw) { const o = JSON.parse(raw); if (o && o.at && (Date.now() - o.at) < 20000) return o; }
+  } catch (e) {}
+  const list = await fgEvents(id);
+  const o = { at: Date.now(), id: id, events: list };
+  try { await EZ_STATE.put(key, JSON.stringify(o), { expirationTtl: 300 }); } catch (e) {}
+  return o;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async function () {
@@ -476,6 +493,12 @@ export default {
     if (u.pathname === '/morning') {
       const r = await morningDigest(env, true);
       return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } });
+    }
+    if (u.pathname === '/events') {
+      const o = await eventsFeed(u.searchParams.get('id') || '');
+      return new Response(JSON.stringify(o), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'no-store' }
+      });
     }
     if (u.pathname === '/live') {
       const o = await liveFeed();

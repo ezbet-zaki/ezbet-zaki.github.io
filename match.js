@@ -473,14 +473,31 @@
         (st === 'in' ? ' — الدقيقة والنتيجة بيتحدّثوا مع تحديث الموقع (كل ربع ساعة في أوقات الماتشات)' : '') + '</p></div>';
       box.innerHTML = out;
       document.title = esc(m.home) + ' × ' + esc(m.away) + ' — ' + esc(m.comp || 'ماتش') + ' | عزبة زكي';
+      /* الأحداث من الوركر كل ١٠ ثواني (كاش ٢٠ ث)، ولو الوركر مش متاح بنرجع لملف الموقع */
+      var lastEventsJson = '';
+      function paintEvents(rec) {
+        var json = JSON.stringify(rec || {});
+        if (json === lastEventsJson) return;      /* مفيش جديد — مفيش إعادة رسم ولا حركة للصفحة */
+        lastEventsJson = json;
+        var sq = document.getElementById('mpFgSquads');
+        if (sq) sq.innerHTML = teamBlocks(rec || {}, m);
+      }
       function refreshEvents() {
-        return fetch('match-events.json?t=' + Date.now(), { cache: 'no-store' })
+        return fetch('https://ezbet-push.yf41439.workers.dev/events?id=' + encodeURIComponent(m.id) + '&t=' + Date.now(), { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (j) {
-            var sq = document.getElementById('mpFgSquads');
-            if (sq) sq.innerHTML = teamBlocks((j || {})[m.id] || {}, m);
+            if (j && j.events && j.events.length) {
+              paintEvents({ events: j.events, squads: (window.__ezSquads || {}) });
+              return;
+            }
+            throw new Error('no events');
           })
-          .catch(function () {});
+          .catch(function () {
+            return fetch('match-events.json?t=' + Date.now(), { cache: 'no-store' })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (j) { paintEvents((j || {})[m.id] || {}); })
+              .catch(function () {});
+          });
       }
       /* الأحداث بتتحدّث مع السحب اللحظي كمان (مش بس مع البيلد كل ربع ساعة) */
       window.__ezEventsRefresh = refreshEvents;
