@@ -13,11 +13,19 @@
       return { h: nm[0] || '', a: nm[1] || '', k: c.getAttribute('data-kickoff') || '' };
     });
   }
+  /* مطابقة مرنة: نفس الاسم أو بداية مشتركة 4 حروف (نقل حروف مختلف بين المصدرين) */
+  function like(x, y) {
+    if (x === y) return true;
+    if (x.length < 5 || y.length < 5) return false;
+    var n = 0;
+    while (n < x.length && n < y.length && x[n] === y[n]) n++;
+    return n >= 4;
+  }
   function has(list, h, a) {
-    var H = norm(h), A = norm(a);
+    var H = norm(h).replace(/\s+/g, ''), A = norm(a).replace(/\s+/g, '');
     return list.some(function (c) {
-      var x = norm(c.h), y = norm(c.a);
-      return (x === H && y === A) || (x === A && y === H);
+      var x = norm(c.h).replace(/\s+/g, ''), y = norm(c.a).replace(/\s+/g, '');
+      return (like(x, H) && like(y, A)) || (like(x, A) && like(y, H));
     });
   }
   function dupes(list) {
