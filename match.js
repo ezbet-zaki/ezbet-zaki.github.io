@@ -596,6 +596,16 @@
       '</div></div>' +
     '</div>';
 
+    /* زرار أحمر «مشاهدة الآن» — للماتش المباشر بس، وبيوّدي لصفحة القناة الرسمية.
+       ممنوع أي بث جوه الموقع (مفيش iframe ولا مشغل). */
+    if (state === 'in') {
+      var wOf = (window.EZLS && window.EZLS.watchOf) ? window.EZLS.watchOf(comp) : null;
+      if (wOf) {
+        out += '<a class="mp__livewatch" href="' + esc(wOf.url) + '" target="_blank" rel="noopener nofollow">' +
+          '<span class="mp__livewatch__dot" aria-hidden="true"></span>مشاهدة الآن · ' + esc(wOf.name) + '</a>';
+      }
+    }
+
     var metaBits = [];
     if (venue) metaBits.push(venueAr(venue));
     /* القناة الناقلة — من بيانات الماتش لو موجودة، وإلا «لسه متحددتش» */

@@ -511,6 +511,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kick);
   else kick();
 
-  window.EZLS = Object.assign(window.EZLS || {}, { render: render, card: cardHtml, fixLogos: fixLogos });
+  window.EZLS = Object.assign(window.EZLS || {}, { render: render, card: cardHtml, fixLogos: fixLogos, watchOf: watchOf });
   if (box) { tick(); setInterval(tick, 60000); }
 })();

@@ -1460,3 +1460,17 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .fbtn--sm{font-size:10.5px !important;padding:3px 9px !important;border-radius:14px !important}
 .wx-card{cursor:pointer}
 .wx-card__fav{display:block;margin-top:6px}
+
+/* ===== 2026-12-20 (ل): مدخل «مباشر الآن» وزرار «مشاهدة الآن» ===== */
+.sb-livebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 8px;
+  background:linear-gradient(180deg,#e5262f,#c8102e);color:#fff !important;border:1px solid #8f0b20;
+  border-radius:12px;padding:11px 14px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(200,16,46,.35)}
+.sb-livebtn:active{transform:scale(.99)}
+.sb-livebtn i{width:9px;height:9px;border-radius:50%;background:#fff;animation:ezpulse 1.4s infinite}
+@keyframes ezpulse{0%,100%{opacity:1}50%{opacity:.25}}
+.mp__livewatch{display:flex;align-items:center;justify-content:center;gap:9px;margin:10px 0 4px;
+  background:linear-gradient(180deg,#e5262f,#c8102e);color:#fff !important;text-decoration:none !important;
+  border-radius:12px;padding:13px 16px;font-weight:900;font-size:15px;border:1px solid #8f0b20;
+  box-shadow:0 4px 16px rgba(200,16,46,.4)}
+.mp__livewatch__dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:ezpulse 1.4s infinite}

@@ -974,6 +974,7 @@
       return !m.kickoff || dayKeyCairo(m.kickoff) === todayKey;
     }));
     fb.todayAll = matches;
+    fbTabs();
     var hasLive = liveRibbon(matches);
     var shown = viewFilter(matches, fb.view);
     var board = $('#sb-board');
@@ -1115,9 +1116,20 @@
     var items = [{ k: 'today', t: 'النهاردة' }, { k: 'upcoming', t: 'القادمة' }, { k: 'done', t: 'انتهت' }, { k: 'follows', t: 'متابعة' }];
     var box = $('#sb-tabs');
     if (!box) return;
-    box.innerHTML = items.map(function (x) {
+    var liveN = (fb.todayAll || []).filter(function (m) { return m.state === 'in'; }).length;
+    /* مدخل واضح للمباشر: زرار أحمر فوق التابات بياخد الزائر للماتشات الشغالة دلوقتي */
+    var entry = liveN
+      ? '<button type="button" class="sb-livebtn" data-live-entry="1"><i></i>مباشر الآن — ' + matchCount(liveN) + '</button>'
+      : '';
+    box.innerHTML = entry + items.map(function (x) {
       return '<button type="button" class="sb-tab' + (x.k === fb.view ? ' is-on' : '') + '" data-v="' + x.k + '">' + x.t + '</button>';
     }).join('');
+    var lb = box.querySelector('[data-live-entry]');
+    if (lb) lb.addEventListener('click', function () {
+      setView('today');
+      var rb = $('#sb-live');
+      if (rb && !rb.hidden) rb.scrollIntoView({ block: 'start' });
+    });
     $$('.sb-tab', box).forEach(function (b) {
       b.addEventListener('click', function () { setView(b.getAttribute('data-v')); });
     });
