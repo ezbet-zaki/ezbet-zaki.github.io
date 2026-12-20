@@ -935,7 +935,8 @@
       box.setAttribute('data-loaded', '1');
     });
     var days = [];
-    for (var i = 0; i <= 3; i++) days.push(shiftDate(cairoToday(), i));
+    /* أسبوع قدام — عشان ماتشات الدوري المصري بتتعلن قبلها بأيام */
+    for (var i = 0; i <= 7; i++) days.push(shiftDate(cairoToday(), i));
     Promise.all(days.map(fetchDay)).then(function (all) {
       var now = Date.now(), list = [], stale = false, at = 0;
       all.forEach(function (r) {
