@@ -17,9 +17,11 @@
   function like(x, y) {
     if (x === y) return true;
     if (x.length < 5 || y.length < 5) return false;
-    var n = 0;
-    while (n < x.length && n < y.length && x[n] === y[n]) n++;
-    return n >= 4;
+    var a = {}, b = {}, i, ka = 0, kb = 0, inter = 0;
+    for (i = 0; i < x.length; i++) if (!a[x[i]]) { a[x[i]] = 1; ka++; }
+    for (i = 0; i < y.length; i++) if (!b[y[i]]) { b[y[i]] = 1; kb++; }
+    Object.keys(a).forEach(function (c) { if (b[c]) inter++; });
+    return (2 * inter) / (ka + kb) >= 0.8;
   }
   function has(list, h, a) {
     var H = norm(h).replace(/\s+/g, ''), A = norm(a).replace(/\s+/g, '');
