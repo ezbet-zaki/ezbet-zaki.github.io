@@ -1,7 +1,10 @@
 name = "ezbet-push"
 main = "worker/worker.js"
-compatibility_date = "2025-01-01"
+compatibility_date = "2026-12-01"
 account_id = "469aa6228ada8dad7da6e3c059bbab86"
+
+[triggers]
+crons = ["* * * * *"]
 
 [observability]
 enabled = true
