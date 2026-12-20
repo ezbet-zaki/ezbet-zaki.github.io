@@ -25,6 +25,16 @@
   var CAF_IMPORTANT = ['الدوري المصري'];
   var FINAL_SHOW_MS = 30 * 60 * 1000;
 
+  /* الأسماء العربية من خريطة الموقع (scoreboard.js) */
+  var S = window.EZSports || {};
+  function tr(n) { try { return S.teamAr ? S.teamAr(n) : n; } catch (e) { return n; } }
+  function nmatch(a, b) {
+    a = nk(a); b = nk(b);
+    if (!a || !b) return false;
+    if (a === b) return true;
+    return a.indexOf(b) === 0 || b.indexOf(a) === 0;
+  }
+
   function hit(name) {
     var s = String(name || '').toLowerCase();
     for (var i = 0; i < TARGETS.length; i++) {
@@ -141,7 +151,7 @@
             hs: h.score == null ? '' : String(h.score),
             as: a.score == null ? '' : String(a.score),
             clock: (c.status || {}).displayClock || '',
-            home: hn, away: an,
+            home: tr(hn), away: tr(an),
             kickoff: ev.date || c.date || '',
             homeId: (h.team || {}).id || '', awayId: (a.team || {}).id || '',
             comp: (LEAGUES[slugs[idx]] || [''])[0], important: (LEAGUES[slugs[idx]] || [])[1] !== false,
@@ -232,9 +242,14 @@
           var tc = new Date(c.date).getTime();
           if (!isFinite(tc)) return;
           var d = Math.abs(tc - t);
+          if (d > 60 * 60000) return;
+          /* لازم نفس الفريقين — وإلا هيتسمى الماتش باسم ماتش تاني في نفس التوقيت */
+          var same = (nmatch(c.home, m.home) && nmatch(c.away, m.away)) ||
+                     (nmatch(c.home, m.away) && nmatch(c.away, m.home));
+          if (!same) return;
           if (d < bestD) { bestD = d; best = i; }
         });
-        if (best > -1 && bestD <= 25 * 60000) {
+        if (best > -1) {
           used[best] = 1;
           var c2 = caf[best];
           m.home = c2.home; m.away = c2.away;
@@ -263,10 +278,11 @@
 
       /* الأسماء العربية: بنترجم الإنجليزي بالخريطة المعتمدة، وممنوع أي اسم إنجليزي
          يظهر للزائر — اللي مالوش اسم عربي بيتشال */
-      var S = window.EZSports || {};
+      /* الماتشات المنتهية تخرج من بلوك المباشر أول ما تخلص */
+      list = list.filter(function (m) { return m.state === 'in'; });
+
       var latin = /[A-Za-z]/;
       list.forEach(function (m) {
-        if (S.teamAr) { try { m.home = S.teamAr(m.home); m.away = S.teamAr(m.away); } catch (e) {} }
         if (!m.comp) m.comp = '';
       });
       list = list.filter(function (m) { return !latin.test(m.home || '') && !latin.test(m.away || ''); });
