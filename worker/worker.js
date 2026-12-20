@@ -296,6 +296,10 @@ async function stPut(k, obj, ttl) {
   } catch (e) {}
 }
 
+function pushKeyOk(req, env) {
+  const k = String(req.headers.get('x-push-key') || '');
+  return !!env.PUSH_KEY && k.length > 0 && k === env.PUSH_KEY;
+}
 function uniq(kind) {
   return kind + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
 }
@@ -758,12 +762,14 @@ export default {
       return new Response('setup ' + r.status + ' ' + (await r.text()).slice(0, 300));
     }
     if (u.pathname === '/kvtest') {
+      if (!pushKeyOk(req, env)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json' } });
       const o = { hasEnv: !!(env && env.EZ_STATE), keys: Object.keys(env || {}) };
       try { o.get = String(await env.EZ_STATE.get('nope')); } catch (e) { o.getErr = String((e && e.message) || e); }
       try { await env.EZ_STATE.put('kvt:' + Date.now(), '1', { expirationTtl: 120 }); o.put = 'ok'; } catch (e) { o.putErr = String((e && e.message) || e); }
       return new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
     }
     if (u.pathname === '/published') {
+      if (!pushKeyOk(req, env)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json' } });
       /* وكيل النشر بينادي المسار ده بعد ما ينشر: POST JSON
          { "kind": "bulletin" | "sports" | "weather", "fb": "<رابط بوست فيسبوك>", "title": "عنوان" }
          الإشعار بيفتح رابط البوست على طول. */
@@ -801,7 +807,15 @@ export default {
       }
       const title = String(body.title || '');
       const launchPre = String(body.launch || u.searchParams.get('launch') || '');
-      if (!/^https?:\/\//.test(fb) && !/^(intent|fb):/i.test(launchPre)) return new Response(JSON.stringify({ error: 'fb url required' }), { status: 400, headers: { 'content-type': 'application/json' } });
+      if (!/^https:\/\/(www\.|m\.|web\.)?facebook\.com\/|^https:\/\/fb\.watch\//i.test(fb)) {
+        return new Response(JSON.stringify({ error: 'fb must be a facebook.com link' }), { status: 400, headers: { 'content-type': 'application/json' } });
+      }
+      if (['bulletin', 'sports', 'weather'].indexOf(kind) === -1) {
+        return new Response(JSON.stringify({ error: 'kind must be bulletin|sports|weather' }), { status: 400, headers: { 'content-type': 'application/json' } });
+      }
+      /* نفس النوع + نفس البوست ميتنشرش مرتين */
+      const dk = 'pub:' + kind + ':' + fb;
+      if (await stGet(dk)) return new Response(JSON.stringify({ error: 'duplicate', kind: kind, fb: fb }), { status: 409, headers: { 'content-type': 'application/json' } });
       /* العنوان والنص بييجوا من اللي بينشر زي ما هما — مفيش أي توليد من الـworker.
          لو العنوان مش موجود بنحط عنوان افتراضي بسيط بس. */
       const headIn = String(body.head || u.searchParams.get('head') || '').trim();
@@ -841,14 +855,17 @@ export default {
         body: JSON.stringify(payload)
       });
       const txt = await rr.text();
+      await stPut(dk, 1, 7 * 86400);
       return new Response(JSON.stringify({ kind: kind, at: new Date().toISOString(), url: launch, fb: fb, head: head, body: text, res: rr.status + ' ' + txt.slice(0, 160) }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/trynews') {
+      if (!pushKeyOk(req, env)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json' } });
       const sec = u.searchParams.get('sec') || 'dakahlia';
       const res = await sendNews(env, { id: 'test-news', title: 'خبر تجريبي: صيانة طريق كفر الترعة الجديد الأسبوع الجاي' }, sec);
       return new Response(JSON.stringify({ sec: sec, at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/trykind') {
+      if (!pushKeyOk(req, env)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json' } });
       const q = u.searchParams;
       const m = {
         id: 'test-' + (q.get('kind') || 'x'),
@@ -862,12 +879,14 @@ export default {
       return new Response(JSON.stringify({ kind: q.get('kind'), at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/one') {
+      if (!pushKeyOk(req, env)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json' } });
       const area = u.searchParams.get('area') || 'ezba';
       const n = u.searchParams.get('n') || '1';
       const res = await sendRaw(env, areaTag(area), 'تجربة تكديس ' + n, 'إشعار رقم ' + n + ' من ٣ — لو ظهرت التلاتة منفصلين يبقى التكديس شغال', SITE + '/weather.html', uniq('one' + n));
       return new Response(JSON.stringify({ n: n, at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/stack3') {
+      if (!pushKeyOk(req, env)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json' } });
       const out = [];
       const tag = areaTag(u.searchParams.get('area') || 'ezba');
       for (let i = 1; i <= 3; i++) {
@@ -878,6 +897,7 @@ export default {
       return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/testall') {
+      if (!pushKeyOk(req, env)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json' } });
       const out = [];
       const jobs = [];
       [['الأهلي', 'ماتش الأهلي النهاردة 8:00 م على beIN SPORTS — (تجربة إشعارات من عزبة زكي)'],
