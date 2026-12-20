@@ -13,6 +13,12 @@ COLOR = {'ezba': '#0d2a4a', 'sherbin': '#0d2a4a', 'dakahlia': '#0d2a4a', 'damiet
          'accidents': '#c8102e', 'sports': '#1f7a4d', 'variety': '#d19a12'}
 
 
+FOOT = {'ezba': 'صفحة عزبة زكي - أخبار العزبة', 'sherbin': 'صفحة عزبة زكي - أخبار شربين',
+        'dakahlia': 'صفحة عزبة زكي - أخبار الدقهلية', 'damietta': 'صفحة عزبة زكي - أخبار دمياط',
+        'sports': 'صفحة عزبة زكي - الرياضة', 'accidents': 'صفحة عزبة زكي - الحوادث',
+        'variety': 'صفحة عزبة زكي - المنوعات'}
+
+
 def card_for(s):
     out = 'poster-%s.jpg' % s['id']
     # أولوية الصور: photo-<id>.jpg ← photos/<id>.jpg ← غلاف الخبر لو صورة حقيقية ← أول صورة في المعرض
@@ -34,13 +40,15 @@ def card_for(s):
         region = 0.42 + (h % 17) / 100.0
         zoom = 1.15 + (h % 5) * 0.05
     badge = LABEL.get(s['section'], 'عزبة زكي')
+    gov = 'الدقهلية' if s.get('section') in ('ezba', 'sherbin', 'dakahlia') else ('دمياط' if s.get('section') == 'damietta' else '')
     tags = []
-    for t in ('عزبة_زكي', 'الدقهلية', badge):
+    for t in ('عزبة_زكي', gov, badge):
         if t and t not in tags:
             tags.append(t)
     make_card(os.path.join(ROOT, out), s['title'], s.get('excerpt', ''), s.get('date', ''),
               tags, badge, COLOR.get(s['section'], '#0d2a4a'),
-              photo=photo, region=region, zoom=zoom)
+              photo=photo, region=region, zoom=zoom,
+              footer=FOOT.get(s['section'], 'صفحة عزبة زكي'))
     return out
 
 
