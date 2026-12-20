@@ -12,7 +12,7 @@
   /* الدوريات المهمة بس اللي تظهر على الرئيسية (أي دوري تاني بيتشال) */
   /* [الاسم العربي, يظهر دايماً؟] — لو false تظهر بس لما يلعب فيها الأهلي/الزمالك/المنتخب */
   var LEAGUES = {
-    'caf.champions': ['دوري أبطال أفريقيا', true],
+    'caf.champions': ['دوري أبطال أفريقيا', false],
     'caf.confed': ['كأس الكونفدرالية', false],
     'eng.1': ['الدوري الإنجليزي', true],
     'esp.1': ['الدوري الإسباني', true],
@@ -91,7 +91,7 @@
         side(m.home, m.homeLogo, m.hs, m.link) +
         '<div class="ezls__mid">' +
           (live ? '<span class="ezls__live"><i></i>مباشر</span>' : '<span class="ezls__ft">انتهت</span>') +
-          (live && m.clock ? '<span class="ezls__min">د ' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</span>' : '') +
+          (live && m.clock ? '<span class="ezls__min"><bdi dir="ltr">' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</bdi> د</span>' : '') +
           '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
             (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
         '</div>' +
@@ -280,8 +280,12 @@
         return true;
       });
 
+      /* ماتشات فرقنا الأول، بعدين المباشر، بعدين الأقرب في الوقت */
+      function prio(m) { return (hit(m.home) || hit(m.away)) ? 0 : 1; }
       list.sort(function (a, b) {
-        var d = (a.state === 'in' ? 0 : 1) - (b.state === 'in' ? 0 : 1);
+        var d = prio(a) - prio(b);
+        if (d) return d;
+        d = (a.state === 'in' ? 0 : 1) - (b.state === 'in' ? 0 : 1);
         if (d) return d;
         return new Date(a.kickoff || 0) - new Date(b.kickoff || 0);
       });
