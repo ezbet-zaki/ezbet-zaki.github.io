@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-20T21:07:30+02:00",
+ "updated_iso": "2026-12-20T21:20:41+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -399,7 +399,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 6,
+   "minute": 20,
    "venue": "",
    "round": "دور المجموعات"
   },
