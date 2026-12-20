@@ -270,6 +270,42 @@
     }).filter(Boolean).join(' ');
   }
 
+  /* أسماء الأندية المصرية والأفريقية زي ما الجمهور في مصر بيتكلمها —
+     (الترجمة الحرفية كانت بتطلع أسماء غريبة زي «تالاي يل جايش» و«يل داخليا») */
+  Object.assign(TEAM_AR, {
+    'Talaea El Gaish': 'طلائع الجيش', 'Tala\'ea El Gaish': 'طلائع الجيش', 'El Gaish': 'طلائع الجيش',
+    'Baladeyet El Mahalla': 'بلدية المحلة', 'Baladeyet Al Mahalla': 'بلدية المحلة',
+    'Ittihad Alexandria': 'الاتحاد السكندري', 'Al Ittihad Alexandria': 'الاتحاد السكندري', 'Ittihad El Shorta': 'اتحاد الشرطة',
+    'El Dakhleya': 'الداخلية', 'Dakhleya': 'الداخلية',
+    'Al Mokawloon': 'المقاولون العرب', 'Al Mokawloon Al Arab': 'المقاولون العرب', 'Arab Contractors': 'المقاولون العرب', 'El Mokawloon': 'المقاولون العرب',
+    'Asyut Petroleum': 'بترول أسيوط', 'Asyut Petrol': 'بترول أسيوط', 'Asuit Petroleum': 'بترول أسيوط',
+    'Wadi Degla': 'وادي دجلة', 'Wadi Degla FC': 'وادي دجلة',
+    'El Qanah': 'القناة', 'Qanah': 'القناة', 'El Qana': 'القناة',
+    'Abou Qir Semad': 'أبو قير للأسمدة', 'Abu Qir Fertilizers': 'أبو قير للأسمدة', 'Abou Qir Fertilizers': 'أبو قير للأسمدة',
+    'El Sharkia': 'الشرقية', 'Sharqia': 'الشرقية', 'El Sharkeya': 'الشرقية',
+    'Future FC': 'مودرن فيوتشر', 'Modern Future': 'مودرن فيوتشر',
+    'Suez Montakhab': 'منتخب السويس', 'Suez': 'منتخب السويس',
+    'National Bank': 'البنك الأهلي', 'National Bank of Egypt FC': 'البنك الأهلي',
+    'Zed': 'زد', 'Zed FC': 'زد',
+    'Ismaily SC': 'الإسماعيلي', 'Al Ismaily': 'الإسماعيلي',
+    'Al Masry SC': 'المصري', 'Masry': 'المصري',
+    'Smouha SC': 'سموحة',
+    'Orlando Pirates': 'أورلاندو بايرتس', 'Raja Casablanca': 'الرجاء البيضاوي', 'Raja CA': 'الرجاء البيضاوي',
+    'USM Alger': 'اتحاد العاصمة', 'USM Algiers': 'اتحاد العاصمة',
+    'Colombe Sportiv Du Dja Et Lobo': 'كولومبي سبور', 'Colombe Sportive': 'كولومبي سبور', 'Colombe Sportiv': 'كولومبي سبور',
+    'Wiliete SC': 'ويلييتي سبورت', 'Wiliete': 'ويلييتي سبورت',
+    'FC Nouadhibou': 'نواذيبو', 'Nouadhibou': 'نواذيبو',
+    'Réal Bamako': 'ريال باماكو', 'Real Bamako': 'ريال باماكو',
+    'Associação Black Bulls': 'بلاك بولز', 'Black Bulls': 'بلاك بولز',
+    'Mamelodi Sundowns': 'صن داونز', 'Sundowns': 'صن داونز',
+    'Young Africans': 'يانج أفريكانز', 'Yanga': 'يانج أفريكانز',
+    'Espérance de Tunis': 'الترجي', 'Esperance': 'الترجي', 'Esperance de Tunis': 'الترجي',
+    'Petro Atlético': 'بترو أتلتيكو', 'Petro Atletico': 'بترو أتلتيكو',
+    'CR Belouizdad': 'شباب بلوزداد', 'MC Alger': 'مولودية الجزائر', 'MC Algiers': 'مولودية الجزائر',
+    'ASEC Mimosas': 'أسيك ميموزا', 'TP Mazembe': 'مازيمبي', 'Simba SC': 'سيمبا',
+    'Al Hilal Omdurman': 'الهلال السوداني', 'Al Merrikh': 'المريخ'
+  });
+
   var TEAM_KEYS_LOW = null;
   function buildKeysLow() {
     TEAM_KEYS_LOW = {};
