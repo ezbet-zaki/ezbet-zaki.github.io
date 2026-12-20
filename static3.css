@@ -55,6 +55,7 @@ p,li{text-align:start}
 /* ================= nav ================= */
 .nav{background:linear-gradient(180deg,#f9cd4f,#e8b62a 55%,#d19a12);border-top:1px solid #d8a71c;border-bottom:2px solid #b8860b}
 .nav__in{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:flex-start}
+.nav__sub{display:none}
 .nav a{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 13px;flex:0 1 auto;
   color:#0d2a4a;font-size:13.5px;font-weight:700;white-space:nowrap;
@@ -235,9 +236,18 @@ p,li{text-align:start}
   .slide__kicker{font-size:11.5px;padding:3px 9px;top:10px;inset-inline-end:10px}
 }
 @media (max-width:700px){
-  .nav__in{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav{position:relative}
+  .nav__in{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
   .nav__in::-webkit-scrollbar{display:none}
-  .nav a{flex:0 0 auto;white-space:nowrap}
+  .nav a{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+  /* العناصر التلاتة الأخيرة بتظهر في صف تاني تحت — ظاهرة من غير سكرول */
+  .nav__in .nav__sec{display:none}
+  .nav__sub{display:flex;flex-wrap:nowrap;justify-content:space-between;border-top:1px solid rgba(0,0,0,.10)}
+  .nav__sub a{flex:1 1 0;min-width:0;border-inline-start:0;border-inline-end:1px solid rgba(0,0,0,.10);padding:9px 6px;font-size:13px}
+  .nav__sub a:last-child{border-inline-end:0}
+  /* ظل على الحرف بيقول إن الشريط بيتسحب أفقيًا */
+  .nav::after{content:"";position:absolute;inset-inline-start:0;top:0;height:37px;width:30px;
+    background:linear-gradient(to left,rgba(247,241,220,0),rgba(247,241,220,.92));pointer-events:none}
 }
 
 /* ================= desktop ================= */

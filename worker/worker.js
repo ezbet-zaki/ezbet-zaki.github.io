@@ -561,7 +561,8 @@ async function sendArea(env, tag, head, body, collapse) {
       contents: { ar: body, en: body },
       chrome_web_icon: ICON,
       url: SITE + '/weather.html',
-      ttl: 3600,
+      priority: 10,
+      ttl: 43200,
       collapse_id: collapse,
       /* للمتابعين المنطقة دي بس — مفيش أي إرسال لكل المشتركين */
       filters: [{ field: 'tag', key: tag, relation: '=', value: '1' }]
@@ -624,16 +625,26 @@ export default {
       if (!key) return new Response('no key', { status: 500 });
       const r = await fetch('https://onesignal.com/api/v1/players?app_id=' + APP_ID + '&limit=50', { headers: { authorization: 'Basic ' + key } });
       const j = await r.json().catch(function () { return null; });
+      const ids = ((j && j.players) || []).map(function (p) { return p.id; });
+      const details = [];
+      for (const pid of ids) {
+        try {
+          const rd = await fetch('https://onesignal.com/api/v1/players/' + pid + '?app_id=' + APP_ID, { headers: { authorization: 'Basic ' + key } });
+          const pd = await rd.json();
+          details.push({ tags: Object.keys(pd.tags || {}), types: pd.notification_types, invalid: !!pd.invalid_identifier, device_type: pd.device_type, last_active: pd.last_active ? new Date(pd.last_active * 1000).toISOString() : null });
+        } catch (e) { details.push({ err: String(e) }); }
+      }
       const list = ((j && j.players) || []).map(function (p) {
         return {
           tags: Object.keys(p.tags || {}),
           model: p.device_model || '',
           invalid: !!p.invalid_identifier,
+          types: (p.notification_types === undefined ? null : p.notification_types),
           last_active: p.last_active ? new Date(p.last_active * 1000).toISOString() : null,
           created: p.created_at ? new Date(p.created_at * 1000).toISOString() : null
         };
       });
-      return new Response(JSON.stringify({ total: (j && j.total_count) || list.length, subs: list }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+      return new Response(JSON.stringify({ total: (j && j.total_count) || list.length, subs: list, details: details }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/check') {
       const key = env.ONESIGNAL_REST_KEY;

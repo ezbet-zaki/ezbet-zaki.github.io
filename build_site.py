@@ -274,22 +274,37 @@ def wdesc(c):
     return WCODE.get(c, 'أجواء متقلبة')
 
 def nav(active):
-    items = [('index.html', 'home', 'الرئيسية', 'home'),
-             # «إشعاراتي» تاني عنصر — ظاهرة على الموبايل من غير سكرول
-             ('follow.html', 'follows', 'إشعاراتي', 'star')]
+    items = [('index.html', 'home', 'الرئيسية', 'home')]
     for slug, label, _ in SECS:
         href = 'sports.html' if slug == 'sports' else f'section-{slug}.html'
         items.append((href, slug, label, TILE_ICON[slug]))
     items.append(('sports.html#scoreboard', 'scoreboard', 'جدول المباشر', 'ball'))
     items.append(('weather.html', 'weather', 'الطقس', 'cloud'))
-    # «متابعاتي» في الشريط العلوي نفسه — الوصول لكل المتابعات من أي صفحة
-    items.append(('about.html', 'about', 'من نحن', 'users'))
-    items.append(('contact.html', 'contact', 'اتصل بنا', 'phone'))
+    # آخر الشريط: إشعاراتي، من نحن، اتصل بنا (زي ما زياد طلب)
+    tail = [('about.html', 'about', 'من نحن', 'users'),
+            ('contact.html', 'contact', 'اتصل بنا', 'phone'),
+            ('follow.html', 'follows', 'إشعاراتي', 'star')]
     out = []
     for href, key, label, ico in items:
         cur = ' aria-current="page"' if active == key else ''
         out.append(f'<a href="{href}"{cur}>{ic(ico)}{label}</a>')
+    for href, key, label, ico in tail:
+        cur = ' aria-current="page"' if active == key else ''
+        out.append(f'<a class="nav__sec" href="{href}"{cur}>{ic(ico)}{label}</a>')
     return '\n'.join(out)
+
+
+def navsub(active):
+    """صف تاني تحت الشريط على الموبايل بس — عشان إشعاراتي يبقى ظاهر من غير سكرول."""
+    tail = [('follow.html', 'follows', 'إشعاراتي', 'star'),
+            ('about.html', 'about', 'من نحن', 'users'),
+            ('contact.html', 'contact', 'اتصل بنا', 'phone')]
+    out = []
+    for href, key, label, ico in tail:
+        cur = ' aria-current="page"' if active == key else ''
+        out.append(f'<a href="{href}"{cur}>{ic(ico)}{label}</a>')
+    return '\n'.join(out)
+
 
 WX_JS = '''
 <script>
@@ -537,6 +552,9 @@ def shell(title, desc, active, body, og=None):
 <nav class="nav" aria-label="أقسام الموقع">
   <div class="wrap nav__in">
 {nav(active)}
+  </div>
+  <div class="wrap nav__sub">
+{navsub(active)}
   </div>
 </nav>
 <main class="wrap main">
