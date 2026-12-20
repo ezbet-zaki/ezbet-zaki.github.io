@@ -554,16 +554,32 @@
     return !!A && A === B;
   }
   function dayOf(m) { return String(m.kickoff || m.date || '').slice(0, 10); }
+  /* تكرار بين المصادر: نفس اليوم + نفس وقت البداية + أسماء الفريقين متطابقة أو
+     متشابهة جدًا (نقل حروف مختلف زي «كولومب سبور» و«كولمبي سبورتيف»).
+     التشابه لازم يكون عالي (0.85) عشان مايبلعش ماتشات مختلفة في نفس الوقت. */
+  function closeName(a, b) {
+    if (sameNameStrict(a, b)) return true;
+    var A = lettersOf(a), B = lettersOf(b);
+    if (!A.length || !B.length) return false;
+    var inter = A.filter(function (c) { return B.indexOf(c) > -1; }).length;
+    return inter / Math.min(A.length, B.length) >= 0.85;
+  }
+  function hhmm(m) { var t = String(m.kickoff || m.date || ''); return t.slice(11, 16); }
   function dedupe(list) {
     var seen = [];
     return list.filter(function (m) {
       for (var i = 0; i < seen.length; i++) {
         var s = seen[i];
-        if (s.day !== dayOf(m) || String(s.hs) !== String(m.hs) || String(s.as) !== String(m.as)) continue;
-        if ((sameNameStrict(s.home, m.home) && sameNameStrict(s.away, m.away)) ||
-            (sameNameStrict(s.home, m.away) && sameNameStrict(s.away, m.home))) return false;
+        if (s.day !== dayOf(m)) continue;
+        var sameTime = s.hh && hhmm(m) && s.hh === hhmm(m);
+        var strict = (sameNameStrict(s.home, m.home) && sameNameStrict(s.away, m.away)) ||
+                     (sameNameStrict(s.home, m.away) && sameNameStrict(s.away, m.home));
+        var loose = sameTime &&
+          ((closeName(s.home, m.home) && closeName(s.away, m.away)) ||
+           (closeName(s.home, m.away) && closeName(s.away, m.home)));
+        if (strict || loose) return false;
       }
-      seen.push({ day: dayOf(m), hs: m.hs, as: m.as, home: m.home, away: m.away });
+      seen.push({ day: dayOf(m), hh: hhmm(m), home: m.home, away: m.away });
       return true;
     });
   }
