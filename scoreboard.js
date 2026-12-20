@@ -995,7 +995,7 @@
     'أورلاندو بيراتس': 'logos/teams/espn-7085.png', 'اتحاد العاصمة': 'logos/teams/fg-1125.png', 'الأهلي': 'logos/teams/fg-1.png',
     'الأهلي طرابلس': 'logos/teams/fg-863.png', 'الإفريقي': 'logos/teams/fg-430.png', 'الاتحاد السكندري': 'logos/teams/fg-13.png',
     'البنك الأهلي': 'logos/teams/fg-2188.png', 'الترجي': 'logos/teams/fg-254.png', 'الترجي التونسي': 'logos/teams/espn-8377.png',
-    'الجونة': 'logos/teams/fg-617.png', 'الجيش الملكي': 'logos/teams/fg-440.png', 'الرجاء البيضاوي': 'logos/teams/fg-451.png',
+    'الجونة': 'logos/teams/fg-617.png', 'الجيش الملكي': 'logos/teams/fg-440.png', 'شباب بلوزداد': 'logos/teams/fg-941.png', 'الرجاء البيضاوي': 'logos/teams/fg-451.png',
     'الزمالك': 'logos/teams/fg-2.png', 'الشرقية إنبي': 'logos/teams/fg-150.png', 'الصفاقسي': 'logos/teams/fg-428.png',
     'القناة': 'logos/teams/fg-12.png', 'المصري': 'logos/teams/fg-8.png', 'المغرب الفاسي': 'logos/teams/fg-932.png',
     'المقاولون العرب': 'logos/teams/fg-11.png', 'الهلال': 'logos/teams/fg-458.png', 'بترو أتلتيكو': 'logos/teams/fg-566.png',
