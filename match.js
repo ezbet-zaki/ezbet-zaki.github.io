@@ -635,7 +635,7 @@
         (watch.note ? '<p class="mp__wnote">' + esc(watch.note) + '</p>' : '') + '</div>';
     } else if (watch.channelUrl) {
       out += '<div class="mp__sec mp__watch"><h3>شاهد الماتش</h3>' +
-        '<a class="mp__wbtn" href="' + esc(watch.channelUrl) + '" target="_blank" rel="noopener nofollow">شاهد على ' +
+        '<a class="mp__wbtn" href="' + esc(watch.channelUrl) + '" target="_blank" rel="noopener nofollow">مشاهدة الآن · ' +
         esc(watch.channel || 'القناة الناقلة') + '</a></div>';
     } else {
       out += '<div class="mp__sec mp__watch"><h3>شاهد الماتش</h3>' +

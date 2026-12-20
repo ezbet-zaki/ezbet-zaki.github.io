@@ -145,7 +145,7 @@
     if (!post) {
       foot = '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
           (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
-        (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">شاهد الماتش · ' + esc(w.name) + '</a>' : '');
+        (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">مشاهدة الآن · ' + esc(w.name) + '</a>' : '');
     }
     return '<div class="ezls__card' + (live ? ' is-live' : '') + (post ? ' is-post' : '') + '" data-lid="' + esc(m.id || '') + '">' +
       side(m.home, m.homeLogo, m.link) +
