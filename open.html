@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>جاري الفتح…</title>
+<style>
+  html,body{margin:0;height:100%;background:#001a3f;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  .w{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+  .s{width:34px;height:34px;border:3px solid rgba(255,255,255,.25);border-top-color:#f4c542;border-radius:50%;animation:r .9s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+  a{color:#f4c542}
+  #dbg{display:none;word-break:break-all;font-size:12px;opacity:.85;max-width:100%}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="s" aria-hidden="true"></div>
+  <p>بنجهّز الفتح…</p>
+  <p><a id="man" href="#">لو مفتحش، دوس هنا</a></p>
+  <p id="dbg"></p>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var u = q.get('u') || '';
+  var man = document.getElementById('man');
+  var dbg = document.getElementById('dbg');
+  if (!/^https?:\/\//i.test(u)) { man.textContent = 'رابط غير صالح'; man.removeAttribute('href'); return; }
+  man.href = u;
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var host = u.replace(/^https?:\/\//i, '');
+  var target = u;
+  if (isAndroid) {
+    target = 'intent://' + host + '#Intent;scheme=https;package=com.facebook.katana;S.browser_fallback_url=' +
+      encodeURIComponent(u) + ';end';
+  }
+  /* وضع المعاينة: بيعرض اللينك اللي هيتفتح بدل ما يفتحه */
+  if (q.get('t') === '1') {
+    man.href = target;
+    dbg.style.display = 'block';
+    dbg.textContent = target;
+    return;
+  }
+  try { location.href = target; } catch (e) {}
+  setTimeout(function () { if (!document.hidden) location.href = u; }, 1400);
+})();
+</script>
+</body>
+</html>

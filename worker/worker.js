@@ -771,6 +771,9 @@ export default {
       try { body = await req.json(); } catch (e) { body = {}; }
       const kind = String(body.kind || u.searchParams.get('kind') || '');
       const fb = String(body.fb || u.searchParams.get('fb') || '');
+      /* رابط الفتح: صفحة open.html بتحوّله لـ intent:// على أندرويد (تفتح تطبيق فيسبوك)
+         وبترجع للرابط الأصلي على الأيفون أو لو التطبيق مش متثبت */
+      const launch = /^https?:\/\//.test(fb) && body.raw ? fb : (SITE + '/open.html?u=' + encodeURIComponent(fb));
       const title = String(body.title || '');
       if (!/^https?:\/\//.test(fb)) return new Response(JSON.stringify({ error: 'fb url required' }), { status: 400, headers: { 'content-type': 'application/json' } });
       let head = '', text = '', filters = null, all = false;
@@ -801,7 +804,7 @@ export default {
         contents: { ar: text, en: text },
         chrome_web_icon: ICON,
         web_push_topic: uniq('pub-' + kind),
-        url: fb,
+        url: launch,
         priority: 10,
         ttl: 86400
       };
@@ -811,7 +814,7 @@ export default {
         body: JSON.stringify(payload)
       });
       const txt = await rr.text();
-      return new Response(JSON.stringify({ kind: kind, at: new Date().toISOString(), url: fb, head: head, body: text, res: rr.status + ' ' + txt.slice(0, 160) }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+      return new Response(JSON.stringify({ kind: kind, at: new Date().toISOString(), url: launch, fb: fb, head: head, body: text, res: rr.status + ' ' + txt.slice(0, 160) }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/trynews') {
       const sec = u.searchParams.get('sec') || 'dakahlia';
