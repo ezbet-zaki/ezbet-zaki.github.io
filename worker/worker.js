@@ -47,6 +47,7 @@ async function filgoalDay(offsetDays) {
       kickoff: m.Date || '',
       state: done ? 'post' : (live ? 'in' : 'pre'),
       minute: minute,
+      statusName: st,
       comp: m.ChampionshipName || 'ماتش كورة',
       venue: m.StadiumName || '',
       link: SITE + '/match.html?fg=fg-' + id
@@ -99,7 +100,19 @@ async function send(env, m, kind) {
     body = t1 + ' × ' + t2 + ' — الماتش بدأ دلوقتي' + (m.comp ? ' · ' + m.comp : '');
   } else if (kind === 'goal') {
     head = 'جووول!';
-    body = scoreLine + (minTxt ? ' (د ' + minTxt + ')' : '');
+    var who = (m._scorer ? (' — ' + m._scorer) : '');
+    body = t1 + ' ' + (m.hs || '0') + ' — ' + t2 + ' ' + (m.as || '0') + who +
+      (minTxt ? (' (د ' + minTxt + ')') : '');
+  } else if (kind === 'ht') {
+    head = 'نهاية الشوط الأول';
+    body = scoreLine + (m.comp ? ' · ' + m.comp : '');
+  } else if (kind === 'h2') {
+    head = 'بداية الشوط الثاني';
+    body = scoreLine;
+  } else if (kind === 'red') {
+    head = 'بطاقة حمراء';
+    body = (m._redPlayer || '') + (m._redTeam ? (' — ' + m._redTeam) : '') +
+      (m._redMinute ? (' (د ' + m._redMinute + ')') : '') + ' · ' + scoreLine;
   } else {
     head = 'انتهت الماتش';
     body = scoreLine;
@@ -130,6 +143,42 @@ async function send(env, m, kind) {
 
 
 
+
+/* أحداث الماتش من صفحة فيل جول (هدف/كارت أحمر) — كاش دقيقة لكل ماتش */
+async function fgEvents(id) {
+  const key = 'ev:' + id;
+  try {
+    const raw = await EZ_STATE.get(key);
+    if (raw) { const o = JSON.parse(raw); if (o && o.at && (Date.now() - o.at) < 60000) return o.list || []; }
+  } catch (e) {}
+  const mid = String(id || '').replace(/^fg-/, '');
+  if (!mid) return [];
+  let html = '';
+  try {
+    const r = await fetch('https://www.filgoal.com/matches/' + mid, { headers: { 'user-agent': 'ezbet-zaki-push/1.0' } });
+    if (!r.ok) return [];
+    html = await r.text();
+  } catch (e) { return []; }
+  const out = [], seen = new Set();
+  const re = /\{[^{}]*"MatchEventTypeName"[^{}]*\}/g;
+  let mm;
+  while ((mm = re.exec(html))) {
+    let e;
+    try { e = JSON.parse(mm[0]); } catch (err) { continue; }
+    if (seen.has(e.Id)) continue;
+    seen.add(e.Id);
+    const t = String(e.MatchEventTypeName || '');
+    let kind = '';
+    if (t === 'هدف' || t === 'هدف عكسي' || t === 'ضربة جزاء' || t === 'ركلة جزاء') kind = 'goal';
+    else if (t === 'بطاقة حمراء') kind = 'red';
+    if (!kind) continue;
+    out.push({ kind, player: e.PlayerAName || '', team: e.TeamName || '',
+      minute: e.CalculatedTime || e.Time || '', extra: e.CalculatedAdditionalTime || 0 });
+  }
+  try { await EZ_STATE.put(key, JSON.stringify({ at: Date.now(), list: out }), { expirationTtl: 300 }); } catch (e) {}
+  return out;
+}
+
 async function tick(env) {
   /* مصدر واحد للنتايج والأسماء: فيل جول (عربي، وبيتحدث كل دقيقة) —
      عشان كده مفيش تكرار من مصدرين ومفيش أسماء إنجليزي في الإشعارات. */
@@ -147,7 +196,9 @@ async function tick(env) {
       kickoff: m.kickoff,
       reminded: prev ? !!prev.reminded : false,
       goalSent: (prev && prev.goalSent) || '',
-      pending: ''
+      pending: '',
+      half: (prev && prev.half) || '',
+      redSent: (prev && prev.redSent) || []
     };
 
     /* ١) تذكير قبل الماتش بساعتين — مرة واحدة بس لكل ماتش */
@@ -177,6 +228,38 @@ async function tick(env) {
       cur.pending = scoreKey;
     } else if (prev && prev.pending && prev.pending !== scoreKey) {
       cur.pending = '';           /* النتيجة رجعت أو اتغيرت تاني — بنلغي */
+    }
+
+    /* ٣ب) نهاية الشوط الأول وبداية التاني */
+    const stName = String(m.statusName || '');
+    const wasHalf = (prev && prev.half) || '';
+    if (m.state === 'in' && /بين الشوطين|نهاية الشوط/.test(stName) && wasHalf !== 'ht') {
+      cur.half = 'ht';
+      sent.push({ m: m.id, kind: 'ht', res: await send(env, m, 'ht') });
+    } else if (m.state === 'in' && /الشوط الثاني/.test(stName) && wasHalf === 'ht') {
+      cur.half = 'h2';
+      sent.push({ m: m.id, kind: 'h2', res: await send(env, m, 'h2') });
+    }
+
+    /* ٣ج) اسم الهداف + الكروت الحمراء (من أحداث فيل جول، مرة واحدة لكل حدث) */
+    if (m.state === 'in') {
+      const evs = await fgEvents(m.id);
+      const goals = evs.filter(function (e) { return e.kind === 'goal'; });
+      if (goals.length) {
+        const g = goals[goals.length - 1];
+        m._scorer = g.player + (g.team ? (' (' + g.team + ')') : '');
+        m._goalMinute = g.minute;
+      }
+      const reds = evs.filter(function (e) { return e.kind === 'red'; });
+      const sentReds = (prev && prev.redSent) || [];
+      for (const rd of reds) {
+        const key2 = rd.player + '@' + rd.minute;
+        if (sentReds.indexOf(key2) > -1) continue;
+        sentReds.push(key2);
+        m._redPlayer = rd.player; m._redTeam = rd.team; m._redMinute = rd.minute;
+        sent.push({ m: m.id, kind: 'red', res: await send(env, m, 'red') });
+      }
+      cur.redSent = sentReds;
     }
 
     /* ٤) نتيجة الماتش */
