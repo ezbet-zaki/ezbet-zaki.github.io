@@ -1381,3 +1381,9 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .mps__nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .mps__pos{font-size:10px;color:#9fb2c8;white-space:nowrap}
 @media(max-width:520px){.mps__list{grid-template-columns:1fr}.mps__pos{display:none}}
+
+/* أيقونة الهدف/الكارت جنب اسم اللاعب */
+.mps__b{font-size:11px;font-weight:800;color:#ffd76a;white-space:nowrap;background:rgba(209,154,18,.18);
+  border-radius:6px;padding:1px 5px}
+.mps__b--yellow{color:#ffe08a;background:rgba(255,214,10,.18)}
+.mps__b--red{color:#ffb3c1;background:rgba(200,16,46,.22)}

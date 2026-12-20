@@ -260,36 +260,78 @@
 
 
   /* ---------- صفحة ماتش من فيل جول ---------- */
-  /* تشكيل كل فريق في بلوك لوحده — من نفس صفحة الماتش في فيل جول (نفس المعرّف) */
-  function squadHtml(title, sq) {
-    if (!sq || !sq.starting || !sq.starting.length) return '';
+  /* بلوك لكل فريق: اللاعيبة تحت بعض، وجنب اسم اللي سجّل أو خد كارت الأيقونة والدقيقة */
+  function teamBlocks(rec, m) {
+    rec = rec || {};
+    var sq = rec.squads || {}, ev = rec.events || [];
+    function norm(x) {
+      return String(x || '').replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, '')
+        .replace(/[أإآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/[ةه]/g, 'ه')
+        .replace(/\s+/g, ' ').trim();
+    }
+    var byPlayer = {};
+    ev.forEach(function (e) {
+      var k = norm(e.player);
+      if (!k) return;
+      (byPlayer[k] = byPlayer[k] || []).push(e);
+    });
+    function badges(k) {
+      var arr = byPlayer[k] || [], out = '';
+      arr.forEach(function (e) {
+        var ic = { goal: '⚽', own: '⚽', pen: '⚽', yellow: '🟨', red: '🟥' }[e.kind];
+        if (!ic) return;
+        var min = (e.minute == null ? '' : e.minute) + (e.extra ? '+' + e.extra : '');
+        out += '<span class="mps__b mps__b--' + e.kind + '">' + ic + (min ? ' <bdi dir="ltr">' + esc(min) + '′</bdi>' : '') + '</span>';
+      });
+      return out;
+    }
     function row(p) {
-      return '<li class="mps__p"><span class="mps__n" dir="ltr">' + (p.num ? esc(String(p.num)) : '') + '</span>' +
-        '<span class="mps__nm">' + esc(p.name) + '</span>' +
+      var k = norm(p.name);
+      return '<li class="mps__p">' +
+        '<span class="mps__n" dir="ltr">' + (p.num ? esc(String(p.num)) : '') + '</span>' +
+        '<span class="mps__nm">' + esc(p.name) + '</span>' + badges(k) +
         '<span class="mps__pos">' + esc(p.pos || '') + '</span></li>';
     }
-    var out = '<div class="mp__sec mps"><h3>' + esc(title) + '</h3>' +
-      '<div class="mps__lbl">الأساسي</div><ul class="mps__list">' + sq.starting.map(row).join('') + '</ul>';
-    if (sq.subs && sq.subs.length) {
-      out += '<div class="mps__lbl">البدلاء</div><ul class="mps__list mps__list--sub">' + sq.subs.map(row).join('') + '</ul>';
+    function otherEvents(list) {
+      var extra = list.filter(function (e) { return ['goal', 'own', 'pen', 'yellow', 'red', 'sub'].indexOf(e.kind) > -1 && !norm(e.player); });
+      if (!extra.length) return '';
+      return '<div class="mps__lbl">أحداث</div><ul class="mps__list">' + extra.map(function (e) {
+        var min = (e.minute == null ? '' : e.minute) + (e.extra ? '+' + e.extra : '') + '′';
+        return '<li class="mps__p"><span class="mps__n" dir="ltr">' + esc(min) + '</span><span class="mps__nm">' + esc(e.type || '') + '</span></li>';
+      }).join('') + '</ul>';
     }
-    return out + '</div>';
-  }
-  function squadsHtml(j, m) {
-    var sq = (j || {}).squads || {};
     function idOf(u) { var x = /(\d+)\.png/.exec(String(u || '')); return x ? x[1] : ''; }
+    function block(name, teamId, teamName) {
+      var squad = sq[teamId] || null;
+      var teamEv = ev.filter(function (e) { return norm(e.team) === norm(teamName); });
+      var out = '<div class="mp__sec mps"><h3>' + esc(name) + '</h3>';
+      if (squad && squad.starting && squad.starting.length) {
+        out += '<div class="mps__lbl">الأساسي</div><ul class="mps__list">' + squad.starting.map(row).join('') + '</ul>';
+        if (squad.subs && squad.subs.length) {
+          out += '<div class="mps__lbl">البدلاء</div><ul class="mps__list mps__list--sub">' + squad.subs.map(row).join('') + '</ul>';
+        }
+      } else {
+        out += '<p class="mp__note">التشكيل مش متاح للماتش ده من المصدر دلوقتي.</p>';
+        var rows = teamEv.filter(function (e) { return ['goal', 'own', 'pen', 'yellow', 'red', 'sub'].indexOf(e.kind) > -1; });
+        if (rows.length) {
+          out += '<div class="mps__lbl">أحداث الفريق</div><ul class="mps__list">' + rows.map(function (e) {
+            var min = (e.minute == null ? '' : e.minute) + (e.extra ? '+' + e.extra : '') + '′';
+            var ic = { goal: '⚽', own: '⚽', pen: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' }[e.kind] || '•';
+            var who = (e.kind === 'sub') ? (esc(e.player) + (e.player2 ? ' ← ' + esc(e.player2) : '')) : esc(e.player);
+            return '<li class="mps__p"><span class="mps__n" dir="ltr">' + esc(min) + '</span><span class="mps__nm">' + ic + ' ' + who + '</span></li>';
+          }).join('') + '</ul>';
+        }
+      }
+      out += otherEvents(teamEv);
+      return out + '</div>';
+    }
     var hid = idOf(m.homeLogo), aid = idOf(m.awayLogo);
     var out = '';
-    if (hid && sq[hid]) out += squadHtml('تشكيل ' + m.home, sq[hid]);
-    if (aid && sq[aid]) out += squadHtml('تشكيل ' + m.away, sq[aid]);
-    if (!out) {
-      /* لو المصدر ماجابش تشكيل بنفس المعرّف: منعرضش تشكيل غلط */
-      out = '<div class="mp__sec"><h3>التشكيل</h3><p class="mp__note">التشكيل مش متاح للماتش ده من المصدر دلوقتي.</p></div>';
-    }
-    return out;
+    if (m.home) out += block(m.home, hid, m.home);
+    if (m.away) out += block(m.away, aid, m.away);
+    return out + '<p class="mp__note mp__note--sm">التشكيل والأحداث من فيل جول — نفس الماتش.</p>';
   }
 
-  /* أحداث الماتش من match-events.json (مصدرها فيل جول): جون/كروت/تبديلات */
   function eventsHtml(ev, m) {
     var keep = ['goal', 'own', 'pen', 'yellow', 'red', 'sub'];
     var list = (ev || []).filter(function (e) { return keep.indexOf(e.kind) > -1; });
@@ -425,8 +467,7 @@
           esc(dateAr(m.date)) + ' — ' + esc(timeAr(m.date)) + ' بتوقيت القاهرة' + '</p></div>';
       }
       /* التشكيل اتشال مؤقتًا: كان بيعرض تشكيل فريق تاني (مطابقة ESPN بالوقت بس) */
-      out += '<div id="mpFgEvents"><div class="mp__sec"><p class="mp__note">بنحمّل أحداث الماتش…</p></div></div>';
-      out += '<div id="mpFgSquads"></div>';
+      out += '<div id="mpFgSquads"><div class="mp__sec"><p class="mp__note">بنحمّل التشكيل والأحداث…</p></div></div>';
       out += metaHtml;
       out += '<div class="mp__sec"><p class="mp__note">بيانات الماتش من فيل جول' +
         (st === 'in' ? ' — الدقيقة والنتيجة بيتحدّثوا مع تحديث الموقع (كل ربع ساعة في أوقات الماتشات)' : '') + '</p></div>';
@@ -435,10 +476,8 @@
       fetch('match-events.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
-          var el = document.getElementById('mpFgEvents');
-          if (el) el.innerHTML = eventsHtml(((j || {})[m.id] || {}).events || [], m);
           var sq = document.getElementById('mpFgSquads');
-          if (sq) sq.innerHTML = squadsHtml((j || {})[m.id] || {}, m);
+          if (sq) sq.innerHTML = teamBlocks((j || {})[m.id] || {}, m);
         })
         .catch(function () {});
       if (st === 'in') setTimeout(load, 60000);
