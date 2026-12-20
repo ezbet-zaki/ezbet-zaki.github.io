@@ -61,31 +61,45 @@ async function espnMatches() {
   return out;
 }
 
-async function filgoalMatches() {
+async function filgoalDay(offsetDays) {
   const out = [];
-  const now = Date.now();
-  for (let i = 0; i < 2; i++) {
-    const day = cairoDate(new Date(now - i * 86400000));
-    const j = await jget('https://www.filgoal.com/matches/AjaxList?date=' + day);
-    const list = Array.isArray(j) ? j : ((j && j.matches) || []);
-    for (const m of list) {
-      const id = m.Id || m.id;
-      if (!id) continue;
-      const st = String(m.CurrentMatchStatus && m.CurrentMatchStatus.Name || m.CurrentMatchStatus || '');
-      const live = /Live|مباشر|شوط|جاري/i.test(st) || (m.CurrentMatchStatus && m.CurrentMatchStatus.TimeElapsed);
-      const done = /Ended|انتهت|Finished|FT/i.test(st);
-      out.push({
-        id: 'fg-' + id,
-        home: norm(m.HomeTeamName), away: norm(m.AwayTeamName),
-        homeLogo: m.HomeTeamLogo || '', as_logo: m.AwayTeamLogo || '',
-        hs: m.HomeScore == null ? '' : String(m.HomeScore),
-        as: m.AwayScore == null ? '' : String(m.AwayScore),
-        kickoff: m.Date || '',
-        state: done ? 'post' : (live ? 'in' : 'pre'),
-        clock: (m.CurrentMatchStatus && m.CurrentMatchStatus.TimeElapsed) || '',
-        link: SITE + '/match.html?fg=fg-' + id,
-        comp: m.ChampionshipName || 'ماتش كورة'
-      });
+  const day = cairoDate(new Date(Date.now() + offsetDays * 86400000));
+  const j = await jget('https://www.filgoal.com/matches/AjaxList?date=' + day);
+  const list = Array.isArray(j) ? j : ((j && j.matches) || []);
+  for (const m of list) {
+    const id = m.Id || m.id;
+    if (!id) continue;
+    const st = String((m.CurrentMatchStatus && m.CurrentMatchStatus.Name) || m.CurrentMatchStatus || '');
+    const live = /Live|مباشر|شوط|جاري/i.test(st) || !!(m.CurrentMatchStatus && m.CurrentMatchStatus.TimeElapsed);
+    const done = /Ended|انتهت|Finished|FT/i.test(st);
+    const minute = (m.CurrentMatchStatus && m.CurrentMatchStatus.TimeElapsed) || '';
+    out.push({
+      id: 'fg-' + id,
+      home: norm(m.HomeTeamName), away: norm(m.AwayTeamName),
+      homeLogo: m.HomeTeamLogo || '', awayLogo: m.AwayTeamLogo || '',
+      hs: m.HomeScore == null ? '' : String(m.HomeScore),
+      as: m.AwayScore == null ? '' : String(m.AwayScore),
+      kickoff: m.Date || '',
+      state: done ? 'post' : (live ? 'in' : 'pre'),
+      minute: minute,
+      comp: m.ChampionshipName || 'ماتش كورة',
+      venue: m.StadiumName || '',
+      link: SITE + '/match.html?fg=fg-' + id
+    });
+  }
+  return out;
+}
+
+/* كل ماتشات فيل جول في يوم قبل ويوم الماتش ويوم بعده — عشان التذكير قبل الماتش بساعتين */
+async function filgoalAllDays() {
+  const days = await Promise.all([filgoalDay(-1), filgoalDay(0), filgoalDay(1)]);
+  const seen = new Set();
+  const out = [];
+  for (const list of days) {
+    for (const m of (list || [])) {
+      if (seen.has(m.id)) continue;
+      seen.add(m.id);
+      out.push(m);
     }
   }
   return out;
@@ -108,11 +122,23 @@ async function send(env, m, kind) {
     if (i) filters.push({ operator: 'OR' });
     filters.push({ field: 'tag', key: teamTag(t), relation: '=', value: '1' });
   });
+  /* النتيجة بتتحط جنب اسم كل فريق — ممنوع سطر «2 - 1» مجمّع (بيتقري مقلوب في RTL) */
+  const scoreLine = t1 + ' ' + (m.hs || '0') + ' — ' + t2 + ' ' + (m.as || '0');
+  const minTxt = String(m.minute || '').replace(/[^0-9+]/g, '');
   let head = '', body = '';
-  if (kind === 'start') { head = 'بداية الماتش'; body = t1 + ' × ' + t2 + ' — الماتش بدأ دلوقتي'; }
-  else if (kind === 'ht') { head = 'نهاية الشوط الأول'; body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2 + ' — الشوط الأول خلص'; }
-  else if (kind === 'goal') { head = 'جووول!'; body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2; }
-  else { head = 'نهاية الماتش'; body = t1 + ' ' + (m.hs || '0') + ' - ' + (m.as || '0') + ' ' + t2; }
+  if (kind === 'remind') {
+    head = 'بعد ساعتين';
+    body = t1 + ' × ' + t2 + ' — ' + timeArCairo(m.kickoff) + (m.comp ? ' · ' + m.comp : '') + '. اضغط للتفاصيل';
+  } else if (kind === 'start') {
+    head = 'انطلاق المباراة';
+    body = t1 + ' × ' + t2 + ' — الماتش بدأ دلوقتي' + (m.comp ? ' · ' + m.comp : '');
+  } else if (kind === 'goal') {
+    head = 'جووول!';
+    body = scoreLine + (minTxt ? ' (د ' + minTxt + ')' : '');
+  } else {
+    head = 'انتهت الماتش';
+    body = scoreLine;
+  }
   const base = {
     app_id: APP_ID,
     headings: { ar: head, en: head },
@@ -131,13 +157,9 @@ async function send(env, m, kind) {
     const t = await r.text();
     return { status: r.status, text: t };
   }
+  /* ممنوع أي fallback لكل المشتركين: الإشعارات لمتابعي الفريقين بس */
   const withFilter = Object.assign({}, base, { filters: filters });
   const res = await post(withFilter);
-  if (res.status >= 400 || /not subscribed/i.test(res.text) || /\"id\":\"\"/.test(res.text)) {
-    const all = Object.assign({}, base, { included_segments: ['Total Users'] });
-    const res2 = await post(all);
-    return 'tag:' + res.status + ' all:' + res2.status + ' ' + res2.text.slice(0, 120);
-  }
   return res.status + ' ' + res.text.slice(0, 120);
 }
 
@@ -169,40 +191,59 @@ async function cafMap() {
 }
 
 async function tick(env) {
-  const espn = await espnMatches();
-  const caf = await cafMap();
-  mergeArabic(espn, caf);
-  const raw = espn.concat(await filgoalMatches());
-  /* منع تكرار نفس الماتش: مرة واحدة بس لو جه من ESPN وفيل جول (أو من أكتر من مسابقة) */
-  const seenId = new Set();
-  const all = [];
-  for (const m of raw) {
-    if (m.id && seenId.has(m.id)) continue;
-    if (m.id) seenId.add(m.id);
-    const t = new Date(m.kickoff).getTime();
-    let dup = false;
-    for (const x of all) {
-      const tx = new Date(x.kickoff).getTime();
-      if (isFinite(t) && isFinite(tx) && Math.abs(tx - t) < 25 * 60000 && x.home === m.home && x.away === m.away) { dup = true; break; }
-    }
-    if (dup) continue;
-    all.push(m);
-  }
+  /* مصدر واحد للنتايج والأسماء: فيل جول (عربي، وبيتحدث كل دقيقة) —
+     عشان كده مفيش تكرار من مصدرين ومفيش أسماء إنجليزي في الإشعارات. */
+  const all = await filgoalAllDays();
+  const now = Date.now();
   const sent = [];
   for (const m of all) {
     if (!m.home || !m.away) continue;
     const k = 'm:' + m.id;
     const prev = await env.EZ_STATE.get(k, 'json');
-    const min = parseInt(String(m.clock || '').replace(/[^0-9]/g, ''), 10);
-    const changed = !prev || prev.state !== m.state || prev.hs !== m.hs || prev.as !== m.as || prev.ht !== (min >= 45 ? 1 : 0);
-    if (!changed) continue;
-    if (prev) {
-      if (m.state === 'in' && prev.state !== 'in') sent.push({ m: m.id, kind: 'start', res: await send(env, m, 'start', prev) });
-      else if (m.state === 'in' && min >= 45 && !prev.ht) sent.push({ m: m.id, kind: 'ht', res: await send(env, m, 'ht', prev) });
-      else if (m.state === 'in' && m.hs !== '' && m.as !== '' && prev.hs !== '' && prev.as !== '' && (m.hs !== prev.hs || m.as !== prev.as)) sent.push({ m: m.id, kind: 'goal', res: await send(env, m, 'goal', prev) });
-      else if (m.state === 'post' && prev.state !== 'post') sent.push({ m: m.id, kind: 'end', res: await send(env, m, 'end', prev) });
+    const kick = Date.parse(m.kickoff);
+    const cur = {
+      state: m.state,
+      hs: m.hs, as: m.as,
+      kickoff: m.kickoff,
+      reminded: prev ? !!prev.reminded : false,
+      goalSent: (prev && prev.goalSent) || '',
+      pending: ''
+    };
+
+    /* ١) تذكير قبل الماتش بساعتين — مرة واحدة بس لكل ماتش */
+    if (!cur.reminded && m.state === 'pre' && isFinite(kick) && now >= kick - 2 * 3600 * 1000 && now < kick) {
+      cur.reminded = true;
+      sent.push({ m: m.id, kind: 'remind', res: await send(env, m, 'remind') });
     }
-    await env.EZ_STATE.put(k, JSON.stringify({ state: m.state, hs: m.hs, as: m.as, kickoff: m.kickoff, ht: min >= 45 ? 1 : 0 }), { expirationTtl: 172800 });
+
+    /* ٢) انطلاق المباراة */
+    if (prev && prev.state !== 'in' && m.state === 'in') {
+      sent.push({ m: m.id, kind: 'start', res: await send(env, m, 'start') });
+    }
+
+    /* ٣) الجول: لازم النتيجة تتغير من أرقام لأرقام، ونتأكد إنها ثبتت
+       في الدورة اللي بعدها قبل ما نبعت — عشان مفيش «جووول» وهمي. */
+    const scoreKey = (m.hs !== '' && m.as !== '') ? (m.hs + '-' + m.as) : '';
+    const prevScore = prev ? (String(prev.hs) + '-' + String(prev.as)) : '';
+    if (m.state === 'in' && scoreKey && prev && prev.state === 'in' && prevScore !== scoreKey) {
+      if (prev.pending && prev.pending === scoreKey) {
+        if (cur.goalSent !== scoreKey) {
+          cur.goalSent = scoreKey;
+          sent.push({ m: m.id, kind: 'goal', res: await send(env, m, 'goal') });
+        }
+      } else {
+        cur.pending = scoreKey;   /* بنستنى الدورة الجاية للتأكيد */
+      }
+    } else if (prev && prev.pending && prev.pending !== scoreKey) {
+      cur.pending = '';           /* النتيجة رجعت أو اتغيرت تاني — بنلغي */
+    }
+
+    /* ٤) نتيجة الماتش */
+    if (prev && prev.state !== 'post' && m.state === 'post') {
+      sent.push({ m: m.id, kind: 'end', res: await send(env, m, 'end') });
+    }
+
+    await env.EZ_STATE.put(k, JSON.stringify(cur), { expirationTtl: 172800 });
   }
   const newsSent = await newsTick(env);
   return { matches: all.length, sent, newsSent };

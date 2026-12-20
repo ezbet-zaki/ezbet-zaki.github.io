@@ -279,7 +279,12 @@
     if (t) {
       e.preventDefault(); e.stopPropagation();
       var nm = t.getAttribute('data-team-follow');
-      var on2 = api.toggleTeam(nm);
+      var force = t.getAttribute('data-force') || '';
+      var wasOn = api.hasTeam(nm);
+      var on2;
+      if (force === 'off') { if (wasOn) api.toggleTeam(nm); on2 = false; }
+      else if (force === 'on') { if (!wasOn) api.toggleTeam(nm); on2 = true; }
+      else { on2 = api.toggleTeam(nm); }
       t.classList.toggle('is-on', on2);
       t.textContent = on2 ? ('✓ بتتابع ' + nm) : (t.getAttribute('data-off') || ('متابعة ' + nm));
       syncTags();
@@ -317,17 +322,40 @@
         var out = '';
 
         out += '<div class="ezf__sec"><h3>الفرق اللي بتتابعها</h3>';
-        if (!d.teams.length) out += '<p class="ezf__empty">لسه مفيش فرق. افتح صفحة فريق من صفحة الرياضة ودوس «متابعة الفريق».</p>';
+        if (!d.teams.length) out += '<p class="ezf__empty">مش متابع أي فريق — اختار من القايمة تحت.</p>';
         d.teams.forEach(function (t) {
           var mine = all.filter(function (m) { return same(m.home, t) || same(m.away, t); });
           var next = mine.filter(function (m) { return m.status === 'pre' && new Date(m.date).getTime() > now - 3 * 3600e3; }).sort(function (a, b) { return new Date(a.date) - new Date(b.date); })[0];
           var last = mine.filter(function (m) { return m.status === 'post'; }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); })[0];
           out += '<div class="ezf__team"><div class="ezf__th"><a href="team.html?t=' + encodeURIComponent(t) + '">' + esc(t) + '</a>' +
-            '<button type="button" class="fbtn is-on" data-team-follow="' + esc(t) + '" data-off="متابعة ' + esc(t) + '">✓ بتتابع ' + esc(t) + '</button></div>';
+            '<button type="button" class="fbtn fbtn--off" data-team-follow="' + esc(t) + '" data-force="off">إلغاء المتابعة</button></div>';
           out += next ? ('<div class="ezf__lbl">الجاي</div>' + matchRow(next)) : '<div class="ezf__lbl">مفيش ماتش جاي معروف دلوقتي</div>';
           out += last ? ('<div class="ezf__lbl">آخر نتيجة</div>' + matchRow(last)) : '';
           out += '</div>';
         });
+        out += '</div>';
+
+        /* قايمة كل الفرق — زرار «متابعة» للفرق اللي مش متابَعة */
+        var names = [];
+        all.forEach(function (m) {
+          [m.home, m.away].forEach(function (n) {
+            if (!n) return;
+            var known = names.some(function (x) { return same(x, n); });
+            if (!known) names.push(n);
+          });
+        });
+        names.sort(function (a, b) { return a.localeCompare(b, 'ar'); });
+        var rest = names.filter(function (n) { return !api.hasTeam(n); });
+        out += '<div class="ezf__sec"><h3>كل الفرق</h3>';
+        if (!rest.length) out += '<p class="ezf__empty">مفيش فرق تانية في الجدول دلوقتي.</p>';
+        else {
+          out += '<div class="ezf__all">';
+          rest.forEach(function (n) {
+            out += '<span class="ezf__chip"><span class="ezf__cn">' + esc(n) + '</span>' +
+              '<button type="button" class="fbtn" data-team-follow="' + esc(n) + '" data-force="on">متابعة</button></span>';
+          });
+          out += '</div>';
+        }
         out += '</div>';
 
         out += '<div class="ezf__sec"><h3>ماتشات بتتابعها</h3>';

@@ -1314,3 +1314,11 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   border-inline-start:4px solid #d19a12 !important;border-radius:12px !important}
 .question b{color:#f6d165 !important}
 .question p{color:#eef4ff !important}
+
+/* زرار «إلغاء المتابعة» + قايمة كل الفرق في صفحة متابعاتي */
+.fbtn--off{background:rgba(200,16,46,.18);border-color:#c8102e;color:#ffd7de}
+.fbtn--off:hover{background:rgba(200,16,46,.32)}
+.ezf__all{display:flex;flex-wrap:wrap;gap:8px}
+.ezf__chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(209,154,18,.35);border-radius:22px;padding:5px 10px}
+.ezf__cn{font-weight:800;font-size:13px}
