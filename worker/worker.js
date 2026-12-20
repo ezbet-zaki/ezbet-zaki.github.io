@@ -328,7 +328,7 @@ async function sendMorning(env, m, head, body) {
     big_picture: m.homeLogo || ICON,
     url: SITE + '/match.html?fg=' + encodeURIComponent(m.id),
     ttl: 21600,
-    collapse_id: 'morning-' + cairoDate(new Date())
+    collapse_id: 'morning-' + cairoDate(new Date()) + '-' + String(m.id || '')
   };
   const r = await fetch('https://api.onesignal.com/notifications?c=web', {
     method: 'POST',
@@ -549,6 +549,33 @@ function wxBody(kind, o) {
   if (o.hum > 0) p.push('رطوبة ' + o.hum + '%');
   return p.join(' · ');
 }
+function sectionTag(slug) {
+  const s = norm(slug).toLowerCase();
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 'sec_' + h.toString(36);
+}
+async function sendRaw(env, tag, head, body, url, collapse) {
+  const key = env.ONESIGNAL_REST_KEY;
+  if (!key) return 'no key';
+  const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+    body: JSON.stringify({
+      app_id: APP_ID,
+      headings: { ar: head, en: head },
+      contents: { ar: body, en: body },
+      chrome_web_icon: ICON,
+      url: url || SITE,
+      priority: 10,
+      ttl: 43200,
+      collapse_id: collapse,
+      filters: [{ field: 'tag', key: tag, relation: '=', value: '1' }]
+    })
+  });
+  const t = await r.text();
+  return r.status + ' ' + t.slice(0, 120);
+}
 async function sendArea(env, tag, head, body, collapse) {
   const key = env.ONESIGNAL_REST_KEY;
   if (!key) return 'no key';
@@ -582,7 +609,10 @@ async function weatherDigest(env, kind) {
     if (!o) { out.push({ id: id, err: 'no data' }); continue; }
     const head = 'طقس ' + name + ' النهاردة';
     const body = wxBody(kind === 'night' ? 'night' : 'morning', o);
-    const res = await sendArea(env, areaTag(id), head, body, 'wx-' + kind + '-' + id + '-' + date);
+    const cid = (kind === 'test')
+      ? 'wx-test-' + id + '-' + Date.now()
+      : 'wx-' + kind + '-' + id + '-' + date;
+    const res = await sendArea(env, areaTag(id), head, body, cid);
     out.push({ id: id, res: res, body: body });
   }
   if (kind !== 'test') await env.EZ_STATE.put(guard, JSON.stringify({ at: Date.now(), n: out.length }), { expirationTtl: 172800 });
@@ -666,6 +696,51 @@ export default {
         })
       });
       return new Response('setup ' + r.status + ' ' + (await r.text()).slice(0, 300));
+    }
+    if (u.pathname === '/stack3') {
+      const gk = 'guard:' + u.pathname;
+      if (await env.EZ_STATE.get(gk)) return new Response(JSON.stringify({ error: 'too soon' }), { status: 429, headers: { 'content-type': 'application/json' } });
+      await env.EZ_STATE.put(gk, '1', { expirationTtl: 1800 });
+      const out = [];
+      const tag = areaTag(u.searchParams.get('area') || 'ezba');
+      for (let i = 1; i <= 3; i++) {
+        const res = await sendRaw(env, tag, 'تجربة تكديس ' + i, 'إشعار رقم ' + i + ' من ٣ — لو ظهرت التلاتة يبقى التكديس شغال', SITE + '/weather.html', 'stack-' + i + '-' + Date.now());
+        out.push({ n: i, at: new Date().toISOString(), res: res });
+        await new Promise(function (r) { setTimeout(r, 2500); });
+      }
+      return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
+    if (u.pathname === '/testall') {
+      const gk = 'guard:' + u.pathname;
+      if (await env.EZ_STATE.get(gk)) return new Response(JSON.stringify({ error: 'too soon' }), { status: 429, headers: { 'content-type': 'application/json' } });
+      await env.EZ_STATE.put(gk, '1', { expirationTtl: 1800 });
+      const out = [];
+      const jobs = [];
+      [['الأهلي', 'ماتش الأهلي النهاردة 8:00 م على beIN SPORTS — (تجربة إشعارات من عزبة زكي)'],
+       ['الزمالك', 'ماتش الزمالك بكرة 6:00 م — (تجربة إشعارات من عزبة زكي)']
+      ].forEach(function (t) {
+        jobs.push({ kind: 'فريق', tag: teamTag(t[0]), head: 'تجربة · ماتش ' + t[0], body: t[1], url: SITE + '/sports.html' });
+      });
+      [['ezba', 'أخبار العزبة'], ['sherbin', 'أخبار شربين'], ['dakahlia', 'أخبار الدقهلية'],
+       ['accidents', 'الحوادث'], ['sports', 'الرياضة'], ['variety', 'المنوعات'],
+       ['damietta', 'أخبار دمياط'], ['education', 'تعليم']
+      ].forEach(function (sec) {
+        jobs.push({ kind: 'قسم', tag: sectionTag(sec[0]), head: 'تجربة · ' + sec[1],
+          body: 'خبر جديد نزل في قسم ' + sec[1] + ' — (تجربة إشعارات من عزبة زكي)', url: SITE + '/section-' + sec[0] + '.html' });
+      });
+      for (const a of AREAS) {
+        jobs.push({ kind: 'منطقة', tag: areaTag(a[0]), head: 'تجربة · طقس ' + a[1],
+          body: 'طقس ' + a[1] + ' النهاردة: العظمى 21° والصغرى 9° والجو صافي — (تجربة إشعارات من عزبة زكي)', url: SITE + '/weather.html' });
+      }
+      for (const jb of jobs) {
+        let res = '';
+        try {
+          res = await sendRaw(env, jb.tag, jb.head, jb.body, jb.url, 'test-' + jb.kind + '-' + jb.tag + '-' + Date.now());
+        } catch (e) { res = 'err ' + String(e); }
+        out.push({ kind: jb.kind, tag: jb.tag, head: jb.head, body: jb.body, at: new Date().toISOString(), res: res });
+        await new Promise(function (r) { setTimeout(r, 1300); });
+      }
+      return new Response(JSON.stringify({ count: out.length, sent: out }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/wx') {
       const kind = u.searchParams.get('kind') || 'test';
