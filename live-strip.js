@@ -64,12 +64,18 @@
   }
 
   /* رابط المشاهدة: صفحة القناة الرسمية صاحبة الحق بس (مفيش ستريمر ولا تضمين بث) */
+  /* رابط المشاهدة: صفحة القناة الرسمية صاحبة الحق بس (مفيش ستريمر ولا تضمين بث)
+     جدول البث الرسمي لـ beIN هو الصفحة الوحيدة اللي بتقول الماتش على أنهي قناة وامتى.
+     اتأكدت منه بنفسي: https://www.beinsports.com/ar-mena/جدول-البث (عنوان الصفحة «جدول البث - جدول المباريات»)
+     صفحات المسابقات على beIN صفحات أخبار/فيديو مش مشاهدة، فمش بنستخدمها للزرار. */
+  var BEIN_SCHEDULE = 'https://www.beinsports.com/ar-mena/%D8%AC%D8%AF%D9%88%D9%84-%D8%A7%D9%84%D8%A8%D8%AB';
   var WATCH = [
     { keys: ['الكونفدرالية', 'أبطال إفريقيا', 'ابطال افريقيا', 'كأس الاتحاد الأفريقي', 'كأس الأمم', 'أمم إفريقيا'],
-      name: 'beIN SPORTS', url: 'https://www.beinsports.com/ar' },
+      name: 'beIN SPORTS', url: BEIN_SCHEDULE },
     { keys: ['أبطال أوروبا', 'الدوري الأوروبي', 'المؤتمر', 'الإنجليزي', 'الإسباني', 'الإيطالي', 'الألماني', 'الفرنسي', 'التركي'],
-      name: 'beIN SPORTS', url: 'https://www.beinsports.com/ar' }
+      name: 'beIN SPORTS', url: BEIN_SCHEDULE }
   ];
+
   function watchOf(comp) {
     var c = String(comp || '');
     if (!c) return null;
