@@ -1012,7 +1012,6 @@ def sports_page():
         <div id="sb-upcoming" hidden></div>
         <div id="sb-finished" hidden>
           <div id="fb-finished"><div class="sb-empty">بنحمّل النتايج…</div></div>
-          {results_block}
         </div>
       </div>
       <div id="my-follows" class="myf" hidden></div>
