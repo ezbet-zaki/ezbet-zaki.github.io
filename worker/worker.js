@@ -278,6 +278,9 @@ async function tick(env) {
 
 /* أخبار الرياضة الجديدة من news.json — إشعار مرة واحدة لكل خبر */
 /* إشعار الصبح: ماتشات النهاردة للفرق اللي المستخدم بیتابعها (OneSignal tags) */
+function uniq(kind) {
+  return kind + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
 function cairoNow() {
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
   const [h, m] = p.split(':').map(Number);
@@ -328,7 +331,7 @@ async function sendMorning(env, m, head, body) {
     big_picture: m.homeLogo || ICON,
     url: SITE + '/match.html?fg=' + encodeURIComponent(m.id),
     ttl: 21600,
-    collapse_id: 'morning-' + cairoDate(new Date()) + '-' + String(m.id || '')
+    collapse_id: uniq('morning-' + String(m.id || '')),
   };
   const r = await fetch('https://api.onesignal.com/notifications?c=web', {
     method: 'POST',
@@ -570,6 +573,8 @@ async function sendRaw(env, tag, head, body, url, collapse) {
       priority: 10,
       ttl: 43200,
       collapse_id: collapse,
+      android_group: 'ez-' + (String(collapse).split('-')[0] || 'ez'),
+      android_group_message: { ar: '{{notif_count}} إشعارات جديدة من عزبة زكي', en: '{{notif_count}} new notifications' },
       filters: [{ field: 'tag', key: tag, relation: '=', value: '1' }]
     })
   });
@@ -609,9 +614,7 @@ async function weatherDigest(env, kind) {
     if (!o) { out.push({ id: id, err: 'no data' }); continue; }
     const head = 'طقس ' + name + ' النهاردة';
     const body = wxBody(kind === 'night' ? 'night' : 'morning', o);
-    const cid = (kind === 'test')
-      ? 'wx-test-' + id + '-' + Date.now()
-      : 'wx-' + kind + '-' + id + '-' + date;
+    const cid = uniq('wx-' + kind + '-' + id);
     const res = await sendArea(env, areaTag(id), head, body, cid);
     out.push({ id: id, res: res, body: body });
   }
@@ -622,7 +625,7 @@ async function weatherDigest(env, kind) {
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async function () {
-      await tick(env);
+      try { await tick(env); } catch (e) { /* عطل في الماتشات ميمنعش الطقس */ }
       const n = cairoNow();
       if (n.h === 9 && n.m < 15) await morningDigest(env, false);
       /* طقس: 12 بالليل و7 الصبح، مرة واحدة كل يوم */
@@ -697,21 +700,27 @@ export default {
       });
       return new Response('setup ' + r.status + ' ' + (await r.text()).slice(0, 300));
     }
+    if (u.pathname === '/one') {
+      const area = u.searchParams.get('area') || 'ezba';
+      const n = u.searchParams.get('n') || '1';
+      const res = await sendRaw(env, areaTag(area), 'تجربة تكديس ' + n, 'إشعار رقم ' + n + ' من ٣ — لو ظهرت التلاتة منفصلين يبقى التكديس شغال', SITE + '/weather.html', uniq('one' + n));
+      return new Response(JSON.stringify({ n: n, at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
     if (u.pathname === '/stack3') {
-      const gk = 'guard:' + u.pathname;
+      const gk = 'guard:' + u.pathname + ':' + Math.floor(Date.now() / 1800000);
       if (await env.EZ_STATE.get(gk)) return new Response(JSON.stringify({ error: 'too soon' }), { status: 429, headers: { 'content-type': 'application/json' } });
       await env.EZ_STATE.put(gk, '1', { expirationTtl: 1800 });
       const out = [];
       const tag = areaTag(u.searchParams.get('area') || 'ezba');
       for (let i = 1; i <= 3; i++) {
-        const res = await sendRaw(env, tag, 'تجربة تكديس ' + i, 'إشعار رقم ' + i + ' من ٣ — لو ظهرت التلاتة يبقى التكديس شغال', SITE + '/weather.html', 'stack-' + i + '-' + Date.now());
+        const res = await sendRaw(env, tag, 'تجربة تكديس ' + i, 'إشعار رقم ' + i + ' من ٣ — لو ظهرت التلاتة منفصلين يبقى التكديس شغال', SITE + '/weather.html', uniq('stack' + i));
         out.push({ n: i, at: new Date().toISOString(), res: res });
-        await new Promise(function (r) { setTimeout(r, 2500); });
+        await new Promise(function (r) { setTimeout(r, 2000); });
       }
       return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/testall') {
-      const gk = 'guard:' + u.pathname;
+      const gk = 'guard:' + u.pathname + ':' + Math.floor(Date.now() / 1800000);
       if (await env.EZ_STATE.get(gk)) return new Response(JSON.stringify({ error: 'too soon' }), { status: 429, headers: { 'content-type': 'application/json' } });
       await env.EZ_STATE.put(gk, '1', { expirationTtl: 1800 });
       const out = [];
