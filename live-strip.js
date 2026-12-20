@@ -10,13 +10,15 @@
     { ar: 'منتخب مصر', keys: ['egypt', 'مصر'] }
   ];
   /* الدوريات المهمة بس اللي تظهر على الرئيسية (أي دوري تاني بيتشال) */
+  /* [الاسم العربي, يظهر دايماً؟] — لو false تظهر بس لما يلعب فيها الأهلي/الزمالك/المنتخب */
   var LEAGUES = {
-    'caf.champions': 'دوري أبطال أفريقيا',
-    'eng.1': 'الدوري الإنجليزي',
-    'esp.1': 'الدوري الإسباني',
-    'ita.1': 'الدوري الإيطالي',
-    'ger.1': 'الدوري الألماني',
-    'uefa.champions': 'دوري أبطال أوروبا'
+    'caf.champions': ['دوري أبطال أفريقيا', true],
+    'caf.confed': ['كأس الكونفدرالية', false],
+    'eng.1': ['الدوري الإنجليزي', true],
+    'esp.1': ['الدوري الإسباني', true],
+    'ita.1': ['الدوري الإيطالي', true],
+    'ger.1': ['الدوري الألماني', true],
+    'uefa.champions': ['دوري أبطال أوروبا', true]
   };
   /* من المسابقات الأفريقية: الدوري المصري وأبطال أفريقيا بس. الكونفدرالية تظهر
      لما يلعب فيها الأهلي أو الزمالك (قاعدة الفرق الثابتة فوق) */
@@ -142,7 +144,7 @@
             home: hn, away: an,
             kickoff: ev.date || c.date || '',
             homeId: (h.team || {}).id || '', awayId: (a.team || {}).id || '',
-            comp: LEAGUES[slugs[idx]] || '', important: true,
+            comp: (LEAGUES[slugs[idx]] || [''])[0], important: (LEAGUES[slugs[idx]] || [])[1] !== false,
             link: 'match.html?id=' + encodeURIComponent(ev.id) + '&l=' + slugs[idx]
           });
         });
@@ -207,6 +209,9 @@
 
       /* ١) نفس ماتش ESPN ممكن يرجع من أكتر من مسابقة (caf.champions و all) —
          بنشيل التكرار بالـid بتاع الحدث */
+      /* الدوريات اللي مش «مهمة» (زي الكونفدرالية) تظهر بس بماتشات فرقنا */
+      espn = espn.filter(function (m) { return m.important || hit(m.home) || hit(m.away); });
+
       var byId = {};
       espn = espn.filter(function (m) {
         var k = m.id ? ('id:' + m.id) : matchKey(m);
