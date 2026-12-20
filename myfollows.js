@@ -141,7 +141,7 @@
         if (row) h += '<div class="myf__lbl">ترتيبه في الدوري</div><div class="myf__st">المركز ' + row.rank +
           ' — ' + row.points + ' نقطة من ' + row.played + ' ماتش</div>';
         if (news) {
-          var link = news.url || news.link || (news.id ? 'news-' + news.id + '.html' : '');
+          var link = news.url || news.link || (news.slug ? 'news-' + news.slug + '.html' : (news.id ? 'news-' + news.id + '.html' : ''));
           h += '<div class="myf__lbl">آخر خبر عنه</div><div class="myf__news">' +
             (link ? '<a href="' + esc(link) + '">' + esc(news.title || news.t || '') + '</a>' : esc(news.title || news.t || '')) + '</div>';
         }

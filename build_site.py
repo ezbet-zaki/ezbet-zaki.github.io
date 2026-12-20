@@ -125,6 +125,11 @@ try:
             print('egypt stamp:', _st)
 except Exception as _ex:
     print('egypt stamp skipped:', _ex)
+def spath(s):
+    """مسار المقال: سلاج إنجليزي قصير بدل العربي (الروابط العربية بتتكسر في المشاركة)"""
+    slug = s.get('slug') or s['id']
+    return 'news-%s.html' % slug
+
 STORIES = _DATA['stories']
 
 # نشرة الرياضة اليومية: كل إصدار بيتضاف في sports.json وبس، والبناء بيرتبها من الأحدث للأقدم.
@@ -568,7 +573,7 @@ def latest_block():
 </section>'''
 
 def mostread_row(i, s):
-    return f'''<a href="news-{s['id']}.html">
+    return f'''<a href="{spath(s)}">
   <span class="n">{i}</span>
   <span class="t">{e(s['title'])}</span>
   <img src="{img_for(s)}" alt="" loading="lazy">
@@ -583,9 +588,9 @@ def scard(slug):
     s = items[0]
     return f'''<section class="scard">{head}
   <div class="scard__body">
-    <a class="scard__img" href="news-{s['id']}.html"><img src="{img_for(s)}" alt="{e(s['title'])}" loading="lazy"></a>
-    <div class="scard__txt"><h4><a href="news-{s['id']}.html">{e(s['title'])}</a></h4>
-      <a class="scard__more" href="news-{s['id']}.html">{ic('arrow')}اقرأ المزيد</a></div>
+    <a class="scard__img" href="{spath(s)}"><img src="{img_for(s)}" alt="{e(s['title'])}" loading="lazy"></a>
+    <div class="scard__txt"><h4><a href="{spath(s)}">{e(s['title'])}</a></h4>
+      <a class="scard__more" href="{spath(s)}">{ic('arrow')}اقرأ المزيد</a></div>
   </div>
 </section>'''
 
@@ -632,7 +637,7 @@ def home():
                     f'<img src="{slide_img(s)}" alt="{e(s["title"])}"></picture>')
         else:
             _img = f'<img src="{slide_img(s)}" alt="{e(s["title"])}">'
-        slides.append(f'''<a class="{cls}" href="news-{s['id']}.html" aria-label="{e(s['title'])}">
+        slides.append(f'''<a class="{cls}" href="{spath(s)}" aria-label="{e(s['title'])}">
   {_img}
   <span class="slide__kicker">{ic('pin')}{e(SEC_LABEL[s['section']])}</span>
   {cap}
@@ -697,7 +702,7 @@ def section_page(slug, label):
     items = by_sec(slug)
     if items:
         inner = '<div class="archive">' + ''.join(
-            f'<a class="arch" href="news-{s["id"]}.html"><img src="{img_for(s)}" alt="{e(s["title"])}" loading="lazy">'
+            f'<a class="arch" href="{spath(s)}"><img src="{img_for(s)}" alt="{e(s["title"])}" loading="lazy">'
             f'<div><h3>{e(s["title"])}</h3><time>{e(s["date"])}</time><p>{e(s["excerpt"])}</p></div></a>' for s in items) + '</div>'
     else:
         inner = '<div class="empty">مفيش أخبار جديدة في القسم ده.</div>'
@@ -760,9 +765,20 @@ def story(s):
   {srcs_html}
   <div class="src">النص والصور منشورة على صفحة عزبة زكي — {e(s['date'])}.</div>
 </article>'''
-    open(os.path.join(OUT, f'news-{s["id"]}.html'), 'w', encoding='utf-8').write(
+    open(os.path.join(OUT, spath(s)), 'w', encoding='utf-8').write(
         shell(f"{s['title']} — عزبة زكي", s['excerpt'], s['section'], body,
               s['cover'] if s['cover'].startswith('photo-') else OG_BRAND))
+    # تحويل من الرابط العربي القديم للسلاج الإنجليزي (اللينكات اللي اتشاركت قبل كده)
+    if (s.get('slug') or s['id']) != s['id']:
+        new = spath(s)
+        open(os.path.join(OUT, 'news-%s.html' % s['id']), 'w', encoding='utf-8').write(
+            '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+            '<meta name="robots" content="noindex">'
+            '<link rel="canonical" href="' + new + '">'
+            '<meta http-equiv="refresh" content="0; url=' + new + '">'
+            '<title>' + s['title'].replace('<', '') + '</title></head>'
+            '<body><p>الخبر اتنقل: <a href="' + new + '">' + new + '</a></p>'
+            '<script>location.replace(' + repr(new) + ')</script></body></html>')
 
 
 def page(name, title, desc, active, inner):
@@ -945,9 +961,9 @@ def _today_cairo():
 
 
 def _arch_item(x):
-    return ('<a class="arch" href="news-%s.html"><img src="%s" alt="%s" loading="lazy">'
+    return ('<a class="arch" href="%s"><img src="%s" alt="%s" loading="lazy">'
             '<div><h3>%s</h3><time>%s</time><p>%s</p></div></a>' % (
-                x['id'], img_for(x), e(x['title']), e(x['title']), e(x['date']), e(x['excerpt'])))
+                spath(x), img_for(x), e(x['title']), e(x['title']), e(x['date']), e(x['excerpt'])))
 
 
 def sports_page():
@@ -964,10 +980,10 @@ def sports_page():
         nx = items[0]
         badge = 'أحدث خبر رياضة' if str(nx.get('iso') or nx.get('published') or '')[:10] == today else 'آخر خبر رياضي'
         lead_html = ('<article class="nled nled--open"><div class="nled__head"><span class="nled__badge">%s</span>'
-                     '<h3><a href="news-%s.html">%s</a></h3><time>%s</time></div>'
+                     '<h3><a href="%s">%s</a></h3><time>%s</time></div>'
                      '<p class="nllead">%s</p>'
-                     '<p><a class="nlmore" href="news-%s.html">اقرا الخبر كامل ←</a></p></article>') % (
-            badge, nx['id'], e(nx['title']), e(nx['date']), e(nx['excerpt']), nx['id'])
+                     '<p><a class="nlmore" href="%s">اقرا الخبر كامل ←</a></p></article>') % (
+            badge, spath(nx), e(nx['title']), e(nx['date']), e(nx['excerpt']), spath(nx))
         rest_eds = eds
     else:
         lead_html = _nl_edition(eds[0], lead=True) if eds else '<div class="empty">مفيش نشرات منشورة لسه.</div>'
