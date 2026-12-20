@@ -356,6 +356,15 @@
         .format(new Date()).replace(/-/g, '');
     } catch (e) { var d = new Date(); return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
   }
+  /* يوم الماتش بتوقيت القاهرة — أساس فلترة التابات */
+  function dayKeyCairo(ts) {
+    var d = new Date(ts || '');
+    if (!isFinite(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .format(d).replace(/-/g, '');
+    } catch (e) { return ''; }
+  }
   function shiftDate(base, days) {
     var d = new Date(base.slice(0, 4) + '-' + base.slice(4, 6) + '-' + base.slice(6, 8) + 'T12:00:00Z');
     d.setUTCDate(d.getUTCDate() + days);
@@ -841,7 +850,12 @@
 
   function renderToday(res) {
     res = res || { list: [] };
-    var matches = dedupe((res.list || []).filter(keepComp));
+    var todayKey = cairoToday();
+    var matches = dedupe((res.list || []).filter(function (m) {
+      if (!keepComp(m)) return false;
+      /* النهاردة = يوم النهاردة بتوقيت القاهرة بس */
+      return !m.kickoff || dayKeyCairo(m.kickoff) === todayKey;
+    }));
     var hasLive = liveRibbon(matches);
     var board = $('#sb-board');
     if (!matches.length) {
@@ -899,6 +913,8 @@
         (r.list || []).forEach(function (m) {
           if (m.state !== 'pre' || !keepComp(m)) return;
           if (!m.kickoff || new Date(m.kickoff).getTime() < now - 15 * 60000) return;
+          /* «القادمة» = من بكرة وطالع. ماتشات النهاردة مكانها تاب النهاردة. */
+          if (dayKeyCairo(m.kickoff) <= cairoToday()) return;
           m.showDate = true;
           list.push(m);
         });
