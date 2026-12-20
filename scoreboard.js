@@ -135,6 +135,25 @@
     'Bologna FC': 'بولونيا', 'Bayern München': 'بايرن ميونخ', 'Real Madrid CF': 'ريال مدريد',
     'Arsenal FC': 'أرسنال', 'Aston Villa FC': 'أستون فيلا'
   };
+  /* أسماء الأندية المتعارف عليها عند الجمهور المصري (أوروبا/تركيا/أفريقيا) */
+  Object.assign(TEAM_AR, {
+    'SC Freiburg': 'فرايبورج', '1. FC Union Berlin': 'أونيون برلين', 'TSG Hoffenheim': 'هوفنهايم', 'Schalke 04': 'شالكه',
+    'Colombe Sportiv Du Dja Et Lobo': 'كولومبي سبور', 'Wiliete SC': 'ويلييتي سبورت', 'FC Nouadhibou': 'نواذيبو', 'Réal Bamako': 'ريال باماكو',
+    'Associação Black Bulls': 'بلاك بولز', 'Club Sportif Sfaxien': 'الصفاقسي', 'Castanet': 'كاستانيت', 'AS Nancy Lorraine': 'نانسي',
+    'Paris FC': 'باريس إف سي', 'Sochaux': 'سوشو', 'Sablé FC': 'سابلي', 'Valenciennes': 'فالنسيان',
+    'Bressuire': 'بريسوير', 'Anglet Genets': 'أنجليه جينيه', 'FC Fleury 91': 'فلوري 91', 'Concarneau': 'كونكارنو',
+    'Pays de Saint-Omer': 'باي دي سان أومير', 'Racing Besancon': 'بيسانسون', 'Riviera': 'ريفييرا', 'AS Monaco': 'موناكو',
+    'US Marseille Endoume': 'مارسيليا إندوم', 'Bourg-Peronnas': 'بورج بيروناس', 'Reipertswiller': 'رايبرتسفيلر', 'NEC Nijmegen': 'نيميخن',
+    'ADO Den Haag': 'دن هاج', 'Feyenoord Rotterdam': 'فينورد', 'FC Twente': 'تفينتي', 'SC Cambuur': 'كامبور',
+    'FC Groningen': 'جرونينجن', 'Go Ahead Eagles': 'جو أهيد إيجلز', 'Ajax Amsterdam': 'أياكس', 'PEC Zwolle': 'زفوله',
+    'Deportivo': 'ديبورتيفو لاكورونيا', 'Albacete': 'ألباسيتي', 'Tenerife': 'تينيريفي', 'FC Andorra': 'أندورا',
+    'Cádiz': 'قادس', 'Sporting Gijón': 'سبورتينج خيخون', 'Castellón': 'كاستيون', 'Granada': 'غرناطة',
+    'RC Celta Fortuna': 'سيلتا فورتونا', 'Eldense': 'إلدينسي', 'C.D. Nacional': 'ناسيونال', 'Moreirense': 'موريرينسي',
+    'Estrela': 'إستريلا', 'Maritimo': 'ماريتيمو', 'Santa Clara': 'سانتا كلارا', 'Vitória de Guimaraes': 'فيتوريا جيماريش',
+    'Rio Ave': 'ريو أفي', 'FC Famalicao': 'فاماليكاو', 'FC Porto': 'بورتو', 'Académico de Viseu': 'أكاديميكو فيزيو',
+    'Estoril': 'إستوريل', 'Venezia': 'فينيسيا', 'Genclerbirligi': 'جينتشلر بيرليغي', 'Çorum FK': 'تشوروم',
+    'Samsunspor': 'سامسون سبور', 'Gaziantep FK': 'غازي عنتاب', 'Caykur Rizespor': 'ريزه سبور', 'Kocaelispor': 'كوجالي سبور'
+  });
 
   // فرق ظهرت في الجداول/الماتشات — أسماء عربية متعارف عليها
   var EXTRA_AR = {
