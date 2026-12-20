@@ -1486,3 +1486,12 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 #sb-tabs{flex-wrap:wrap !important}
 .sb-livebtn{flex:0 0 100% !important;order:-1;margin:0 0 8px !important;white-space:nowrap;
   font-size:13.5px !important;padding:10px 12px !important}
+
+/* ===== 2026-12-20 (س): صف التابات: ٤ تابات في صف واحد + شريط المباشر فوقهم ===== */
+#sb-tabs{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:6px !important;flex-wrap:nowrap !important;align-items:stretch}
+#sb-tabs .sb-livebtn{grid-column:1 / -1 !important;order:0 !important;margin:0 !important}
+#sb-tabs .sb-tab{min-width:0 !important;width:auto !important;padding:9px 4px !important;
+  font-size:11.5px !important;font-weight:800 !important;white-space:nowrap !important;
+  text-align:center !important;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){#sb-tabs .sb-tab{font-size:11px !important;padding:8px 2px !important}}
