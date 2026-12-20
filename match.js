@@ -260,6 +260,30 @@
 
 
   /* ---------- صفحة ماتش من فيل جول ---------- */
+  /* أحداث الماتش من match-events.json (مصدرها فيل جول): جون/كروت/تبديلات */
+  function eventsHtml(ev) {
+    var keep = ['goal', 'own', 'pen', 'yellow', 'red', 'sub'];
+    var list = (ev || []).filter(function (e) { return keep.indexOf(e.kind) > -1; });
+    if (!list.length) return '<div class="mp__sec"><h3>أحداث الماتش</h3><p class="mp__note">مفيش أحداث مسجّلة للماتش ده لحد دلوقتي.</p></div>';
+    var icon = { goal: '⚽', own: '⚽', pen: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' };
+    var label = { goal: 'هدف', own: 'هدف عكسي', pen: 'هدف من ضربة جزاء', yellow: 'بطاقة صفراء', red: 'بطاقة حمراء', sub: 'تبديل' };
+    var rows = list.map(function (e) {
+      var min = (e.minute == null ? '' : e.minute) + (e.extra ? ('+' + e.extra) : '') + '′';
+      var who = (e.kind === 'sub')
+        ? (esc(e.player) + (e.player2 ? ' ← ' + esc(e.player2) : ''))
+        : esc(e.player);
+      return '<div class="mpe mpe--' + e.kind + '">' +
+        '<span class="mpe__min" dir="ltr">' + esc(min) + '</span>' +
+        '<span class="mpe__i" aria-hidden="true">' + (icon[e.kind] || '•') + '</span>' +
+        '<span class="mpe__p">' + who + '</span>' +
+        '<span class="mpe__t">' + esc(e.team) + '</span>' +
+        '<span class="mpe__k">' + (label[e.kind] || esc(e.type)) + '</span>' +
+        '</div>';
+    }).join('');
+    return '<div class="mp__sec"><h3>أحداث الماتش</h3><div class="mpe__list">' + rows + '</div>' +
+      '<p class="mp__note mp__note--sm">الأحداث من فيل جول — الهداف والكروت والتبديلات بالدقيقة.</p></div>';
+  }
+
   function renderFg(fgId) {
     var want = String(fgId).indexOf('fg-') === 0 ? String(fgId) : ('fg-' + fgId);
     var tries = 0;
@@ -333,7 +357,7 @@
       var as = (m.as == null || m.as === '') ? '' : String(m.as);
       var showScore = st !== 'pre' && hs !== '' && as !== '';
       var mid = st === 'in'
-        ? '<span class="mp__min is-live"><i></i>' + (m.minute ? ('د ' + m.minute) : 'مباشر') + '</span>'
+        ? '<span class="mp__min is-live" data-min><i></i>' + (m.minute ? ('د ' + m.minute) : 'مباشر') + '</span>'
         : (st === 'post' ? '<span class="mp__min">انتهت</span>'
           : '<span class="mp__min">' + esc(timeAr(m.date)) + '</span>');
       var meta = [m.comp, venueAr(m.venue), m.round].filter(Boolean);
@@ -341,12 +365,12 @@
       var FB2 = followParts({ id: m.id, state: st, home: m.home, away: m.away, date: m.date, comp: m.comp, hLogo: m.homeLogo, aLogo: m.awayLogo });
       var out = '';
       out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(m.comp || 'ماتش كورة') + '</span></div>';
-      out += '<div class="mp__board' + (st === 'in' ? ' is-live' : '') + '">' +
+      out += '<div class="mp__board' + (st === 'in' ? ' is-live' : '') + '" data-lid="' + esc(m.id || '') + '">' +
         '<div class="mp__half mp__half--h"><div class="mp__side">' + logo({ logo: m.homeLogo }, m.home) +
           '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.home) + '">' + esc(m.home) + '</a>' + FB2.h + '</div>' +
-          (showScore ? '<b class="mp__g" dir="ltr">' + esc(hs) + '</b>' : '') + '</div>' +
+          (showScore ? '<b class="mp__g" dir="ltr" data-hs>' + esc(hs) + '</b>' : '') + '</div>' +
         '<div class="mp__mid">' + mid + FB2.m + '</div>' +
-        '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(as) + '</b>' : '') +
+        '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr" data-as>' + esc(as) + '</b>' : '') +
           '<div class="mp__side">' + logo({ logo: m.awayLogo }, m.away) +
           '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.away) + '">' + esc(m.away) + '</a>' + FB2.a + '</div></div>' +
         '</div>';
@@ -358,12 +382,19 @@
         out += '<div class="mp__sec"><h3>موعد الماتش</h3><p class="mp__note">' +
           esc(dateAr(m.date)) + ' — ' + esc(timeAr(m.date)) + ' بتوقيت القاهرة' + '</p></div>';
       }
-      out += '<div id="mpFgLine">' + lineupsHtml(null, st) + '</div>';
+      /* التشكيل اتشال مؤقتًا: كان بيعرض تشكيل فريق تاني (مطابقة ESPN بالوقت بس) */
+      out += '<div id="mpFgEvents"><div class="mp__sec"><p class="mp__note">بنحمّل أحداث الماتش…</p></div></div>';
       out += '<div class="mp__sec"><p class="mp__note">بيانات الماتش من فيل جول' +
         (st === 'in' ? ' — الدقيقة والنتيجة بيتحدّثوا مع تحديث الموقع (كل ربع ساعة في أوقات الماتشات)' : '') + '</p></div>';
       box.innerHTML = out;
       document.title = esc(m.home) + ' × ' + esc(m.away) + ' — ' + esc(m.comp || 'ماتش') + ' | عزبة زكي';
-      fgLineups(m, st);
+      fetch('match-events.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var el = document.getElementById('mpFgEvents');
+          if (el) el.innerHTML = eventsHtml(((j || {})[m.id] || {}).events || []);
+        })
+        .catch(function () {});
       if (st === 'in') setTimeout(load, 60000);
     }
     load();
@@ -431,14 +462,16 @@
     var out = '';
     out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(comp) + '</span></div>';
     /* هدف كل فريق جنب فريقه هو — مش رقمين في النص يتحولوا بالعكس في RTL */
-    out += '<div class="mp__board' + (state === 'in' ? ' is-live' : '') + '">' +
+    /* معرّف فيل جول بيبدأ بـ fg- عشان التحديث اللحظي يلاقي الماتش في /live */
+    var liveId = (typeof fgId !== 'undefined' && fgId) ? String(fgId) : String(id || '');
+    out += '<div class="mp__board' + (state === 'in' ? ' is-live' : '') + '" data-lid="' + esc(liveId) + '">' +
       '<div class="mp__half mp__half--h"><div class="mp__side">' + logo(h.team, teamAr(h.team && h.team.displayName)) +
         '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(teamAr(h.team && h.team.displayName)) + '">' + esc(teamAr(h.team && h.team.displayName)) + '</a>' +
         (h.records && h.records[0] && h.records[0].summary ? '<span class="mp__rec">' + esc(h.records[0].summary) + '</span>' : '') +
         FB.h +
-      '</div>' + (showScore ? '<b class="mp__g" dir="ltr">' + esc(hs) + '</b>' : '') + '</div>' +
+      '</div>' + (showScore ? '<b class="mp__g" dir="ltr" data-hs>' + esc(hs) + '</b>' : '') + '</div>' +
       '<div class="mp__mid">' +
-        '<span class="mp__min' + (state === 'in' ? ' is-live' : '') + '">' + (state === 'in' ? '<i></i>' : '') + esc(minute) + '</span>' +
+        '<span class="mp__min' + (state === 'in' ? ' is-live' : '') + '" data-min>' + (state === 'in' ? '<i></i>' : '') + esc(minute) + '</span>' +
         (!showScore && c.date ? '<span class="mp__time">' + esc(timeAr(c.date)) + '</span>' : '') +
         FB.m +
       '</div>' +

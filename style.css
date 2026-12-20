@@ -1355,3 +1355,18 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   background:rgba(209,154,18,.14);white-space:nowrap;line-height:1.5}
 .ezls__watch:hover{background:rgba(209,154,18,.28)}
 @media(max-width:520px){.ezls__watch{font-size:9.5px;padding:2px 7px}}
+
+/* أحداث الماتش في صفحة التفاصيل */
+.mpe__list{display:flex;flex-direction:column;gap:6px}
+.mpe{display:grid;grid-template-columns:52px 20px 1fr auto;grid-template-areas:"min icon player team" "min icon kind kind";
+  gap:2px 8px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;padding:7px 10px;color:#eaf2fb;font-size:13px}
+.mpe__min{grid-area:min;font-weight:900;color:#f6d165;font-size:13px;text-align:center}
+.mpe__i{grid-area:icon;font-size:14px;text-align:center}
+.mpe__p{grid-area:player;font-weight:800}
+.mpe__t{grid-area:team;font-size:11.5px;color:#b9c8da;white-space:nowrap}
+.mpe__k{grid-area:kind;font-size:11px;color:#b9c8da}
+.mpe--goal,.mpe--pen,.mpe--own{background:rgba(209,154,18,.16);border-color:rgba(209,154,18,.45)}
+.mpe--red{background:rgba(200,16,46,.18);border-color:rgba(200,16,46,.5)}
+@media(max-width:520px){.mpe{grid-template-columns:44px 18px 1fr;grid-template-areas:"min icon player" "min icon kind";font-size:12.5px}
+  .mpe__t{display:none}}

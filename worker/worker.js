@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v5-notify';
+const VER = 'v6-live';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -271,6 +271,56 @@ async function newsTick(env) {
   return out;
 }
 
+
+/* ---------- /live : نتيجة لحظية للموقع (كاش ٣٥ ثانية عشان ما نضربش فيل جول) ---------- */
+function fgMinute(m) {
+  const st = m.CurrentMatchStatus || {};
+  const nm = String(st.MatchStatusName || st.Name || '');
+  let mins = (st.TimeElapsed && st.TimeElapsed.Minutes);
+  if (typeof mins !== 'number') return '';
+  if (nm.indexOf('الثاني') > -1) mins += 45;
+  else if (nm.indexOf('إضافي') > -1 || nm.indexOf('اضافي') > -1) mins += 90;
+  return String(mins);
+}
+async function liveFeed() {
+  const key = 'live:' + cairoDate(new Date());
+  try {
+    const raw = await EZ_STATE.get(key);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && o.at && (Date.now() - o.at) < 35000) return o;
+    }
+  } catch (e) {}
+  const out = [];
+  const days = [cairoDate(new Date(Date.now() - 86400000)), cairoDate(new Date())];
+  for (const day of days) {
+    const j = await jget('https://www.filgoal.com/matches/AjaxList?date=' + day);
+    const arr = Array.isArray(j) ? j : ((j && j.matches) || []);
+    for (const m of arr) {
+      const id = m.Id || m.id;
+      if (!id) continue;
+      const st = m.CurrentMatchStatus || {};
+      const nm = String(st.MatchStatusName || st.Name || '');
+      const done = /انتهت|بعد الترجيح|ألغيت|تأجلت/.test(nm);
+      const pre = !nm || /لم تبدأ|بعد قليل/.test(nm);
+      out.push({
+        id: 'fg-' + id,
+        home: norm(m.HomeTeamName), away: norm(m.AwayTeamName),
+        hs: m.HomeScore == null ? '' : String(m.HomeScore),
+        as: m.AwayScore == null ? '' : String(m.AwayScore),
+        state: done ? 'post' : (pre ? 'pre' : 'in'),
+        minute: fgMinute(m),
+        comp: m.ChampionshipName || '',
+        kickoff: m.Date || '',
+        venue: m.StadiumName || ''
+      });
+    }
+  }
+  const o = { at: Date.now(), matches: out };
+  try { await EZ_STATE.put(key, JSON.stringify(o), { expirationTtl: 600 }); } catch (e) {}
+  return o;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async function () {
@@ -322,6 +372,16 @@ export default {
     if (u.pathname === '/morning') {
       const r = await morningDigest(env, true);
       return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } });
+    }
+    if (u.pathname === '/live') {
+      const o = await liveFeed();
+      return new Response(JSON.stringify(o), {
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'access-control-allow-origin': '*',
+          'cache-control': 'no-store'
+        }
+      });
     }
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/run') {

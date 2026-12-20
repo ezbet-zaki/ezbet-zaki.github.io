@@ -102,11 +102,11 @@
       var F = window.EZFollow;
       var payload = esc(JSON.stringify({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
       var mOn = F ? F.hasMatch(m.id, { id: m.id, home: m.home, away: m.away, date: m.kickoff || '' }) : false;
-      function side(name, url, score, link) {
+      function side(name, url, score, link, which) {
         var on = (F && name) ? F.hasTeam(name) : false;
         return '<div class="ezls__side">' +
           '<a class="ezls__line" href="' + esc(link) + '">' +
-            '<b class="ezls__g" dir="ltr">' + esc(score === '' ? '0' : score) + '</b>' +
+            '<b class="ezls__g" dir="ltr" data-' + (which === 'a' ? 'as' : 'hs') + '>' + esc(score === '' ? '0' : score) + '</b>' +
             '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' +
             (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" data-nm="' + esc(name) + '" alt="">' : '') +
           '</a>' +
@@ -114,19 +114,19 @@
             (on ? 'إلغاء المتابعة' : 'متابعة') + '</button>' +
         '</div>';
       }
-      return '<div class="ezls__card' + (live ? ' is-live' : '') + '">' +
-        side(m.home, m.homeLogo, m.hs, m.link) +
+      return '<div class="ezls__card' + (live ? ' is-live' : '') + '" data-lid="' + esc(m.id || '') + '">' +
+        side(m.home, m.homeLogo, m.hs, m.link, 'h') +
         '<div class="ezls__mid">' +
           (live ? '<span class="ezls__live"><i></i>مباشر</span>'
                 : '<span class="ezls__ft">' + esc(m.state === 'post' ? 'انتهت' : (m.time || '—')) + '</span>') +
-          (live && m.clock ? '<span class="ezls__min"><bdi dir="ltr">' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</bdi> د</span>' : '') +
+          (live && m.clock ? '<span class="ezls__min" data-min><bdi dir="ltr">' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</bdi> د</span>' : '') +
           '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
             (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
           ((!m.state || m.state !== 'post') && watchOf(m.comp)
             ? '<a class="ezls__watch" href="' + esc(watchOf(m.comp).url) + '" target="_blank" rel="noopener nofollow">شاهد الماتش · ' + esc(watchOf(m.comp).name) + '</a>'
             : '') +
         '</div>' +
-        side(m.away, m.awayLogo, m.as, m.link) +
+        side(m.away, m.awayLogo, m.as, m.link, 'a') +
       '</div>';
     }
   }
@@ -358,6 +358,43 @@
     }).catch(function () {});
   }
 
-  window.EZLS = { render: render, card: cardHtml, fixLogos: fixLogos };
+
+  /* ---------- تحديث لحظي: كل ٤٥ ثانية طول ما فيه ماتش مباشر ---------- */
+  var LIVE_URL = 'https://ezbet-push.yf41439.workers.dev/live';
+  var liveTimer = null;
+  function applyLive(list) {
+    var by = {};
+    (list || []).forEach(function (m) { if (m && m.id) by[m.id] = m; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lid]'), function (box) {
+      var m = by[box.getAttribute('data-lid')];
+      if (!m) return;
+      var hs = box.querySelector('[data-hs]'), as = box.querySelector('[data-as]'), mn = box.querySelector('[data-min]');
+      if (hs && m.hs !== '' && m.hs != null && hs.textContent !== String(m.hs)) hs.textContent = m.hs;
+      if (as && m.as !== '' && m.as != null && as.textContent !== String(m.as)) as.textContent = m.as;
+      if (mn && m.state === 'in' && m.minute) {
+        var bdi = mn.querySelector('bdi');
+        if (bdi) { if (bdi.textContent !== String(m.minute)) bdi.textContent = m.minute; }
+        else if (mn.textContent.indexOf(String(m.minute)) < 0) mn.textContent = 'د ' + m.minute;
+      }
+    });
+  }
+  function scheduleLive() {
+    clearTimeout(liveTimer);
+    var liveOnPage = !!(document.querySelector('.ezls__card.is-live') || document.querySelector('.mp__board.is-live') || document.querySelector('[data-live="1"]'));
+    liveTimer = setTimeout(pollLive, liveOnPage ? 45000 : 300000);
+  }
+  function pollLive() {
+    fetch(LIVE_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.matches) applyLive(j.matches); })
+      .catch(function () {})
+      .then(scheduleLive);
+  }
+  window.EZLS = window.EZLS || {};
+  window.EZLS.pollLive = pollLive;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleLive);
+  else scheduleLive();
+
+  window.EZLS = Object.assign(window.EZLS || {}, { render: render, card: cardHtml, fixLogos: fixLogos });
   if (box) { tick(); setInterval(tick, 60000); }
 })();
