@@ -260,6 +260,35 @@
 
 
   /* ---------- صفحة ماتش من فيل جول ---------- */
+  /* تشكيل كل فريق في بلوك لوحده — من نفس صفحة الماتش في فيل جول (نفس المعرّف) */
+  function squadHtml(title, sq) {
+    if (!sq || !sq.starting || !sq.starting.length) return '';
+    function row(p) {
+      return '<li class="mps__p"><span class="mps__n" dir="ltr">' + (p.num ? esc(String(p.num)) : '') + '</span>' +
+        '<span class="mps__nm">' + esc(p.name) + '</span>' +
+        '<span class="mps__pos">' + esc(p.pos || '') + '</span></li>';
+    }
+    var out = '<div class="mp__sec mps"><h3>' + esc(title) + '</h3>' +
+      '<div class="mps__lbl">الأساسي</div><ul class="mps__list">' + sq.starting.map(row).join('') + '</ul>';
+    if (sq.subs && sq.subs.length) {
+      out += '<div class="mps__lbl">البدلاء</div><ul class="mps__list mps__list--sub">' + sq.subs.map(row).join('') + '</ul>';
+    }
+    return out + '</div>';
+  }
+  function squadsHtml(j, m) {
+    var sq = (j || {}).squads || {};
+    function idOf(u) { var x = /(\d+)\.png/.exec(String(u || '')); return x ? x[1] : ''; }
+    var hid = idOf(m.homeLogo), aid = idOf(m.awayLogo);
+    var out = '';
+    if (hid && sq[hid]) out += squadHtml('تشكيل ' + m.home, sq[hid]);
+    if (aid && sq[aid]) out += squadHtml('تشكيل ' + m.away, sq[aid]);
+    if (!out) {
+      /* لو المصدر ماجابش تشكيل بنفس المعرّف: منعرضش تشكيل غلط */
+      out = '<div class="mp__sec"><h3>التشكيل</h3><p class="mp__note">التشكيل مش متاح للماتش ده من المصدر دلوقتي.</p></div>';
+    }
+    return out;
+  }
+
   /* أحداث الماتش من match-events.json (مصدرها فيل جول): جون/كروت/تبديلات */
   function eventsHtml(ev) {
     var keep = ['goal', 'own', 'pen', 'yellow', 'red', 'sub'];
@@ -374,7 +403,7 @@
           '<div class="mp__side">' + logo({ logo: m.awayLogo }, m.away) +
           '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.away) + '">' + esc(m.away) + '</a>' + FB2.a + '</div></div>' +
         '</div>';
-      out += '<div class="mp__meta">' + meta.map(esc).join(' · ') + '</div>';
+      var metaHtml = '<div class="mp__meta">' + meta.map(esc).join(' · ') + '</div>';
       if (st === 'post') {
         out += '<div class="mp__sec"><h3>النتيجة النهائية</h3><p class="mp__note">' +
           esc(m.home) + ' ' + esc(hs) + ' — ' + esc(as) + ' ' + esc(m.away) + '</p></div>';
@@ -384,6 +413,8 @@
       }
       /* التشكيل اتشال مؤقتًا: كان بيعرض تشكيل فريق تاني (مطابقة ESPN بالوقت بس) */
       out += '<div id="mpFgEvents"><div class="mp__sec"><p class="mp__note">بنحمّل أحداث الماتش…</p></div></div>';
+      out += '<div id="mpFgSquads"></div>';
+      out += metaHtml;
       out += '<div class="mp__sec"><p class="mp__note">بيانات الماتش من فيل جول' +
         (st === 'in' ? ' — الدقيقة والنتيجة بيتحدّثوا مع تحديث الموقع (كل ربع ساعة في أوقات الماتشات)' : '') + '</p></div>';
       box.innerHTML = out;
@@ -393,6 +424,8 @@
         .then(function (j) {
           var el = document.getElementById('mpFgEvents');
           if (el) el.innerHTML = eventsHtml(((j || {})[m.id] || {}).events || []);
+          var sq = document.getElementById('mpFgSquads');
+          if (sq) sq.innerHTML = squadsHtml((j || {})[m.id] || {}, m);
         })
         .catch(function () {});
       if (st === 'in') setTimeout(load, 60000);

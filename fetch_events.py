@@ -14,6 +14,7 @@ OUT = os.path.join(ROOT, 'match-events.json')
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36'}
 
 EV_RE = re.compile(r'\{[^{}]*"MatchEventTypeName"[^{}]*\}')
+SQ_RE = re.compile(r'\{[^{}]*"PersonName"[^{}]*\}')
 KIND = {
     'هدف': 'goal', 'هدف عكسي': 'own', 'ضربة جزاء': 'pen', 'ركلة جزاء': 'pen',
     'بطاقة صفراء': 'yellow', 'بطاقة حمراء': 'red',
@@ -55,6 +56,41 @@ def events_for(mid):
     return out
 
 
+def squads_for(mid):
+    """التشكيل من نفس صفحة الماتش: لكل فريق الأساسي والبدلاء"""
+    html = get('https://www.filgoal.com/matches/%s' % mid)
+    by_team = {}
+    seen = set()
+    for raw in SQ_RE.findall(html):
+        try:
+            p = json.loads(raw)
+        except Exception:
+            continue
+        pid = p.get('Id')
+        if pid in seen:
+            continue
+        seen.add(pid)
+        tid = p.get('TeamId')
+        if tid is None:
+            continue
+        row = {
+            'name': p.get('PersonName') or '',
+            'pos': p.get('PlayerPositionName') or '',
+            'num': p.get('ShirtNumber'),
+            'spare': bool(p.get('IsSpare')),
+            'order': p.get('Order') or 0,
+        }
+        by_team.setdefault(str(tid), []).append(row)
+    out = {}
+    for tid, players in by_team.items():
+        players.sort(key=lambda r: (r['spare'], r['order']))
+        out[tid] = {
+            'starting': [r for r in players if not r['spare']],
+            'subs': [r for r in players if r['spare']],
+        }
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--limit', type=int, default=0)
@@ -81,7 +117,11 @@ def main():
         key = 'fg-%s' % mid
         try:
             ev = events_for(mid)
-            data[key] = {'events': ev}
+            try:
+                sq = squads_for(mid)
+            except Exception:
+                sq = {}
+            data[key] = {'events': ev, 'squads': sq}
             ok += 1
         except Exception as e:
             fail += 1
