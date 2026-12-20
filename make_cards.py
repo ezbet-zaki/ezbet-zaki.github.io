@@ -7,9 +7,9 @@ from card_maker import make_card
 ROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(ROOT)
 
-LABEL = {'ezba': 'العزبة', 'sherbin': 'شربين', 'dakahlia': 'الدقهلية',
+LABEL = {'ezba': 'العزبة', 'sherbin': 'شربين', 'dakahlia': 'الدقهلية', 'damietta': 'دمياط',
          'accidents': 'الحوادث', 'sports': 'الرياضة', 'variety': 'المنوعات'}
-COLOR = {'ezba': '#0d2a4a', 'sherbin': '#0d2a4a', 'dakahlia': '#0d2a4a',
+COLOR = {'ezba': '#0d2a4a', 'sherbin': '#0d2a4a', 'dakahlia': '#0d2a4a', 'damietta': '#0d2a4a',
          'accidents': '#c8102e', 'sports': '#1f7a4d', 'variety': '#d19a12'}
 
 
