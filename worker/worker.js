@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v4-morning';
+const VER = 'v5-notify';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -25,41 +25,6 @@ async function jget(url) {
 }
 const CAF = ['caf.champions', 'caf.confed'];
 
-async function espnMatches() {
-  const days = [];
-  const now = Date.now();
-  for (let i = 0; i < 2; i++) {
-    const d = new Date(now - i * 86400000);
-    days.push(d.toISOString().slice(0, 10).replace(/-/g, ''));
-  }
-  const out = [];
-  for (const d of days) {
-    for (const sl of CAF) {
-      const j = await jget(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/scoreboard?dates=${d}`);
-      for (const ev of ((j && j.events) || [])) {
-        const c = (ev.competitions || [])[0] || {};
-        const comp = (c.competitors || []);
-        const home = comp.find(x => x.homeAway === 'home') || comp[0] || {};
-        const away = comp.find(x => x.homeAway === 'away') || comp[1] || {};
-        const st = ((c.status || ev.status || {}).type || {});
-        out.push({
-          id: 'espn-' + ev.id,
-          home: (home.team || {}).displayName || '',
-          away: (away.team || {}).displayName || '',
-          homeLogo: (home.team || {}).logo || '',
-          hs: home.score == null ? '' : String(home.score),
-          as: away.score == null ? '' : String(away.score),
-          kickoff: ev.date || c.date || '',
-          state: st.state === 'in' ? 'in' : (st.state === 'post' ? 'post' : 'pre'),
-          clock: (c.status || {}).displayClock || '',
-          link: SITE + '/match.html?id=' + encodeURIComponent(ev.id) + '&l=' + sl,
-          comp: 'كأس أفريقيا'
-        });
-      }
-    }
-  }
-  return out;
-}
 
 async function filgoalDay(offsetDays) {
   const out = [];
@@ -163,32 +128,7 @@ async function send(env, m, kind) {
   return res.status + ' ' + res.text.slice(0, 120);
 }
 
-function mergeArabic(espn, caf) {
-  const used = {};
-  const list = espn.slice().sort(function (a, b) { return new Date(a.kickoff) - new Date(b.kickoff); });
-  list.forEach(function (m) {
-    const t = new Date(m.kickoff).getTime();
-    if (!isFinite(t)) return;
-    let best = null, bestD = 25 * 60000;
-    caf.forEach(function (c, i) {
-      if (used[i]) return;
-      const tc = new Date(c.date).getTime();
-      if (!isFinite(tc)) return;
-      const d = Math.abs(tc - t);
-      if (d < bestD) { bestD = d; best = i; }
-    });
-    if (best != null) {
-      used[best] = 1;
-      m.home = caf[best].home; m.away = caf[best].away;
-      m.homeLogo = caf[best].homeLogo || m.homeLogo;
-    }
-  });
-}
 
-async function cafMap() {
-  const j = await jget('https://ezbet-zaki.github.io/caf.json?t=' + Date.now());
-  return ((j && j.matches) || []).map(function (m) { return { home: m.home, away: m.away, date: m.date, homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }; });
-}
 
 async function tick(env) {
   /* مصدر واحد للنتايج والأسماء: فيل جول (عربي، وبيتحدث كل دقيقة) —
@@ -225,15 +165,16 @@ async function tick(env) {
        في الدورة اللي بعدها قبل ما نبعت — عشان مفيش «جووول» وهمي. */
     const scoreKey = (m.hs !== '' && m.as !== '') ? (m.hs + '-' + m.as) : '';
     const prevScore = prev ? (String(prev.hs) + '-' + String(prev.as)) : '';
-    if (m.state === 'in' && scoreKey && prev && prev.state === 'in' && prevScore !== scoreKey) {
-      if (prev.pending && prev.pending === scoreKey) {
-        if (cur.goalSent !== scoreKey) {
-          cur.goalSent = scoreKey;
-          sent.push({ m: m.id, kind: 'goal', res: await send(env, m, 'goal') });
-        }
-      } else {
-        cur.pending = scoreKey;   /* بنستنى الدورة الجاية للتأكيد */
+    if (m.state === 'in' && scoreKey && prev && prev.pending === scoreKey) {
+      /* النتيجة الجديدة ثبتت دورتين ورا بعض — دلوقتي بس بنبعت الجول */
+      if (cur.goalSent !== scoreKey) {
+        cur.goalSent = scoreKey;
+        sent.push({ m: m.id, kind: 'goal', res: await send(env, m, 'goal') });
       }
+      cur.pending = '';
+    } else if (m.state === 'in' && scoreKey && prev && prev.state === 'in' && prevScore !== scoreKey) {
+      /* تغيّر جديد: بنسجله ونستنى تأكيد الدورة الجاية (عشان مفيش جول وهمي) */
+      cur.pending = scoreKey;
     } else if (prev && prev.pending && prev.pending !== scoreKey) {
       cur.pending = '';           /* النتيجة رجعت أو اتغيرت تاني — بنلغي */
     }
