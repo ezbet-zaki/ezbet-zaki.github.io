@@ -618,6 +618,23 @@ export default {
       });
       return new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } });
     }
+    if (u.pathname === '/subs') {
+      /* تشخيص الاشتراكات — بدون أي بيانات حساسة: مفيش توكينات ولا IPs ولا معرّفات أجهزة */
+      const key = env.ONESIGNAL_REST_KEY;
+      if (!key) return new Response('no key', { status: 500 });
+      const r = await fetch('https://onesignal.com/api/v1/players?app_id=' + APP_ID + '&limit=50', { headers: { authorization: 'Basic ' + key } });
+      const j = await r.json().catch(function () { return null; });
+      const list = ((j && j.players) || []).map(function (p) {
+        return {
+          tags: Object.keys(p.tags || {}),
+          model: p.device_model || '',
+          invalid: !!p.invalid_identifier,
+          last_active: p.last_active ? new Date(p.last_active * 1000).toISOString() : null,
+          created: p.created_at ? new Date(p.created_at * 1000).toISOString() : null
+        };
+      });
+      return new Response(JSON.stringify({ total: (j && j.total_count) || list.length, subs: list }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
     if (u.pathname === '/check') {
       const key = env.ONESIGNAL_REST_KEY;
       if (!key) return new Response('no key', { status: 500 });
