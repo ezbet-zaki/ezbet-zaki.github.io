@@ -763,6 +763,56 @@ export default {
       try { await env.EZ_STATE.put('kvt:' + Date.now(), '1', { expirationTtl: 120 }); o.put = 'ok'; } catch (e) { o.putErr = String((e && e.message) || e); }
       return new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
     }
+    if (u.pathname === '/published') {
+      /* وكيل النشر بينادي المسار ده بعد ما ينشر: POST JSON
+         { "kind": "bulletin" | "sports" | "weather", "fb": "<رابط بوست فيسبوك>", "title": "عنوان" }
+         الإشعار بيفتح رابط البوست على طول. */
+      let body = {};
+      try { body = await req.json(); } catch (e) { body = {}; }
+      const kind = String(body.kind || u.searchParams.get('kind') || '');
+      const fb = String(body.fb || u.searchParams.get('fb') || '');
+      const title = String(body.title || '');
+      if (!/^https?:\/\//.test(fb)) return new Response(JSON.stringify({ error: 'fb url required' }), { status: 400, headers: { 'content-type': 'application/json' } });
+      let head = '', text = '', filters = null, all = false;
+      if (kind === 'bulletin') {
+        head = 'النشرة نزلت';
+        text = title || 'نشرة عزبة زكي الجديدة نزلت — اضغط تقراها';
+        all = true;
+      } else if (kind === 'sports') {
+        head = 'أخبار الرياضة نزلت';
+        text = title || 'أحدث أخبار الرياضة نزلت على عزبة زكي — اضغط تقراها';
+        filters = [{ field: 'tag', key: sectionTag('sports'), relation: '=', value: '1' }];
+      } else if (kind === 'weather') {
+        head = 'تحديث الطقس نزل';
+        text = title || 'تحديث الطقس نزل على عزبة زكي — اضغط تشوفه';
+        filters = [];
+        AREAS.forEach(function (a, i) {
+          if (i) filters.push({ operator: 'OR' });
+          filters.push({ field: 'tag', key: areaTag(a[0]), relation: '=', value: '1' });
+        });
+      } else {
+        return new Response(JSON.stringify({ error: 'kind must be bulletin|sports|weather' }), { status: 400, headers: { 'content-type': 'application/json' } });
+      }
+      const key = env.ONESIGNAL_REST_KEY;
+      if (!key) return new Response(JSON.stringify({ error: 'no key' }), { status: 500, headers: { 'content-type': 'application/json' } });
+      const payload = {
+        app_id: APP_ID,
+        headings: { ar: head, en: head },
+        contents: { ar: text, en: text },
+        chrome_web_icon: ICON,
+        web_push_topic: uniq('pub-' + kind),
+        url: fb,
+        priority: 10,
+        ttl: 86400
+      };
+      if (all) payload.included_segments = ['Total Users']; else payload.filters = filters;
+      const rr = await fetch('https://api.onesignal.com/notifications?c=web', {
+        method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+        body: JSON.stringify(payload)
+      });
+      const txt = await rr.text();
+      return new Response(JSON.stringify({ kind: kind, at: new Date().toISOString(), url: fb, head: head, body: text, res: rr.status + ' ' + txt.slice(0, 160) }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
     if (u.pathname === '/trynews') {
       const sec = u.searchParams.get('sec') || 'dakahlia';
       const res = await sendNews(env, { id: 'test-news', title: 'خبر تجريبي: صيانة طريق كفر الترعة الجديد الأسبوع الجاي' }, sec);
