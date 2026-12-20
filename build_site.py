@@ -537,8 +537,8 @@ def shell(title, desc, active, body, og=None):
 {WX_JS}
 {OS_SNIPPET}<script src="notif-float.js?v={NFV}" defer></script>
 <script src="logo-fix.js?v={NFV}" defer></script>
-<script src="scoreboard.js?v={JSV}" defer></script>
 <script src="live-strip.js?v={LSV}" defer></script>
+<script src="scoreboard.js?v={JSV}" defer></script>
 <script src="page-bg.js?v={PBV}" defer></script>
 <script src="myfollows.js?v={MJV}" defer></script>
 </body>
@@ -1081,8 +1081,7 @@ def sports_page():
               'sports', body)
     open(os.path.join(OUT, 'sports.html'), 'w', encoding='utf-8').write(
         _sports_html.replace('</body>',
-                             '<script src="scoreboard.js?v=%s" defer></script>\n'
-                             '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
+                                                          '<script src="follow.js?v=%s" defer></script>\n</body>' % (FJSV)))
 
     _sitems = by_sec('sports')
     _sn_body = ('<h1 class="page__t">أخبار الرياضة</h1>'
@@ -1108,8 +1107,7 @@ def sports_page():
                         '<div id="ezf-page"><p class="ezf__empty">بنحمّل متابعاتك…</p></div></section>')
     open(os.path.join(OUT, 'follow.html'), 'w', encoding='utf-8').write(
         _follow_html.replace('</body>',
-                             '<script src="scoreboard.js?v=%s" defer></script>\n'
-                             '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
+                                                          '<script src="follow.js?v=%s" defer></script>\n</body>' % (FJSV)))
 
     _team_html = shell('صفحة الفريق — عزبة زكي',
                        'ماتشات ونتايج الفريق: المواعيد الجاية وآخر النتايج وكل ماتشات الفريق في مكان واحد.',
@@ -1117,8 +1115,7 @@ def sports_page():
                        '<section class="page"><div id="ezteam"><p class="ezf__empty">بنحمّل بيانات الفريق…</p></div></section>')
     open(os.path.join(OUT, 'team.html'), 'w', encoding='utf-8').write(
         _team_html.replace('</body>',
-                           '<script src="scoreboard.js?v=%s" defer></script>\n'
-                           '<script src="follow.js?v=%s" defer></script>\n</body>' % (JSV, FJSV)))
+                                                      '<script src="follow.js?v=%s" defer></script>\n</body>' % (FJSV)))
 
     _match_html = shell('تفاصيل الماتش — عزبة زكي',
                         'تفاصيل ماتش كورة القدم: النتيجة، الدقيقة، الملعب، والتشكيل من بيانات إي إس بي إن وفيل جول.',
@@ -1126,9 +1123,8 @@ def sports_page():
                         '<section class="page"><div id="mp"><div class="mp__load">بنحمّل بيانات الماتش…</div></div></section>')
     open(os.path.join(OUT, 'match.html'), 'w', encoding='utf-8').write(
         _match_html.replace('</body>',
-                            '<script src="scoreboard.js?v=%s" defer></script>\n'
-                            '<script src="follow.js?v=%s" defer></script>\n'
-                            '<script src="match.js?v=%s" defer></script>\n</body>' % (JSV, FJSV, MJSV)))
+                                                        '<script src="follow.js?v=%s" defer></script>\n'
+                            '<script src="match.js?v=%s" defer></script>\n</body>' % (FJSV, MJSV)))
 
 
 # ---------------- build ----------------

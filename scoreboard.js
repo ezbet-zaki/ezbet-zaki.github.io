@@ -567,6 +567,21 @@
      عشان محدش يقراها بالعكس)، وفي النص وقت الماتش أو «مباشر» أو «انتهت». */
   function mtCard(o) {
     var state = o.state || 'pre';
+    /* نفس كارت الرئيسية بالحرف (نفس المكوّن والأزرار والألوان) */
+    if (window.EZLS && window.EZLS.card) {
+      var lk = '';
+      if (o.id) {
+        lk = o.fg ? ('match.html?fg=' + encodeURIComponent(o.id))
+                  : ('match.html?id=' + encodeURIComponent(o.id) + '&l=' + encodeURIComponent(o.league || ''));
+      }
+      return window.EZLS.card({
+        id: o.id || '', state: state, home: o.home || '', away: o.away || '',
+        hs: o.hs == null ? '' : String(o.hs), as: o.as == null ? '' : String(o.as),
+        clock: o.clock || '', time: o.time || '', kickoff: o.kickoff || '',
+        homeLogo: o.hLogo || logoOf(o.home), awayLogo: o.aLogo || logoOf(o.away),
+        comp: o.league || '', link: lk
+      });
+    }
     var cls = state === 'in' ? ' is-live' : (state === 'post' ? ' is-done' : ' is-pre');
     var center = state === 'in'
       ? '<span class="mt__st mt__st--live"><i></i>مباشر' + (o.clock ? ' ' + o.clock : '') + '</span>'

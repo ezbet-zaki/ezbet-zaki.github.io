@@ -2,7 +2,6 @@
 (function () {
   'use strict';
   var box = document.getElementById('ezlive');
-  if (!box) return;
 
   var TARGETS = [
     { ar: 'الأهلي', keys: ['al ahly', 'ahly', 'الأهلي', 'الاهلي'] },
@@ -77,10 +76,10 @@
       '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' + (score || '') + '</span>';
   }
 
-  function render(list) {
-    if (!list || !list.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
-    box.style.display = '';
-    box.innerHTML = list.slice(0, 6).map(function (m) {
+  /* كارت الماتش — نفس الكارت المستخدم في الرئيسية وصفحة الرياضة */
+  function cardHtml(m) {
+    {
+      var live = m.state === 'in';
       var live = m.state === 'in';
       var F = window.EZFollow;
       var payload = esc(JSON.stringify({ id: m.id, home: m.home, away: m.away, date: m.kickoff || '', comp: m.comp || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '' }));
@@ -100,15 +99,19 @@
       return '<div class="ezls__card' + (live ? ' is-live' : '') + '">' +
         side(m.home, m.homeLogo, m.hs, m.link) +
         '<div class="ezls__mid">' +
-          (live ? '<span class="ezls__live"><i></i>مباشر</span>' : '<span class="ezls__ft">انتهت</span>') +
+          (live ? '<span class="ezls__live"><i></i>مباشر</span>'
+                : '<span class="ezls__ft">' + esc(m.state === 'post' ? 'انتهت' : (m.time || '—')) + '</span>') +
           (live && m.clock ? '<span class="ezls__min"><bdi dir="ltr">' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</bdi> د</span>' : '') +
           '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
             (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
         '</div>' +
         side(m.away, m.awayLogo, m.as, m.link) +
       '</div>';
-    }).join('');
-    Array.prototype.forEach.call(box.querySelectorAll('img.ezls__img'), function (img) {
+    }
+  }
+
+  function fixLogos(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('img.ezls__img'), function (img) {
       img.addEventListener('error', function () {
         var r = img.getAttribute('data-remote') || '';
         if (r && (img.getAttribute('src') || '').indexOf('logos/teams') > -1) { img.src = (r.indexOf('//') === 0 ? 'https:' + r : r); img.removeAttribute('data-remote'); return; }
@@ -116,6 +119,14 @@
       });
       if (img.complete && img.naturalWidth === 0 && img.parentNode) img.remove();
     });
+  }
+
+  function render(list) {
+    if (!box) return;
+    if (!list || !list.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    box.style.display = '';
+    box.innerHTML = list.slice(0, 6).map(cardHtml).join('');
+    fixLogos(box);
   }
 
   function jget(u) {
@@ -309,7 +320,6 @@
     }).catch(function () {});
   }
 
-  window.EZLS = { render: render };
-  tick();
-  setInterval(tick, 60000);
+  window.EZLS = { render: render, card: cardHtml, fixLogos: fixLogos };
+  if (box) { tick(); setInterval(tick, 60000); }
 })();
