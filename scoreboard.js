@@ -5,6 +5,8 @@
   'use strict';
 
   var COMP = {
+    'English Premier League': ['الدوري الإنجليزي', 10], 'LALIGA': ['الدوري الإسباني', 20],
+    'Liga Portugal': ['الدوري البرتغالي', 61], 'Liga Portugal 2': ['دوري الدرجة الثانية البرتغالي', 61],
     'UEFA Champions League': ['دوري أبطال أوروبا', 1], 'UEFA Europa League': ['الدوري الأوروبي', 2],
     'UEFA Conference League': ['دوري المؤتمر الأوروبي', 3], 'Premier League': ['الدوري الإنجليزي', 10],
     'EFL Championship': ['دوري البطولة الإنجليزي', 11], 'EFL League One': ['دوري الدرجة الأولى الإنجليزي', 12],
@@ -423,10 +425,19 @@
   /* ---------------- كرة القدم: ماتشات ---------------- */
   var fb = { date: null, timer: null, view: 'today', loadedOnce: false };
 
+  var COMP_CI = null;
+  function compLookup(name) {
+    if (COMP[name]) return COMP[name];
+    if (!COMP_CI) {
+      COMP_CI = {};
+      Object.keys(COMP).forEach(function (k) { COMP_CI[k.toLowerCase()] = COMP[k]; });
+    }
+    return COMP_CI[String(name).toLowerCase()] || null;
+  }
   function compInfo(alt) {
     if (!alt) return null;
     var parts = String(alt).split(',');
-    var hit = COMP[parts[0].trim()];
+    var hit = compLookup(parts[0].trim());
     if (!hit) return null;
     return { ar: hit[0], order: hit[1], round: roundAr(parts.slice(1).join(',').trim()) };
   }
@@ -605,7 +616,7 @@
   }
 
   /* البطولات اللي بنعرضها في تابات الماتشات (الدوريات الكبيرة والبطولات القارية) */
-  var KEEP_ORDERS = { 1: 1, 2: 1, 3: 1, 6: 1, 7: 1, 10: 1, 15: 1, 16: 1, 20: 1, 30: 1, 31: 1, 40: 1, 41: 1, 50: 1, 51: 1, 70: 1 };
+  var KEEP_ORDERS = { 1: 1, 2: 1, 3: 1, 6: 1, 7: 1, 10: 1, 15: 1, 16: 1, 20: 1, 30: 1, 31: 1, 40: 1, 41: 1, 50: 1, 51: 1, 61: 1, 62: 1, 70: 1 };
   /* تاب «انتهت»: الدوري المصري والبطولات الأفريقية بس — الأحدث الأول */
   var FINISHED_ORDERS = { 5: 1, 6: 1, 7: 1, 73: 1, 74: 1, 75: 1 };
   function keepComp(m) { return !!KEEP_ORDERS[m.order]; }
