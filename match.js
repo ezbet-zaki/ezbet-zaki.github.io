@@ -610,13 +610,22 @@
     var metaBits = [];
     if (venue) metaBits.push(venueAr(venue));
     /* القناة الناقلة — من بيانات الماتش لو موجودة، وإلا «لسه متحددتش» */
-    metaBits.push('القناة: ' + ((m.channel && String(m.channel).trim()) || 'لسه متحددتش'));
+    /* القناة من بيانات الماتش لو موجودة — وممنوع نلمس m في المسار ده (مش معرّف) */
+    var chName = '';
+    try { chName = (typeof m !== 'undefined' && m && m.channel) ? String(m.channel).trim() : ''; } catch (x) {}
+    if (!chName && d && d.broadcasts) {
+      try {
+        var br = (d.broadcasts || [])[0];
+        chName = (br && (br.names || []).join('، ')) || '';
+      } catch (x2) {}
+    }
+    metaBits.push('القناة: ' + (chName || 'لسه متحددتش'));
     if (kick) metaBits.push(kick);
     if (metaBits.length) out += '<div class="mp__meta">' + metaBits.map(esc).join(' · ') + '</div>';
 
     /* شاهد الماتش: مشغل يوتيوب رسمي بس لو عندنا رابط رسمي متأكدين منه،
        وإلا زرار للقناة الناقلة، وإلا بنقول الحقيقة إن البث لسه متحددش */
-    var watch = m.watch || {};
+    var watch = (typeof m !== 'undefined' && m && m.watch) ? m.watch : {};
     if (state === 'post') {
       /* الماتش خلص: مفيش قسم «شاهد الماتش» — بلاش كنترول لايف على ماتش منتهي */
     } else if (watch.youtube) {
