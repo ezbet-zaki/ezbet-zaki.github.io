@@ -381,7 +381,8 @@
   function scheduleLive() {
     clearTimeout(liveTimer);
     var liveOnPage = !!(document.querySelector('.ezls__card.is-live') || document.querySelector('.mp__board.is-live') || document.querySelector('[data-live="1"]'));
-    liveTimer = setTimeout(pollLive, liveOnPage ? 15000 : 300000);
+    /* ١٠ ثواني طول ما فيه ماتش مباشر على الصفحة، ودقيقتين لو مفيش */
+    liveTimer = setTimeout(pollLive, liveOnPage ? 10000 : 120000);
   }
   function pollLive() {
     fetch(LIVE_URL + '?t=' + Date.now(), { cache: 'no-store' })
@@ -396,8 +397,11 @@
   }
   window.EZLS = window.EZLS || {};
   window.EZLS.pollLive = pollLive;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleLive);
-  else scheduleLive();
+  window.EZLS.scheduleLive = scheduleLive;
+  /* أول سحب بعد ٥ ثواني (الكروت بتكون لسه بترسم)، وبعدها كل ١٠ ثواني لو فيه مباشر */
+  function kick() { clearTimeout(liveTimer); liveTimer = setTimeout(pollLive, 5000); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kick);
+  else kick();
 
   window.EZLS = Object.assign(window.EZLS || {}, { render: render, card: cardHtml, fixLogos: fixLogos });
   if (box) { tick(); setInterval(tick, 60000); }

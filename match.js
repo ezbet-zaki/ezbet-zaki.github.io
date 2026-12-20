@@ -480,7 +480,8 @@
           if (sq) sq.innerHTML = teamBlocks((j || {})[m.id] || {}, m);
         })
         .catch(function () {});
-      if (st === 'in') setTimeout(load, 60000);
+      /* التحديث اللحظي بقى من /live كل ١٠ ثواني — الريفريش القديم كل دقيقة بيتشال */
+      if (st === 'in' && window.EZLS && window.EZLS.scheduleLive) window.EZLS.scheduleLive();
     }
     load();
   }

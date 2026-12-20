@@ -363,6 +363,7 @@ function fgMinute(m) {
   if (typeof mins !== 'number') return '';
   if (nm.indexOf('الثاني') > -1) mins += 45;
   else if (nm.indexOf('إضافي') > -1 || nm.indexOf('اضافي') > -1) mins += 90;
+  if (!isFinite(mins) || mins < 0 || mins > 130) return '';
   return String(mins);
 }
 async function liveFeed() {
@@ -403,14 +404,17 @@ async function liveFeed() {
       const nm = String(st.MatchStatusName || st.Name || '');
       const done = /انتهت|بعد الترجيح|ألغيت|تأجلت/.test(nm);
       const pre = !nm || /لم تبدأ|بعد قليل/.test(nm);
+      const compName = m.ChampionshipName || '';
+      /* كرة القدم بس — فيل جول بيرجّع رياضات تانية (طائرة/سلة) في نفس الملف */
+      if (/طائرة|سلة|يد|تنس|بينج/.test(compName)) continue;
       out.push({
         id: 'fg-' + id,
         home: norm(m.HomeTeamName), away: norm(m.AwayTeamName),
         hs: m.HomeScore == null ? '' : String(m.HomeScore),
         as: m.AwayScore == null ? '' : String(m.AwayScore),
         state: done ? 'post' : (pre ? 'pre' : 'in'),
-        minute: fgMinute(m),
-        comp: m.ChampionshipName || '',
+        minute: done ? '' : fgMinute(m),
+        comp: compName,
         kickoff: m.Date || '',
         venue: m.StadiumName || ''
       });
