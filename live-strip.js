@@ -319,9 +319,10 @@
         if (!m.home || !m.away) return;
         if (!hit(m.home) && !hit(m.away) && CAF_IMPORTANT.indexOf(String(m.comp || '')) === -1) return;
         list.push({
+          id: m.id || '',
           state: m.status === 'in' ? 'in' : 'post',
           hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
-          clock: '', home: m.home, away: m.away,   /* دقيقة فيل جول = الشوط الحالي، فمش بنستخدمها */
+          clock: m.status === 'in' ? (m.minute || '') : '', home: m.home, away: m.away,
           homeLogo: m.homeLogo, awayLogo: m.awayLogo, kickoff: m.date,
           link: 'match.html?fg=' + encodeURIComponent(m.id)
         });
