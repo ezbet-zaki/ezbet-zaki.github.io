@@ -739,6 +739,7 @@
         if (!m.hLogo) m.hLogo = logoMap[normName(m.home)] || '';
         if (!m.aLogo) m.aLogo = logoMap[normName(m.away)] || '';
       });
+      try { window.__EZDBG = merged.map(function (m) { return { h: m.home, a: m.away, l: m.league, o: m.order, k: m.kickoff, st: m.state }; }); } catch (e) {}
       res.list = merged;
       return res;
     });
