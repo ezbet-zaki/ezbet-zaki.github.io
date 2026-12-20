@@ -118,7 +118,8 @@
         ? '<b class="ezls__sc" dir="ltr"><span data-hs>' + esc(String(m.hs)) + '</span><i>:</i><span data-as>' + esc(String(m.as)) + '</span></b>'
         : '') +
       (live
-        ? '<span class="ezls__live"><i></i>مباشر' + (m.clock ? ' · د<bdi dir="ltr" data-min>' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</bdi>' : '') + '</span>'
+        ? '<span class="ezls__live"><i></i>مباشر<span class="ezls__min2" data-min data-min-fmt="inline">' +
+            (m.clock ? ' · د' + esc(String(m.clock).replace(/[\u2019']/g, '')) : '') + '</span></span>'
         : '<span class="ezls__ft">' + esc(m.state === 'post' ? 'انتهت' : (m.time || '—')) + '</span>') +
       '</div>';
     var w = (!m.state || m.state !== 'post') ? watchOf(m.comp) : null;
@@ -378,7 +379,11 @@
       if (mn && m.state === 'in' && m.minute) {
         var bdi = mn.querySelector('bdi');
         if (bdi) { if (bdi.textContent !== String(m.minute)) bdi.textContent = m.minute; }
-        else if (mn.textContent.indexOf(String(m.minute)) < 0) mn.textContent = 'د ' + m.minute;
+        else {
+          var inline = mn.getAttribute('data-min-fmt') === 'inline';
+          var want = inline ? (' · د' + m.minute) : ('د ' + m.minute);
+          if (mn.textContent !== want) mn.textContent = want;
+        }
       }
     });
   }
