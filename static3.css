@@ -240,11 +240,6 @@ p,li{text-align:start}
   .nav__in{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
   .nav__in::-webkit-scrollbar{display:none}
   .nav a{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
-  /* العناصر التلاتة الأخيرة بتظهر في صف تاني تحت — ظاهرة من غير سكرول */
-  .nav__in .nav__sec{display:none}
-  .nav__sub{display:flex;flex-wrap:nowrap;justify-content:space-between;border-top:1px solid rgba(0,0,0,.10)}
-  .nav__sub a{flex:1 1 0;min-width:0;border-inline-start:0;border-inline-end:1px solid rgba(0,0,0,.10);padding:9px 6px;font-size:13px}
-  .nav__sub a:last-child{border-inline-end:0}
   /* ظل على الحرف بيقول إن الشريط بيتسحب أفقيًا */
   .nav::after{content:"";position:absolute;inset-inline-start:0;top:0;height:37px;width:30px;
     background:linear-gradient(to left,rgba(247,241,220,0),rgba(247,241,220,.92));pointer-events:none}

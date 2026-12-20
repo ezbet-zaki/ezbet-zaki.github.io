@@ -557,9 +557,6 @@ def shell(title, desc, active, body, og=None):
   <div class="wrap nav__in">
 {nav(active)}
   </div>
-  <div class="wrap nav__sub">
-{navsub(active)}
-  </div>
 </nav>
 <main class="wrap main">
 {body}
