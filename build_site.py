@@ -296,9 +296,10 @@ def nav(active):
 
 def navsub(active):
     """صف تاني تحت الشريط على الموبايل بس — عشان إشعاراتي يبقى ظاهر من غير سكرول."""
-    tail = [('follow.html', 'follows', 'إشعاراتي', 'star'),
+    # الترتيب في RTL: أول عنصر بيطلع يمين، فبنكتبهم بالعكس عشان «إشعاراتي» يبقى آخر واحد على الشمال
+    tail = [('contact.html', 'contact', 'اتصل بنا', 'phone'),
             ('about.html', 'about', 'من نحن', 'users'),
-            ('contact.html', 'contact', 'اتصل بنا', 'phone')]
+            ('follow.html', 'follows', 'إشعاراتي', 'star')]
     out = []
     for href, key, label, ico in tail:
         cur = ' aria-current="page"' if active == key else ''
