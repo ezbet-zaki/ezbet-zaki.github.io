@@ -1325,7 +1325,7 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 
 /* اسم الفريق في كارت الماتش: ينزل سطر تاني بدل ما يتقطع */
 .ezls__nm{white-space:normal;overflow:visible;text-overflow:clip;max-width:132px;
-  line-height:1.2;font-size:12.5px;word-break:break-word;text-align:center}
+  line-height:1.2;font-size:12.5px;word-break:normal;overflow-wrap:break-word;text-align:center}
 @media(max-width:520px){
   .ezls__card{padding:7px 8px;gap:6px}
   .ezls__nm{max-width:118px;font-size:11px;line-height:1.15}
