@@ -564,7 +564,14 @@
     var inter = A.filter(function (c) { return B.indexOf(c) > -1; }).length;
     return inter / Math.min(A.length, B.length) >= 0.85;
   }
-  function hhmm(m) { var t = String(m.kickoff || m.date || ''); return t.slice(11, 16); }
+  /* الوقت بتوقيت القاهرة — المصدرين بيكتبوا المناطق بشكل مختلف (Z و+02:00) */
+  function hhmm(m) {
+    var d = new Date(m.kickoff || m.date || '');
+    if (!isFinite(d.getTime())) return '';
+    try {
+      return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
+    } catch (e) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  }
   function dedupe(list) {
     var seen = [];
     return list.filter(function (m) {
