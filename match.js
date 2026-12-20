@@ -452,6 +452,8 @@
 
     var metaBits = [];
     if (venue) metaBits.push(venueAr(venue));
+    /* القناة الناقلة — من بيانات الماتش لو موجودة، وإلا «لسه متحددتش» */
+    metaBits.push('القناة: ' + ((m.channel && String(m.channel).trim()) || 'لسه متحددتش'));
     if (kick) metaBits.push(kick);
     if (metaBits.length) out += '<div class="mp__meta">' + metaBits.map(esc).join(' · ') + '</div>';
 

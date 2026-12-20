@@ -499,6 +499,9 @@
     var hSc = (state === 'pre' || o.hs == null || o.hs === '') ? '' : '<b class="mt__sc">' + o.hs + '</b>';
     var aSc = (state === 'pre' || o.as == null || o.as === '') ? '' : '<b class="mt__sc">' + o.as + '</b>';
     var meta = [o.date, arText(o.round), arText(o.venue)].filter(Boolean).join(' · ');
+    /* القناة الناقلة: بتظهر بس لو متأكدين منها، وإلا «لسه متحددتش» — ممنوع التخمين */
+    var chan = (o.channel && String(o.channel).trim()) ? String(o.channel).trim() : 'لسه متحددتش';
+    meta = (meta ? meta + ' · ' : '') + 'القناة: ' + chan;
     var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
     var open = '';
     if (o.id) {
