@@ -22,13 +22,13 @@
   /* مطابقة اسم الفريق: مساواة بعد توحيد الحروف — مش تشابه حروف
      (التشابه كان بيخلي «الزمالك» يتطابق مع «أمازولو») */
   function bare(x) { return norm(x).replace(/^ال/, ''); }
+  var ALIAS = {
+    'اهليطرابلس': 'اهلي طرابلس', 'الجيش': 'طلائع الجيش'
+  };
   function same(a, b) {
-    var A = bare(a), B = bare(b);
+    var A = ALIAS[bare(a)] || bare(a), B = ALIAS[bare(b)] || bare(b);
     if (!A || !B) return false;
-    if (A === B) return true;
-    if (A.length >= 4 && B.indexOf(A) === 0 && B.length - A.length <= 6) return true;
-    if (B.length >= 4 && A.indexOf(B) === 0 && A.length - B.length <= 6) return true;
-    return false;
+    return A === B;
   }
   function logoFor(name) {
     var L = window.EZLOGOS || {};
@@ -68,11 +68,19 @@
 
   function matchRow(m, kind) {
     var hs = m.hs == null ? '' : m.hs, as = m.as == null ? '' : m.as;
-    var sc = (kind === 'pre') ? timeAr(m.kickoff) : (hs + ' - ' + as);
-    var when = kind === 'pre' ? (dateAr(m.kickoff)) : (dateAr(m.kickoff));
+    var when = dateAr(m.kickoff);
+    /* النتيجة بتتحط جنب اسم كل فريق — ممنوع «2 - 0» كسطر واحد (بيتقري مقلوب في RTL) */
+    if (kind !== 'pre') {
+      return '<div class="myf__m">' +
+        '<div class="myf__mline"><span class="myf__tn">' + esc(m.home) + '</span><span class="myf__g">' + esc(hs) + '</span></div>' +
+        '<div class="myf__mline"><span class="myf__tn">' + esc(m.away) + '</span><span class="myf__g">' + esc(as) + '</span></div>' +
+        (kind === 'in' ? '<div class="myf__msc is-live">مباشر دلوقتي</div>' : '') +
+        (when ? '<div class="myf__mwhen">' + esc(when) + '</div>' : '') +
+        '</div>';
+    }
     return '<div class="myf__m">' +
       '<div class="myf__mteams">' + esc(m.home) + ' × ' + esc(m.away) + '</div>' +
-      '<div class="myf__msc' + (kind === 'in' ? ' is-live' : '') + '">' + (kind === 'in' ? 'مباشر ' : '') + esc(sc) + '</div>' +
+      '<div class="myf__msc">' + esc(timeAr(m.kickoff)) + '</div>' +
       (when ? '<div class="myf__mwhen">' + esc(when) + '</div>' : '') +
       '</div>';
   }
