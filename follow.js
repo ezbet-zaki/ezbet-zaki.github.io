@@ -308,10 +308,24 @@
       '<span class="ezf__c">' + esc(m.comp || '') + '</span></a>';
   }
 
+  /* قسم الفرق المتابَعة بشكل فوري من المتصفح — قبل أي نت، عشان زر «إلغاء المتابعة»
+     يظهر على طول حتى لو caf.json اتأخر أو ماجاش */
+  function teamsShell(d) {
+    var out = '<div class="ezf__sec"><h3>الفرق اللي بتتابعها</h3>';
+    if (!d.teams.length) return out + '<p class="ezf__empty">مش متابع أي فريق — اختار من القايمة تحت.</p></div>';
+    d.teams.forEach(function (t) {
+      out += '<div class="ezf__team"><div class="ezf__th"><a href="team.html?t=' + encodeURIComponent(t) + '">' + esc(t) + '</a>' +
+        '<button type="button" class="fbtn fbtn--off" data-team-follow="' + esc(t) + '" data-force="off">إلغاء المتابعة</button></div>' +
+        '<div class="ezf__lbl">بيتم تحميل الماتشات…</div></div>';
+    });
+    return out + '</div>';
+  }
+
   function renderFollow() {
     var box = document.getElementById('ezf-page');
     if (!box) return;
     var d = api.data();
+    box.innerHTML = teamsShell(d);
     fetch('caf.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
@@ -384,7 +398,8 @@
         box.innerHTML = out;
       })
       .catch(function () {
-        box.innerHTML = '<p class="ezf__empty">مقدرناش نحمّل بيانات الماتشات دلوقتي. جرّب تحديث الصفحة.</p>';
+        /* لو بيانات الماتشات ماجتش: نسيب قسم الفرق وزر «إلغاء المتابعة» ظاهر */
+        box.innerHTML = teamsShell(d) + '<p class="ezf__empty">مقدرناش نحمّل بيانات الماتشات دلوقتي. جرّب تحديث الصفحة.</p>';
       });
   }
   api.renderFollow = renderFollow;

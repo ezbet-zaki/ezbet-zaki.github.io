@@ -1481,3 +1481,28 @@ if PREVIEW:
         if _h2 != _h:
             open(_p, 'w', encoding='utf-8').write(_h2)
     print('preview built in preview/')
+
+# --- ختم نسخ الملفات: أي تعديل في CSS أو JS بيغيّر رقم النسخة في كل صفحة،
+#     عشان المتصفح مايفضلش شغّال بنسخة قديمة (ده كان بيخلي زر «إلغاء المتابعة» مايظهرش على الموبايل)
+def bust_assets():
+    import glob as _glob2
+    js = ('follow.js', 'myfollows.js', 'scoreboard.js', 'live-strip.js', 'match.js',
+          'page-bg.js', 'logo-fix.js', 'notif-float.js', 'weather.js')
+    vers = {}
+    for f in js:
+        _p = os.path.join(ROOT, f)
+        if os.path.exists(_p):
+            vers[f] = hashlib.md5(open(_p, 'rb').read()).hexdigest()[:8]
+    n = 0
+    for _p in _glob2.glob(os.path.join(OUT, '*.html')):
+        s = open(_p, encoding='utf-8').read()
+        o = s
+        s = re.sub(r'style\.css\?v=[0-9a-f]+', 'style.css?v=' + CSSV, s)
+        for f, v in vers.items():
+            s = re.sub(re.escape(f) + r'\?v=[0-9a-f]+', f + '?v=' + v, s)
+        if s != o:
+            open(_p, 'w', encoding='utf-8').write(s)
+            n += 1
+    print('asset versions: %d pages' % n)
+
+bust_assets()
