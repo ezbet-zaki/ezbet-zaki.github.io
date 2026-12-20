@@ -290,27 +290,40 @@
   }
 
   /* أحداث الماتش من match-events.json (مصدرها فيل جول): جون/كروت/تبديلات */
-  function eventsHtml(ev) {
+  function eventsHtml(ev, m) {
     var keep = ['goal', 'own', 'pen', 'yellow', 'red', 'sub'];
     var list = (ev || []).filter(function (e) { return keep.indexOf(e.kind) > -1; });
-    if (!list.length) return '<div class="mp__sec"><h3>أحداث الماتش</h3><p class="mp__note">مفيش أحداث مسجّلة للماتش ده لحد دلوقتي.</p></div>';
     var icon = { goal: '⚽', own: '⚽', pen: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' };
     var label = { goal: 'هدف', own: 'هدف عكسي', pen: 'هدف من ضربة جزاء', yellow: 'بطاقة صفراء', red: 'بطاقة حمراء', sub: 'تبديل' };
-    var rows = list.map(function (e) {
+    function norm(x) {
+      return String(x || '').replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, '')
+        .replace(/[أإآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+    }
+    function row(e) {
       var min = (e.minute == null ? '' : e.minute) + (e.extra ? ('+' + e.extra) : '') + '′';
-      var who = (e.kind === 'sub')
-        ? (esc(e.player) + (e.player2 ? ' ← ' + esc(e.player2) : ''))
-        : esc(e.player);
+      var who = (e.kind === 'sub') ? (esc(e.player) + (e.player2 ? ' ← ' + esc(e.player2) : '')) : esc(e.player);
       return '<div class="mpe mpe--' + e.kind + '">' +
         '<span class="mpe__min" dir="ltr">' + esc(min) + '</span>' +
         '<span class="mpe__i" aria-hidden="true">' + (icon[e.kind] || '•') + '</span>' +
         '<span class="mpe__p">' + who + '</span>' +
-        '<span class="mpe__t">' + esc(e.team) + '</span>' +
         '<span class="mpe__k">' + (label[e.kind] || esc(e.type)) + '</span>' +
         '</div>';
-    }).join('');
-    return '<div class="mp__sec"><h3>أحداث الماتش</h3><div class="mpe__list">' + rows + '</div>' +
-      '<p class="mp__note mp__note--sm">الأحداث من فيل جول — الهداف والكروت والتبديلات بالدقيقة.</p></div>';
+    }
+    var home = norm(m && m.home), away = norm(m && m.away);
+    var mine = [], theirs = [];
+    list.forEach(function (e) {
+      var t = norm(e.team);
+      if (t && home && (t === home || t.indexOf(home) > -1 || home.indexOf(t) > -1)) mine.push(e);
+      else theirs.push(e);
+    });
+    function block(title, arr) {
+      if (!arr.length) return '<div class="mp__sec"><h3>' + esc(title) + '</h3><p class="mp__note">مفيش أحداث للفريق ده لحد دلوقتي.</p></div>';
+      return '<div class="mp__sec"><h3>' + esc(title) + '</h3><div class="mpe__list">' + arr.map(row).join('') + '</div></div>';
+    }
+    if (!list.length) return '<div class="mp__sec"><h3>أحداث الماتش</h3><p class="mp__note">مفيش أحداث مسجّلة للماتش ده لحد دلوقتي.</p></div>';
+    return block('أحداث ' + ((m && m.home) || 'الفريق الأول'), mine) +
+      block('أحداث ' + ((m && m.away) || 'الفريق التاني'), theirs) +
+      '<p class="mp__note mp__note--sm">الأحداث من فيل جول — الهداف والكروت والتبديلات بالدقيقة.</p>';
   }
 
   function renderFg(fgId) {
@@ -423,7 +436,7 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
           var el = document.getElementById('mpFgEvents');
-          if (el) el.innerHTML = eventsHtml(((j || {})[m.id] || {}).events || []);
+          if (el) el.innerHTML = eventsHtml(((j || {})[m.id] || {}).events || [], m);
           var sq = document.getElementById('mpFgSquads');
           if (sq) sq.innerHTML = squadsHtml((j || {})[m.id] || {}, m);
         })
