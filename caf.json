@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-20T20:05:39+02:00",
+ "updated_iso": "2026-12-20T20:08:08+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -335,7 +335,7 @@
    "status": "in",
    "hs": 0,
    "as": 1,
-   "minute": 105,
+   "minute": 108,
    "venue": "استاد أحمدو أهيدجو",
    "round": "دور المجموعات"
   },
