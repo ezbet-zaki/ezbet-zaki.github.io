@@ -440,8 +440,9 @@
       var hs = (m.hs == null || m.hs === '') ? '' : String(m.hs);
       var as = (m.as == null || m.as === '') ? '' : String(m.as);
       var showScore = st !== 'pre' && hs !== '' && as !== '';
+      /* في المباشر مانعرضش دقيقة من الملف (ممكن تكون قديمة) — بنستنى /live يملّيها */
       var mid = st === 'in'
-        ? '<span class="mp__min is-live" data-min><i></i>' + (m.minute ? ('د ' + m.minute) : 'مباشر') + '</span>'
+        ? '<span class="mp__min is-live" data-min><i></i>مباشر</span>'
         : (st === 'post' ? '<span class="mp__min">انتهت</span>'
           : '<span class="mp__min">' + esc(timeAr(m.date)) + '</span>');
       var meta = [m.comp, venueAr(m.venue), m.round].filter(Boolean);
