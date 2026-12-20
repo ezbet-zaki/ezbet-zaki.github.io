@@ -179,8 +179,9 @@
   function render(list) {
     if (!box) return;
     if (list) lastList = list;
-    if (!tabAllows()) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    if (!tabAllows()) { box.innerHTML = ''; box.hidden = true; box.style.display = 'none'; return; }
     if (!list || !list.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    box.hidden = false;
     box.style.display = '';
     box.innerHTML = list.slice(0, 6).map(cardHtml).join('');
     fixLogos(box);

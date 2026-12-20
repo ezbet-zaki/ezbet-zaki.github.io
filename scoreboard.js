@@ -912,7 +912,7 @@
     /* الشريط المباشر تابع لتاب «النهاردة» بس — أي تاب تاني مايشوفهوش أبدًا */
     if (fb.view !== 'today') {
       var rb = $('#sb-live');
-      if (rb) { rb.hidden = true; rb.innerHTML = ''; }
+      if (rb) { rb.hidden = true; rb.style.display = 'none'; rb.innerHTML = ''; }
       return false;
     }
     var live = matches.filter(function (m) { return m.state === 'in' && ribbonOk(m); });
@@ -948,6 +948,7 @@
       '</a>';
     }).join('');
     ribbon.hidden = false;
+    ribbon.style.display = '';
     ribbon.innerHTML = '<div class="sbr__t">مباشر الآن</div><div class="sbr__list">' + cards + '</div>';
     return true;
   }
@@ -1130,7 +1131,7 @@
     if (up) up.hidden = v !== 'upcoming';
     if (done) done.hidden = v !== 'done';
     var ribbon = $('#sb-live');
-    if (ribbon && v !== 'today') { ribbon.hidden = true; }
+    if (ribbon && v !== 'today') { ribbon.hidden = true; ribbon.style.display = 'none'; ribbon.innerHTML = ''; }
     /* تاب «متابعة»: بيخفي باقي أقسام كورة القدم ويوري متابعات الزائر بس */
     var wrap = $('#fb-matches'), myf = $('#my-follows');
     if (wrap) wrap.classList.toggle('is-follows', v === 'follows');
