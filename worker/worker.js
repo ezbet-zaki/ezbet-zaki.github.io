@@ -776,18 +776,19 @@ export default {
       const launch = /^https?:\/\//.test(fb) && body.raw ? fb : (SITE + '/open.html?u=' + encodeURIComponent(fb));
       const title = String(body.title || '');
       if (!/^https?:\/\//.test(fb)) return new Response(JSON.stringify({ error: 'fb url required' }), { status: 400, headers: { 'content-type': 'application/json' } });
-      let head = '', text = '', filters = null, all = false;
+      /* العنوان والنص بييجوا من اللي بينشر زي ما هما — مفيش أي توليد من الـworker.
+         لو العنوان مش موجود بنحط عنوان افتراضي بسيط بس. */
+      const headIn = String(body.head || u.searchParams.get('head') || '').trim();
+      const bodyIn = String(body.body || u.searchParams.get('body') || '').trim();
+      let head = headIn, text = bodyIn || title, filters = null, all = false;
       if (kind === 'bulletin') {
-        head = 'النشرة نزلت';
-        text = title || 'نشرة عزبة زكي الجديدة نزلت — اضغط تقراها';
+        if (!head) head = 'النشرة نزلت';
         all = true;
       } else if (kind === 'sports') {
-        head = 'أخبار الرياضة نزلت';
-        text = title || 'أحدث أخبار الرياضة نزلت على عزبة زكي — اضغط تقراها';
+        if (!head) head = 'أخبار الرياضة نزلت';
         filters = [{ field: 'tag', key: sectionTag('sports'), relation: '=', value: '1' }];
       } else if (kind === 'weather') {
-        head = 'تحديث الطقس نزل';
-        text = title || 'تحديث الطقس نزل على عزبة زكي — اضغط تشوفه';
+        if (!head) head = 'تحديث الطقس نزل';
         filters = [];
         AREAS.forEach(function (a, i) {
           if (i) filters.push({ operator: 'OR' });
