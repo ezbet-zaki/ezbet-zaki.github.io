@@ -137,6 +137,7 @@
   };
   /* أسماء الأندية المتعارف عليها عند الجمهور المصري (أوروبا/تركيا/أفريقيا) */
   Object.assign(TEAM_AR, {
+    'Azam FC': 'عزام', 'Azam': 'عزام',
     'SC Freiburg': 'فرايبورج', '1. FC Union Berlin': 'أونيون برلين', 'TSG Hoffenheim': 'هوفنهايم', 'Schalke 04': 'شالكه',
     'Colombe Sportiv Du Dja Et Lobo': 'كولومبي سبور', 'Wiliete SC': 'ويلييتي سبورت', 'FC Nouadhibou': 'نواذيبو', 'Réal Bamako': 'ريال باماكو',
     'Associação Black Bulls': 'بلاك بولز', 'Club Sportif Sfaxien': 'الصفاقسي', 'Castanet': 'كاستانيت', 'AS Nancy Lorraine': 'نانسي',
