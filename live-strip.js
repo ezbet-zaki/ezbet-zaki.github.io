@@ -92,8 +92,8 @@
             '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' +
             (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" alt="">' : '') +
           '</a>' +
-          '<button type="button" class="ezls__fbtn ezls__fbtn--team' + (on ? ' is-on' : '') + '" data-team-follow="' + esc(name) + '" data-off="متابعة">' +
-            (on ? '✓ متابَع' : 'متابعة') + '</button>' +
+          '<button type="button" class="ezls__fbtn ezls__fbtn--team' + (on ? ' ezls__fbtn--off' : '') + '" data-team-follow="' + esc(name) + '"' + (on ? ' data-force="off"' : '') + ' data-off="متابعة">' +
+            (on ? 'إلغاء المتابعة' : 'متابعة') + '</button>' +
         '</div>';
       }
       return '<div class="ezls__card' + (live ? ' is-live' : '') + '">' +

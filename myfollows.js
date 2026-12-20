@@ -98,7 +98,8 @@
       teams.slice(0, 6).map(function (t) {
         return '<div class="myf__card" data-team="' + esc(t) + '"><div class="myf__hd">' +
           (logoFor(t) ? '<img class="myf__lg" src="' + esc(logoFor(t)) + '" alt="" width="34" height="34" loading="lazy">' : '<span class="myf__lg myf__lg--ph">' + esc(initials(t)) + '</span>') +
-          '<span class="myf__nm">' + esc(t) + '</span></div><div class="myf__bd">بنحمّل بيانات الفريق…</div></div>';
+          '<span class="myf__nm">' + esc(t) + '</span>' +
+          '<button type="button" class="myf__off" data-team-follow="' + esc(t) + '" data-force="off">إلغاء المتابعة</button></div><div class="myf__bd">بنحمّل بيانات الفريق…</div></div>';
       }).join('') + '</div>';
 
     var all = cachedMatches();
