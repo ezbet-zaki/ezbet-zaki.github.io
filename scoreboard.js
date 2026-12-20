@@ -961,6 +961,8 @@
         if (r.stale) { stale = true; at = Math.max(at, r.at || 0); }
         (r.list || []).forEach(function (m) {
           if (m.state !== 'post' || !FINISHED_ORDERS[m.order]) return;
+          /* «انتهت» = ماتشات قبل النهاردة (بتوقيت القاهرة) */
+          if (m.kickoff && dayKeyCairo(m.kickoff) >= cairoToday()) return;
           // النتيجة النهائية بس: لو الأرقام مش موجودة الماتش مايظهرش
           if (m.hs == null || m.as == null || m.hs === '' || m.as === '') return;
           m.showDate = true;
