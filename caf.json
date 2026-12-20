@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-20T20:08:08+02:00",
+ "updated_iso": "2026-12-20T20:28:54+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -332,10 +332,10 @@
    "away": "أورلاندو بايرتس",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/13212.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/565.png",
-   "status": "in",
+   "status": "post",
    "hs": 0,
    "as": 1,
-   "minute": 108,
+   "minute": null,
    "venue": "استاد أحمدو أهيدجو",
    "round": "دور المجموعات"
   },
