@@ -1001,10 +1001,10 @@ def sports_page():
       <button type="button" class="hub__sub-btn" data-view="table">الترتيب</button>
     </div>
     <div id="fb-matches">
+      <div class="sb-tabs sb-tabs--bar" id="sb-tabs" role="tablist"></div>
       <div class="sb">
         <div class="sb__head">
           <h2><i></i>ماتشات كورة القدم</h2>
-          <div class="sb-tabs" id="sb-tabs"></div>
         </div>
         <div class="sbr" id="sb-live" hidden></div>
         <div class="sb__stamp" id="sb-stamp">بنحمّل الماتشات…</div>

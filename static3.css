@@ -1259,3 +1259,11 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 #fb-matches.is-follows > .sb, #fb-matches.is-follows > .hub__h{display:none !important}
 #fb-matches.is-follows > #my-follows{display:block}
 #my-follows.myf{padding:10px 0 4px}
+
+/* شريط تابات الماتشات: صف واحد ظاهر على طول، بره الكارت */
+.sb-tabs--bar{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  background:none;padding:0 0 8px;border-radius:0;margin:0 0 2px}
+.sb-tabs--bar::-webkit-scrollbar{display:none}
+.sb-tabs--bar .sb-tab{flex:1 0 auto;padding:9px 14px;border-radius:12px;font-size:13px;font-weight:800;
+  background:rgba(8,24,44,.82) !important;color:#e6eefb !important;border:1px solid rgba(209,154,18,.45) !important;white-space:nowrap}
+.sb-tabs--bar .sb-tab.is-on{background:linear-gradient(180deg,#f6d165,#d19a12) !important;color:#0b1c33 !important;border-color:#d19a12 !important}

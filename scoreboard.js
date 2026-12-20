@@ -938,7 +938,7 @@
 
   /* ---------- تابات الماتشات: النهاردة / القادمة / انتهت ---------- */
   function fbTabs() {
-    var items = [{ k: 'today', t: 'ماتشات النهاردة' }, { k: 'upcoming', t: 'القادمة' }, { k: 'done', t: 'انتهت' }, { k: 'follows', t: 'متابعة' }];
+    var items = [{ k: 'today', t: 'النهاردة' }, { k: 'upcoming', t: 'القادمة' }, { k: 'done', t: 'انتهت' }, { k: 'follows', t: 'متابعة' }];
     var box = $('#sb-tabs');
     if (!box) return;
     box.innerHTML = items.map(function (x) {
