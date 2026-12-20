@@ -264,6 +264,7 @@
   }
 
   window.EZNotif = {
+    refresh: refreshNotif,
     enable: function () {
       if (!('Notification' in window)) { setStatus('المتصفح ده مش بيدعم الإشعارات.'); return Promise.resolve(false); }
       var ask = (window.OneSignal && OneSignal.Notifications && OneSignal.Notifications.requestPermission)
@@ -455,6 +456,17 @@
       })
       .catch(function () { box.innerHTML = '<p class="ezf__empty">مقدرناش نحمّل بيانات الفريق دلوقتي.</p>'; });
   }
+
+  /* اشتراك اتغيّر (سماح/إلغاء) → نحدّث الصندوق فورًا من غير ريفريش */
+  try {
+    osReady().then(function (OS) {
+      try {
+        if (OS && OS.User && OS.User.PushSubscription && OS.User.PushSubscription.addEventListener) {
+          OS.User.PushSubscription.addEventListener('change', function () { refreshNotif(); });
+        }
+      } catch (e) {}
+    });
+  } catch (e) {}
 
   document.addEventListener('DOMContentLoaded', function () {
     if (document.getElementById('ezf-page')) renderFollow();
