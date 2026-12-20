@@ -331,7 +331,6 @@ async function sendMorning(env, m, head, body) {
     big_picture: m.homeLogo || ICON,
     url: SITE + '/match.html?fg=' + encodeURIComponent(m.id),
     ttl: 21600,
-    collapse_id: uniq('morning-' + String(m.id || '')),
   };
   const r = await fetch('https://api.onesignal.com/notifications?c=web', {
     method: 'POST',
@@ -572,9 +571,6 @@ async function sendRaw(env, tag, head, body, url, collapse) {
       url: url || SITE,
       priority: 10,
       ttl: 43200,
-      collapse_id: collapse,
-      android_group: 'ez-' + (String(collapse).split('-')[0] || 'ez'),
-      android_group_message: { ar: '{{notif_count}} إشعارات جديدة من عزبة زكي', en: '{{notif_count}} new notifications' },
       filters: [{ field: 'tag', key: tag, relation: '=', value: '1' }]
     })
   });
@@ -595,7 +591,6 @@ async function sendArea(env, tag, head, body, collapse) {
       url: SITE + '/weather.html',
       priority: 10,
       ttl: 43200,
-      collapse_id: collapse,
       /* للمتابعين المنطقة دي بس — مفيش أي إرسال لكل المشتركين */
       filters: [{ field: 'tag', key: tag, relation: '=', value: '1' }]
     })
