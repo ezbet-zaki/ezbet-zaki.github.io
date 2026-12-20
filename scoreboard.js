@@ -895,8 +895,21 @@
 
   /* كروت المباشر: كارت لكل ماتش شغال — شعار فوق اسم كل فريق، النتيجة، الدقيقة، والبطولة.
      الضغط على الكارت بيفتح صفحة تفاصيل الماتش. */
+  /* البطولات المسموح ظهورها في شريط «مباشر الآن» — غير كده مايتعرضش
+     (كانت كأس فرنسا والدوري التركي وفرق بأسماء مترجمة آليًا بتظهر) */
+  var RIBBON_COMPS = ['الدوري المصري', 'دوري أبطال أفريقيا', 'دوري أبطال إفريقيا', 'كأس الكونفدرالية',
+    'الدوري الإنجليزي', 'الدوري الإسباني', 'الدوري الإيطالي', 'الدوري الألماني', 'دوري أبطال أوروبا'];
+  function ribbonOk(m) {
+    if (!m) return false;
+    var c = String(m.comp || m.league || '');
+    if (RIBBON_COMPS.indexOf(c) < 0) return false;
+    /* اسم فيه حروف لاتينية أو أرقام = ترجمة آلية ناقصة، مايتعرضش */
+    if (/[A-Za-z0-9]/.test(String(m.home || '') + String(m.away || ''))) return false;
+    return true;
+  }
+
   function liveRibbon(matches) {
-    var live = matches.filter(function (m) { return m.state === 'in'; });
+    var live = matches.filter(function (m) { return m.state === 'in' && ribbonOk(m); });
     var ribbon = $('#sb-live');
     if (!ribbon) return false;
     if (!live.length) { ribbon.hidden = true; ribbon.innerHTML = ''; return false; }
