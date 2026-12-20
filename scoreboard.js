@@ -635,7 +635,7 @@
   }
 
   /* البطولات اللي بنعرضها في تابات الماتشات (الدوريات الكبيرة والبطولات القارية) */
-  var KEEP_ORDERS = { 1: 1, 2: 1, 3: 1, 6: 1, 7: 1, 10: 1, 15: 1, 16: 1, 20: 1, 30: 1, 31: 1, 40: 1, 41: 1, 50: 1, 51: 1, 61: 1, 62: 1, 70: 1 };
+  var KEEP_ORDERS = { 1: 1, 2: 1, 3: 1, 5: 1, 6: 1, 7: 1, 10: 1, 15: 1, 16: 1, 20: 1, 30: 1, 31: 1, 40: 1, 41: 1, 50: 1, 51: 1, 61: 1, 62: 1, 70: 1 };
   /* تاب «انتهت»: الدوري المصري والبطولات الأفريقية بس — الأحدث الأول */
   var FINISHED_ORDERS = { 5: 1, 6: 1, 7: 1, 73: 1, 74: 1, 75: 1 };
   function keepComp(m) { return !!KEEP_ORDERS[m.order]; }
@@ -983,8 +983,8 @@
       box.setAttribute('data-loaded', '1');
     });
     var days = [];
-    /* النهاردة + آخر 5 أيام: أي ماتش بيخلص بيظهر في القسم على طول */
-    for (var i = 0; i <= 5; i++) days.push(shiftDate(cairoToday(), -i));
+    /* آخر 7 أيام: أي ماتش بيخلص بيظهر في القسم على طول */
+    for (var i = 0; i <= 7; i++) days.push(shiftDate(cairoToday(), -i));
     Promise.all(days.map(fetchDay)).then(function (all) {
       var list = [], stale = false, at = 0;
       all.forEach(function (r) {
