@@ -1158,19 +1158,29 @@
 
   try { window.EZLOGOS = LOGOS; } catch (e) {}
   var ASSET_ROOT = (document.body && document.body.getAttribute && document.body.getAttribute('data-root')) || '';
+  /* شعار الفريق: مساواة دقيقة الأول، وبعدها مطابقة كلمة كاملة بس —
+     (المطابقة بالجزء كانت بتخلي «البنك الأهلي» ياخد شعار «الأهلي») */
   function logoOf(name) {
     var n = String(name == null ? '' : name).replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
     if (LOGOS[n]) return ASSET_ROOT + LOGOS[n];
+    var bare = function (x) { return String(x).replace(/\u0640/g, '').replace(/\s+/g, ' ').trim().replace(/^ال/, ''); };
+    var nb = bare(n), best = '';
     for (var k in LOGOS) {
       if (!Object.prototype.hasOwnProperty.call(LOGOS, k)) continue;
-      var kk = k.replace(/\u0640/g, '');
-      if (kk === n || kk.indexOf(n) > -1 || n.indexOf(kk) > -1) return ASSET_ROOT + LOGOS[k];
+      var kb = bare(k);
+      if (!kb || !nb) continue;
+      if (kb === nb) { best = LOGOS[k]; break; }
+      if (kb.length >= 5) {
+        var re = new RegExp('(^|\\s)' + kb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s|$)');
+        if (re.test(nb)) best = LOGOS[k];
+      }
     }
-    return '';
+    return best ? ASSET_ROOT + best : '';
   }
 
   function teamCell(name, lgUrl) {
-    var lg = lgUrl || logoOf(name);
+    /* الشعار المحلي الأول، والرابط الخارجي (ESPN) احتياطي بس */
+    var lg = logoOf(name) || lgUrl;
     var img = logoImg(lg, name);
     return '<span class="tcell">' + img + '<span class="tname">' + name + '</span></span>';
   }
