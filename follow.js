@@ -222,10 +222,31 @@
     }).catch(function () { return false; });
   }
 
+  /* صندوق شرح الإشعارات: يختفي تمامًا لما الإشعارات تكون مفعّلة فعلًا،
+     ويبقى قصير لو الإذن مرفوض، وبيتعاد حسابه بعد أي تفعيل من غير ريفريش */
+  function applyNotifBox(state) {
+    var box = document.querySelector('.ez-notif');
+    if (!box) return;
+    var btn = document.getElementById('ez-notif-btn');
+    var intro = box.querySelector('p');
+    var hints = box.querySelectorAll('.ez-notif__hint');
+    if (state === 'on') { box.hidden = true; box.style.display = 'none'; return; }
+    box.hidden = false; box.style.display = '';
+    if (state === 'denied') {
+      if (intro) intro.textContent = 'الإشعارات مرفوضة من إعدادات المتصفح. عشان تشتغل: دوس على القفل اللي جنب عنوان الموقع ← إشعارات ← السماح، وبعدها حدّث الصفحة.';
+      Array.prototype.forEach.call(hints, function (h) { h.style.display = 'none'; });
+      if (btn) btn.style.display = 'none';
+      return;
+    }
+    if (btn) btn.style.display = '';
+    Array.prototype.forEach.call(hints, function (h) { h.style.display = ''; });
+    if (intro) intro.textContent = 'فعّل الإشعارات وهنبلّغك بأي جديد في ماتشات الفرق اللي بتتابعها: بداية الماتش، الأهداف، والنتيجة النهائية.';
+  }
+
   function refreshNotif() {
-    if (!('Notification' in window)) { setStatus('المتصفح ده مش بيدعم الإشعارات.'); return; }
-    if (Notification.permission === 'denied') { setStatus('الإشعارات مرفوضة من إعدادات المتصفح — تقدر تسمح بيها من إعدادات الموقع.'); return; }
-    if (Notification.permission !== 'granted') { setStatus('الإشعارات لسه مش مفعّلة.'); return; }
+    if (!('Notification' in window)) { setStatus('المتصفح ده مش بيدعم الإشعارات.'); applyNotifBox('denied'); return; }
+    if (Notification.permission === 'denied') { setStatus(''); applyNotifBox('denied'); return; }
+    if (Notification.permission !== 'granted') { setStatus(''); applyNotifBox('off'); return; }
     setStatus('بنتأكد من الاشتراك…');
     osReady().then(function (OS) {
       var st = subState(OS);
@@ -233,10 +254,11 @@
         setStatus('إذن الإشعارات مسموح، بس الاشتراك لسه مش متسجل. اعمل تحديث للصفحة، ولو فضلت الرسالة دي دوس «فعّل الإشعارات» تاني.');
         return;
       }
-      if (st.optedIn && st.hasId) { setStatus('الإشعارات مفعّلة على الجهاز ده — الاشتراك متصل.'); return; }
+      if (st.optedIn && st.hasId) { setStatus(''); applyNotifBox('on'); return; }
       ensureSubscribed(OS).then(function (ok) {
-        setStatus(ok ? 'الإشعارات مفعّلة على الجهاز ده — الاشتراك اتصل دلوقتي.'
-                     : 'إذن الإشعارات مسموح، بس الاشتراك مش متصل. دوس «فعّل الإشعارات» تاني، ولو ما اتصلش ابعتلنا صورة للشاشة دي.');
+        if (ok) { setStatus(''); applyNotifBox('on'); return; }
+        applyNotifBox('off');
+        setStatus('إذن الإشعارات مسموح، بس الاشتراك مش متصل. دوس «فعّل الإشعارات» تاني، ولو ما اتصلش ابعتلنا صورة للشاشة دي.');
       });
     });
   }

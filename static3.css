@@ -1415,3 +1415,4 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .sb-flat{display:flex;flex-direction:column;gap:8px}
 /* hidden لازم يتغلب على display:flex */
 #sb-live[hidden],#ezlive[hidden],#my-follows[hidden]{display:none !important}
+.ez-notif[hidden]{display:none !important}
