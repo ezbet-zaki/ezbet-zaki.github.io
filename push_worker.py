@@ -52,13 +52,16 @@ def send(title, body, url, tags):
         filters.append({'field': 'tag', 'key': t, 'value': '1'})
     payload = {
         'app_id': APP_ID,
-        'filters': filters,
         'headings': {'ar': title, 'en': title},
         'contents': {'ar': body, 'en': body},
         'url': url,
         'chrome_web_icon': SITE + '/icon-192.png',
         'target_channel': 'push',
     }
+    if filters:
+        payload['filters'] = filters
+    else:
+        payload['included_segments'] = ['Subscribed Users']
     req = urllib.request.Request(
         'https://api.onesignal.com/notifications?c=push',
         data=json.dumps(payload).encode('utf-8'),
@@ -84,7 +87,7 @@ def main():
     for m in matches:
         mid = m['id']
         prev = st.get(mid) or {}
-        cur = {'status': m.get('status'), 'hs': m.get('hs'), 'as': m.get('as')}
+        cur = {'status': m.get('status'), 'hs': m.get('hs'), 'as': m.get('as'), 'minute': m.get('minute')}
         if prev:
             tags = [team_tag(m['home']), team_tag(m['away'])]
             link = SITE + '/match.html?fg=' + mid
@@ -93,6 +96,11 @@ def main():
                 send('بدأ الماتش', '%s × %s — %s' % (home, away, m.get('comp', '')), link, tags); sent += 1
             elif prev.get('status') == 'in' and cur['status'] == 'in':
                 ph, pa = prev.get('hs'), prev.get('as')
+                pm, cm = prev.get('minute'), cur.get('minute')
+                # نهاية الشوط الأول: أول مرة الدقيقة توصل 45
+                if pm is not None and cm is not None and pm < 45 <= cm and not prev.get('ht'):
+                    send('نهاية الشوط الأول', '%s %s - %s %s — %s' % (home, cur['hs'], cur['as'], away, m.get('comp', '')), link, tags); sent += 1
+                    cur['ht'] = 1
                 if ph is not None and cur['hs'] is not None and (ph != cur['hs'] or pa != cur['as']):
                     send('جون!', '%s %s - %s %s' % (home, cur['hs'], cur['as'], away), link, tags); sent += 1
             elif prev.get('status') == 'in' and cur['status'] == 'post':
@@ -100,10 +108,49 @@ def main():
         st[mid] = cur
     # نشيل الماتشات القديمة من الحالة
     keep = {m['id'] for m in matches}
-    st = {k: v for k, v in st.items() if k in keep}
+    st = {k: v for k, v in st.items() if k in keep or k.startswith('__')}
     save_state(st)
     print('events sent:', sent)
 
 
+def push_news(st):
+    """أي خبر رياضة جديد في news.json بيتبعت لكل المشتركين — مرة واحدة لكل خبر."""
+    if not os.path.exists('news.json'):
+        return 0
+    try:
+        data = json.load(open('news.json', encoding='utf-8'))
+    except Exception:
+        return 0
+    seen = set(st.get('__news__') or [])
+    sent = 0
+    for n in (data.get('stories') or [])[:12]:
+        sid = str(n.get('id') or '')
+        if not sid or sid in seen:
+            continue
+        seen.add(sid)
+        if n.get('section') not in ('sports', 'main'):
+            continue
+        pub = str(n.get('published') or '')
+        try:
+            when = datetime.datetime.fromisoformat(pub)
+            if (datetime.datetime.now(TZ) - when).total_seconds() > 6 * 3600:
+                continue
+        except Exception:
+            pass
+        title = n.get('title') or ''
+        link = SITE + '/news-' + sid + '.html'
+        if send('خبر جديد', title, link, []):
+            sent += 1
+        if sent >= 2:
+            break
+    st['__news__'] = sorted(seen)[-400:]
+    return sent
+
+
 if __name__ == '__main__':
+    _st = load_state()
     main()
+    _st = load_state()
+    _st['__news__'] = _st.get('__news__') or []
+    push_news(_st)
+    save_state(_st)
