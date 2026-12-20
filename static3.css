@@ -1424,27 +1424,7 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .myf__ts .myf__g{flex:0 0 auto;min-width:20px;text-align:center;font-size:15px;font-weight:900;color:#ffd88a;line-height:1}
 .myf__sep{font-size:13px;font-weight:900;color:#b9c8da;opacity:.85;line-height:1}
 
-/* ===== 2026-12-20 (و): زرار الإشعارات زر صغير على الجنب — مش شريط ولا تبويب ولا بياخد مساحة ===== */
-.eznf.eznf--mini{
-  position:fixed !important;left:10px !important;right:auto !important;top:auto !important;bottom:16px !important;
-  width:auto !important;height:32px !important;min-width:0 !important;max-width:none !important;
-  padding:0 12px !important;margin:0 !important;
-  display:inline-flex !important;flex-direction:row !important;align-items:center !important;justify-content:center !important;
-  gap:6px !important;font-size:12px !important;font-weight:800 !important;
-  border:1px solid rgba(209,154,18,.8) !important;border-radius:18px !important;
-  background:linear-gradient(180deg,rgba(246,209,101,.96),rgba(209,154,18,.96)) !important;
-  color:#0b1c33 !important;text-decoration:none !important;
-  box-shadow:0 3px 10px rgba(3,12,26,.38) !important;
-  transform:none !important;transform-origin:50% 50% !important;z-index:9997 !important;opacity:.95 !important;
-  cursor:pointer !important;font-family:inherit !important;
-}
-.eznf.eznf--mini:active{transform:scale(.96) !important}
-.eznf.eznf--mini .eznf__i{display:inline-block !important;font-size:12px !important;line-height:1 !important;writing-mode:horizontal-tb !important}
-.eznf.eznf--mini .eznf__t{
-  display:inline-block !important;white-space:nowrap !important;
-  font-size:12px !important;font-weight:800 !important;line-height:1 !important;letter-spacing:0 !important;color:#0b1c33 !important;
-}
-body.eznf-on{padding-bottom:0 !important}
+
 
 /* ===== 2026-12-20 (ز): صفحة تفعيل الإشعارات — اختيار آيفون/أندرويد وصور بالخطوات ===== */
 .ngt__pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}

@@ -2,7 +2,7 @@
    ضغطة واحدة بتفتح طلب الإذن من المتصفح، ولو اتفعّلت خلاص (الزرار يختفي).
    فشلت أول مرة ← بيظهر صندوق صغير فيه لينك صفحة تفعيل الإشعارات بالصور.
    فشلت تاني مرة ← الزائر بيتحوّل على صفحة تفعيل الإشعارات.
-   زرار صغير مش بياخد مساحة ولا بيزحم الصفحة. */
+   شكله زي التبويب الطولي اللي على جنب الشاشة. */
 (function () {
   'use strict';
   if (/follow\.html$/.test(location.pathname)) return;
@@ -55,7 +55,7 @@
     if (el) return;
     el = document.createElement('button');
     el.type = 'button';
-    el.className = 'eznf eznf--mini';
+    el.className = 'eznf';
     el.setAttribute('aria-label', 'فعّل الإشعارات');
     el.innerHTML = '<span class="eznf__i" aria-hidden="true">🔔</span><span class="eznf__t">فعّل الإشعارات</span>';
     el.addEventListener('click', onClick);
