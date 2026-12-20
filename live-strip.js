@@ -168,8 +168,18 @@
     img.parentNode.replaceChild(sp, img);
   }, true);
 
+  /* شريط «مباشر الآن» بتاع الرئيسية/الرياضة: يظهر في تاب «النهاردة» بس —
+     لو الزائر فاتح تاب تاني (انتهت/القادمة/متابعة) بيتشال خالص */
+  function tabAllows() {
+    var t = document.querySelector('.sb-tab.is-on[data-v]');
+    if (!t) return true;
+    return t.getAttribute('data-v') === 'today';
+  }
+  var lastList = [];
   function render(list) {
     if (!box) return;
+    if (list) lastList = list;
+    if (!tabAllows()) { box.innerHTML = ''; box.style.display = 'none'; return; }
     if (!list || !list.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
     box.style.display = '';
     box.innerHTML = list.slice(0, 6).map(cardHtml).join('');
@@ -453,6 +463,13 @@
       .catch(function () { return false; })
       .then(function (slowed) { if (!slowed) scheduleLive(); });
   }
+  /* تغيير تاب الماتشات: نعيد رسم الشريط حسب التاب */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.sb-tab') : null;
+    if (!t) return;
+    setTimeout(function () { if (typeof window.EZLS.render === 'function') window.EZLS.render(lastList); }, 250);
+  }, true);
+
   window.EZLS = window.EZLS || {};
   window.EZLS.pollLive = pollLive;
   window.EZLS.scheduleLive = scheduleLive;
