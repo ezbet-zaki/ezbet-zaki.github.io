@@ -557,22 +557,9 @@
   /* تكرار بين المصادر: نفس اليوم + نفس وقت البداية + أسماء الفريقين متطابقة أو
      متشابهة جدًا (نقل حروف مختلف زي «كولومب سبور» و«كولمبي سبورتيف»).
      التشابه لازم يكون عالي (0.85) عشان مايبلعش ماتشات مختلفة في نفس الوقت. */
-  function closeName(a, b) {
-    var A = normTeam(a).replace(/\s+/g, ''), B = normTeam(b).replace(/\s+/g, '');
-    if (!A || !B) return false;
-    if (A === B) return true;
-    /* نقل حروف مختلف لنفس الفريق: «كولومب سبور» = «كولمبي سبورتيف».
-       بنشترط بداية مشتركة ٤ حروف على الأقل واسمين طويلين — عشان «ليل» مايتطابقش مع «ليون» */
-    if (A.length < 5 || B.length < 5) return false;
-    /* معامل دايس على الحروف المتشابهة: «كولومب سبور» و«كولمبي سبورتيف» نفس الفريق */
-    var ua = {}, ub = {}, i, inter = 0;
-    for (i = 0; i < A.length; i++) ua[A[i]] = 1;
-    for (i = 0; i < B.length; i++) ub[B[i]] = 1;
-    var ka = Object.keys(ua), kb = Object.keys(ub);
-    ka.forEach(function (c) { if (ub[c]) inter++; });
-    return (2 * inter) / (ka.length + kb.length) >= 0.8;
-  }
-  /* الوقت بتوقيت القاهرة — المصدرين بيكتبوا المناطق بشكل مختلف (Z و+02:00) */
+  /* نفس الماتش من مصدرين مختلفين: نفس اليوم + نفس وقت البداية بتوقيت القاهرة
+     + فريق واحد على الأقل بنفس الاسم بالظبط. كده بنمسك اختلاف نقل الحروف
+     (كولومب سبور / كولمبي سبورتيف) من غير ما نبلع ماتشات مختلفة. */
   function hhmm(m) {
     var d = new Date(m.kickoff || m.date || '');
     if (!isFinite(d.getTime())) return '';
@@ -580,19 +567,19 @@
       return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' });
     } catch (e) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   }
+  /* الوقت بتوقيت القاهرة — المصدرين بيكتبوا المناطق بشكل مختلف (Z و+02:00) */
   function dedupe(list) {
     var seen = [];
     return list.filter(function (m) {
       for (var i = 0; i < seen.length; i++) {
         var s = seen[i];
         if (s.day !== dayOf(m)) continue;
-        var sameTime = s.hh && hhmm(m) && s.hh === hhmm(m);
-        var strict = (sameNameStrict(s.home, m.home) && sameNameStrict(s.away, m.away)) ||
-                     (sameNameStrict(s.home, m.away) && sameNameStrict(s.away, m.home));
-        var loose = sameTime &&
-          ((closeName(s.home, m.home) && closeName(s.away, m.away)) ||
-           (closeName(s.home, m.away) && closeName(s.away, m.home)));
-        if (strict || loose) return false;
+        var sameTime = !!s.hh && s.hh === hhmm(m);
+        var bothNames = (sameNameStrict(s.home, m.home) && sameNameStrict(s.away, m.away)) ||
+                        (sameNameStrict(s.home, m.away) && sameNameStrict(s.away, m.home));
+        var oneName = sameNameStrict(s.home, m.home) || sameNameStrict(s.away, m.away) ||
+                      sameNameStrict(s.home, m.away) || sameNameStrict(s.away, m.home);
+        if (bothNames || (sameTime && oneName)) return false;
       }
       seen.push({ day: dayOf(m), hh: hhmm(m), home: m.home, away: m.away });
       return true;
