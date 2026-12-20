@@ -443,6 +443,16 @@ def _scv():
         return '1'
 
 
+def _pwav():
+    import hashlib
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pwa.js'), 'rb') as f:
+            return hashlib.md5(f.read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+
+PWAV = _pwav()
 SCV = _scv()
 LSV = _lsv()
 NFV = _nfv()
@@ -487,6 +497,7 @@ def shell(title, desc, active, body, og=None):
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="site.webmanifest">
+<script src="pwa.js?v={PWAV}"></script>
 <link rel="stylesheet" href="style.css?v={CSSV}">
 </head>
 <body>
@@ -1330,8 +1341,9 @@ page('notifications.html', 'تفعيل الإشعارات — عزبة زكي',
 </div>
 <div class="ngt__guide" id="ngt-android" hidden>
   <h3>أندرويد — كروم</h3>
+  <p class="ngt__warn">على الأندرويد الإشعارات مابتشتغلش غير بعد ما تضيف الموقع للشاشة الرئيسية وتفتحه من الأيقونة. الخطوات بالصور تحت.</p>
   <button type="button" class="ngt__zoom" aria-label="تكبير الصورة">
-    <img src="guide-notif-android-2c000355.webp" alt="خطوات تفعيل الإشعارات على الأندرويد من كروم" width="1140" height="6040" loading="lazy">
+    <img src="guide-notif-android-1c58f00a.webp" alt="خطوات تثبيت الموقع وتفعيل الإشعارات على الأندرويد من كروم" width="1140" height="7279" loading="lazy">
   </button>
   <p class="ngt__note">لو مفيش رسالة ظهرت من المتصفح: دوس على علامة القفل اللي جنب عنوان الموقع ← الإذارات ← السماح، وبعدها اعمل تحديث للصفحة.</p>
 </div>
@@ -1531,7 +1543,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'score_render.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'score_render.js', 'pwa.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))
@@ -1567,7 +1579,7 @@ if PREVIEW:
 def bust_assets():
     import glob as _glob2
     js = ('follow.js', 'myfollows.js', 'scoreboard.js', 'live-strip.js', 'match.js',
-          'page-bg.js', 'logo-fix.js', 'notif-float.js', 'weather.js', 'score_render.js')
+          'page-bg.js', 'logo-fix.js', 'notif-float.js', 'weather.js', 'score_render.js', 'pwa.js')
     vers = {}
     for f in js:
         _p = os.path.join(ROOT, f)

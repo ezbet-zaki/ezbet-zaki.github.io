@@ -1448,3 +1448,7 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 /* ===== 2026-12-20 (ح): نتيجة صاحب الأرض على اليمين في كل مكان ===== */
 .sb-sep{font-style:normal;opacity:.75;margin:0 3px}
 .sb-mid b{display:inline-flex;align-items:center;justify-content:center;gap:2px;direction:rtl}
+
+/* ===== 2026-12-20 (ط): تنبيه إن الأندرويد محتاج تثبيت الموقع الأول ===== */
+.ngt__warn{background:rgba(209,154,18,.14);border:1px solid rgba(209,154,18,.55);border-radius:12px;
+  padding:10px 12px;margin:0 0 10px;font-size:13px;line-height:1.7;color:#ffe6a8 !important;font-weight:700}
