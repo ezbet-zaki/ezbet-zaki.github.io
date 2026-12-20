@@ -92,9 +92,17 @@
     var now = Date.now();
     Promise.all([
       fetch('egypt.json?t=' + Math.floor(now / 300000)).then(function (r) { return r.json(); }).catch(function () { return {}; }),
-      fetch('news.json?t=' + Math.floor(now / 300000)).then(function (r) { return r.json(); }).catch(function () { return {}; })
+      fetch('news.json?t=' + Math.floor(now / 300000)).then(function (r) { return r.json(); }).catch(function () { return {}; }),
+      fetch('caf.json?t=' + Math.floor(now / 300000)).then(function (r) { return r.json(); }).catch(function () { return {}; })
     ]).then(function (res) {
-      var eg = res[0] || {}, nw = res[1] || {};
+      var eg = res[0] || {}, nw = res[1] || {}, cf = res[2] || {};
+      /* ماتشات caf.json بتغطي الأيام الجاية كمان، مش بس اللي اتفتحت في التبويبات */
+      (cf.matches || []).forEach(function (m) {
+        if (!m || !m.date) return;
+        var t = new Date(m.date).getTime();
+        all.push({ home: m.home, away: m.away, kickoff: m.date, comp: m.comp,
+          state: t > Date.now() ? 'pre' : 'post', hs: m.hs, as: m.as });
+      });
       var items = nw.stories || nw.items || nw.news || (Array.isArray(nw) ? nw : []);
       teams.slice(0, 6).forEach(function (t) {
         var card = box.querySelector('[data-team="' + t.replace(/"/g, '\\"') + '"] .myf__bd');
