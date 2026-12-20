@@ -774,7 +774,7 @@ export default {
       /* رابط الفتح: صفحة open.html بتحوّله لـ intent:// على أندرويد (تفتح تطبيق فيسبوك)
          وبترجع للرابط الأصلي على الأيفون أو لو التطبيق مش متثبت */
       /* launch: رابط جاهز يتفتح زي ما هو (intent:// أو fb:// أو https) */
-      const mode = String(body.mode || u.searchParams.get('mode') || 'wrapper').toLowerCase();
+      const mode = String(body.mode || u.searchParams.get('mode') || 'facewebmodal').toLowerCase();
       let launch;
       if (mode === 'intent') {
         /* intent مباشر في حقل url — أندرويد بيفتح التطبيق ويرجع للمتصفح لو مش متثبت */
@@ -796,7 +796,8 @@ export default {
       } else if (mode === 'https') {
         launch = fb;
       } else {
-        launch = SITE + '/open.html?u=' + encodeURIComponent(fb);
+        /* الافتراضي: يفتح البوست/الفيديو جوه تطبيق فيسبوك */
+        launch = 'fb://facewebmodal/f?href=' + encodeURIComponent(fb);
       }
       const title = String(body.title || '');
       const launchPre = String(body.launch || u.searchParams.get('launch') || '');
