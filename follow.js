@@ -9,9 +9,11 @@
   function esc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  /* المتابعات الافتراضية: الأهلي والزمالك (زياد طلبهم) — الزائر يقدر يشيل أو يضيف */
+  var DEFAULT_TEAMS = ['الأهلي', 'الزمالك'];
   function load() {
     try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.teams && d.matches) return d; } catch (e) {}
-    return { teams: [], matches: [] };
+    return { teams: DEFAULT_TEAMS.slice(), matches: [] };
   }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function norm(s) { return String(s || '').replace(/[\u0640\u064b-\u0652]/g, '').replace(/\s+/g, ' ').trim(); }
