@@ -63,6 +63,24 @@
     return u;
   }
 
+  /* رابط المشاهدة: صفحة القناة الرسمية صاحبة الحق بس (مفيش ستريمر ولا تضمين بث) */
+  var WATCH = [
+    { keys: ['الكونفدرالية', 'أبطال إفريقيا', 'ابطال افريقيا', 'كأس الاتحاد الأفريقي', 'كأس الأمم', 'أمم إفريقيا'],
+      name: 'beIN SPORTS', url: 'https://www.beinsports.com/ar' },
+    { keys: ['أبطال أوروبا', 'الدوري الأوروبي', 'المؤتمر', 'الإنجليزي', 'الإسباني', 'الإيطالي', 'الألماني', 'الفرنسي', 'التركي'],
+      name: 'beIN SPORTS', url: 'https://www.beinsports.com/ar' }
+  ];
+  function watchOf(comp) {
+    var c = String(comp || '');
+    if (!c) return null;
+    for (var i = 0; i < WATCH.length; i++) {
+      for (var k = 0; k < WATCH[i].keys.length; k++) {
+        if (c.indexOf(WATCH[i].keys[k]) > -1) return WATCH[i];
+      }
+    }
+    return null;
+  }
+
   function initials(name) {
     var t = String(name || '').replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
     if (!t) return '؟';
@@ -104,6 +122,9 @@
           (live && m.clock ? '<span class="ezls__min"><bdi dir="ltr">' + esc(String(m.clock).replace(/[\u2019']/g, '')) + '</bdi> د</span>' : '') +
           '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
             (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
+          ((!m.state || m.state !== 'post') && watchOf(m.comp)
+            ? '<a class="ezls__watch" href="' + esc(watchOf(m.comp).url) + '" target="_blank" rel="noopener nofollow">شاهد الماتش · ' + esc(watchOf(m.comp).name) + '</a>'
+            : '') +
         '</div>' +
         side(m.away, m.awayLogo, m.as, m.link) +
       '</div>';

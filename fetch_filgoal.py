@@ -65,7 +65,15 @@ def status_of(m):
         return 'pre', None
     el = st.get('TimeElapsed') or {}
     mins = el.get('Minutes')
-    return 'in', (int(mins) if isinstance(mins, (int, float)) else None)
+    if not isinstance(mins, (int, float)):
+        return 'in', None
+    mins = int(mins)
+    # الشوط الثاني: الوقت المنقضي محسوب من بداية الشوط، فبنجمع 45 
+    if 'الثاني' in nm:
+        mins += 45
+    elif 'إضافي' in nm or 'اضافي' in nm:
+        mins += 90
+    return 'in', mins
 
 
 def clean_venue(v):

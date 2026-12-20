@@ -1346,7 +1346,7 @@
   function boot() {
     if (!$('#hub-tabs')) return;
     tabs(); fbLeagues(); setView('today');
-    Promise.all([filgoalAll(), get('egypt.json')]).then(function (r) {
+    Promise.all([filgoalAll(), get('egypt.json?t=' + Math.floor(Date.now() / 300000))]).then(function (r) {
       var list = r[0] || [], d = r[1];
       var box = $('#sb-egypt');
       if (!box) return;
