@@ -1016,8 +1016,6 @@ def sports_page():
         </div>
       </div>
       <div id="my-follows" class="myf" hidden></div>
-      <div class="hub__h">الدوري المصري</div>
-      <div class="sb"><div id="sb-egypt"><div class="sb-empty">بنحمّل ماتشات الدوري المصري…</div></div></div>
     </div>
     <div id="fb-table" hidden>
       <div class="hub__chips" id="fb-leagues"></div>

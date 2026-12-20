@@ -515,7 +515,7 @@
       : '';
     var hBtn = (window.EZFollow && window.EZFollow.teamChip) ? window.EZFollow.teamChip(o.home) : '';
     var aBtn = (window.EZFollow && window.EZFollow.teamChip) ? window.EZFollow.teamChip(o.away) : '';
-    return '<' + tag + ' class="mt' + cls + '"' + open + '>' +
+    return '<' + tag + ' class="mt' + cls + '" data-kickoff="' + esc(String(o.kickoff || '')) + '"' + open + '>' +
       '<div class="mt__r">' +
         '<div class="mt__s mt__s--h"><span class="tcell"><span class="tname">' + o.home + '</span>' + logoImg(hL, o.home) + '</span>' + hSc + hBtn + '</div>' +
         '<div class="mt__m">' + center + fav + '</div>' +
@@ -590,7 +590,7 @@
     return mtCard({
       home: m.home, away: m.away, hLogo: m.hLogo, aLogo: m.aLogo,
       state: m.state, hs: m.hs, as: m.as, time: timeAr(m.kickoff), clock: m.clock,
-      round: m.round, venue: m.venue, date: m.showDate ? m.dateAr : '',
+      round: m.round, venue: m.venue, kickoff: m.kickoff || m.date || '', date: m.showDate ? m.dateAr : '',
       fg: m.fg, id: m.id, league: m.league
     });
   }
