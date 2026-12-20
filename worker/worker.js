@@ -296,7 +296,9 @@ async function stPut(k, obj, ttl) {
   } catch (e) {}
 }
 
+const SECURE_PUSH = false; /* يتحول true الصبح بعد ما وكيل النشر يبعت x-push-key */
 function pushKeyOk(req, env) {
+  if (!SECURE_PUSH) return true;
   const k = String(req.headers.get('x-push-key') || '');
   return !!env.PUSH_KEY && k.length > 0 && k === env.PUSH_KEY;
 }
@@ -658,10 +660,14 @@ async function weatherDigest(env, kind) {
       if (key0) {
         const rr = await fetch('https://onesignal.com/api/v1/notifications?app_id=' + APP_ID + '&limit=30', { headers: { authorization: 'Basic ' + key0 } });
         const jj = await rr.json();
-        const startOfDay = new Date(date + 'T00:00:00+02:00').getTime() / 1000;
+        const h0 = (kind === 'night') ? 0 : 6;
+        const h1 = (kind === 'night') ? 6 : 12;
+        const from = new Date(date + 'T' + String(h0).padStart(2, '0') + ':00:00+02:00').getTime() / 1000;
+        const to = new Date(date + 'T' + String(h1).padStart(2, '0') + ':00:00+02:00').getTime() / 1000;
         const done = ((jj && jj.notifications) || []).some(function (n) {
           const h = (n.headings && n.headings.ar) || '';
-          return h.indexOf('طقس ') === 0 && Number(n.queued_at || 0) >= startOfDay;
+          const at = Number(n.queued_at || 0);
+          return h.indexOf('طقس ') === 0 && at >= from && at < to;
         });
         if (done) return { skipped: 'already sent today' };
       }
@@ -685,12 +691,14 @@ async function weatherDigest(env, kind) {
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async function () {
-      try { await tick(env); } catch (e) { /* عطل في الماتشات ميمنعش الطقس */ }
       const n = cairoNow();
-      if (n.h === 9 && n.m < 15) await morningDigest(env, false);
-      /* طقس: 12 بالليل و7 الصبح، مرة واحدة كل يوم */
-      if (n.h === 0 && n.m < 5) await weatherDigest(env, 'night');
-      if (n.h === 7 && n.m < 5) await weatherDigest(env, 'morning');
+      /* طقس الأول: 12 بالليل و7 الصبح — قبل أي حاجة تقيلة عشان ميتلغيش */
+      try {
+        if (n.h === 0 && n.m < 6) await weatherDigest(env, 'night');
+        if (n.h === 7 && n.m < 6) await weatherDigest(env, 'morning');
+      } catch (e) {}
+      try { await tick(env); } catch (e) { /* عطل في الماتشات ميمنعش الطقس */ }
+      if (n.h === 9 && n.m < 15) { try { await morningDigest(env, false); } catch (e) {} }
     })());
   },
   async fetch(req, env) {
