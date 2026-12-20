@@ -1,14 +1,24 @@
-/* زرار عائم لتفعيل الإشعارات — بيظهر بس للزائر اللي مش مفعّل، وبيعمل حاجة ظاهرة في كل الحالات */
+/* زرار صغير «فعّل الإشعارات» — بيظهر بس للزائر اللي إشعاراته مش مفعّلة.
+   ضغطة واحدة بتفتح طلب الإذن من المتصفح، ولو اتفعّلت خلاص (الزرار يختفي).
+   لو فشلت تاني مرة، الزائر بيتحوّل لصفحة «متابعاتي» اللي فيها الشرح والخطوات كاملة.
+   زرار صغير مش بياخد مساحة ولا بيزحم الصفحة. */
 (function () {
   'use strict';
   if (/follow\.html$/.test(location.pathname)) return;
-  var el = null, panel = null, done = false;
-
-  function hide() { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; try { document.body.classList.remove('eznf-on'); } catch (e) {} }
+  var el = null, pending = false;
+  var FAIL_KEY = 'eznf:fails';
 
   function perm() {
     try { return (window.Notification && Notification.permission) || 'unsupported'; } catch (e) { return 'unsupported'; }
   }
+
+  function fails() {
+    try { return parseInt(localStorage.getItem(FAIL_KEY) || '0', 10) || 0; } catch (e) { return 0; }
+  }
+  function addFail() {
+    try { var n = fails() + 1; localStorage.setItem(FAIL_KEY, String(n)); return n; } catch (e) { return 1; }
+  }
+  function clearFails() { try { localStorage.removeItem(FAIL_KEY); } catch (e) {} }
 
   /* الزرار بيختفي بس لو الإذن مفعّل والاشتراك متصل فعلًا في OneSignal.
      لو الإذن مسموح والاشتراك مش متصل، الزرار يفضل ظاهر عشان الضغطة تصلّح الاشتراك */
@@ -23,75 +33,64 @@
     return false;
   }
 
-  function closePanel() { if (panel && panel.parentNode) panel.parentNode.removeChild(panel); panel = null; }
-
-  function showPanel(kind) {
-    closePanel();
-    panel = document.createElement('div');
-    panel.className = 'eznf__panel';
-    var body = '';
-    if (kind === 'denied') {
-      body = '<b>الإشعارات مقفولة من إعدادات كروم</b>' +
-        '<p>عشان تفتحها من الموبايل:</p>' +
-        '<p>١. دوس على <b>علامة القفل</b> اللي جنب عنوان الموقع.<br>٢. اختار <b>الإشعارات</b>.<br>٣. اختار <b>السماح</b>.<br>٤. اعمل تحديث للصفحة.</p>' +
-        '<p>ولو مش لاقي الخيار: كروم ← الإعدادات ← إعدادات المواقع ← الإشعارات ← دوّر على ezbet-zaki.github.io واسمح لها.</p>' +
-        '<a class="eznf__more" href="follow.html">صفحة متابعاتي فيها التفاصيل</a>';
-    } else if (kind === 'ask') {
-      body = '<b>محتاجين إذنك للإشعارات</b>' +
-        '<p>لو المتصفح سألك «هل تسمح بالإشعارات؟» اختار <b>السماح</b>.</p>' +
-        '<p>ولو مفيش رسالة ظهرت: دوس على <b>علامة القفل</b> اللي جنب عنوان الموقع ← <b>الإشعارات</b> ← <b>السماح</b> ← واعمل تحديث للصفحة.</p>' +
-        '<a class="eznf__more" href="follow.html">صفحة متابعاتي فيها التفاصيل</a>';
-    } else if (kind === 'unsupported') {
-      body = '<b>المتصفح ده مش بيدعم الإشعارات</b><p>جرّب كروم على أندرويد، أو سفاري على آيفون iOS 16.4 أو أحدث بعد إضافة الموقع للشاشة الرئيسية.</p>';
-    } else {
-      body = '<b>الإشعارات مفعّلة ✅</b><p>هتوصلك أخبار وماتشات عزبة زكي أول ما تنزل.</p>';
-    }
-    panel.innerHTML = body + '<button type="button" class="eznf__x" aria-label="إغلاق">×</button>';
-    panel.querySelector('.eznf__x').addEventListener('click', closePanel);
-    document.body.appendChild(panel);
-  }
+  function hide() { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; }
 
   function show() {
-    if (el || done) return;
+    if (el) return;
     el = document.createElement('button');
     el.type = 'button';
-    el.className = 'eznf';
+    el.className = 'eznf eznf--mini';
     el.setAttribute('aria-label', 'فعّل الإشعارات');
     el.innerHTML = '<span class="eznf__i" aria-hidden="true">🔔</span><span class="eznf__t">فعّل الإشعارات</span>';
-    el.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      var p = perm();
-      if (p === 'granted') { done = true; hide(); showPanel('on'); return; }
-      if (p === 'denied') { showPanel('denied'); return; }
-      if (p === 'unsupported') { showPanel('unsupported'); return; }
-      var OS = window.OneSignal;
-      var asked = false;
-      showPanel('ask');
-      try {
-        if (OS && OS.Notifications && OS.Notifications.requestPermission) { OS.Notifications.requestPermission(); asked = true; }
-      } catch (err) {}
-      if (!asked && window.Notification && Notification.requestPermission) {
-        try { Notification.requestPermission(); asked = true; } catch (err) {}
-      }
-      setTimeout(afterAsk, 1200);
-      setTimeout(afterAsk, 3000);
-      setTimeout(afterAsk, 6000);
-    });
+    el.addEventListener('click', onClick);
     document.body.appendChild(el);
-    try { document.body.classList.add('eznf-on'); } catch (e) {}
   }
 
-  function afterAsk() {
-    var p = perm();
-    if (p === 'granted' || isOn(window.OneSignal)) { done = true; hide(); closePanel(); showPanel('on'); return; }
-    if (p === 'denied') { showPanel('denied'); return; }
-    if (p === 'unsupported') { showPanel('unsupported'); }
+  function subscribeNow() {
+    var OS = window.OneSignal;
+    try {
+      if (OS && OS.User && OS.User.PushSubscription && OS.User.PushSubscription.optIn) {
+        OS.User.PushSubscription.optIn();
+      }
+    } catch (e) {}
+  }
+
+  function onClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (perm() === 'granted' || isOn(window.OneSignal)) { hide(); clearFails(); return; }
+    if (pending) return;
+    pending = true;
+    var OS = window.OneSignal, asked = false;
+    try {
+      if (OS && OS.Notifications && OS.Notifications.requestPermission) {
+        OS.Notifications.requestPermission();
+        asked = true;
+      }
+    } catch (err) {}
+    if (!asked && window.Notification && Notification.requestPermission) {
+      try { Notification.requestPermission(); } catch (err) {}
+    }
+    setTimeout(function () { judge(false); }, 1500);
+    setTimeout(function () { judge(true); }, 4000);
+  }
+
+  /* نتيجة الضغطة: نجحت ← الزرار يختفي من غير أي حاجة تانية.
+     فشلت أول مرة ← يفضل مكانه. فشلت تاني مرة ← يروح لصفحة «متابعاتي» */
+  function judge(final) {
+    if (!pending) return;
+    if (perm() === 'granted' || isOn(window.OneSignal)) {
+      pending = false; hide(); clearFails(); subscribeNow(); return;
+    }
+    if (perm() === 'denied') final = true;
+    if (!final) return;
+    pending = false;
+    var n = addFail();
+    if (n >= 2) location.href = 'follow.html';
   }
 
   function check() {
-    var OS = window.OneSignal;
-    if (perm() === 'granted' || isOn(OS)) { done = true; hide(); closePanel(); return; }
+    if (perm() === 'granted' || isOn(window.OneSignal)) { hide(); clearFails(); return; }
     show();
   }
 
@@ -109,7 +108,7 @@
     });
   }
 
-  window.EZNF = { check: check, perm: perm, panel: showPanel, afterAsk: afterAsk };
+  window.EZNF = { check: check, perm: perm, fails: fails };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

@@ -69,11 +69,15 @@
   function matchRow(m, kind) {
     var hs = m.hs == null ? '' : m.hs, as = m.as == null ? '' : m.as;
     var when = dateAr(m.kickoff);
-    /* النتيجة بتتحط جنب اسم كل فريق — ممنوع «2 - 0» كسطر واحد (بيتقري مقلوب في RTL) */
+    /* النتيجة بتتقري كنتيجة واحدة: اسم الفريق ونتيجته، شرطة، نتيجة التاني واسمه.
+       ممنوع رقمين فوق بعض وممنوع «2 - 0» كنص واحد (بيتقري مقلوب في RTL) */
     if (kind !== 'pre') {
       return '<div class="myf__m">' +
-        '<div class="myf__mline"><span class="myf__tn">' + esc(m.home) + '</span><span class="myf__g">' + esc(hs) + '</span></div>' +
-        '<div class="myf__mline"><span class="myf__tn">' + esc(m.away) + '</span><span class="myf__g">' + esc(as) + '</span></div>' +
+        '<div class="myf__mres">' +
+        '<span class="myf__ts"><span class="myf__tn">' + esc(m.home) + '</span><b class="myf__g">' + esc(hs) + '</b></span>' +
+        '<span class="myf__sep" aria-hidden="true">—</span>' +
+        '<span class="myf__ts myf__ts--a"><b class="myf__g">' + esc(as) + '</b><span class="myf__tn">' + esc(m.away) + '</span></span>' +
+        '</div>' +
         (kind === 'in' ? '<div class="myf__msc is-live">مباشر دلوقتي</div>' : '') +
         (when ? '<div class="myf__mwhen">' + esc(when) + '</div>' : '') +
         '</div>';
