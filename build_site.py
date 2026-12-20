@@ -742,7 +742,8 @@ def section_page(slug, label):
   {inner}
 </section>'''
     open(os.path.join(OUT, f'section-{slug}.html'), 'w', encoding='utf-8').write(
-        shell(f'{label} — عزبة زكي', f'{label} من صفحة عزبة زكي.', slug, body))
+        shell(f'{label} — عزبة زكي', f'{label} من صفحة عزبة زكي.', slug, body)
+        .replace('</body>', '<script src="follow.js?v=%s" defer></script>\n</body>' % FJSV))
 
 
 def story(s):
