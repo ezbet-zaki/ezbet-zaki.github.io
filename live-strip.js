@@ -90,7 +90,7 @@
           '<a class="ezls__line" href="' + esc(link) + '">' +
             '<b class="ezls__g" dir="ltr">' + esc(score === '' ? '0' : score) + '</b>' +
             '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' +
-            (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" alt="">' : '') +
+            (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" data-nm="' + esc(name) + '" alt="">' : '') +
           '</a>' +
           '<button type="button" class="ezls__fbtn ezls__fbtn--team' + (on ? ' ezls__fbtn--off' : '') + '" data-team-follow="' + esc(name) + '"' + (on ? ' data-force="off"' : '') + ' data-off="متابعة">' +
             (on ? 'إلغاء المتابعة' : 'متابعة') + '</button>' +
@@ -110,14 +110,20 @@
     }
   }
 
+  /* أي شعار مش موجود محليًا → بادج بحروف الفريق (مفيش صورة مكسورة ومفيش hotlink) */
   function fixLogos(root) {
     Array.prototype.forEach.call((root || document).querySelectorAll('img.ezls__img'), function (img) {
-      img.addEventListener('error', function () {
-        var r = img.getAttribute('data-remote') || '';
-        if (r && (img.getAttribute('src') || '').indexOf('logos/teams') > -1) { img.src = (r.indexOf('//') === 0 ? 'https:' + r : r); img.removeAttribute('data-remote'); return; }
-        if (img.parentNode) img.remove();
-      });
-      if (img.complete && img.naturalWidth === 0 && img.parentNode) img.remove();
+      function swap() {
+        if (!img.parentNode || img.getAttribute('data-swapped')) return;
+        var sp = document.createElement('span');
+        sp.className = 'ezls__logo';
+        sp.textContent = initials(img.getAttribute('data-nm') || '');
+        img.parentNode.replaceChild(sp, img);
+      }
+      img.setAttribute('data-swapped', '');
+      img.removeAttribute('data-swapped');
+      img.addEventListener('error', swap);
+      if (img.complete && img.naturalWidth === 0) swap();
     });
   }
 

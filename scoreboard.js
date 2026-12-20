@@ -578,7 +578,7 @@
         id: o.id || '', state: state, home: o.home || '', away: o.away || '',
         hs: o.hs == null ? '' : String(o.hs), as: o.as == null ? '' : String(o.as),
         clock: o.clock || '', time: o.time || '', kickoff: o.kickoff || '',
-        homeLogo: o.hLogo || logoOf(o.home), awayLogo: o.aLogo || logoOf(o.away),
+        homeLogo: logoOf(o.home) || o.hLogo, awayLogo: logoOf(o.away) || o.aLogo,
         comp: o.league || '', link: lk
       });
     }
@@ -593,7 +593,7 @@
     /* القناة الناقلة: بتظهر بس لو متأكدين منها، وإلا «لسه متحددتش» — ممنوع التخمين */
     var chan = (o.channel && String(o.channel).trim()) ? String(o.channel).trim() : 'لسه متحددتش';
     meta = (meta ? meta + ' · ' : '') + 'القناة: ' + chan;
-    var hL = o.hLogo || logoOf(o.home), aL = o.aLogo || logoOf(o.away);
+    var hL = logoOf(o.home) || o.hLogo, aL = logoOf(o.away) || o.aLogo;
     var open = '';
     if (o.id) {
       open = o.fg
@@ -901,7 +901,7 @@
     if (!ribbon) return false;
     if (!live.length) { ribbon.hidden = true; ribbon.innerHTML = ''; return false; }
     var cards = live.map(function (m) {
-      var hL = m.hLogo || logoOf(m.home), aL = m.aLogo || logoOf(m.away);
+      var hL = logoOf(m.home) || m.hLogo, aL = logoOf(m.away) || m.aLogo;
       var href = m.fg
         ? 'match.html?fg=' + encodeURIComponent(m.id || '')
         : ('match.html?id=' + encodeURIComponent(m.id || '') + '&l=' + encodeURIComponent(m.league || ''));
