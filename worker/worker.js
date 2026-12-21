@@ -630,7 +630,7 @@ async function sendRaw(env, tag, head, body, url, collapse) {
   const t = await r.text();
   return r.status + ' ' + t.slice(0, 120);
 }
-async function sendArea(env, tag, head, body, collapse) {
+async function sendArea(env, tag, head, body, topic) {
   const key = env.ONESIGNAL_REST_KEY;
   if (!key) return 'no key';
   const r = await fetch('https://api.onesignal.com/notifications?c=web', {
@@ -641,7 +641,8 @@ async function sendArea(env, tag, head, body, collapse) {
       headings: { ar: head, en: head },
       contents: { ar: body, en: body },
       chrome_web_icon: ICON,
-      web_push_topic: uniq('wpt'),
+      /* topic فريد لكل منطقة + كل ساعة: يمنع أي استبدال بين مناطق مختلفة */
+      web_push_topic: topic || uniq('wpt'),
       url: SITE + '/weather.html',
       priority: 10,
       ttl: 43200,
@@ -681,9 +682,11 @@ async function weatherDigest(env, kind) {
     if (!o) { out.push({ id: id, err: 'no data' }); continue; }
     const head = 'طقس ' + name + ' النهاردة';
     const body = wxBody(kind === 'night' ? 'night' : 'morning', o);
-    const cid = uniq('wx-' + kind + '-' + id);
-    const res = await sendArea(env, areaTag(id), head, body, cid);
+    const hour = new Date().toISOString().slice(0, 13).replace(/[-:T]/g, '');
+    const topic = 'weather-' + id + '-' + date.replace(/-/g, '') + '-' + hour;
+    const res = await sendArea(env, areaTag(id), head, body, topic);
     out.push({ id: id, res: res, body: body });
+    await new Promise(function (r) { setTimeout(r, 1200); });   /* فاصل 1.2 ثانية بين المناطق */
   }
   return { kind: kind, areas: out.length, out: out };
 }
