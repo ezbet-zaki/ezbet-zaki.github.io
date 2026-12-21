@@ -1530,3 +1530,16 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .rel li{margin:7px 0;line-height:1.6}
 .rel a{color:#fff;text-decoration:none;border-bottom:1px dashed rgba(242,193,78,.5)}
 .rel a:hover{color:#f2c14e}
+
+/* ===== 2026-12-21: إصلاح قراءة الصناديق الفاتحة جوه المقالات (كانت بترث نص فاتح من ثيم المقال الغامق) ===== */
+.story .upd,.story .question,.story .sendbox,.page .upd,.page .question,.page .sendbox{
+  color:#12233c !important}
+.story .upd p,.story .upd li,.story .question p,.story .question li,
+.story .sendbox p,.story .sendbox li,.page .upd p,.page .upd li,
+.page .question p,.page .question li,.page .sendbox p,.page .sendbox li{color:#12233c !important}
+.story .upd__h,.page .upd__h{color:#8a6a00 !important}
+.story .upd__t,.page .upd__t{color:#0d2a4a !important}
+.story .upd--corr p,.page .upd--corr p{color:#8c1414 !important}
+.story .upd--corr .upd__h,.page .upd--corr .upd__h{color:#a11212 !important}
+.story .upd a,.story .question a,.story .sendbox a,
+.page .upd a,.page .question a,.page .sendbox a{color:#0d2a4a !important;text-decoration:underline}
