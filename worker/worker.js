@@ -3,6 +3,16 @@ const VER = 'v8-order-topic';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
+/* أيقونة الإشعار الكبيرة (chrome_web_icon) حسب نوع الإشعار — ٢٥٦×٢٥٦، كحلي/ذهبي */
+const ICONS = {
+  weather: SITE + '/icon-notif-weather.png',
+  news: SITE + '/icon-notif-news.png',
+  sports: SITE + '/icon-notif-sports.png',
+  match: SITE + '/icon-notif-sports.png',
+  bulletin: SITE + '/icon-notif-news.png',
+  default: ICON
+};
+function iconFor(kind) { return ICONS[kind] || ICONS.default; }
 
 function norm(s) { return String(s || '').replace(/[\u0640\u064b-\u0652]/g, '').replace(/\s+/g, ' ').trim(); }
 function teamTag(name) {
@@ -76,7 +86,7 @@ async function send(env, m, kind) {
   if (!key) return 'no key';
   if (kind === 'news') {
     const body = { app_id: APP_ID, headings: { ar: 'عزبة زكي', en: 'Ezbet Zaki' },
-      contents: { ar: m.body || '', en: m.body || '' }, chrome_web_icon: ICON, url: m.link || SITE, ttl: 86400 };
+      contents: { ar: m.body || '', en: m.body || '' }, chrome_web_icon: iconFor('news'), url: m.link || SITE, ttl: 86400 };
     const r = await fetch('https://api.onesignal.com/notifications?c=web', {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
       body: JSON.stringify(Object.assign({}, body, { included_segments: ['Total Users'] })) });
@@ -119,7 +129,7 @@ async function send(env, m, kind) {
     app_id: APP_ID,
     headings: { ar: head, en: head },
     contents: { ar: body, en: body },
-    chrome_web_icon: ICON,
+    chrome_web_icon: iconFor('match'),
     web_push_topic: uniq('wpt'),
     big_picture: m.homeLogo || ICON,
     url: m.link,
@@ -640,7 +650,7 @@ async function sendArea(env, tag, head, body, topic) {
       app_id: APP_ID,
       headings: { ar: head, en: head },
       contents: { ar: body, en: body },
-      chrome_web_icon: ICON,
+      chrome_web_icon: iconFor('weather'),
       /* topic فريد لكل منطقة + كل ساعة: يمنع أي استبدال بين مناطق مختلفة */
       web_push_topic: topic || uniq('wpt'),
       url: SITE + '/weather.html',
@@ -854,7 +864,7 @@ export default {
         app_id: APP_ID,
         headings: { ar: head, en: head },
         contents: { ar: text, en: text },
-        chrome_web_icon: ICON,
+        chrome_web_icon: iconFor(kind),
         web_push_topic: uniq('pub-' + kind),
         url: launch,
         priority: 10,
