@@ -71,7 +71,9 @@
     { id: 'v-kafr-dabousy', name: 'كفر الدبوسي', lat: 31.1823, lon: 31.5033 },
     { id: 'v-kafr-atia', name: 'كفر الشيخ عطية', lat: 31.1992, lon: 31.6002 },
     { id: 'v-kafr-wakala', name: 'كفر الوكالة', lat: 31.3482, lon: 31.5165 },
-    { id: 'v-kafr-youssef', name: 'كفر يوسف', lat: 31.3370, lon: 31.5073 }
+    { id: 'v-kafr-youssef', name: 'كفر يوسف', lat: 31.3370, lon: 31.5073 },
+    { id: 'v-ahmadiya', name: 'الأحمدية', lat: 31.1935, lon: 31.5892 },
+    { id: 'v-sabriya', name: 'الصبرية', lat: 31.2220, lon: 31.5775 }
   ];
   var VIL_PARAMS = '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
     '&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1&wind_speed_unit=kmh';
