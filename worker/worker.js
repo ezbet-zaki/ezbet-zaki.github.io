@@ -361,7 +361,7 @@ async function sendMorning(env, m, head, body) {
     app_id: APP_ID,
     headings: { ar: head, en: 'Match today' },
     contents: { ar: body, en: body },
-    chrome_web_icon: ICON,
+    chrome_web_icon: iconFor('match'),
     web_push_topic: uniq('wpt'),
     big_picture: m.homeLogo || ICON,
     url: SITE + '/match.html?fg=' + encodeURIComponent(m.id),
