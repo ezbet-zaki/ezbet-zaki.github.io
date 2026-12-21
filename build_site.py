@@ -1573,6 +1573,11 @@ def seo_pass():
     today = _dt.date.today().isoformat()
     dates = [d for d in (_iso_date(s.get('date')) for s in STORIES) if d]
     newest = max(dates) if dates else today
+    from urllib.parse import quote as _q
+    def _loc(u):
+        # لازم يكون اللينك مُرمَّز (percent-encoded): الحروف العربية الخام بتخلي جوجل
+        # يقول «تعذّرت قراءة خريطة الموقع». الرموز الموجودة أصلاً (%) بنسيبها زي ما هي.
+        return _q(u, safe=':/?#[]@!$&()*+,;=%~')
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for url, f in pages:
@@ -1585,7 +1590,7 @@ def seo_pass():
             lm = SPORTS.get('updated') or today
         elif f == 'index.html' or f.startswith('section-'):
             lm = newest
-        sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>' % (url, lm, pr))
+        sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>' % (_loc(url), lm, pr))
     sm.append('</urlset>')
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
     # خرائط أخبار جوجل: آخر 48 ساعة بس (الحد الرسمي لخرائط أخبار جوجل)
@@ -1610,7 +1615,7 @@ def seo_pass():
                   '<news:publication><news:name>عزبة زكي</news:name><news:language>ar</news:language></news:publication>'
                   '<news:publication_date>%s</news:publication_date>'
                   '<news:title>%s</news:title></news:news></url>'
-                  % (BASE + spath(st), dtv.isoformat(), st['title'].replace('&', '&amp;').replace('<', '&lt;')))
+                  % (_loc(BASE + spath(st)), dtv.isoformat(), st['title'].replace('&', '&amp;').replace('<', '&lt;')))
         _n += 1
     ns.append('</urlset>')
     open(os.path.join(OUT, 'news-sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(ns) + '\n')
