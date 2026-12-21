@@ -1514,6 +1514,10 @@ def seo_pass():
             continue
         fp = os.path.join(OUT, f)
         h = open(fp, encoding='utf-8').read()
+        # صفحات noindex أو صفحات تحويل قديمة مينفعش تدخل خريطة الموقع:
+        # جوجل بيعتبرها تناقض (الخريطة بتقول افهرسني والصفحة بتقول متفهرسنيش)
+        if 'content="noindex' in h or 'http-equiv="refresh"' in h:
+            continue
         url = BASE + ('' if f == 'index.html' else f)
         pages.append((url, f))
         h = h.replace('<meta property="og:url" content="https://ezbet-zaki.github.io/">',
