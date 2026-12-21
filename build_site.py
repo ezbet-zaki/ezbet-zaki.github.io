@@ -482,7 +482,7 @@ OS_SNIPPET = ONESIGNAL_SNIPPET
 
 SITE_BASE = 'https://ezbet-zaki.github.io/'   # ← يتغير هنا بس لو اتربط دومين خاص
 
-def shell(title, desc, active, body, og=None):
+def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
     og = og or OG_BRAND
     gsc = ('<meta name="google-site-verification" content="%s">\n' % GSC_VERIFY) if GSC_VERIFY else ''
     ads = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s"'
@@ -502,8 +502,8 @@ def shell(title, desc, active, body, og=None):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{SITE_BASE}{og}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="{og_w}">
+<meta property="og:image:height" content="{og_h}">
 <meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:image" content="{SITE_BASE}{og}">
 <meta property="og:url" content="{SITE_BASE}">
@@ -808,6 +808,11 @@ def story(s):
                 % (e(u.get('at', '')), ('<h4 class="upd__t">%s</h4>' % e(_t)) if _t else '',
                    ''.join('<p>%s</p>' % e(t) for t in (u.get('paras') or [u.get('text', '')]) if t), _img))
     covercap = ('<div class="leadcap">%s</div>' % e(s['coverCaption'])) if s.get('coverCaption') else ''
+    _rel = related_stories(s)
+    rel_html = ''
+    if _rel:
+        rel_html = ('<div class="rel"><b>أخبار ذات صلة</b><ul>' + ''.join(
+            '<li><a href="%s">%s</a></li>' % (spath(x), e(x['title'])) for x in _rel) + '</ul></div>')
     body = f'''<article class="story">
   <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   <h1>{e(s['title'])}</h1>
@@ -818,11 +823,19 @@ def story(s):
   {gal}
   {q}
   {srcs_html}
+  {rel_html}
   <div class="src">النص والصور منشورة على صفحة عزبة زكي — {e(s['date'])}.</div>
 </article>'''
+    _og, _ogw, _ogh = OG_BRAND, 1200, 630
+    if s['cover'].startswith('poster-'):
+        _sl = 'slide-' + s['cover']
+        if os.path.exists(os.path.join(OUT, _sl)):
+            _og, _ogw, _ogh = _sl, 1080, 607
+    elif s['cover'].startswith(('photo-', 'cover-')):
+        _og = s['cover']
     open(os.path.join(OUT, spath(s)), 'w', encoding='utf-8').write(
         shell(f"{s['title']} — عزبة زكي", s['excerpt'], s['section'], body,
-              s['cover'] if s['cover'].startswith('photo-') else OG_BRAND))
+              _og, _ogw, _ogh))
     # تحويل من الرابط العربي القديم للسلاج الإنجليزي (اللينكات اللي اتشاركت قبل كده)
     if (s.get('slug') or s['id']) != s['id']:
         new = spath(s)
@@ -834,6 +847,33 @@ def story(s):
             '<title>' + s['title'].replace('<', '') + '</title></head>'
             '<body><p>الخبر اتنقل: <a href="' + new + '">' + new + '</a></p>'
             '<script>location.replace(' + repr(new) + ')</script></body></html>')
+
+
+_REL_PLACES = ('ميت غمر', 'المنصورة', 'دمياط', 'دكرنس', 'السنبلاوين', 'منية النصر', 'طلخا', 'بلقاس',
+               'شربين', 'كوم النور', 'سمبو', 'كفر الترعة', 'عزبة زكي', 'الدقهلية')
+
+
+def related_stories(s, n=3):
+    """أخبار ذات صلة: نفس المكان الأول، وبعدين نفس القسم — عشان كل خبر يوصل للي جنبه."""
+    others = [x for x in STORIES if x['id'] != s['id']]
+    def blob(x):
+        return x['title'] + ' ' + (x.get('excerpt') or '')
+    out = []
+    for pl in [q for q in _REL_PLACES if q in blob(s)]:
+        for x in others:
+            if x in out or pl not in blob(x):
+                continue
+            out.append(x)
+            if len(out) >= n:
+                return out
+    for x in others:
+        if len(out) >= n:
+            break
+        if x in out:
+            continue
+        if x.get('section') == s.get('section'):
+            out.append(x)
+    return out[:n]
 
 
 def page(name, title, desc, active, inner):
@@ -1503,6 +1543,14 @@ def seo_pass():
                 if _ci and (_ci > str(ld.get('dateModified', ''))):
                     ld['dateModified'] = _ci
                 sec_label = SEC_LABEL.get(st.get('section'), '')
+                if sec_label:
+                    ld['articleSection'] = sec_label
+                _kw = [sec_label, 'عزبة زكي', 'كفر الترعة الجديد', 'مركز شربين']
+                for _pl in ('ميت غمر', 'المنصورة', 'دمياط', 'دكرنس', 'السنبلاوين', 'منية النصر', 'طلخا',
+                            'بلقاس', 'شربين', 'كوم النور', 'سمبو'):
+                    if _pl in (st['title'] + ' ' + st.get('excerpt', '')):
+                        _kw.append(_pl)
+                ld['keywords'] = '، '.join([k for k in _kw if k])
                 bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                     {'@type': 'ListItem', 'position': 1, 'name': 'الرئيسية', 'item': BASE}]}
                 if sec_label:
@@ -1540,8 +1588,35 @@ def seo_pass():
         sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>' % (url, lm, pr))
     sm.append('</urlset>')
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
+    # خرائط أخبار جوجل: آخر 48 ساعة بس (الحد الرسمي لخرائط أخبار جوجل)
+    _now = _dt.datetime.now().astimezone()
+    ns = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+          'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">']
+    _n = 0
+    for st in STORIES:
+        if _n >= 1000:
+            break
+        iso = st.get('published') or _iso_date(st.get('date'))
+        try:
+            dtv = _dt.datetime.fromisoformat(str(iso))
+            if dtv.tzinfo is None:
+                dtv = dtv.replace(tzinfo=_now.tzinfo)
+        except Exception:
+            continue
+        if (_now - dtv).total_seconds() > 48 * 3600:
+            continue
+        ns.append('  <url><loc>%s</loc><news:news>'
+                  '<news:publication><news:name>عزبة زكي</news:name><news:language>ar</news:language></news:publication>'
+                  '<news:publication_date>%s</news:publication_date>'
+                  '<news:title>%s</news:title></news:news></url>'
+                  % (BASE + spath(st), dtv.isoformat(), st['title'].replace('&', '&amp;').replace('<', '&lt;')))
+        _n += 1
+    ns.append('</urlset>')
+    open(os.path.join(OUT, 'news-sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(ns) + '\n')
+    print('news-sitemap:', _n)
     open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8').write(
-        'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' % BASE)
+        'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\nSitemap: %snews-sitemap.xml\n' % (BASE, BASE))
     _ads_txt = os.path.join(OUT, 'ads.txt')
     if ADSENSE_CLIENT:
         open(_ads_txt, 'w', encoding='utf-8').write(
