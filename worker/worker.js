@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v10-news-all';
+const VER = 'v11-kv-state';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -292,18 +292,14 @@ async function tick(env) {
 /* ===== حالة مؤقتة على Cache API بدل KV =====
    KV في الخطة المجانية حده 1000 كتابة في اليوم، والكرون كل دقيقة بيكتب لكل ماتش
    فكان بيخلص نص اليوم وتقف إشعارات الماتشات. الكاش ملهوش الحد ده. */
+let ENV = null;
+/* الحالة في KV (EZ_STATE). الكتابة بتحصل بس لما الحالة تتغير، فالحد المجاني بيكفي.
+   ملاحظة: Cache API مش بيحفظ بين الطلبات في الـworker ده (اتأكدنا بالتجربة)، فمينفعش نعتمد عليه. */
 async function stGet(k) {
-  try {
-    const r = await caches.default.match('https://ez-state.local/' + encodeURIComponent(k));
-    if (!r) return null;
-    return await r.json();
-  } catch (e) { return null; }
+  try { return await ENV.EZ_STATE.get(k, 'json'); } catch (e) { return null; }
 }
 async function stPut(k, obj, ttl) {
-  try {
-    await caches.default.put('https://ez-state.local/' + encodeURIComponent(k),
-      new Response(JSON.stringify(obj), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=' + (ttl || 172800) } }));
-  } catch (e) {}
+  try { await ENV.EZ_STATE.put(k, JSON.stringify(obj), { expirationTtl: ttl || 172800 }); } catch (e) {}
 }
 
 const SECURE_PUSH = false; /* يتحول true الصبح بعد ما وكيل النشر يبعت x-push-key */
@@ -449,6 +445,9 @@ async function newsTick(env) {
     for (const st of stories) {
       const id = String((st && st.id) || '');
       if (!id) continue;
+      const when0 = Date.parse(st.published || '');
+      /* الأخبار اللي نزلت خلال آخر نص ساعة تتساب عشان تاخد إشعارها عادي */
+      if (isFinite(when0) && (Date.now() - when0) < 30 * 60 * 1000) continue;
       await stPut('n:' + id, { seed: 1 }, 60 * 86400);
       n++;
     }
@@ -768,6 +767,7 @@ async function weatherDigest(env, kind) {
 
 export default {
   async scheduled(event, env, ctx) {
+    ENV = env;
     ctx.waitUntil((async function () {
       const n = cairoNow();
       /* طقس الأول: 12 بالليل و7 الصبح — قبل أي حاجة تقيلة عشان ميتلغيش */
@@ -780,6 +780,7 @@ export default {
     })());
   },
   async fetch(req, env) {
+    ENV = env;
     const u = new URL(req.url);
     if (u.pathname === '/notif') {
       const key = env.ONESIGNAL_REST_KEY;
@@ -1044,6 +1045,16 @@ export default {
       const tag = u.searchParams.get('tag') || 'area_test_agent';
       const res = await sendNews(env, st, String(st.section || ''), tag);
       return new Response(JSON.stringify({ id: st.id, tag: tag, head: newsHead(st), body: newsLead(st), url: SITE + '/news-' + encodeURIComponent(st.id) + '.html', icon: iconFor('news'), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
+    if (u.pathname === '/newsdbg') {
+      const j = await jget(SITE + '/news.json?t=' + Date.now());
+      const st = ((j && j.stories) || [])[0] || {};
+      const seed = await stGet(NEWS_SEED_KEY);
+      const mark = await stGet('n:' + String(st.id || ''));
+      /* اختبار كتابة/قراءة الكاش */
+      await stPut('probe:fixed', { ok: 1, at: Date.now() }, 600);
+      const probe = await stGet('probe:fixed');
+      return new Response(JSON.stringify({ top: st.id || null, seed: seed, mark: mark, probe: probe, cacheType: typeof caches, hasDefault: !!(caches && caches.default) }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/run') {
