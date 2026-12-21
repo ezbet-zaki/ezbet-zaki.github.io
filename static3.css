@@ -1418,8 +1418,9 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   .ezls__fbtn--match{font-size:11px;padding:4px 11px}
 }
 /* سطر اليوم والمكان تحت كارت الماتش في تاب «القادمة» */
-.ezls__meta{grid-column:1/-1;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.10);
-  font-size:10.5px;line-height:1.5;color:#cfe0f0 !important;text-align:center;opacity:.95}
+.ezls__meta{grid-column:1/-1;margin-top:6px;padding:4px 8px;border-radius:8px;
+  background:rgba(3,12,24,.55);border-top:1px solid rgba(255,255,255,.10);
+  font-size:11px;line-height:1.5;color:#dbe8f7 !important;text-align:center}
 @media(max-width:520px){.ezls__meta{font-size:10px}}
 .sb-flat{display:flex;flex-direction:column;gap:8px}
 /* hidden لازم يتغلب على display:flex */
