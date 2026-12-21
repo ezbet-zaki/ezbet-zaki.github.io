@@ -456,7 +456,8 @@ async function newsTick(env) {
     return { seeded: n };
   }
   const fresh = [];
-  for (const st of stories) {
+  /* أحدث ٣٠ خبر بس (اللي ممكن يكونوا لسه نزلوا خلال ١٢ ساعة) — توفير قراءات الكاش */
+  for (const st of stories.slice(0, 30)) {
     const id = String((st && st.id) || '');
     if (!id) continue;
     const k = 'n:' + id;
