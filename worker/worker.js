@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v12-split-cron';
+const VER = 'v15-clean';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -403,7 +403,7 @@ async function sendNews(env, n, sec, tagOverride) {
     ttl: 86400
   };
   if (tagOverride) payload.filters = [{ field: 'tag', key: tagOverride, relation: '=', value: '1' }];
-  else payload.included_segments = ['Subscribed Users'];
+  else payload.included_segments = ['Total Users'];
   const r = await fetch('https://api.onesignal.com/notifications?c=web', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
@@ -429,7 +429,7 @@ async function sendNewsDigest(env, count) {
       url: SITE + '/',
       priority: 10,
       ttl: 86400,
-      included_segments: ['Subscribed Users']
+      included_segments: ['Total Users']
     })
   });
   const t = await r.text();
@@ -476,8 +476,9 @@ async function newsTick(env) {
   }
   const out = [];
   for (const st of fresh) {
-    out.push({ id: st.id, res: await sendNews(env, st, String(st.section || '')) });
-    await stPut('n:' + st.id, { at: Date.now() }, 60 * 86400);
+    const res = await sendNews(env, st, String(st.section || ''));
+    out.push({ id: st.id, res: res });
+    await stPut('n:' + st.id, { at: Date.now(), res: String(res).slice(0, 120) }, 60 * 86400);
     await new Promise(function (r) { setTimeout(r, 1200); });
   }
   return { sent: out };
@@ -1040,24 +1041,6 @@ export default {
           'cache-control': 'no-store'
         }
       });
-    }
-    if (u.pathname === '/newstest') {
-      const j = await jget(SITE + '/news.json?t=' + Date.now());
-      const st = ((j && j.stories) || [])[0];
-      if (!st || !st.id) return new Response(JSON.stringify({ error: 'no story' }), { status: 500, headers: { 'content-type': 'application/json' } });
-      const tag = u.searchParams.get('tag') || 'area_test_agent';
-      const res = await sendNews(env, st, String(st.section || ''), tag);
-      return new Response(JSON.stringify({ id: st.id, tag: tag, head: newsHead(st), body: newsLead(st), url: SITE + '/news-' + encodeURIComponent(st.id) + '.html', icon: iconFor('news'), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
-    }
-    if (u.pathname === '/newsdbg') {
-      const j = await jget(SITE + '/news.json?t=' + Date.now());
-      const st = ((j && j.stories) || [])[0] || {};
-      const seed = await stGet(NEWS_SEED_KEY);
-      const mark = await stGet('n:' + String(st.id || ''));
-      /* اختبار كتابة/قراءة الكاش */
-      await stPut('probe:fixed', { ok: 1, at: Date.now() }, 600);
-      const probe = await stGet('probe:fixed');
-      return new Response(JSON.stringify({ top: st.id || null, seed: seed, mark: mark, probe: probe, cacheType: typeof caches, hasDefault: !!(caches && caches.default) }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/run') {
