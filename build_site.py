@@ -1231,6 +1231,11 @@ def weather_page():
   <div class="hub__h">المناطق</div>
   <div class="wx-places" id="wx-places"></div>
 
+  <button type="button" class="hub__h wx-vil__h" id="wx-vil-toggle" aria-expanded="false" aria-controls="wx-villages">
+    قرى مركز شربين <span class="wx-vil__n" id="wx-vil-count"></span>
+  </button>
+  <div class="wx-places wx-vil" id="wx-villages" hidden></div>
+
   <div class="hub__h">الساعات الجاية (24 ساعة)</div>
   <div class="wx-hourly" id="wx-hourly"></div>
   <div class="wx-legend">السطر الأخير: سرعة الرياح كم/س · النسبة: احتمال المطر</div>

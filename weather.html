@@ -29,7 +29,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="site.webmanifest">
 <script src="pwa.js?v=86bedf68"></script>
-<link rel="stylesheet" href="style.css?v=c1e56aa094221">
+<link rel="stylesheet" href="style.css?v=7faa791e14244">
 </head>
 <body>
 <div class="topbar">
@@ -94,6 +94,11 @@
   <div class="hub__h">المناطق</div>
   <div class="wx-places" id="wx-places"></div>
 
+  <button type="button" class="hub__h wx-vil__h" id="wx-vil-toggle" aria-expanded="false" aria-controls="wx-villages">
+    قرى مركز شربين <span class="wx-vil__n" id="wx-vil-count"></span>
+  </button>
+  <div class="wx-places wx-vil" id="wx-villages" hidden></div>
+
   <div class="hub__h">الساعات الجاية (24 ساعة)</div>
   <div class="wx-hourly" id="wx-hourly"></div>
   <div class="wx-legend">السطر الأخير: سرعة الرياح كم/س · النسبة: احتمال المطر</div>
@@ -110,7 +115,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script src="follow.js?v=9bc025b8" defer></script>
-<script src="weather.js?v=d4c0bcab" defer></script>
+<script src="weather.js?v=81de72c2" defer></script>
 </main>
 <footer class="footer">
   <div class="wrap footer__in">

@@ -1464,6 +1464,15 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .secf--card .fbtn{font-size:10.5px;padding:3px 8px}
 .fbtn--sm{font-size:10.5px !important;padding:3px 9px !important;border-radius:14px !important}
 .wx-card{cursor:pointer}
+/* قرى مركز شربين — قسم بيتفتح بالطلب وبيحمّل بياناته وقت الفتح */
+.wx-vil__h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;cursor:pointer;font:inherit;font-size:15px;font-weight:800}
+.wx-vil__h::after{content:"عرض القرى ▾";font-size:12px;font-weight:700;opacity:.9}
+.wx-vil__h[aria-expanded="true"]::after{content:"إخفاء ▴"}
+.wx-vil__n{font-size:12px;font-weight:700;opacity:.85}
+.wx-vil.is-loading::before{content:"بنحمّل بيانات القرى…";grid-column:1/-1;padding:8px;font-size:12.5px;color:#8592a6}
+.wx-vil .wx-card__temp{font-size:19px}
+@media (max-width:520px){.wx-vil{grid-template-columns:1fr 1fr}}
+
 .wx-card__fav{display:block;margin-top:6px}
 
 /* ===== 2026-12-20 (ل): مدخل «مباشر الآن» وزرار «مشاهدة الآن» ===== */

@@ -54,6 +54,91 @@
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset' +
     '&timezone=Africa%2FCairo&forecast_days=7&wind_speed_unit=kmh';
 
+
+  /* قرى مركز شربين — الإحداثيات من geocoding رسمي (Open-Meteo/GeoNames) ومتحقق إنها
+     جوه نطاق المركز (الدقهلية). القرى اللي ملقيناش لها إحداثي مؤكد مش موجودة هنا. */
+  var VILLAGES = [
+    { id: 'v-hossas', name: 'الحصص', lat: 31.2117, lon: 31.5191 },
+    { id: 'v-dahria', name: 'الضهرية', lat: 31.2268, lon: 31.6162 },
+    { id: 'v-ayadia', name: 'العيادية', lat: 31.2473, lon: 31.5089 },
+    { id: 'v-basat', name: 'بساط كريم الدين', lat: 31.1798, lon: 31.5659 },
+    { id: 'v-dongwai', name: 'دنجواي', lat: 31.1890, lon: 31.5484 },
+    { id: 'v-ras-elkhalig', name: 'رأس الخليج', lat: 31.2478, lon: 31.6496 },
+    { id: 'v-kafr-elatrash', name: 'كفر الأطرش', lat: 31.3048, lon: 31.5105 },
+    { id: 'v-kafr-taraa-old', name: 'كفر الترعة القديم', lat: 31.2330, lon: 31.6106 },
+    { id: 'v-kafr-sharbini', name: 'كفر الحاج شربيني', lat: 31.2726, lon: 31.4869 },
+    { id: 'v-kafr-hatba', name: 'كفر الحطبة', lat: 31.1782, lon: 31.4849 },
+    { id: 'v-kafr-dabousy', name: 'كفر الدبوسي', lat: 31.1823, lon: 31.5033 },
+    { id: 'v-kafr-atia', name: 'كفر الشيخ عطية', lat: 31.1992, lon: 31.6002 },
+    { id: 'v-kafr-wakala', name: 'كفر الوكالة', lat: 31.3482, lon: 31.5165 },
+    { id: 'v-kafr-youssef', name: 'كفر يوسف', lat: 31.3370, lon: 31.5073 }
+  ];
+  var VIL_PARAMS = '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
+    '&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FCairo&forecast_days=1&wind_speed_unit=kmh';
+  var vilLoaded = false;
+  var vilData = {};
+
+  function vilCard(p) {
+    var j = vilData[p.id];
+    if (j === undefined) return '<div class="wx-card is-load"><div class="wx-card__name">' + p.name + '</div><div class="wx-card__temp">…</div></div>';
+    if (j === null) return '<div class="wx-card"><div class="wx-card__name">' + p.name + '</div><div class="wx-card__min">البيانات مش متاحة دلوقتي</div></div>';
+    var c = j.current || {}, d = j.daily || {};
+    return '<div class="wx-card" data-vil="' + p.id + '">' +
+      '<div class="wx-card__name">' + p.name + '</div>' +
+      '<div class="wx-card__e">' + emo(c.weather_code) + '</div>' +
+      '<div class="wx-card__temp">' + num(c.temperature_2m, 0) + '°</div>' +
+      '<div class="wx-card__desc">' + desc(c.weather_code) + '</div>' +
+      '<div class="wx-card__min">العظمى ' + num((d.temperature_2m_max || [])[0], 0) + '° · الصغرى ' + num((d.temperature_2m_min || [])[0], 0) + '°</div>' +
+      '<div class="wx-card__min">رياح ' + num(c.wind_speed_10m, 0) + ' كم/س · رطوبة ' + num(c.relative_humidity_2m, 0) + '%</div>' +
+      '<span class="wx-card__fav" data-area-btn="' + p.id + '" data-btn-class="fbtn--sm"></span>' +
+      '</div>';
+  }
+
+  function paintVillages() {
+    var box = document.getElementById('wx-villages');
+    if (!box) return;
+    box.innerHTML = VILLAGES.map(vilCard).join('');
+    if (window.EZFollow && window.EZFollow.paintButtons) window.EZFollow.paintButtons();
+  }
+
+  function loadVillages() {
+    if (vilLoaded) return;
+    vilLoaded = true;
+    var box = document.getElementById('wx-villages');
+    if (box) box.classList.add('is-loading');
+    /* تحميل تدريجي: 5 قرى في كل دفعة عشان الصفحة ما تتقلش */
+    var i = 0;
+    function batch() {
+      var slice = VILLAGES.slice(i, i + 5);
+      if (!slice.length) { if (box) box.classList.remove('is-loading'); return; }
+      Promise.all(slice.map(function (p) {
+        return fetch(URL + '?latitude=' + p.lat + '&longitude=' + p.lon + VIL_PARAMS, { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+          .then(function (j) { vilData[p.id] = j; })
+          .catch(function () { vilData[p.id] = null; });
+      })).then(function () {
+        i += slice.length;
+        paintVillages();
+        batch();
+      });
+    }
+    batch();
+  }
+
+  function initVillages() {
+    var t = document.getElementById('wx-vil-toggle');
+    var cnt = document.getElementById('wx-vil-count');
+    if (cnt) cnt.textContent = '(' + VILLAGES.length + ' قرية)';
+    if (!t) return;
+    t.addEventListener('click', function () {
+      var box = document.getElementById('wx-villages');
+      var open = t.getAttribute('aria-expanded') === 'true';
+      t.setAttribute('aria-expanded', open ? 'false' : 'true');
+      if (box) box.hidden = open;
+      if (!open) loadVillages();
+    });
+  }
+
   var state = { place: PLACES[0], data: {} };
 
   function fetchPlace(p) {
@@ -201,6 +286,7 @@
   }
 
   function boot() {
+    initVillages();
     if (!document.getElementById('wx-now')) return;
     initRadar();
     var jobs = PLACES.map(function (p) {
