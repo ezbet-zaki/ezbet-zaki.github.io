@@ -509,8 +509,101 @@
     return { league: info.ar, order: info.order, home: teamAr(home.team.displayName), away: teamAr(away.team.displayName),
       hLogo: espnLogo(home.team), aLogo: espnLogo(away.team),
       hs: home.score, as: away.score, state: ty.state, clock: st.displayClock || '', kickoff: c.date || ev.date,
-      venue: (c.venue && (c.venue.fullName || c.venue.displayName)) || '', round: info.round,
+      venue: (c.venue && (c.venue.fullName || c.venue.displayName)) || '',
+      city: (c.venue && c.venue.address && c.venue.address.city) || '', round: info.round,
       dateAr: dateAr(c.date || ev.date), id: ev.id };
+  }
+
+  /* أسماء الملاعب والمدن بالعربي. أي ملعب/مدينة مش في الخريطة = مفيش مكان،
+     وممنوع يتعرض أي نص لاتيني للزائر. الماتشات المصرية والأفريقية بتيجي من فيل جول
+     بأسماء ملاعب عربية أصلاً. */
+  var STADIUM_AR = {
+    'old trafford': 'أولد ترافورد',
+    'st. james\' park': 'سانت جيمس بارك',
+    'st james\' park': 'سانت جيمس بارك',
+    'villa park': 'فيلا بارك',
+    'craven cottage': 'كرافن كوتيدج',
+    'selhurst park': 'سيلهيرست بارك',
+    'tottenham hotspur stadium': 'استاد توتنهام هوتسبير',
+    'stamford bridge': 'ستامفورد بريدج',
+    'portman road': 'بورتمان رود',
+    'the mkm stadium': 'استاد إم كي إم',
+    'hill dickinson stadium': 'استاد هيل ديكنسون',
+    'coventry building society arena': 'كوفنتري أرينا',
+    'molineux stadium': 'مولينو',
+    'the hawthorns': 'ذا هاوثورنز',
+    'vicarage road': 'فيكارج رود',
+    'turf moor': 'تيرف مور',
+    'bramall lane': 'برامال لين',
+    'the valley': 'ذا فالي',
+    'the den': 'ذا دِن',
+    'london stadium': 'استاد لندن',
+    'kenilworth road': 'كينيلورث رود',
+    'cardiff city stadium': 'استاد كارديف سيتي',
+    'swansea.com stadium': 'استاد سوانزي',
+    'st. mary\'s stadium': 'استاد ساوثهامبتون',
+    'riverside stadium': 'استاد ميدلزبره',
+    'pride park': 'برايد بارك',
+    'deepdale': 'ديبديل',
+    'ewood park': 'إيوود بارك',
+    'ashton gate': 'أشتون جيت',
+    'carrow road': 'كارو رود',
+    'portman road stadium': 'بورتمان رود',
+    'san mamés': 'سان ماميس',
+    'san siro': 'سان سيرو',
+    'estádio da luz': 'استاد النور',
+    'estádio josé alvalade': 'استاد خوسيه ألفالادي',
+    'estádio do dragão': 'استاد دراغاو',
+    'estádio municipal de braga': 'استاد براغا البلدي',
+    'estádio do marítimo': 'استاد ماريتيمو',
+    'estádio cidade de barcelos': 'استاد بارسيلوس',
+    'estádio de são miguel': 'استاد ساو ميغيل',
+    'estádio municipal 22 de junho': 'استاد فاماليكاو',
+    'estádio do rio ave': 'استاد ريو أفي',
+    'celtic park': 'سلتيك بارك',
+    'tynecastle park': 'تاينكاسل بارك',
+    'falkirk stadium': 'استاد فالكيرك',
+    'prince abdullah al-faisal stadium': 'استاد الأمير عبدالله الفيصل',
+    'prince faisal bin fahd stadium': 'استاد الأمير فيصل بن فهد',
+    'al-awwal park': 'الأول بارك',
+    'papara park': 'بابارا بارك',
+    'jan breydel stadium': 'استاد يان برايدل',
+    'ghelamco arena': 'غيلامكو أرينا',
+    'cegeka arena': 'سيغيكا أرينا',
+    'lotto park': 'لوتو بارك',
+    'stade maurice dufrasne': 'استاد موريس ديفراسن',
+    'king power at den dreef stadion': 'استاد دين دريف',
+    'afas stadion': 'أفاس استاديون',
+    'guldensporenstadion': 'غولدنسبورن',
+    'easi arena': 'إيزي أرينا',
+    'georgios karaiskakis stadium': 'استاد كارايسكاكيس'
+  };
+  var CITY_AR = {
+    'london': 'لندن', 'manchester': 'مانشستر', 'liverpool': 'ليفربول', 'birmingham': 'برمنغهام',
+    'newcastle-upon-tyne': 'نيوكاسل', 'hull': 'هال', 'coventry': 'كوفنتري', 'ipswich': 'إبسويتش',
+    'leicester': 'ليستر', 'southampton': 'ساوثهامبتون', 'portsmouth': 'بورتسموث', 'norwich': 'نورتش',
+    'nottingham': 'نوتنغهام', 'derby': 'ديربي', 'middlesbrough': 'ميدلزبره', 'preston': 'بريستون',
+    'blackburn': 'بلاكبيرن', 'burnley': 'بيرنلي', 'sheffield': 'شيفيلد', 'leeds': 'ليدز',
+    'watford': 'واتفورد', 'luton': 'لوتون', 'stoke-on-trent': 'ستوك أون ترنت', 'wolverhampton': 'وولفرهامبتون',
+    'west bromwich': 'وست بروميتش', 'swansea': 'سوانزي', 'cardiff': 'كارديف', 'bristol': 'بريستول',
+    'glasgow': 'غلاسكو', 'edinburgh': 'إدنبرة', 'lisbon': 'لشبونة', 'porto': 'بورتو', 'braga': 'براغا',
+    'barcelos': 'بارسيلوس', 'funchal': 'فونشال', 'ponta delgada': 'بونتا ديلغادا', 'vila do conde': 'فيلا دو كوندي',
+    'vila nova de famalicão': 'فاماليكاو', 'rio maior': 'ريو مايور', 'jeddah': 'جدة', 'riyadh': 'الرياض',
+    'trabzon': 'طرابزون', 'istanbul': 'إسطنبول', 'bilbao': 'بلباو', 'madrid': 'مدريد', 'barcelona': 'برشلونة',
+    'milano': 'ميلانو', 'genova': 'جنوة', 'cremona': 'كريمونا', 'bolzano': 'بولزانو', 'mantova': 'مانتوفا',
+    'arezzo': 'أريتزو', 'catanzaro': 'كاتانزارو', 'chiavari': 'كيافاري', 'avellino': 'أفيلينو',
+    'cesena': 'تشيزينا', 'modena': 'مودينا', 'brugge': 'بروج', 'brussels': 'بروكسل', 'ghent': 'غنت',
+    'genk': 'غينك', 'mechelen': 'مكلين', 'kortrijk': 'كورتريك', 'leuven': 'لوفين', 'liege': 'لييج',
+    'la louvière': 'لا لوفيير', 'piraeus': 'بيرايوس', 'athens': 'أثينا'
+  };
+  function venueAr2(venue, city) {
+    var v = String(venue == null ? '' : venue).trim();
+    if (v && /[\u0621-\u064A]/.test(v)) return v;            /* عربي أصلاً (فيل جول) */
+    var k = v.toLowerCase();
+    if (STADIUM_AR[k]) return STADIUM_AR[k];
+    var c = String(city == null ? '' : city).trim().toLowerCase();
+    if (c && CITY_AR[c]) return CITY_AR[c];
+    return '';                                               /* مفيش ترجمة = مانعرضش إنجليزي */
   }
 
   function scoreText(m) { return m.state === 'pre' ? '—' : (m.hs == null ? 0 : m.hs) + ' - ' + (m.as == null ? 0 : m.as); }
@@ -682,7 +775,7 @@
     return mtCard({
       home: m.home, away: m.away, hLogo: m.hLogo, aLogo: m.aLogo,
       state: m.state, hs: m.hs, as: m.as, time: timeAr(m.kickoff), clock: m.clock,
-      round: m.round, venue: m.venue, kickoff: m.kickoff || m.date || '',
+      round: m.round, venue: venueAr2(m.venue, m.city), kickoff: m.kickoff || m.date || '',
       date: m.showDate ? (m.dateAr || dateAr(m.kickoff || m.date)) : '',
       fg: m.fg, id: m.id, league: m.league
     });
@@ -1424,7 +1517,7 @@
                 home: f.home, away: f.away, hLogo: f.homeLogo, aLogo: f.awayLogo,
                 state: f.status, hs: f.hs, as: f.as,
                 time: timeAr(f.date), clock: '',
-                round: f.round || '', venue: f.venue || ''
+                round: f.round || '', venue: venueAr2(f.venue, f.city)
               });
             }).join('') + '</div>';
         }).join('') + '<div class="sb-note">ماتشات الدوري المصري — من فيل جول</div>';
@@ -1441,7 +1534,7 @@
             state: live ? 'in' : (done ? 'post' : 'pre'),
             hs: hs, as: as,
             time: f.time || '', clock: f.clock || '',
-            round: f.round || '', venue: f.venue || ''
+            round: f.round || '', venue: venueAr2(f.venue, f.city)
           });
         }).join('') + '</div><div class="sb-note">' + (d.note || '') + (d.updated ? ' — آخر تحديث: ' + d.updated : '') + '</div>';
     });

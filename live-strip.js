@@ -149,8 +149,10 @@
     }
     /* اليوم + المكان بخط صغير تحت الكارت (بيتبعتوا من صفحة الماتشات في تاب «القادمة») */
     var metaBits = [];
-    if (m.date) metaBits.push(esc(String(m.date)));
-    if (m.venue) metaBits.push(esc(String(m.venue)));
+    if (m.date) {
+      metaBits.push(esc(String(m.date)));
+      if (m.venue) metaBits.push(esc(String(m.venue)));
+    }
     var meta = metaBits.length ? '<div class="ezls__meta">' + metaBits.join(' · ') + '</div>' : '';
     return '<div class="ezls__card' + (live ? ' is-live' : '') + (post ? ' is-post' : '') + '" data-lid="' + esc(m.id || '') + '">' +
       side(m.home, m.homeLogo, m.link) +
