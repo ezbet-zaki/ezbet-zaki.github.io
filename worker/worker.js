@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v11-kv-state';
+const VER = 'v12-split-cron';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -775,7 +775,10 @@ export default {
         if (n.h === 0 && n.m < 6) await weatherDigest(env, 'night');
         if (n.h === 7 && n.m < 6) await weatherDigest(env, 'morning');
       } catch (e) {}
-      try { await tick(env); } catch (e) { /* عطل في الماتشات ميمنعش الطقس */ }
+      /* الأخبار لوحدها كل دقيقة: خفيفة (طلب واحد) وبكده حد الطلبات مبيخلصش قبلها */
+      try { await newsTick(env); } catch (e) {}
+      /* الماتشات كل دقيقتين عشان متاكلش حد الطلبات (٥٠ طلب في الاستدعاء على الخطة المجانية) */
+      if (n.m % 2 === 0) { try { await tick(env); } catch (e) { /* عطل في الماتشات ميمنعش الأخبار */ } }
       if (n.h === 9 && n.m < 15) { try { await morningDigest(env, false); } catch (e) {} }
     })());
   },
@@ -1058,7 +1061,8 @@ export default {
     }
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/run') {
-      const r = await tick(env);
+      let r;
+      try { const ns = await newsTick(env); const mm = await tick(env); r = { news: ns, matches: mm }; } catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e), stack: String(e && e.stack || '').slice(0, 900) }), { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } }); }
       return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } });
     }
     return new Response('ezbet-zaki push worker ok', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
