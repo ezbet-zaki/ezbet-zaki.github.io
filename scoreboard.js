@@ -578,6 +578,7 @@
         id: o.id || '', state: state, home: o.home || '', away: o.away || '',
         hs: o.hs == null ? '' : String(o.hs), as: o.as == null ? '' : String(o.as),
         clock: o.clock || '', time: o.time || '', kickoff: o.kickoff || '',
+        date: o.date || '', venue: o.venue || '',
         homeLogo: logoOf(o.home) || o.hLogo, awayLogo: logoOf(o.away) || o.aLogo,
         comp: o.league || '', link: lk
       });
@@ -681,7 +682,8 @@
     return mtCard({
       home: m.home, away: m.away, hLogo: m.hLogo, aLogo: m.aLogo,
       state: m.state, hs: m.hs, as: m.as, time: timeAr(m.kickoff), clock: m.clock,
-      round: m.round, venue: m.venue, kickoff: m.kickoff || m.date || '', date: m.showDate ? m.dateAr : '',
+      round: m.round, venue: m.venue, kickoff: m.kickoff || m.date || '',
+      date: m.showDate ? (m.dateAr || dateAr(m.kickoff || m.date)) : '',
       fg: m.fg, id: m.id, league: m.league
     });
   }
@@ -958,11 +960,12 @@
     return '<img class="lvc__lg" data-nm="' + esc(String(name == null ? '' : name)) + '" src="' + src + '" alt="" width="34" height="34" loading="lazy">';
   }
 
-  /* كل تاب بيوري حالته بس: النهاردة=مباشر، انتهت=خلصت، القادمة=لسه مابدأتش */
+  /* كل تاب بيوري حالته: النهاردة = كل ماتشات النهاردة (مباشر + لسه جاي + خلص)،
+     انتهت=خلصت، القادمة=لسه مابدأتش */
   function viewFilter(list, v) {
     if (v === 'done') return list.filter(function (m) { return m.state === 'post'; });
     if (v === 'upcoming') return list.filter(function (m) { return m.state === 'pre'; });
-    return list.filter(function (m) { return m.state === 'in'; });
+    return list.slice();
   }
 
   function renderToday(res) {
@@ -982,7 +985,7 @@
       board.innerHTML = '<div class="sb-empty">' + (res.failed
         ? 'تعذّر تحديث النتايج دلوقتي، ومفيش نسخة محفوظة على الجهاز. جرّب تحديث الصفحة.'
         : (fb.view === 'today'
-            ? 'مفيش ماتشات مباشرة دلوقتي. بص على تاب «انتهت» أو «القادمة».'
+            ? 'مفيش ماتشات النهاردة في البطولات اللي بنتابعها.'
             : 'مفيش ماتشات في الحالة دي النهاردة.')) + '</div>';
     } else {
       board.innerHTML = groupHtml(shown, 1) + (res.stale

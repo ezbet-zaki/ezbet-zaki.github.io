@@ -147,11 +147,17 @@
           (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
         (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">مشاهدة الآن · ' + esc(w.name) + '</a>' : '');
     }
+    /* اليوم + المكان بخط صغير تحت الكارت (بيتبعتوا من صفحة الماتشات في تاب «القادمة») */
+    var metaBits = [];
+    if (m.date) metaBits.push(esc(String(m.date)));
+    if (m.venue) metaBits.push(esc(String(m.venue)));
+    var meta = metaBits.length ? '<div class="ezls__meta">' + metaBits.join(' · ') + '</div>' : '';
     return '<div class="ezls__card' + (live ? ' is-live' : '') + (post ? ' is-post' : '') + '" data-lid="' + esc(m.id || '') + '">' +
       side(m.home, m.homeLogo, m.link) +
       mid +
       side(m.away, m.awayLogo, m.link) +
       (foot ? '<div class="ezls__foot">' + foot + '</div>' : '') +
+      meta +
     '</div>';
   }
 
