@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v9-notif-icons';
+const VER = 'v10-news-all';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -375,49 +375,113 @@ async function sendMorning(env, m, head, body) {
   return r.status + ' ' + (await r.text()).slice(0, 100);
 }
 
-async function newsTick(env) {
-  const j = await jget(SITE + '/news.json?t=' + Date.now());
-  const stories = (j && j.stories) || [];
-  const out = [];
-  for (const n of stories.slice(0, 20)) {
-    const id = String(n.id || '');
-    if (!id) continue;
-    const k = 'n:' + id;
-    if (await stGet(k)) continue;
-    const when = Date.parse(n.published || '');
-    if (isFinite(when) && (Date.now() - when) > 12 * 3600 * 1000) { await stPut(k, 1, 60 * 86400); continue; }
-    const sec = String(n.section || '');
-    if (!sec || !SEC_LABEL[sec]) { await stPut(k, 1, 60 * 86400); continue; }
-    await stPut(k, 1, 60 * 86400);
-    out.push({ id: id, section: sec, res: await sendNews(env, n, sec) });
-    if (out.length >= 3) break;
+/* كل خبر جديد على الموقع = إشعار واحد لكل المتابعين (مش بس القسم اللي بيتابعوه).
+   منع التكرار بمفتاح ثابت 'n:<id>' في الكاش، ومفيش إشعارين لنفس الخبر مهما اتشغل السكريبت. */
+const NEWS_SEED_KEY = 'nseed:v3';
+function newsLead(n) {
+  let t = String(n.excerpt || '').replace(/\s+/g, ' ').trim();
+  if (!t) {
+    const b = (n.blocks || []).filter(function (x) { return x && x.kind === 'p' && x.text; })[0];
+    t = b ? String(b.text).replace(/\s+/g, ' ').trim() : '';
   }
-  return out;
+  if (t.length > 170) t = t.slice(0, 167) + '…';
+  return t;
 }
-async function sendNews(env, n, sec) {
+function newsHead(n) {
+  const t = String(n.title || '').replace(/\s+/g, ' ').trim();
+  return t.length > 70 ? t.slice(0, 67) + '…' : t;
+}
+async function sendNews(env, n, sec, tagOverride) {
   const key = env.ONESIGNAL_REST_KEY;
   if (!key) return 'no key';
-  const head = 'خبر جديد في ' + SEC_LABEL[sec];
-  const body = String(n.title || '').slice(0, 160);
+  const head = newsHead(n);
+  const body = newsLead(n) || ('خبر جديد في ' + (SEC_LABEL[sec] || 'الموقع'));
+  const payload = {
+    app_id: APP_ID,
+    headings: { ar: head, en: 'Ezbet Zaki' },
+    contents: { ar: body, en: 'New on the site' },
+    chrome_web_icon: iconFor('news'),
+    web_push_topic: uniq('news'),
+    url: SITE + '/news-' + encodeURIComponent(n.id) + '.html',
+    priority: 10,
+    ttl: 86400
+  };
+  if (tagOverride) payload.filters = [{ field: 'tag', key: tagOverride, relation: '=', value: '1' }];
+  else payload.included_segments = ['Subscribed Users'];
+  const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+    body: JSON.stringify(payload)
+  });
+  const t = await r.text();
+  return r.status + ' ' + t.slice(0, 110);
+}
+async function sendNewsDigest(env, count) {
+  const key = env.ONESIGNAL_REST_KEY;
+  if (!key) return 'no key';
+  const head = count + ' أخبار جديدة على الموقع';
+  const body = 'نزل ' + count + ' خبر جداد على موقع عزبة زكي — اضغط تشوفهم';
   const r = await fetch('https://api.onesignal.com/notifications?c=web', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
     body: JSON.stringify({
       app_id: APP_ID,
-      headings: { ar: head, en: head },
+      headings: { ar: head, en: 'Ezbet Zaki' },
       contents: { ar: body, en: body },
-      chrome_web_icon: ICON,
-      web_push_topic: uniq('news'),
-      url: SITE + '/news-' + encodeURIComponent(n.id) + '.html',
+      chrome_web_icon: iconFor('news'),
+      web_push_topic: uniq('digest'),
+      url: SITE + '/',
       priority: 10,
       ttl: 86400,
-      filters: [{ field: 'tag', key: sectionTag(sec), relation: '=', value: '1' }]
+      included_segments: ['Subscribed Users']
     })
   });
   const t = await r.text();
-  return r.status + ' ' + t.slice(0, 100);
+  return r.status + ' ' + t.slice(0, 110);
 }
-
+async function newsTick(env) {
+  const j = await jget(SITE + '/news.json?t=' + Date.now());
+  const stories = (j && j.stories) || [];
+  if (!stories.length) return { skipped: 'no news' };
+  /* أول تشغيل بعد النشر: نعلّم كل الأخبار القديمة كمرسلة من غير ما نبعت حاجة */
+  if (!(await stGet(NEWS_SEED_KEY))) {
+    let n = 0;
+    for (const st of stories) {
+      const id = String((st && st.id) || '');
+      if (!id) continue;
+      await stPut('n:' + id, { seed: 1 }, 60 * 86400);
+      n++;
+    }
+    await stPut(NEWS_SEED_KEY, { at: Date.now(), n: n }, 60 * 86400);
+    return { seeded: n };
+  }
+  const fresh = [];
+  for (const st of stories) {
+    const id = String((st && st.id) || '');
+    if (!id) continue;
+    const k = 'n:' + id;
+    if (await stGet(k)) continue;
+    const sec = String(st.section || '');
+    if (!sec || !SEC_LABEL[sec]) { await stPut(k, 1, 60 * 86400); continue; }
+    const when = Date.parse(st.published || '');
+    if (isFinite(when) && (Date.now() - when) > 12 * 3600 * 1000) { await stPut(k, 1, 60 * 86400); continue; }
+    fresh.push(st);
+  }
+  if (!fresh.length) return { sent: 0 };
+  /* لو نزل أكتر من ٤ أخبار مرة واحدة: إشعار واحد مجمع بدل رشقة إشعارات */
+  if (fresh.length > 4) {
+    const res = await sendNewsDigest(env, fresh.length);
+    for (const st of fresh) await stPut('n:' + st.id, { digest: 1, at: Date.now() }, 60 * 86400);
+    return { digest: fresh.length, res: res };
+  }
+  const out = [];
+  for (const st of fresh) {
+    out.push({ id: st.id, res: await sendNews(env, st, String(st.section || '')) });
+    await stPut('n:' + st.id, { at: Date.now() }, 60 * 86400);
+    await new Promise(function (r) { setTimeout(r, 1200); });
+  }
+  return { sent: out };
+}
 
 /* ---------- /live : نتيجة لحظية للموقع (كاش ٣٥ ثانية عشان ما نضربش فيل جول) ---------- */
 function fgMinute(m) {
@@ -971,6 +1035,14 @@ export default {
           'cache-control': 'no-store'
         }
       });
+    }
+    if (u.pathname === '/newstest') {
+      const j = await jget(SITE + '/news.json?t=' + Date.now());
+      const st = ((j && j.stories) || [])[0];
+      if (!st || !st.id) return new Response(JSON.stringify({ error: 'no story' }), { status: 500, headers: { 'content-type': 'application/json' } });
+      const tag = u.searchParams.get('tag') || 'area_test_agent';
+      const res = await sendNews(env, st, String(st.section || ''), tag);
+      return new Response(JSON.stringify({ id: st.id, tag: tag, head: newsHead(st), body: newsLead(st), url: SITE + '/news-' + encodeURIComponent(st.id) + '.html', icon: iconFor('news'), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/run') {
