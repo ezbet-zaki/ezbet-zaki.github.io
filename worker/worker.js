@@ -893,7 +893,7 @@ export default {
       if (!pushKeyOk(req, env)) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: { 'content-type': 'application/json' } });
       const area = u.searchParams.get('area') || 'ezba';
       const n = u.searchParams.get('n') || '1';
-      const res = await sendRaw(env, areaTag(area), 'تجربة تكديس ' + n, 'إشعار رقم ' + n + ' من ٣ — لو ظهرت التلاتة منفصلين يبقى التكديس شغال', SITE + '/weather.html', uniq('one' + n));
+      const res = await sendRaw(env, areaTag(area), 'تنبيه طقس تجريبي', 'إشعار تجريبي من موقع عزبة زكي — لو وصلك يبقى التنبيهات شغالة. تقدر تقفلها من صفحة الإشعارات في أي وقت.', SITE + '/weather.html', uniq('one' + n));
       return new Response(JSON.stringify({ n: n, at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
     if (u.pathname === '/stack3') {
