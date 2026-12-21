@@ -26,12 +26,15 @@ def main():
     ap.add_argument('--cover', default='logo.png', help='اسم صورة موجودة في الريبو')
     ap.add_argument('--source', default='منشور صفحة عزبة زكي')
     ap.add_argument('--question', default='')
+    ap.add_argument('--id', default='', help='slug إنجليزي قصير للرابط (news-<id>.html) — مطلوب عمليًا')
     ap.add_argument('--push', action='store_true', help='يعمل commit و push تلقائي')
     a = ap.parse_args()
 
     path = os.path.join(ROOT, 'news.json')
     data = json.load(open(path, encoding='utf-8'))
-    sid = slug(a.title)
+    sid = (a.id or '').strip() or slug(a.title)
+    if re.search(r'[\u0600-\u06FF]', sid):
+        print('تحذير: الـslug فيه حروف عربية — استخدم --id بإنجليزي قصير (زي sports-bulletin-21dec)', file=sys.stderr)
     if any(s['id'] == sid for s in data['stories']):
         sid += '-' + str(len(data['stories']) + 1)
     blocks = [{'kind': 'p', 'text': p.strip()} for p in a.text.split('|') if p.strip()]
