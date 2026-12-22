@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#001a3f">
+<title>لوحة إضافة خبر — عزبة زكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<style>
+:root{--navy:#001a3f;--navy2:#0d2a4a;--gold:#d19a12;--gold2:#f9cd4f;--bg:#eef2f8;--line:#d7e0ec;--txt:#12233b;--mut:#5b7189;--ok:#1f7a4d;--bad:#c8102e}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Cairo,system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+a{color:var(--navy)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+.top{background:linear-gradient(180deg,#001a3f,#0b2444);color:#fff;padding:10px 0;position:sticky;top:0;z-index:40;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.top__in{display:flex;align-items:center;gap:10px}
+.top img{width:38px;height:38px;border-radius:50%;background:#fff}
+.top__t{font-weight:900;font-size:17px;line-height:1.2}
+.top__t small{display:block;font-weight:600;font-size:11.5px;color:#a9c1e0}
+.top__st{margin-inline-start:auto;font-size:12px;font-weight:700;padding:5px 11px;border-radius:20px;background:#2b4a72;color:#cfe0f5;white-space:nowrap}
+.top__st.ok{background:#1f7a4d;color:#fff}
+.top__st.no{background:#8a2030;color:#fff}
+.gate{background:#fff4d6;border:1px solid #e8c96a;border-radius:14px;padding:12px 14px;margin:14px 0;display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.gate b{color:#7a5600}
+.gate__b{margin-inline-start:auto;flex:none;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:700 13px Cairo;cursor:pointer}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(16,40,70,.06)}
+.card__h{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;color:var(--navy);margin-bottom:10px}
+.card__h i{width:26px;height:26px;border-radius:8px;background:#eaf0f8;color:var(--navy);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900}
+label.lbl{display:block;font-weight:700;font-size:13.5px;color:#2b4463;margin:10px 0 5px}
+label.lbl span{font-weight:600;color:var(--mut);font-size:12px}
+input[type=text],input[type=password],textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;font:600 15px Cairo;color:var(--txt);background:#fbfdff}
+input[type=text]:focus,input[type=password]:focus,textarea:focus{outline:0;border-color:var(--navy);background:#fff}
+textarea{min-height:150px;line-height:1.9;resize:vertical}
+textarea#body{min-height:230px}
+.hint{font-size:12px;color:var(--mut);margin-top:5px;line-height:1.6}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#f7fafd;border-radius:22px;padding:9px 15px;font:700 14px Cairo;color:#2b4463;cursor:pointer;user-select:none}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn{border:0;border-radius:11px;padding:11px 16px;font:700 14px Cairo;cursor:pointer;background:#e8eef7;color:var(--navy)}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);color:#231a00}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--navy)}
+.btn.dan{background:#fdecef;color:#a3112a}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.drop{border:2px dashed #b9c8dc;border-radius:14px;padding:18px;text-align:center;color:var(--mut);font-size:13.5px;background:#f9fbfe;cursor:pointer}
+.drop b{color:var(--navy)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.th{position:relative;width:78px;height:78px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th b{position:absolute;bottom:0;inset-inline:0;background:#001a3fcc;color:#fff;font-size:10px;text-align:center;padding:1px 0}
+.th button{position:absolute;top:2px;inset-inline-end:2px;width:22px;height:22px;border:0;border-radius:50%;background:#c8102e;color:#fff;font:700 13px/1 Arial;cursor:pointer}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw button{width:36px;height:36px;border-radius:10px;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.sw button.on{box-shadow:0 0 0 2.5px var(--navy)}
+.sw input[type=color]{width:44px;height:36px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:2px;cursor:pointer}
+.icons{display:flex;gap:8px;flex-wrap:wrap}
+.icons button{width:52px;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--navy2);display:grid;place-items:center;cursor:pointer;padding:0}
+.icons button img{width:30px;height:30px}
+.icons button.on{box-shadow:0 0 0 2.5px var(--gold);border-color:var(--gold)}
+.icons button.logo{background:#fff}
+.icons button.logo img{width:38px;height:38px;border-radius:50%}
+.prev{display:grid;grid-template-columns:1fr;gap:14px}
+.tabs{display:flex;gap:6px;background:#e6ecf5;padding:5px;border-radius:12px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 4px;font:700 13px Cairo;color:#3d5a7d;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pv{display:none}
+.pv.on{display:block}
+.cardbox{max-width:360px;margin:0 auto}
+.kcard{position:relative;aspect-ratio:1080/1350;border-radius:12px;overflow:hidden;background:#0d2a4a;box-shadow:0 8px 26px rgba(10,26,50,.28);container-type:inline-size}
+.kcard__bg{position:absolute;inset:0;background-size:cover;background-position:50% 50%}
+.kcard__ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,12,28,.34) 0%,rgba(2,12,28,.34) 30%,rgba(2,12,28,.72) 60%,rgba(2,12,28,.93) 100%)}
+.kcard__fr{position:absolute;inset:0;border:4px solid var(--gold);border-radius:12px}
+.kcard__mark{position:absolute;top:2.7%;inset-inline-start:3.7%;width:12.4%;height:auto;max-height:12.4%;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
+.kcard__mark.round{width:15.5%;border-radius:50%;background:#fff;padding:2px}
+.kcard__date{position:absolute;top:7%;inset-inline-end:4.1%;color:#fff;font-weight:700;font-size:3.7cqw;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.kcard__in{position:absolute;inset:auto 5.7% 4.6% 5.7%;text-align:right;direction:rtl}
+.kcard__badge{display:inline-block;color:#fff;font-weight:700;font-size:3.3cqw;padding:.7cqw 2.2cqw;border-radius:.9cqw;margin-bottom:2cqw}
+.kcard__h{color:#fff;font-weight:900;font-size:6.4cqw;line-height:1.32;margin:0;text-shadow:0 1px 4px rgba(0,0,0,.35);word-break:break-word}
+.kcard__sub{color:#dbe4f0;font-weight:600;font-size:3.1cqw;line-height:1.5;margin:2.4cqw 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kcard__div{height:1px;background:#4a6a96;margin:2.4cqw 0 1.8cqw}
+.kcard__tags{font-weight:700;font-size:2.7cqw;color:var(--gold2);direction:rtl}
+.kcard__foot{color:#b9c8dd;font-weight:600;font-size:2.7cqw;margin-top:1.6cqw}
+.arch{display:flex;gap:12px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.arch img{width:132px;height:99px;object-fit:cover;border-radius:9px;flex:none;background:#0d2a4a}
+.arch h3{margin:0;font-size:15px;line-height:1.45;font-weight:900;color:var(--navy)}
+.arch time{display:block;font-size:11.5px;color:var(--mut);margin:5px 0 4px;font-weight:700}
+.arch p{margin:0;font-size:12.5px;color:#43566d;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.story{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.story__meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);font-weight:700;margin-bottom:8px}
+.story__kicker{background:var(--navy);color:#fff;padding:2px 9px;border-radius:6px;font-size:11.5px}
+.story h1{font-size:21px;line-height:1.45;margin:6px 0 12px;color:var(--navy);font-weight:900}
+.story img.lead{width:100%;max-width:420px;border-radius:10px;display:block;margin:0 auto 14px}
+.story p{font-size:15px;line-height:1.95;margin:0 0 12px;color:#22344a}
+.story h3{font-size:17px;color:var(--navy);margin:18px 0 8px}
+.story .q{background:#f2f6fc;border-inline-start:4px solid var(--gold);padding:10px 12px;border-radius:8px;font-weight:700;font-size:14px}
+.story .src{font-size:11.5px;color:var(--mut);margin-top:14px;border-top:1px dashed var(--line);padding-top:8px}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:24px 8px}
+.pub{position:sticky;bottom:0;z-index:35;background:#fffffff2;backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 0;margin-top:14px}
+.pub__in{display:flex;gap:10px;align-items:center}
+.pub__msg{font-size:12.5px;font-weight:700;color:var(--mut);flex:1;min-height:18px}
+.pub__b{flex:none;background:var(--gold);color:#231a00;border:0;border-radius:12px;padding:13px 22px;font:900 15px Cairo;cursor:pointer;box-shadow:0 3px 12px rgba(209,154,18,.35)}
+.pub__b:disabled{opacity:.55;box-shadow:none}
+.steps{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.steps ol{margin:0;padding-inline-start:20px}
+.steps li{font-size:13.5px;margin:7px 0;color:#43566d;font-weight:600}
+.steps li b{color:var(--navy)}
+.steps li.done{color:var(--ok)}
+.steps li.err{color:var(--bad)}
+.steps li.run{color:var(--gold);font-weight:900}
+.okbox{background:#eaf7ef;border:1px solid #9fd7b6;border-radius:14px;padding:14px;margin:12px 0}
+.okbox a{font-weight:900}
+.errbox{background:#fdecef;border:1px solid #f0b3bf;border-radius:12px;padding:12px;margin:10px 0;font-size:13.5px;font-weight:700;color:#8f1226}
+.guide{display:none;margin-top:10px}
+.guide.on{display:block}
+.guide figure{margin:0 0 14px}
+.guide img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.guide figcaption{font-size:12.5px;color:var(--mut);font-weight:700;margin-top:6px}
+.gsteps{margin:0 0 14px;padding-inline-start:22px}
+.gsteps>li{font-size:13.5px;line-height:1.9;margin:8px 0;color:#33475f;font-weight:600}
+.gsteps ul{margin:6px 0;padding-inline-start:18px}
+.gsteps ul li{font-size:13px;color:#43566d;font-weight:600}
+@media(min-width:900px){
+  .prev{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+  .prev--one{grid-template-columns:1fr}
+  textarea#body{min-height:280px}
+}
+@media(min-width:1180px){ .wrap{padding:0 20px} }
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap top__in">
+  <img src="logo.png" alt="">
+  <div class="top__t">لوحة إضافة خبر<small>موقع عزبة زكي</small></div>
+  <span class="top__st" id="conn">جاري الفحص…</span>
+</div></div>
+
+<div class="wrap">
+
+  <div class="gate" id="gate">
+    <span>الصفحة دي محتاجة <b>توكن جيت هاب</b> مرة واحدة بس عشان تقدر تنشر. من غير التوكن الصفحة بتكتب وبتعاين بس ومش بتنشر.</span>
+    <button class="gate__b" onclick="openTok(1)">افتح الإعداد</button>
+  </div>
+
+  <div class="card" id="tokPanel" style="display:none">
+    <div class="card__h"><i>🔑</i>توكن جيت هاب</div>
+    <div class="hint" style="margin-bottom:8px">التوكن بيتخزن في المتصفح اللي انت عليه بس (مش بيتبعت لأي مكان غير جيت هاب نفسه). لو فتحت الصفحة من موبايل تاني هتحتاج تلزقه هناك كمان مرة.</div>
+    <label class="lbl">الصق التوكن هنا</label>
+    <input id="tokIn" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <div class="row" style="margin-top:10px">
+      <button class="btn pri" onclick="saveTok()">احفظ التوكن</button>
+      <button class="btn ghost" onclick="testTok()">اختبر الاتصال</button>
+      <button class="btn dan" onclick="delTok()">امسح التوكن</button>
+      <button class="btn" onclick="toggleGuide()">إزاي أجيب التوكن؟ (شرح مصور)</button>
+    </div>
+    <div id="tokMsg" class="hint"></div>
+    <div class="guide" id="guide">
+      <ol class="gsteps">
+        <li>ادخل جيت هاب بالحساب بتاع الصفحة، واضغط على صورة حسابك فوق يمين ← <b>Settings</b>.</li>
+        <li>في آخر صفحة الإعدادات (على الشمال) اضغط <b>Developer settings</b>، وبعدها <b>Personal access tokens</b> ← <b>Fine-grained tokens</b>.</li>
+        <li>اضغط الزرار الأخضر <b>Generate new token</b>.</li>
+        <li>جيت هاب هيطلب منك تأكيد إنك صاحب الحساب: اضغط <b>Verify via email</b> وهيوصلك كود ٨ أرقام على إيميل الحساب (mkm493140@gmail.com) — حطّه هناك.</li>
+        <li>بعد كده املأ الخانات كده بالظبط:
+          <ul>
+            <li><b>Token name:</b> لوحة أخبار عزبة زكي</li>
+            <li><b>Expiration:</b> سنة (1 year) — أو «No expiration» لو مش عايز تعملها تاني</li>
+            <li><b>Repository access:</b> Only select repositories ← اختار <b>ezbet-zaki.github.io</b></li>
+            <li><b>Permissions</b> ← Repository permissions ← دوّر على <b>Contents</b> واختار <b>Read and write</b> (وبس، متغيّرش حاجة تانية)</li>
+          </ul>
+        </li>
+        <li>انزل آخر الصفحة واضغط <b>Generate token</b>. هتلاقي التوكن ظهر — اضغط أيقونة النسخ (مربعين فوق بعض) وارجع هنا الصقه في الخانة اللي فوق واضغط «احفظ التوكن».</li>
+      </ol>
+      <figure><img src="g-7k3q-1.jpg" alt="صفحة Fine-grained tokens"><figcaption>الصفحة اللي هتوصلها في الخطوة ٢ و٣ — الزرار الأخضر «Generate new token».</figcaption></figure>
+      <figure><img src="g-7k3q-2.jpg" alt="تأكيد الهوية"><figcaption>الخطوة ٤ — جيت هاب بيطلب تأكيد الهوية قبل ما تفتح الصفحة.</figcaption></figure>
+      <div class="hint" style="background:#f2f6fc;border-radius:10px;padding:10px;margin-top:6px">
+        <b>مهم:</b> جيت هاب بيعرض التوكن <b>مرة واحدة بس</b>. لو قفلت الصفحة قبل ما تلزقه هنا، اعمل توكن جديد من الأول.
+        ولو حسّيت إن حد شافه، امسحه من نفس الصفحة واعمل واحد جديد.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__h"><i>1</i>عنوان الخبر</div>
+    <input id="title" type="text" placeholder="اكتب العنوان زي ما تحب يظهر على الموقع">
+  </div>
+
+  <div class="card">
+    <div class="card__h"><i>2</i>القسم</div>
+    <div class="chips" id="secChips"></div>
+  </div>
+
+  <div class="card">
+    <div class="card__h"><i>3</i>نص الخبر</div>
+    <textarea id="body" placeholder="اكتب الخبر هنا. كل سطر جديد = فقرة جديدة.&#10;لو عايز عنوان فرعي صغير وسط الخبر اكتب في أول السطر ## وبعدها العنوان."></textarea>
+    <div class="hint">كل سطر = فقرة. عنوان فرعي؟ اكتب <b>##</b> في أول السطر.</div>
+    <label class="lbl">سطر توضيحي قصير <span>(اختياري — لو سيبته فاضي هنجيبه من أول فقرة)</span></label>
+    <input id="excerpt" type="text" placeholder="سطرين مختصرين يظهروا تحت العنوان">
+  </div>
+
+  <div class="card">
+    <div class="card__h"><i>4</i>صور الخبر</div>
+    <div class="drop" id="drop">اضغط هنا واختار صورة أو أكتر <b>من موبايلك</b></div>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="hint">أول صورة هي اللي بتظهر غلاف للخبر والكارت. الباقي بيظهر تحت الخبر.</div>
+  </div>
+
+  <div class="card">
+    <div class="card__h"><i>5</i>شكل الكارت</div>
+    <label class="lbl">الخلفية</label>
+    <div class="chips" id="bgChips">
+      <div class="chip on" data-bg="photo">صورة الخبر</div>
+      <div class="chip" data-bg="color">لون</div>
+    </div>
+    <div id="bgColorRow" style="display:none;margin-top:10px">
+      <div class="sw" id="bgSw"></div>
+    </div>
+    <label class="lbl">اللون <span>(لون الإطار والبادج والهاشتاجات)</span></label>
+    <div class="sw" id="acSw"></div>
+    <label class="lbl">الأيقونة اللي فوق <span>(شعار الصفحة أو أيقونة حسب نوع الخبر)</span></label>
+    <div class="icons" id="iconRow"></div>
+    <input id="iconFile" type="file" accept="image/*" hidden>
+    <div class="hint">لو عايز أيقونة من عندك اضغط «صورة من جهازك».</div>
+  </div>
+
+  <div class="card">
+    <div class="card__h"><i>6</i>تفاصيل أخيرة <span style="font-weight:600;color:#5b7189;font-size:12px">(اختياري)</span></div>
+    <label class="lbl">سؤال للقراء في آخر الخبر</label>
+    <input id="question" type="text" placeholder="مثال: إيه رأيكم في الموضوع ده؟">
+    <label class="lbl">المصدر</label>
+    <input id="source" type="text" value="منشور صفحة عزبة زكي">
+  </div>
+
+  <div class="card">
+    <div class="card__h"><i>👁</i>معاينة قبل النشر</div>
+    <div class="tabs">
+      <button class="on" data-pv="pvCard">الكارت</button>
+      <button data-pv="pvSection">في القسم</button>
+      <button data-pv="pvStory">الخبر كامل</button>
+    </div>
+    <div class="pv on" id="pvCard"><div class="cardbox"><div class="kcard" id="kcard"></div></div>
+      <div class="hint" style="text-align:center">ده شكل صورة الكارت اللي هتظهر في السلايدر والقسم.</div></div>
+    <div class="pv" id="pvSection"><div id="secPrev"></div>
+      <div class="hint">ده شكل الخبر في صفحة قسمه (زي صفحة «أخبار شربين»).</div></div>
+    <div class="pv" id="pvStory"><div class="story" id="storyPrev"></div>
+      <div class="hint">ده شكل صفحة الخبر نفسها.</div></div>
+  </div>
+
+  <div id="pubSteps"></div>
+</div>
+
+<div class="pub"><div class="wrap pub__in">
+  <div class="pub__msg" id="pubMsg">لسه مفيش حاجة اتنشرت.</div>
+  <button class="pub__b" id="pubBtn" onclick="publish()">انشر الخبر</button>
+</div></div>
+<script>
+"use strict";
+/* ============ ثوابت الموقع ============ */
+var REPO = 'ezbet-zaki/ezbet-zaki.github.io', BR = 'main', SITE = 'https://ezbet-zaki.github.io/';
+var API = 'https://api.github.com/repos/' + REPO + '/contents/';
+var TOK_KEY = 'ezbet_admin_token_v1';
+var SECS = [
+  ['ezba', 'أخبار العزبة', '#0d2a4a', 'العزبة'],
+  ['sherbin', 'أخبار شربين', '#0d2a4a', 'شربين'],
+  ['dakahlia', 'أخبار الدقهلية', '#0d2a4a', 'الدقهلية'],
+  ['damietta', 'أخبار دمياط', '#0d2a4a', 'دمياط'],
+  ['accidents', 'الحوادث', '#c8102e', 'الحوادث'],
+  ['sports', 'الرياضة', '#1f7a4d', 'الرياضة'],
+  ['variety', 'المنوعات', '#d19a12', 'المنوعات'],
+  ['education', 'تعليم', '#0f766e', 'تعليم']
+];
+var BGS = ['#0d2a4a', '#001a3f', '#1f7a4d', '#c8102e', '#d19a12', '#0f766e', '#43215e', '#7a3b12'];
+var ACCS = ['#d19a12', '#f9cd4f', '#ffffff', '#3fa9f5', '#7ee787', '#ff6b6b', '#c8a2ff', '#ff9f1c'];
+var ICONS = [['', 'شعار الصفحة'], ['cardicon-news.png', 'أخبار'], ['cardicon-alert.png', 'عاجل'],
+  ['cardicon-sports.png', 'رياضة'], ['cardicon-education.png', 'تعليم'], ['cardicon-village.png', 'العزبة'],
+  ['cardicon-weather.png', 'طقس'], ['cardicon-pin.png', 'شربين'], ['cardicon-star.png', 'منوعات']];
+var AR_WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+var AR_MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+var MON_EN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+var S = { sec: 'sherbin', imgs: [], bg: 'photo', bgColor: '#0d2a4a', accent: '#d19a12', icon: '', iconUp: null, busy: false };
+
+function $(id) { return document.getElementById(id); }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+
+/* تاريخ القاهرة — نفس صيغة الموقع: «الثلاثاء ٢٢ ديسمبر ٢٠٢٦» */
+function cairoParts(d) {
+  var p = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short', hour12: false })
+    .formatToParts(d || new Date()).forEach(function (x) { p[x.type] = x.value; });
+  return p;
+}
+function arDate(d) {
+  var p = cairoParts(d);
+  var wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[p.weekday];
+  return AR_WD[wd] + ' ' + arNum(p.day) + ' ' + AR_MON[parseInt(p.month, 10) - 1] + ' ' + arNum(p.year);
+}
+function isoCairo(d) {
+  var p = cairoParts(d), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var off = 'GMT+02:00';
+  try {
+    var tz = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', timeZoneName: 'longOffset' })
+      .formatToParts(new Date()).filter(function (x) { return x.type === 'timeZoneName'; })[0].value;
+    if (tz && tz !== 'GMT') off = tz;
+  } catch (e) {}
+  return p.year + '-' + pad(p.month) + '-' + pad(p.day) + 'T' + pad(p.hour === '24' ? '00' : p.hour) + ':' + pad(p.minute) + ':00' + off.replace('GMT', '');
+}
+function makeId() {
+  var p = cairoParts(new Date());
+  var r = Math.random().toString(36).slice(2, 6);
+  return 'khabar-' + p.day + MON_EN[parseInt(p.month, 10) - 1] + String(p.year).slice(2) + '-' + r;
+}
+
+/* ============ قراءة الفورم ============ */
+function secInfo(k) { for (var i = 0; i < SECS.length; i++) if (SECS[i][0] === k) return SECS[i]; return SECS[1]; }
+function bodyLines() {
+  return $('body').value.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+    return /^##\s*/.test(l) ? { kind: 'h', text: l.replace(/^##\s*/, '') } : { kind: 'p', text: l };
+  });
+}
+function autoExcerpt() {
+  var l = bodyLines().filter(function (b) { return b.kind === 'p'; })[0];
+  if (!l) return '';
+  var t = l.text;
+  if (t.length > 150) { t = t.slice(0, 148); t = t.slice(0, Math.max(t.lastIndexOf(' '), 100)); t = t.replace(/[ .،-]+$/, '') + ' …'; }
+  return t;
+}
+function curExcerpt() { return ($('excerpt').value || '').trim() || autoExcerpt(); }
+function curTitle() { return ($('title').value || '').trim(); }
+function coverUrl() { return S.imgs.length ? S.imgs[0].data : ''; }
+function iconSrc() { return S.iconUp ? S.iconUp.data : (S.icon || 'logo.png'); }
+function tagsText() {
+  var si = secInfo(S.sec);
+  return '#عزبة_زكي #الدقهلية #' + si[3];
+}
+
+/* ============ المعاينة ============ */
+function renderCard() {
+  var si = secInfo(S.sec), hasPhoto = S.bg === 'photo' && coverUrl();
+  var bgStyle = hasPhoto ? 'background-image:url(' + coverUrl() + ')' : '';
+  var bgFlat = hasPhoto ? '' : 'background:linear-gradient(180deg,' + S.bgColor + ' 0%,' + S.bgColor + ' 100%)';
+  var mark = iconSrc();
+  var markHtml = mark
+    ? '<img class="kcard__mark' + (S.icon || S.iconUp ? '' : ' round') + '" src="' + esc(mark) + '" alt="">'
+    : '';
+  $('kcard').innerHTML =
+    '<div class="kcard__bg" style="' + bgStyle + ';' + bgFlat + '"></div>' +
+    (hasPhoto ? '<div class="kcard__ov"></div>' : '<div class="kcard__ov" style="background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.34))"></div>') +
+    '<div class="kcard__fr" style="border-color:' + S.accent + '"></div>' +
+    markHtml +
+    '<div class="kcard__date">' + esc(arDate()) + '</div>' +
+    '<div class="kcard__in">' +
+      '<span class="kcard__badge" style="background:' + S.accent + '">' + esc(si[3]) + '</span>' +
+      '<h2 class="kcard__h">' + (esc(curTitle()) || '<span style="opacity:.55">العنوان هيظهر هنا</span>') + '</h2>' +
+      (curExcerpt() ? '<p class="kcard__sub">' + esc(curExcerpt()) + '</p>' : '') +
+      '<div class="kcard__div"></div>' +
+      '<div class="kcard__tags" style="color:' + S.accent + '">' + esc(tagsText()) + '</div>' +
+      '<div class="kcard__foot">صفحة عزبة زكي - ' + esc(si[3]) + '</div>' +
+    '</div>';
+}
+
+function renderSection() {
+  var si = secInfo(S.sec);
+  var cover = coverUrl() ? '<img src="' + coverUrl() + '" alt="">' : '<img src="' + iconSrc() + '" style="object-fit:contain;padding:26px;background:' + S.bgColor + '" alt="">';
+  $('secPrev').innerHTML = '<a class="arch" href="#">' + cover +
+    '<div><h3>' + (esc(curTitle()) || 'عنوان الخبر') + '</h3>' +
+    '<time>' + esc(arDate()) + '</time>' +
+    '<p>' + esc(curExcerpt() || 'السطر التوضيحي هيظهر هنا.') + '</p></div></a>';
+}
+
+function renderStory() {
+  var si = secInfo(S.sec);
+  var html = '<div class="story__meta"><span class="story__kicker">' + esc(si[1]) + '</span><span>' + esc(arDate()) + '</span>' +
+    '<span>·</span><span>المصدر: ' + esc(($('source').value || 'منشور صفحة عزبة زكي')) + '</span></div>' +
+    '<h1>' + (esc(curTitle()) || 'عنوان الخبر') + '</h1>';
+  var cover = coverUrl();
+  if (cover) html += '<img class="lead" src="' + cover + '" alt="">';
+  bodyLines().forEach(function (b) {
+    html += b.kind === 'h' ? '<h3>' + esc(b.text) + '</h3>' : '<p>' + esc(b.text) + '</p>';
+  });
+  S.imgs.slice(1).forEach(function (im) { html += '<img class="lead" src="' + im.data + '" alt="">'; });
+  var q = ($('question').value || '').trim();
+  if (q) html += '<div class="q">' + esc(q) + '</div>';
+  html += '<div class="src">النص والصور منشورة على صفحة عزبة زكي — ' + esc(arDate()) + '.</div>';
+  $('storyPrev').innerHTML = html;
+}
+
+function renderAll() { renderCard(); renderSection(); renderStory(); }
+
+/* ============ بناء عناصر الفورم ============ */
+function buildChips() {
+  $('secChips').innerHTML = SECS.map(function (s) {
+    return '<div class="chip' + (s[0] === S.sec ? ' on' : '') + '" data-sec="' + s[0] + '">' + esc(s[1]) + '</div>';
+  }).join('');
+  Array.prototype.forEach.call($('secChips').children, function (c) {
+    c.onclick = function () {
+      S.sec = c.getAttribute('data-sec');
+      buildChips(); renderAll();
+    };
+  });
+  $('bgSw').innerHTML = BGS.map(function (c) {
+    return '<button data-c="' + c + '" class="' + (c === S.bgColor ? 'on' : '') + '" style="background:' + c + '"></button>';
+  }).join('') + '<input type="color" id="bgPick" value="' + S.bgColor + '">';
+  Array.prototype.forEach.call($('bgSw').querySelectorAll('button'), function (b) {
+    b.onclick = function () { S.bgColor = b.getAttribute('data-c'); buildChips(); renderAll(); };
+  });
+  $('bgPick').oninput = function () { S.bgColor = this.value; renderAll(); };
+
+  var autoBtn = '<button data-c="" title="تلقائي: إطار ذهبي + لون القسم" class="' + (S.accent ? '' : 'on') + '" ' +
+    'style="background:linear-gradient(135deg,#d19a12 0 50%,#0d2a4a 50% 100%);color:#fff;font:900 11px Cairo">تلقائي</button>';
+  $('acSw').innerHTML = autoBtn + ACCS.map(function (c) {
+    return '<button data-c="' + c + '" class="' + (c === S.accent ? 'on' : '') + '" style="background:' + c + '"></button>';
+  }).join('') + '<input type="color" id="acPick" value="' + (S.accent || '#d19a12') + '">';
+  Array.prototype.forEach.call($('acSw').querySelectorAll('button'), function (b) {
+    b.onclick = function () { S.accent = b.getAttribute('data-c') || ''; buildChips(); renderAll(); };
+  });
+  $('acPick').oninput = function () { S.accent = this.value; renderAll(); };
+
+  $('iconRow').innerHTML = ICONS.map(function (ic) {
+    var on = (ic[0] === S.icon && !S.iconUp) ? ' on' : '';
+    var inner = ic[0] ? '<img src="' + ic[0] + '" alt="' + esc(ic[1]) + '">' : '<img src="logo.png" alt="شعار الصفحة">';
+    return '<button title="' + esc(ic[1]) + '" data-ic="' + ic[0] + '" class="' + (ic[0] ? '' : 'logo') + on + '">' + inner + '</button>';
+  }).join('') +
+    '<button title="صورة من جهازك" data-ic="__up" class="' + (S.iconUp ? ' on' : '') + '" style="background:#eaf0f8;color:#001a3f;font:900 20px Cairo">＋</button>' +
+    (S.iconUp ? '<button data-ic="__clear" class="dan" style="background:#fdecef;color:#a3112a;font:900 13px Cairo">مسح</button>' : '');
+  Array.prototype.forEach.call($('iconRow').querySelectorAll('button'), function (b) {
+    b.onclick = function () {
+      var v = b.getAttribute('data-ic');
+      if (v === '__up') { $('iconFile').click(); return; }
+      if (v === '__clear') { S.iconUp = null; S.icon = ''; }
+      else { S.icon = v; S.iconUp = null; }
+      buildChips(); renderAll();
+    };
+  });
+}
+
+/* ============ الصور ============ */
+function readImg(file, maxSide, q) {
+  return new Promise(function (res, rej) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var w = Math.round(img.width * s), h = Math.round(img.height * s);
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        var data = cv.toDataURL('image/jpeg', q);
+        cv.toBlob(function (b) { res({ data: data, blob: b }); }, 'image/jpeg', q);
+      };
+      img.onerror = rej;
+      img.src = fr.result;
+    };
+    fr.onerror = rej;
+    fr.readAsDataURL(file);
+  });
+}
+
+function renderThumbs() {
+  $('thumbs').innerHTML = S.imgs.map(function (im, i) {
+    return '<div class="th"><img src="' + im.data + '" alt="">' +
+      (i === 0 ? '<b>الغلاف</b>' : '') +
+      '<button onclick="delImg(' + i + ')">×</button></div>';
+  }).join('');
+}
+function delImg(i) { S.imgs.splice(i, 1); renderThumbs(); renderAll(); }
+
+$('drop').onclick = function () { $('file').click(); };
+$('file').onchange = function () {
+  var fs = Array.prototype.slice.call(this.files || []);
+  if (!fs.length) return;
+  $('drop').textContent = 'جاري تجهيز الصور…';
+  Promise.all(fs.map(function (f) { return readImg(f, 1600, 0.86); })).then(function (arr) {
+    S.imgs = S.imgs.concat(arr);
+    renderThumbs(); renderAll();
+    $('drop').innerHTML = 'اضغط هنا واختار صورة أو أكتر <b>من موبايلك</b>';
+    this.value = '';
+  }.bind(this)).catch(function () {
+    $('drop').innerHTML = 'الصورة دي مش مقروءة — جرّب صورة تانية';
+  });
+};
+$('iconFile').onchange = function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  readImg(f, 400, 0.9).then(function (im) { S.iconUp = im; S.icon = ''; buildChips(); renderAll(); });
+  this.value = '';
+};
+
+/* ============ التوكن ============ */
+function getTok() { try { return localStorage.getItem(TOK_KEY) || ''; } catch (e) { return ''; } }
+function setConn(state, txt) {
+  var el = $('conn');
+  el.className = 'top__st' + (state ? ' ' + state : '');
+  el.textContent = txt;
+}
+function refreshGate() {
+  var t = getTok();
+  $('gate').style.display = t ? 'none' : 'flex';
+  $('tokIn').value = t ? '••••••••••••' : '';
+  setConn(t ? '' : 'no', t ? 'التوكن محفوظ' : 'من غير توكن');
+  if (t) { setConn('', 'التوكن محفوظ'); testTok(true); }
+}
+function openTok(scroll) {
+  $('tokPanel').style.display = 'block';
+  if (scroll) $('tokPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function saveTok() {
+  var v = ($('tokIn').value || '').trim();
+  if (!v || v.indexOf('•') >= 0) { $('tokMsg').textContent = 'الصق التوكن الأول.'; return; }
+  if (!/^(github_pat_|ghp_|gho_)/.test(v)) { $('tokMsg').textContent = 'ده مش شكل توكن جيت هاب — بيتبدأ بـ github_pat_'; return; }
+  try { localStorage.setItem(TOK_KEY, v); } catch (e) { $('tokMsg').textContent = 'المتصفح رافض يخزّن — جرّب متصفح تاني.'; return; }
+  $('tokMsg').textContent = 'اتحفظ على الجهاز ده. بنجرب الاتصال…';
+  testTok();
+}
+function delTok() {
+  try { localStorage.removeItem(TOK_KEY); } catch (e) {}
+  $('tokIn').value = ''; $('tokMsg').textContent = 'اتمسح من الجهاز ده.';
+  refreshGate();
+}
+function testTok(silent) {
+  var t = getTok();
+  if (!t) { if (!silent) $('tokMsg').textContent = 'مفيش توكن محفوظ.'; return Promise.resolve(false); }
+  return fetch('https://api.github.com/repos/' + REPO, { headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json' } })
+    .then(function (r) {
+      if (r.status === 401) throw new Error('التوكن غلط أو منتهي.');
+      if (!r.ok) throw new Error('جيت هاب رفض الطلب (' + r.status + ').');
+      return r.json();
+    })
+    .then(function (j) {
+      var ok = j.permissions && j.permissions.push;
+      if (ok) { setConn('ok', 'متصل ✓'); if (!silent) $('tokMsg').textContent = 'الاتصال شغال — التوكن بيقدر ينشر على ' + REPO; }
+      else { setConn('no', 'صلاحية ناقصة'); if (!silent) $('tokMsg').textContent = 'التوكن مقروء بس مش بيقدر يكتب — لازم Contents: Read and write.'; }
+      return !!ok;
+    })
+    .catch(function (e) { setConn('no', 'مش متصل'); if (!silent) $('tokMsg').textContent = e.message; return false; });
+}
+function toggleGuide() { $('guide').classList.toggle('on'); }
+
+/* ============ النشر ============ */
+function b64utf8(str) {
+  var bytes = new TextEncoder().encode(str), bin = '';
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function blobB64(blob) {
+  return new Promise(function (res, rej) {
+    var fr = new FileReader();
+    fr.onload = function () { var d = String(fr.result); res(d.slice(d.indexOf(',') + 1)); };
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+function gh(path, opt) {
+  var t = getTok();
+  var o = opt || {};
+  o.headers = Object.assign({ Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, o.headers || {});
+  return fetch(API + path, o).then(function (r) {
+    if (r.status === 401) throw new Error('التوكن غلط أو منتهي — اعمله من جديد.');
+    if (r.status === 403) throw new Error('جيت هاب رفض (403) — اتأكد إن التوكن فيه Contents: Read and write على الريبو.');
+    if (r.status === 404) return { __404: true };
+    if (r.status === 409) return { __409: true };
+    if (!r.ok) return r.text().then(function (t) { throw new Error('جيت هاب رفض (' + r.status + '): ' + t.slice(0, 160)); });
+    return r.json();
+  });
+}
+function putFile(path, b64, msg, sha) {
+  var body = { message: msg, content: b64, branch: BR };
+  if (sha) body.sha = sha;
+  return gh(path, { method: 'PUT', body: JSON.stringify(body) });
+}
+
+var STEPS = [];
+function stepsUI() {
+  $('pubSteps').innerHTML = '<div class="steps"><ol>' + STEPS.map(function (s) {
+    return '<li class="' + s.st + '">' + esc(s.t) + '</li>';
+  }).join('') + '</ol></div>';
+}
+function step(i, st, t) { if (t) STEPS[i].t = t; STEPS[i].st = st; stepsUI(); }
+
+function publish() {
+  if (S.busy) return;
+  if (!getTok()) { openTok(1); $('pubMsg').textContent = 'محتاج التوكن الأول عشان تنشر.'; return; }
+  var title = curTitle(), blocks = bodyLines();
+  if (!title) { $('pubMsg').textContent = 'اكتب عنوان الخبر الأول.'; $('title').focus(); return; }
+  if (!blocks.length) { $('pubMsg').textContent = 'اكتب نص الخبر.'; $('body').focus(); return; }
+
+  var id = makeId(), si = secInfo(S.sec), imgs = S.imgs.slice();
+  var coverName = imgs.length ? ('photo-' + id + '.jpg') : 'logo.png';
+  var gal = imgs.slice(1).map(function (im, i) { return 'photo-' + id + '-' + (i + 2) + '.jpg'; });
+  var iconName = S.iconUp ? ('cardicon-up-' + id + '.png') : (S.icon || '');
+  var card = {};
+  if (S.bg === 'color') card.bg = S.bgColor;
+  if (S.accent) card.accent = S.accent;
+  if (iconName) card.icon = iconName;
+
+  var story = {
+    id: id, section: S.sec, kicker: '', date: arDate(), published: isoCairo(new Date()),
+    title: title, excerpt: curExcerpt(), cover: coverName,
+    source: ($('source').value || 'منشور صفحة عزبة زكي').trim(),
+    blocks: blocks, question: ($('question').value || '').trim(),
+    gallery: gal, galleryLabel: gal.length ? 'صور من الخبر' : ''
+  };
+  if (Object.keys(card).length) story.card = card;
+
+  S.busy = true;
+  $('pubBtn').disabled = true;
+  $('pubBtn').textContent = 'جاري النشر…';
+  STEPS = [];
+  var iImg = -1, iIcon = -1;
+  if (imgs.length) { STEPS.push({ st: 'run', t: 'بنرفع الصور (' + imgs.length + ')' }); iImg = STEPS.length - 1; }
+  if (S.iconUp) { STEPS.push({ st: '', t: 'بنرفع الأيقونة' }); iIcon = STEPS.length - 1; }
+  STEPS.push({ st: '', t: 'بنضيف الخبر في ملف الأخبار' });
+  var iNews = STEPS.length - 1;
+  STEPS.push({ st: '', t: 'الموقع بيتبني لوحده (حوالي دقيقة)' });
+  var iBuild = STEPS.length - 1;
+  STEPS.push({ st: '', t: 'بنتأكد إن الخبر ظهر على الموقع' });
+  var iLive = STEPS.length - 1;
+  stepsUI();
+  $('pubMsg').textContent = 'بنرفع…';
+
+  var chain = Promise.resolve();
+  imgs.forEach(function (im, i) {
+    chain = chain.then(function () {
+      var name = i === 0 ? coverName : gal[i - 1];
+      return blobB64(im.blob).then(function (b64) {
+        return putFile(name, b64, 'صور خبر: ' + title.slice(0, 60));
+      }).then(function (r) { if (r && r.__409) throw new Error('في تعديل بيحصل في نفس اللحظة — استنى ثانية وجرّب تاني.'); });
+    });
+  });
+  if (S.iconUp) {
+    chain = chain.then(function () {
+      if (iImg >= 0) step(iImg, 'done');
+      step(iIcon, 'run');
+      return blobB64(S.iconUp.blob).then(function (b64) {
+        return putFile(iconName, b64, 'أيقونة كارت: ' + title.slice(0, 40));
+      });
+    });
+  }
+  chain = chain.then(function () {
+    if (iImg >= 0) step(iImg, 'done');
+    if (iIcon >= 0) step(iIcon, 'done');
+    step(iNews, 'run');
+    $('pubMsg').textContent = 'بنضيف الخبر…';
+    return gh('news.json?ref=' + BR).then(function (j) {
+      if (!j || !j.content) throw new Error('مش قادر أقرأ ملف الأخبار من جيت هاب.');
+      var bin = atob(j.content.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var data = JSON.parse(new TextDecoder().decode(bytes));
+      data.stories = data.stories || [];
+      data.stories.unshift(story);
+      return putFile('news.json', b64utf8(JSON.stringify(data, null, 1)), 'خبر جديد: ' + title.slice(0, 70), j.sha);
+    }).then(function (r) {
+      if (r && r.__409) throw new Error('في تعديل تاني بيحصل في نفس اللحظة — استنى ثانية واضغط «انشر» تاني.');
+      step(iNews, 'done');
+    });
+  }).then(function () {
+    step(iBuild, 'run');
+    $('pubMsg').textContent = 'الموقع بيتبني… استنى شوية.';
+    var t0 = Date.now();
+    return new Promise(function (res, rej) {
+      var iv = setInterval(function () {
+        if (Date.now() - t0 > 6 * 60000) {
+          clearInterval(iv);
+          rej(new Error('البناء خد وقت أطول من المتوقع. الخبر محفوظ في جيت هاب — افتح Actions وشوف لو فيه خطأ.'));
+          return;
+        }
+        gh('news-' + id + '.html?ref=' + BR).then(function (r) {
+          if (r && !r.__404) { clearInterval(iv); res(); }
+        }).catch(function () {});
+      }, 6000);
+    });
+  }).then(function () {
+    step(iBuild, 'done');
+    step(iLive, 'run');
+    var url = SITE + 'news-' + id + '.html', thumb = SITE + 'thumb-poster-' + id + '.jpg';
+    var secUrl = SITE + (S.sec === 'sports' ? 'sports.html' : 'section-' + S.sec + '.html');
+    return new Promise(function (res) {
+      var t0 = Date.now(), done = false;
+      (function probe() {
+        if (done) return;
+        if (Date.now() - t0 > 4 * 60000) { res(false); return; }
+        var im = new Image();
+        im.onload = function () { if (!done) { done = true; res(true); } };
+        im.onerror = function () { setTimeout(probe, 5000); };
+        im.src = thumb + '?cb=' + Date.now();
+      })();
+    }).then(function (live) {
+      step(iLive, live ? 'done' : '');
+      $('pubSteps').innerHTML += '<div class="okbox"><b>تم النشر ✓</b><br>' +
+        'الخبر بقى على الموقع في قسم «' + esc(si[1]) + '»' + (live ? ' وظاهر دلوقتي' : ' وهينزل خلال دقيقة') + '.<br>' +
+        '<a href="' + url + '" target="_blank">افتح صفحة الخبر</a> · ' +
+        '<a href="' + secUrl + '" target="_blank">افتح قسم ' + esc(si[1]) + '</a>' +
+        '<div style="margin-top:10px"><button class="btn pri" onclick="newStory()">اكتب خبر جديد</button></div></div>';
+      $('pubMsg').textContent = live ? 'اتنشر ✓' : 'اتحفظ — الموقع بيتحدث خلال دقيقة.';
+    });
+  }).catch(function (e) {
+    var cur = -1;
+    STEPS.forEach(function (s, i) { if (s.st === 'run' && cur < 0) cur = i; });
+    if (cur >= 0) STEPS[cur].st = 'err';
+    stepsUI();
+    $('pubSteps').innerHTML += '<div class="errbox">' + esc(e.message || 'حصلت مشكلة.') + '</div>';
+    $('pubMsg').textContent = 'معلّق — شوف الرسالة فوق.';
+  }).then(function () {
+    S.busy = false;
+    $('pubBtn').disabled = false;
+    $('pubBtn').textContent = 'انشر الخبر';
+  });
+}
+
+function newStory() {
+  $('title').value = ''; $('body').value = ''; $('excerpt').value = ''; $('question').value = '';
+  S.imgs = []; S.iconUp = null; S.icon = ''; S.bg = 'photo'; S.bgColor = '#0d2a4a'; S.accent = '';
+  $('pubSteps').innerHTML = ''; $('pubMsg').textContent = 'لسه مفيش حاجة اتنشرت.';
+  document.querySelectorAll('#bgChips .chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-bg') === 'photo'); });
+  $('bgColorRow').style.display = 'none';
+  renderThumbs(); buildChips(); renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============ التهيئة ============ */
+Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+  b.onclick = function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    ['pvCard', 'pvSection', 'pvStory'].forEach(function (id) { $(id).classList.toggle('on', id === b.getAttribute('data-pv')); });
+  };
+});
+Array.prototype.forEach.call(document.querySelectorAll('#bgChips .chip'), function (c) {
+  c.onclick = function () {
+    Array.prototype.forEach.call(document.querySelectorAll('#bgChips .chip'), function (x) { x.classList.remove('on'); });
+    c.classList.add('on');
+    S.bg = c.getAttribute('data-bg');
+    $('bgColorRow').style.display = S.bg === 'color' ? 'block' : 'none';
+    renderAll();
+  };
+});
+['title', 'body', 'excerpt', 'question', 'source'].forEach(function (id) {
+  $(id).addEventListener('input', renderAll);
+});
+buildChips();
+renderThumbs();
+renderAll();
+refreshGate();
+</script>
+</body>
+</html>

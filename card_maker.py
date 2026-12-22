@@ -8,6 +8,8 @@
 - أي حرف مش موجود في الخط بيتشال أو بيتبدل (زياد بيرفض العربي المكسور).
 - مسافة 40 بكسل على الأقل بين العنوان والتوضيح، والعنوان بينزّل مقاسه لو طويل.
 """
+import os
+import re
 from functools import lru_cache
 
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -156,16 +158,80 @@ def draw_tags(d, x_right, y, tags, size, color):
     return x
 
 
+def _hex(c, default='#0d2a4a'):
+    """لون سليم بصيغة #rrggbb — أي حاجة تانية بترجع الافتراضي."""
+    s = str(c or '').strip()
+    if re.match(r'^#[0-9a-fA-F]{6}$', s):
+        return s.lower()
+    return default
+
+
+def _rgb(h):
+    h = _hex(h).lstrip('#')
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _mix(h, other, t):
+    """خلط لونين: t=0 اللون الأول، t=1 التاني."""
+    a, b = _rgb(h), _rgb(other)
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
+
+
+def _color_bg(color):
+    """خلفية بتدرّج من اللون لفوقه غامق شوية — عشان الكارت ميبقاش لون سادة فاضي."""
+    top, bottom = _mix(color, '#000000', 0.30), _mix(color, '#000000', 0.62)
+    im = Image.new('RGB', (W, H))
+    d = ImageDraw.Draw(im)
+    for y in range(H):
+        t = y / max(1, H - 1)
+        d.line([(0, y), (W, y)], fill=tuple(int(round(top[i] + (bottom[i] - top[i]) * t)) for i in range(3)))
+    # لمعة خفيفة من فوق يمين
+    glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse([W * 0.35, -H * 0.28, W * 1.25, H * 0.5],
+                                 fill=_mix(color, '#ffffff', 0.35) + (38,))
+    return Image.alpha_composite(im.convert('RGBA'), glow).convert('RGB')
+
+
+
+def _watermark(im, icon=None, alpha=0.13, size=430, top=0.30):
+    """أيقونة كبيرة باهتة في نص الكارت — عشان الخلفية اللون ميبقاش فاضي."""
+    mark = icon if (icon and os.path.exists(icon)) else (LOGO if os.path.exists(LOGO) else None)
+    if not mark:
+        return
+    try:
+        w = Image.open(mark).convert('RGBA')
+        sc = size / max(w.size)
+        w = w.resize((max(1, int(w.size[0] * sc)), max(1, int(w.size[1] * sc))), Image.LANCZOS)
+        r, g, b, a = w.split()
+        w.putalpha(a.point(lambda v: int(v * alpha)))
+        im.alpha_composite(w, (int((W - w.size[0]) / 2), int(H * top)))
+    except Exception:
+        pass
+
+
 def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#c8102e',
-              photo=None, region=0.5, zoom=1.0, footer='صفحة عزبة زكي - أخبار الدقهلية'):
+              photo=None, region=0.5, zoom=1.0, footer='صفحة عزبة زكي - أخبار الدقهلية',
+              bg_color=None, accent=None, icon=None):
+    """bg_color: خلفية لون بدل الصورة | accent: لون الإطار والبادج والهاشتاجات | icon: أيقونة بدل اللوجو."""
     if isinstance(tags, str):
         tags = [t.lstrip('#') for t in tags.split() if t.strip('#')]
     headline, sub, date = clean(headline, 74), clean(sub, 34), clean(date, 40)
     badge = clean(badge, 36)
     tags = [clean(t, 30) for t in tags if clean(t, 30)]
 
+    acc = _hex(accent, GOLD) if accent else GOLD
+    acc_tag = '#%02x%02x%02x' % _mix(acc, '#ffffff', 0.42)
+    if accent:
+        badge_color = acc          # اللون اللي اختاره بيلوّن البادج كمان
+
     # 1) الخلفية
     bg = None
+    if bg_color and not photo:
+        im = _color_bg(_hex(bg_color)).convert('RGBA')
+        _watermark(im, icon)
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, W - 1, H - 1], outline=acc, width=5)
+        return _draw_text(im, headline, sub, date, tags, badge, badge_color or acc, acc, acc_tag, footer, icon, path)
     if photo:
         try:
             bg = Image.open(photo).convert('RGB')
@@ -182,16 +248,25 @@ def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#
         bg = Image.new('RGB', (W, H), '#001a3f')
     im = _overlay(_cover_crop(bg, W, H, region, zoom).filter(ImageFilter.GaussianBlur(1.6)))
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, W - 1, H - 1], outline=GOLD, width=5)
+    d.rectangle([0, 0, W - 1, H - 1], outline=acc, width=5)
+    return _draw_text(im, headline, sub, date, tags, badge, badge_color, acc, acc_tag, footer, icon, path)
 
-    # 2) الشعار + التاريخ
-    try:
-        lg = Image.open(LOGO).convert('RGBA')
-        s = 168 / max(lg.size)
-        lg = lg.resize((max(1, int(lg.size[0] * s)), max(1, int(lg.size[1] * s))), Image.LANCZOS)
-        im.paste(lg, (40, 36), lg)
-    except Exception:
-        pass
+
+def _draw_text(im, headline, sub, date, tags, badge, badge_color, acc, acc_tag, footer, icon, path):
+    """باقي الكارت: الأيقونة والتاريخ والبادج والعنوان والوصف والهاشتاجات والفوتر."""
+    d = ImageDraw.Draw(im)
+
+    # 2) الشعار (أو الأيقونة اللي اختارها) + التاريخ
+    mark = icon if (icon and os.path.exists(icon)) else (LOGO if os.path.exists(LOGO) else None)
+    if mark:
+        try:
+            lg = Image.open(mark).convert('RGBA')
+            box = 168 if not icon else 132
+            s = box / max(lg.size)
+            lg = lg.resize((max(1, int(lg.size[0] * s)), max(1, int(lg.size[1] * s))), Image.LANCZOS)
+            im.paste(lg, (40, 36), lg)
+        except Exception:
+            pass
     if date:
         d.text((W - 44, 96), date, font=F(40), fill='#ffffff', anchor='ra', direction='rtl', language='ar')
 
@@ -226,7 +301,7 @@ def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#
     if badge:
         bw = int(_len(d, badge, F(36))) + 72
         by = max(206, head_top - 92)
-        d.rounded_rectangle([W - 62 - bw, by, W - 62, by + 58], radius=10, fill=badge_color)
+        d.rounded_rectangle([W - 62 - bw, by, W - 62, by + 58], radius=10, fill=badge_color or acc)
         d.text((W - 62 - bw // 2, by + 29), badge, font=F(36), fill='#ffffff', anchor='mm',
                direction='rtl', language='ar')
 
@@ -242,7 +317,7 @@ def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#
         y += 46
     d.line([(62, div_y), (W - 62, div_y)], fill='#4a6a96', width=2)
     if tags:
-        draw_tags(d, W - 62, tag_y, tags, 30, '#f9cd4f')
+        draw_tags(d, W - 62, tag_y, tags, 30, acc_tag)
     d.text((62, foot_y), footer, font=fb, fill='#b9c8dd',
            anchor='lm', direction='rtl', language='ar')
     im.convert('RGB').save(path, quality=88, optimize=True)

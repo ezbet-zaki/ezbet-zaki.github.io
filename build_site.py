@@ -205,8 +205,18 @@ def ensure_card(s):
     except Exception as _ce:
         print('card_maker مش متاح:', _ce)
         return None
+    # شكل الكارت اللي زياد اختاره من صفحة الإدارة (اختياري):
+    # {"bg": "#0d2a4a" | null, "accent": "#d19a12" | null, "icon": "cardicon-x.png" | null}
+    card = s.get('card') if isinstance(s.get('card'), dict) else {}
+    bg_color = str(card.get('bg') or '').strip() or None
+    accent = str(card.get('accent') or '').strip() or None
+    icon = str(card.get('icon') or '').strip() or None
+    if icon and not os.path.exists(os.path.join(ROOT, icon)):
+        icon = None
     photo = s['cover'] if str(s.get('cover', '')).startswith('photo-') else None
-    if not photo and s.get('gallery'):
+    if bg_color:
+        photo = None
+    if not photo and not bg_color and s.get('gallery'):
         photo = next((g for g in s['gallery'] if os.path.exists(os.path.join(ROOT, g))), None)
     h = int(hashlib.md5(s['id'].encode()).hexdigest()[:6], 16)
     make_card(os.path.join(ROOT, fn), s['title'], s.get('excerpt', ''), s.get('date', ''),
@@ -214,7 +224,8 @@ def ensure_card(s):
               CARD_LABEL.get(s['section'], 'عزبة زكي'), CARD_COLOR.get(s['section'], '#0d2a4a'),
               photo=photo, region=(0.5 if photo else 0.42 + (h % 17) / 100.0),
               zoom=(1.0 if photo else 1.15 + (h % 5) * 0.05),
-              footer='صفحة عزبة زكي - %s' % CARD_LABEL.get(s['section'], 'أخبار الدقهلية'))
+              footer='صفحة عزبة زكي - %s' % CARD_LABEL.get(s['section'], 'أخبار الدقهلية'),
+              bg_color=bg_color, accent=accent, icon=(os.path.join(ROOT, icon) if icon else None))
     return fn
 
 
@@ -337,6 +348,8 @@ WX_JS = '''
 </script>'''
 
 OG_BRAND = 'og-brand.jpg'
+# صفحة الإدارة السرية — مش متلينكة من أي مكان، وبنمنع أرشفتها في robots.txt
+ADMIN_PAGE = 'admin-7k3q9m2x.html'
 # كود تحقق Google Search Console (ميتا تاج). لو فاضي مفيش تاج بيتحط.
 GSC_VERIFY = ''
 # كود AdSense: حط هنا client id بالشكل ca-pub-XXXXXXXXXXXXXXXX لما الحساب يتقبل.
@@ -1736,7 +1749,8 @@ def seo_pass():
         else:
             print('sitemap guard: %s سليم (%d لينك، كله ASCII)' % (_f, len(re.findall(r'<loc>', _txt))))
     open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8').write(
-        'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\nSitemap: %snews-sitemap.xml\n' % (BASE, BASE))
+        'User-agent: *\nAllow: /\nDisallow: /%s\n\nSitemap: %ssitemap.xml\nSitemap: %snews-sitemap.xml\n'
+        % (ADMIN_PAGE, BASE, BASE))
     _ads_txt = os.path.join(OUT, 'ads.txt')
     if ADSENSE_CLIENT:
         open(_ads_txt, 'w', encoding='utf-8').write(
