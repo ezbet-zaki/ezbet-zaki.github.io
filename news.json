@@ -4,6 +4,40 @@
  "today": "السبت 19 ديسمبر 2026",
  "stories": [
   {
+   "id": "khabar-test-22dec26-ab12",
+   "section": "sherbin",
+   "kicker": "",
+   "date": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
+   "published": "2026-12-22T16:32:54+02:00",
+   "title": "تجربة تجربة: خبر بنكتبه من لوحة الإدارة الجديدة",
+   "excerpt": "خبر تجريبي بنكتبه من صفحة الإدارة عشان نتأكد إن الخبر بينزل في قسمه صح وبالشكل الصح، وهيتشال بعد الاختبار.",
+   "cover": "photo-khabar-test-22dec26-ab12.jpg",
+   "source": "منشور صفحة عزبة زكي",
+   "blocks": [
+    {
+     "kind": "p",
+     "text": "ده خبر تجريبي بيتشال بعد الاختبار — لو شفته على الموقع يبقى كل حاجة شغالة."
+    },
+    {
+     "kind": "h",
+     "text": "عنوان فرعي جوه الخبر"
+    },
+    {
+     "kind": "p",
+     "text": "فقرة تانية عشان نشوف شكل النص والعنوان الفرعي جوه صفحة الخبر."
+    }
+   ],
+   "question": "إيه رأيكم في الشكل الجديد؟",
+   "gallery": [
+    "photo-khabar-test-22dec26-ab12.jpg"
+   ],
+   "galleryLabel": "صور من الخبر",
+   "card": {
+    "accent": "#3fa9f5",
+    "icon": "cardicon-alert.png"
+   }
+  },
+  {
    "id": "fog-wednesday-dakahlia-damietta-22dec",
    "section": "dakahlia",
    "kicker": "",
