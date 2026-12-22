@@ -1,0 +1,30 @@
+name: cleanup-test-story
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core
+          python3 -m pip install --quiet --upgrade pillow
+      - name: مسح الخبر التجريبي
+        run: |
+          git config user.name "ezbet-site-bot"
+          git config user.email "ezbet-site-bot@users.noreply.github.com"
+          python3 -c "import json;d=json.load(open('news.json',encoding='utf-8'));sid='khabar-test-22dec26-ab12';d['stories']=[s for s in d['stories'] if s.get('id')!=sid];json.dump(d,open('news.json','w',encoding='utf-8'),ensure_ascii=False,indent=1);print('stories',len(d['stories']))"
+          git rm -q -f --ignore-unmatch news-khabar-test-22dec26-ab12.html poster-khabar-test-22dec26-ab12.jpg thumb-poster-khabar-test-22dec26-ab12.jpg slide-poster-khabar-test-22dec26-ab12.jpg photo-khabar-test-22dec26-ab12.jpg
+          python3 build_site.py
+          git add -A
+          git commit -q -m "مسح الخبر التجريبي وملفاته من الموقع" || echo "nothing to commit"
+          git push origin HEAD:main
