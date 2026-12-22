@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var synth = window.speechSynthesis || null;
-  var btns = document.querySelectorAll('[data-listen]');
+  var btns = document.querySelectorAll('[data-listen],[data-audio]');
   if (!btns.length) return;
 
   var EXCL = '.srcs,.rel,.adwrap,.leadcap,.story__meta,.q,.share,.listen,.listen__msg,.upd__img,.upd__cap,.sr';
@@ -100,6 +100,23 @@
     next();
   }
 
+  var players = {};
+  function toggleAudio(btn, src) {
+    var a = players[src];
+    if (a && !a.paused) { a.pause(); try { a.currentTime = 0; } catch (e) {} setState(btn, false); return; }
+    clearMsg(btn);
+    if (!a) {
+      a = new Audio(src);
+      a.preload = 'none';
+      a.addEventListener('ended', function () { setState(btn, false); });
+      a.addEventListener('error', function () { setState(btn, false); msgEl(btn, 'الملف الصوتي مش متاح دلوقتي، جرّب تاني بعد شوية.'); });
+      players[src] = a;
+    }
+    setState(btn, true);
+    var p = a.play();
+    if (p && p.catch) { p.catch(function () { setState(btn, false); msgEl(btn, 'المتصفح منع تشغيل الصوت. دوس على الزرار تاني.'); }); }
+  }
+
   function startWith(btn, text) {
     voice = arVoice();
     if (voice) { speakAll(btn, text); return; }
@@ -122,6 +139,8 @@
   for (var b = 0; b < btns.length; b++) {
     (function (btn) {
       btn.addEventListener('click', function () {
+        var aud = btn.getAttribute('data-audio');
+        if (aud) { toggleAudio(btn, aud); return; }
         if (!synth) { msgEl(btn, 'المتصفح ده مش بيدعم القراءة الصوتية. جرّب كروم أو سفاري.'); return; }
         if (cur) { var same = (cur.btn === btn); stop(cur); if (same) { return; } }
         clearMsg(btn);
