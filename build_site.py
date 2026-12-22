@@ -1581,20 +1581,50 @@ def seo_pass():
     def _loc(u):
         # لازم يكون اللينك مُرمَّز (percent-encoded): الحروف العربية الخام بتخلي جوجل
         # يقول «تعذّرت قراءة خريطة الموقع». الرموز الموجودة أصلاً (%) بنسيبها زي ما هي.
-        return _q(u, safe=':/?#[]@!$&()*+,;=%~')
+        return _q(u, safe=':/?#[]@!$()*+,;=%~')
+
+    # lastmod لازم يكون W3C Datetime: يا تاريخ لوحده، يا تاريخ + ساعة + منطقة زمنية إجباريًا.
+    # بنستخدم وقت النشر الحقيقي للمقالات، ووقت آخر كوميت للصفحات الثابتة (تحقق فعلي).
+    _tz = _dt.datetime.now().astimezone().tzinfo
+
+    def _w3c(v, fallback=None):
+        try:
+            dv = _dt.datetime.fromisoformat(str(v))
+            if dv.tzinfo is None:
+                dv = dv.replace(tzinfo=_tz)
+            return dv.isoformat()
+        except Exception:
+            return fallback or today
+
+    _git_lm = {}
+
+    def _git_iso(f):
+        if f not in _git_lm:
+            try:
+                _git_lm[f] = _sp.run(['git', 'log', '-1', '--format=%cI', '--', f], cwd=ROOT,
+                                     capture_output=True, text=True).stdout.strip()
+            except Exception:
+                _git_lm[f] = ''
+        return _git_lm[f]
+
+    _pub = [_w3c(s.get('published') or s.get('date')) for s in STORIES]
+    _pub = [p for p in _pub if p]
+    newest_full = max(_pub) if _pub else today
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for url, f in pages:
-        pr = '1.0' if f == 'index.html' else ('0.8' if f.startswith('news-') else '0.6')
-        lm = today
+        lm = None
         if f.startswith('news-'):
             st = _BY_ID.get(f[5:-5])
-            lm = (_iso_date(st.get('date')) if st else None) or today
-        elif f == 'sports.html':
-            lm = SPORTS.get('updated') or today
-        elif f == 'index.html' or f.startswith('section-'):
-            lm = newest
-        sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>' % (_loc(url), lm, pr))
+            if st:
+                lm = _w3c(st.get('published') or st.get('date'))
+        if not lm and f in ('index.html', 'sports.html', 'match.html', 'weather.html', 'follow.html'):
+            lm = newest_full
+        if not lm and f.startswith('section-'):
+            lm = newest_full
+        if not lm:
+            lm = _git_iso(f) or today
+        sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod></url>' % (_loc(url), lm))
     sm.append('</urlset>')
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
     # خرائط أخبار جوجل: آخر 48 ساعة بس (الحد الرسمي لخرائط أخبار جوجل)
