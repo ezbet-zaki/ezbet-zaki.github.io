@@ -8817,13 +8817,6 @@
       "pos": "حارس مرمى",
       "num": 25,
       "spare": true,
-      "order": 9
-     },
-     {
-      "name": "محمد هشه",
-      "pos": "وسط",
-      "num": 22,
-      "spare": true,
       "order": 10
      },
      {
@@ -8867,6 +8860,20 @@
       "num": 2,
       "spare": true,
       "order": 16
+     },
+     {
+      "name": "محمد هشه",
+      "pos": "وسط",
+      "num": 22,
+      "spare": true,
+      "order": 17
+     },
+     {
+      "name": "يوسف حسن",
+      "pos": "وسط",
+      "num": 40,
+      "spare": true,
+      "order": 18
      }
     ]
    },
