@@ -1,0 +1,52 @@
+# بناء الموقع أوتوماتيك بعد أي تعديل في news.json (لوحة الإدارة بتكتب فيه)
+name: build-news
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'news.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-news
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: جلب الملفات
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: بايثون
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: الخطوط والصور
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core
+          python3 -m pip install --quiet --upgrade pillow
+
+      - name: بناء الموقع
+        run: |
+          python3 build_site.py || (echo "أول محاولة فشلت — بنجرب تاني" && python3 build_site.py)
+
+      - name: حفظ الناتج في الريبو
+        run: |
+          git config user.name "ezbet-site-bot"
+          git config user.email "ezbet-site-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "مفيش تغييرات جديدة"
+            exit 0
+          fi
+          git commit -m "بناء الموقع بعد تحديث الأخبار"
+          git push origin HEAD:main
