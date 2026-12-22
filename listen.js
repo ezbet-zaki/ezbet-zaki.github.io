@@ -78,7 +78,7 @@
         stop(state);
         msgEl(btn, NOVOICE);
       }
-    }, 2000);
+    }, 3000);
 
     function next() {
       if (state.stop || state.i >= parts.length) { clearTimeout(watchdog); stop(state); return; }
@@ -100,6 +100,25 @@
     next();
   }
 
+  function startWith(btn, text) {
+    voice = arVoice();
+    if (voice) { speakAll(btn, text); return; }
+    var list = [];
+    try { list = synth.getVoices() || []; } catch (e) {}
+    if (list.length) { msgEl(btn, NOVOICE); return; }   // مفيش صوت عربي على الجهاز
+    // الأصوات لسه بتحمّل (سفاري بيعمل كده) — نستنى شوية قبل ما نقول مفيش صوت
+    var done = false;
+    var go = function () {
+      if (done) { return; }
+      done = true;
+      voice = arVoice();
+      if (!voice) { msgEl(btn, NOVOICE); return; }
+      speakAll(btn, text);
+    };
+    try { synth.onvoiceschanged = go; } catch (e) {}
+    setTimeout(go, 1400);
+  }
+
   for (var b = 0; b < btns.length; b++) {
     (function (btn) {
       btn.addEventListener('click', function () {
@@ -109,8 +128,7 @@
         var sel = btn.getAttribute('data-listen') || '.story';
         var text = collect(sel);
         if (!text) { msgEl(btn, 'مفيش نص أقراه في الصفحة دي.'); return; }
-        voice = arVoice();
-        speakAll(btn, text);
+        startWith(btn, text);
       });
     })(btns[b]);
   }
