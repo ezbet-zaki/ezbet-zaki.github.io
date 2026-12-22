@@ -237,6 +237,7 @@ for _s in STORIES:
 PHOTO_FILES = sorted({s['cover'] for s in STORIES} | {g for s in STORIES for g in s.get('gallery', [])})
 
 I = {
+    'speaker': '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/>',
  'home': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
  'pin': '<path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
  'city': '<path d="M3 21h18"/><path d="M5 21V8l5-3v16"/><path d="M10 21V11h9v10"/><path d="M13 14h3M13 17h3"/>',
@@ -405,6 +406,14 @@ def _wjsv():
 
 WJSV = _wjsv()
 
+def _ljsv():
+    try:
+        return hashlib.md5(open(os.path.join(ROOT, 'listen.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+LJSV = _ljsv()
+
 def _wxav():
     try:
         return hashlib.md5(open(os.path.join(ROOT, 'wx-alert.js'), 'rb').read()).hexdigest()[:8]
@@ -567,6 +576,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <script src="pwa.js?v={PWAV}"></script>
+<script src="listen.js?v={LJSV}" defer></script>
 <link rel="stylesheet" href="style.css?v={CSSV}">
 </head>
 <body>
@@ -893,8 +903,11 @@ def story(s):
     if _rel:
         rel_html = ('<div class="rel"><b>أخبار ذات صلة</b><ul>' + ''.join(
             '<li><a href="%s">%s</a></li>' % (spath(x), e(x['title'])) for x in _rel) + '</ul></div>')
+    listen_btn = ('<button type="button" class="listen" data-listen=".story" data-label="اسمع الخبر" aria-pressed="false">'
+                  + ic('speaker') + '<span class="listen__dot"></span><span class="listen__txt">اسمع الخبر</span></button>')
     body = f'''<article class="story">
   <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
+  {listen_btn}
   <h1>{e(s['title'])}</h1>
   {upd}
   {ad_slot('article-top')}
@@ -1345,6 +1358,7 @@ for slug, label, _ in SECS:
 def weather_page():
     body = f'''<h1 class="sr">الطقس في شربين وكفر الترعة الجديد والدقهلية ودمياط</h1>
 <div class="wx" id="wx">
+  <button type="button" class="listen" data-listen="#wx-now,#wx-tt" data-label="اسمع توقعات النهاردة" aria-pressed="false">{ic('speaker')}<span class="listen__dot"></span><span class="listen__txt">اسمع توقعات النهاردة</span></button>
   <div class="wx__head">
     <h2>{ic('cloud')}الطقس دلوقتي</h2>
     <div class="wx__stamp">بيانات مباشرة من أوبن ميتيو — بتتحدّث كل 10 دقايق</div>
@@ -1785,7 +1799,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'score_render.js', 'pwa.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'open.html', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'score_render.js', 'listen.js', 'pwa.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'open.html', 'OneSignalSDKWorker.js', 'caf.json', 'egypt.json'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))

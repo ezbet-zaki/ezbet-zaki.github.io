@@ -1620,3 +1620,15 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .hub__panel p,.hub__panel li,.nled p,.latest p,.wx-note,.wx-legend{color:#f4f8fd !important}
 .archlink,a.archlink,.nlmore{color:#ffd977 !important}
 .slide__title,.slide__title span{color:#ffffff !important}
+
+/* ===== القراءة الصوتية (اسمع الخبر) ===== */
+.listen{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13px;line-height:1;padding:8px 13px;border-radius:999px;border:1px solid #d9b45a;background:#0b2b52;color:#ffe6a6;cursor:pointer;margin:2px 0 12px;transition:background .15s,color .15s,border-color .15s}
+.listen:hover{background:#123c6e}
+.listen:focus-visible{outline:2px solid #ffd977;outline-offset:2px}
+.listen svg{width:16px;height:16px;flex:0 0 auto}
+.listen__dot{width:7px;height:7px;border-radius:50%;background:#ffd977;display:none}
+.listen.is-on{background:#8c1d18;border-color:#ffb4ab;color:#fff}
+.listen.is-on .listen__dot{display:inline-block;animation:listenPulse 1s infinite}
+@keyframes listenPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.listen__msg{margin:6px 0 12px;font-size:13px;line-height:1.7;color:#ffe0b8;background:#3a1a1a;border:1px solid #7a3b3b;border-radius:8px;padding:9px 11px;max-width:640px}
+@media (max-width:600px){.listen{font-size:12.5px;padding:7px 11px}.listen__msg{font-size:12.5px}}
