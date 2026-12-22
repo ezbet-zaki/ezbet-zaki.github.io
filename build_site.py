@@ -1624,6 +1624,14 @@ def seo_pass():
     ns.append('</urlset>')
     open(os.path.join(OUT, 'news-sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(ns) + '\n')
     print('news-sitemap:', _n)
+    # حرس: أي حرف غير ASCII جوّه <loc> بيرجّع «تعذّرت قراءة خريطة الموقع» في Search Console
+    for _f in ('sitemap.xml', 'news-sitemap.xml'):
+        _txt = open(os.path.join(OUT, _f), encoding='utf-8').read()
+        _bad = [l for l in re.findall(r'<loc>([^<]*)</loc>', _txt) if any(ord(c) > 127 for c in l)]
+        if _bad:
+            print('!!! تحذير: %d لينك غير مُرمَّز في %s — مثال: %s' % (len(_bad), _f, _bad[0]))
+        else:
+            print('sitemap guard: %s سليم (%d لينك، كله ASCII)' % (_f, len(re.findall(r'<loc>', _txt))))
     open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8').write(
         'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\nSitemap: %snews-sitemap.xml\n' % (BASE, BASE))
     _ads_txt = os.path.join(OUT, 'ads.txt')
