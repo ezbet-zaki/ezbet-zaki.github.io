@@ -906,9 +906,10 @@ def story(s):
     if _rel:
         rel_html = ('<div class="rel"><b>أخبار ذات صلة</b><ul>' + ''.join(
             '<li><a href="%s">%s</a></li>' % (spath(x), e(x['title'])) for x in _rel) + '</ul></div>')
-    _lattr = ('data-audio="%s"' % e(s['audio'])) if s.get('audio') else 'data-listen=".story"'
-    listen_btn = ('<button type="button" class="listen" ' + _lattr + ' data-label="اسمع الخبر" aria-pressed="false">'
-                  + ic('speaker') + '<span class="listen__dot"></span><span class="listen__txt">اسمع الخبر</span></button>')
+    listen_btn = ''
+    if s.get('audio'):
+        listen_btn = ('<button type="button" class="listen" data-audio="%s" data-label="اسمع الخبر" aria-pressed="false">'
+                      % e(s['audio'])) + ic('speaker') + '<span class="listen__dot"></span><span class="listen__txt">اسمع الخبر</span></button>'
     body = f'''<article class="story">
   <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   {listen_btn}
