@@ -11,6 +11,7 @@
   var GUST_KMH = 60;                      // الهبات
   var SPAN = 12;                          // بنبص على كام ساعة جاية
   var HIDE_KEY = 'ezwx:hide';
+  var CACHE_KEY = 'ezwx:last', CACHE_MS = 600000;   // نفس التنبيه مايتجابش تاني في كل صفحة
 
   function hourAr(iso) {
     try {
@@ -51,7 +52,20 @@
     if (x) x.addEventListener('click', function () { hide(sig); remove(); });
   }
 
+  function cached() {
+    try {
+      var r = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      if (r && (Date.now() - r.t) < CACHE_MS) return r;
+    } catch (e) {}
+    return null;
+  }
+  function save(alerts, sig) {
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), a: alerts, s: sig })); } catch (e) {}
+  }
+
   function run() {
+    var c = cached();
+    if (c) render(c.a || [], c.s || 'none');
     var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
       '&hourly=precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m' +
       '&timezone=Africa%2FCairo&forecast_days=2&wind_speed_unit=kmh';
@@ -99,6 +113,7 @@
         alerts.push({ kind: 'wind', icon: '💨', title: 'تنبيه رياح:', text: wtxt + ' ثبّت أي حاجة خفيفة على السطوح.' });
         sig += 'w' + String(wAt).slice(0, 13) + Math.round(wMax);
       }
+      save(alerts, sig || 'none');
       render(alerts, sig || 'none');
     }).catch(function () { /* المصدر وقع — مفيش تنبيه ومفيش رسالة */ });
   }
