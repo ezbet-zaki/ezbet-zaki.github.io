@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-22T20:49:57+02:00",
+ "updated_iso": "2026-12-22T21:18:51+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -334,8 +334,8 @@
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/11.png",
    "status": "in",
    "hs": 0,
-   "as": 0,
-   "minute": 45,
+   "as": 1,
+   "minute": 49,
    "venue": "استاد غزل المحلة",
    "round": ""
   },
@@ -351,7 +351,7 @@
    "status": "in",
    "hs": 1,
    "as": 0,
-   "minute": 48,
+   "minute": 57,
    "venue": "استاد السلام",
    "round": ""
   },
