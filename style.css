@@ -1583,10 +1583,14 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .wx-tt__load{color:#9fb3cc;font-size:13px;padding:6px 0}
 .wx-tt__note{margin:6px 0 2px;font-size:12px;color:#9fb3cc;line-height:1.7}
 @media (max-width:899px){
-  .wx-tt{grid-template-columns:1fr}
-  .wx-tt__row{grid-template-columns:56px 24px minmax(0,1fr) auto;grid-template-areas:"d e c t" "d e r w";row-gap:2px}
-  .wx-tt__d{grid-area:d}.wx-tt__e{grid-area:e}.wx-tt__c{grid-area:c}
-  .wx-tt__t{grid-area:t}.wx-tt__r{grid-area:r;font-size:12px}.wx-tt__w{grid-area:w;font-size:12px}
+  .wx-tt{grid-template-columns:1fr;gap:10px}
+  .wx-tt__card{padding:10px 12px}
+  .wx-tt__row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;padding:9px 0}
+  .wx-tt__d{flex:0 0 auto;min-width:58px}
+  .wx-tt__e{flex:0 0 auto;font-size:19px}
+  .wx-tt__c{flex:1 1 auto;min-width:0}
+  .wx-tt__t{flex:0 0 auto;margin-inline-start:auto}
+  .wx-tt__r,.wx-tt__w{flex:0 0 auto;font-size:12px;color:#9fb8d4}
 }
 
 /* ===== شريط تنبيه الطقس ===== */
