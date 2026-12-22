@@ -8731,16 +8731,6 @@
  "fg-375969": {
   "events": [
    {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "الشرقية إنبي",
-    "player": "زياد كمال",
-    "player2": "",
-    "minute": 7,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
     "kind": "yellow",
     "type": "بطاقة صفراء",
     "team": "بترول أسيوط ",
@@ -8751,102 +8741,12 @@
     "half": "الشوط الاول"
    },
    {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "الشرقية إنبي",
-    "player": "زياد كمال",
-    "player2": "",
-    "minute": 45,
-    "extra": 1,
-    "half": "الشوط الاول"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "بترول أسيوط ",
-    "player": "عبد الرحمن الخميسي",
-    "player2": "مصطفى صدفة",
-    "minute": 46,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "الشرقية إنبي",
-    "player": "زياد كمال",
-    "player2": "",
-    "minute": 48,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
     "kind": "goal",
     "type": "هدف",
     "team": "الشرقية إنبي",
     "player": "حسام غانم",
     "player2": "",
     "minute": 57,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "other",
-    "type": "مساعدة",
-    "team": "الشرقية إنبي",
-    "player": "محمد شرقية",
-    "player2": "",
-    "minute": 57,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "بترول أسيوط ",
-    "player": "محمد هشه",
-    "player2": "أحمد حمزاوي",
-    "minute": 59,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "بترول أسيوط ",
-    "player": "جـوشـوا إيـجـاجـي",
-    "player2": "محمد عيد",
-    "minute": 59,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "other",
-    "type": "تسديدة في القائم",
-    "team": "الشرقية إنبي",
-    "player": "أحمد نادر حواش",
-    "player2": "",
-    "minute": 63,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "الشرقية إنبي",
-    "player": "محمود كهربا",
-    "player2": "حسام غانم",
-    "minute": 66,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "الشرقية إنبي",
-    "player": "سيد سعيد",
-    "player2": "محمد النحاس",
-    "minute": 66,
     "extra": 0,
     "half": "الشوط الثاني"
    },
@@ -8871,32 +8771,12 @@
     "half": "الشوط الثاني"
    },
    {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "بترول أسيوط ",
-    "player": "أحمد يونس",
-    "player2": "",
-    "minute": 77,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
     "kind": "own",
     "type": "هدف عكسي",
     "team": "الشرقية إنبي",
     "player": "أحمد خليل كالوشا",
     "player2": "",
     "minute": 78,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "بترول أسيوط ",
-    "player": "أحمد عربي",
-    "player2": "تشي بوندي",
-    "minute": 83,
     "extra": 0,
     "half": "الشوط الثاني"
    },
@@ -8908,6 +8788,26 @@
     "player2": "",
     "minute": 85,
     "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الشرقية إنبي",
+    "player": "محمد حمدي إبراهيم",
+    "player2": "",
+    "minute": 87,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الشرقية إنبي",
+    "player": "عبد الرحمن سمير",
+    "player2": "",
+    "minute": 90,
+    "extra": 6,
     "half": "الشوط الثاني"
    }
   ],
@@ -9209,16 +9109,6 @@
  "fg-375970": {
   "events": [
    {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "وادي دجلة",
-    "player": "محمد سعيد جهينة",
-    "player2": "إبراهيم البهنسي",
-    "minute": 54,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
     "kind": "yellow",
     "type": "بطاقة صفراء",
     "team": "وادي دجلة",
@@ -9239,33 +9129,33 @@
     "half": "الشوط الثاني"
    },
    {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "أبو قير للأسمدة",
-    "player": "محمد مجدي",
-    "player2": "عمر إبراهيم",
-    "minute": 74,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "وادي دجلة",
-    "player": "أحمد أيمن أحمد",
-    "player2": "شادي ماهر",
-    "minute": 76,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
     "team": "وادي دجلة",
     "player": "زياد أسامة زيزو",
-    "player2": "محمود عادل",
-    "minute": 76,
+    "player2": "",
+    "minute": 85,
     "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "وادي دجلة",
+    "player": "أحمد أيمن أحمد",
+    "player2": "",
+    "minute": 90,
+    "extra": 2,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "أبو قير للأسمدة",
+    "player": "زياد فرج",
+    "player2": "",
+    "minute": 90,
+    "extra": 2,
     "half": "الشوط الثاني"
    }
   ],
@@ -9566,11 +9456,298 @@
  },
  "fg-375971": {
   "events": [],
-  "squads": {}
+  "squads": {
+   "7": {
+    "starting": [
+     {
+      "name": "عامر محمد عامر",
+      "pos": "حارس مرمى",
+      "num": 16,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "أحمد حامد شوشة",
+      "pos": "مدافع",
+      "num": 4,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "عبد الفتاح أشرف شتا",
+      "pos": "مدافع",
+      "num": 5,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "فارس نشاط",
+      "pos": "مدافع",
+      "num": 23,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "مصطفى أوفا",
+      "pos": "مدافع",
+      "num": 13,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "موري توريه",
+      "pos": "وسط",
+      "num": 20,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "أحمد ياسر",
+      "pos": "وسط",
+      "num": 44,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "عبد الرحمن أسامة شيكا",
+      "pos": "وسط",
+      "num": 17,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "أحمد عتمان",
+      "pos": "وسط",
+      "num": 22,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "عمرو جمعة",
+      "pos": "مهاجم",
+      "num": 30,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "حازم العسكري",
+      "pos": "مهاجم",
+      "num": 99,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "عاطف حكيم",
+      "pos": "مهاجم",
+      "num": 81,
+      "spare": true,
+      "order": 11
+     },
+     {
+      "name": "عبد الله عماد",
+      "pos": "وسط",
+      "num": null,
+      "spare": true,
+      "order": 12
+     },
+     {
+      "name": "محمد كوكو",
+      "pos": "حارس مرمى",
+      "num": 25,
+      "spare": true,
+      "order": 13
+     },
+     {
+      "name": "يوسف حسن",
+      "pos": "وسط",
+      "num": 6,
+      "spare": true,
+      "order": 14
+     },
+     {
+      "name": "رزق باشا",
+      "pos": "وسط",
+      "num": 25,
+      "spare": true,
+      "order": 15
+     },
+     {
+      "name": "محمد أشرف",
+      "pos": "وسط",
+      "num": 7,
+      "spare": true,
+      "order": 16
+     },
+     {
+      "name": "رشاد عرفاوي",
+      "pos": "وسط",
+      "num": 9,
+      "spare": true,
+      "order": 17
+     },
+     {
+      "name": "كيبو سعيدي",
+      "pos": "وسط",
+      "num": 41,
+      "spare": true,
+      "order": 18
+     },
+     {
+      "name": "عبد الرحمن عماد",
+      "pos": "وسط",
+      "num": 14,
+      "spare": true,
+      "order": 19
+     },
+     {
+      "name": "أحمد رأفت",
+      "pos": "مدافع",
+      "num": null,
+      "spare": true,
+      "order": 20
+     }
+    ]
+   }
+  }
  },
  "fg-375972": {
   "events": [],
-  "squads": {}
+  "squads": {
+   "2188": {
+    "starting": [
+     {
+      "name": "عبد العزيز البلعوطي",
+      "pos": "حارس مرمى",
+      "num": 27,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "أمير مدحت",
+      "pos": "مدافع",
+      "num": 20,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "محمود الجزار",
+      "pos": "مدافع",
+      "num": 6,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "أحمد متعب",
+      "pos": "مدافع",
+      "num": 12,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "خالد عبد الشافي",
+      "pos": "مدافع",
+      "num": 13,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "مصطفى دويدار",
+      "pos": "وسط",
+      "num": 24,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "محمد أشرف بنشرقي",
+      "pos": "وسط",
+      "num": 25,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "كريم حامد",
+      "pos": "وسط",
+      "num": 18,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "فرانسيسكو أندرسون",
+      "pos": "وسط",
+      "num": 22,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "أحمد أمين قفة",
+      "pos": "مهاجم",
+      "num": 23,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "أحمد ياسر ريان",
+      "pos": "مهاجم",
+      "num": 29,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "أحمد صبحي",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "حاتم محمد سكر",
+      "pos": "مدافع",
+      "num": 28,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "محمد ناصر",
+      "pos": "وسط",
+      "num": 17,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "محمد رضا",
+      "pos": "وسط",
+      "num": 70,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "سيد عبد الله",
+      "pos": "وسط",
+      "num": 10,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "صلاح بوشامة",
+      "pos": "وسط",
+      "num": 19,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "محمد جمال",
+      "pos": "وسط",
+      "num": 77,
+      "spare": true,
+      "order": 7
+     }
+    ]
+   }
+  }
  },
  "fg-375973": {
   "events": [],
