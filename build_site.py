@@ -137,7 +137,10 @@ def spath(s):
     slug = s.get('slug') or s['id']
     return 'news-%s.html' % slug
 
-STORIES = _DATA['stories']
+STORIES = [s for s in _DATA['stories'] if not s.get('draft')]
+_DRAFTS = len(_DATA['stories']) - len(STORIES)
+if _DRAFTS:
+    print('drafts skipped:', _DRAFTS)
 
 # نشرة الرياضة اليومية: كل إصدار بيتضاف في sports.json وبس، والبناء بيرتبها من الأحدث للأقدم.
 _SPORTS = os.path.join(ROOT, 'sports.json')
