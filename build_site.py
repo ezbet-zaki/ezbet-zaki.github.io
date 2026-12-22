@@ -392,6 +392,14 @@ def _wjsv():
 
 WJSV = _wjsv()
 
+def _wxav():
+    try:
+        return hashlib.md5(open(os.path.join(ROOT, 'wx-alert.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+WXAV = _wxav()
+
 def _mjsv():
     try:
         return hashlib.md5(open(os.path.join(ROOT, 'match.js'), 'rb').read()).hexdigest()[:8]
@@ -612,7 +620,8 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 }})();
 </script>
 {WX_JS}
-{OS_SNIPPET}<script src="notif-float.js?v={NFV}" defer></script>
+{OS_SNIPPET}<script src="wx-alert.js?v={WXAV}" defer></script>
+<script src="notif-float.js?v={NFV}" defer></script>
 <script src="logo-fix.js?v={NFV}" defer></script>
 <script src="score_render.js?v={SCV}" defer></script>
 <script src="live-strip.js?v={LSV}" defer></script>
@@ -1330,6 +1339,10 @@ def weather_page():
   <div class="wx-error" id="wx-error" hidden></div>
   <div class="wx-hero" id="wx-now"><div class="sb-empty">بنحمّل حالة الطقس…</div></div>
 
+  <div class="hub__h">النهاردة وبكره</div>
+  <div class="wx-tt" id="wx-tt"></div>
+  <p class="wx-tt__note">كفر الترعة الجديد مش ليها محطة طقس مستقلة، فبناخد أقرب خلية (نفس خلية شربين) — ممكن الأرقام تطلع قريبة من شربين. الدقهلية على خلية وسط المحافظة.</p>
+
   <div class="hub__h">المناطق</div>
   <div class="wx-places" id="wx-places"></div>
 
@@ -1356,7 +1369,7 @@ def weather_page():
 <script src="follow.js?v={FJSV}" defer></script>
 <script src="weather.js?v={WJSV}" defer></script>'''
     open(os.path.join(OUT, 'weather.html'), 'w', encoding='utf-8').write(
-        shell('الطقس — عزبة زكي', 'حالة الطقس والتوقعات 7 أيام ورادار الأمطار لشربين وكفر الترعة الجديد والمنصورة ودمياط وبورسعيد والقاهرة والدلتا.', 'weather', body))
+        shell('الطقس — عزبة زكي', 'توقع الطقس النهاردة وبكره في شربين وكفر الترعة الجديد والمنصورة والدقهلية: حالة الجو، الحرارة، نسبة المطر، والرياح — وكل التوقعات 7 أيام ورادار الأمطار.', 'weather', body))
 
 weather_page()
 

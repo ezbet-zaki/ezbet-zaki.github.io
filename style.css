@@ -1564,3 +1564,44 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   .adwrap.is-filled{margin:16px 0;padding:10px 6px 6px;border-radius:12px}
   .adwrap ins.adsbygoogle{min-height:100px}
 }
+
+/* ===== النهاردة وبكره (صفحة الطقس) ===== */
+.wx-tt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 6px}
+.wx-tt__card{background:rgba(6,22,46,.72);border:1px solid rgba(214,178,84,.30);border-radius:16px;padding:12px 14px}
+.wx-tt__name{font-weight:700;color:#f2d98b;margin:0 0 8px;font-size:15px}
+.wx-tt__row{display:grid;grid-template-columns:64px 26px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;
+  padding:8px 0;border-top:1px solid rgba(214,178,84,.14);font-size:13px}
+.wx-tt__row:first-of-type{border-top:0}
+.wx-tt__d{font-weight:700;color:#dfe9f7;line-height:1.35}
+.wx-tt__d span{display:block;font-weight:400;font-size:11px;color:#9fb3cc}
+.wx-tt__e{font-size:20px;line-height:1}
+.wx-tt__c{color:#cfe0f2}
+.wx-tt__t{color:#dfe9f7;white-space:nowrap}
+.wx-tt__t b{color:#f2d98b;font-size:15px}
+.wx-tt__r{color:#8fd0ff;white-space:nowrap}
+.wx-tt__w{color:#a8c4e0;white-space:nowrap}
+.wx-tt__load{color:#9fb3cc;font-size:13px;padding:6px 0}
+.wx-tt__note{margin:6px 0 2px;font-size:12px;color:#9fb3cc;line-height:1.7}
+@media (max-width:899px){
+  .wx-tt{grid-template-columns:1fr}
+  .wx-tt__row{grid-template-columns:56px 24px minmax(0,1fr) auto;grid-template-areas:"d e c t" "d e r w";row-gap:2px}
+  .wx-tt__d{grid-area:d}.wx-tt__e{grid-area:e}.wx-tt__c{grid-area:c}
+  .wx-tt__t{grid-area:t}.wx-tt__r{grid-area:r;font-size:12px}.wx-tt__w{grid-area:w;font-size:12px}
+}
+
+/* ===== شريط تنبيه الطقس ===== */
+.wxa{position:relative;z-index:5;background:linear-gradient(90deg,#0a2a4d,#123c66);border-top:1px solid rgba(214,178,84,.45);
+  border-bottom:1px solid rgba(214,178,84,.45);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.wxa--rain{background:linear-gradient(90deg,#0b2f52,#14507d)}
+.wxa--wind{background:linear-gradient(90deg,#12294a,#2a4a63)}
+.wxa__in{max-width:1180px;margin:0 auto;padding:10px 44px 10px 16px;display:flex;flex-direction:column;gap:6px;position:relative}
+.wxa__row{display:flex;align-items:flex-start;gap:9px;color:#eaf2fb;font-size:14px;line-height:1.7}
+.wxa__ic{font-size:18px;line-height:1.4}
+.wxa__txt b{color:#f2d98b}
+.wxa__x{position:absolute;top:6px;left:8px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(214,178,84,.45);
+  background:rgba(4,16,36,.55);color:#f2d98b;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.wxa__x:hover{background:rgba(214,178,84,.22)}
+@media (max-width:899px){
+  .wxa__in{padding:9px 40px 9px 12px}
+  .wxa__row{font-size:13px;line-height:1.65}
+}

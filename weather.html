@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5746991777980617" crossorigin="anonymous"></script>
 <title>الطقس — عزبة زكي</title>
-<meta name="description" content="حالة الطقس والتوقعات 7 أيام ورادار الأمطار لشربين وكفر الترعة الجديد والمنصورة ودمياط وبورسعيد والقاهرة والدلتا.">
+<meta name="description" content="توقع الطقس النهاردة وبكره في شربين وكفر الترعة الجديد والمنصورة والدقهلية: حالة الجو، الحرارة، نسبة المطر، والرياح — وكل التوقعات 7 أيام ورادار الأمطار.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="الطقس — عزبة زكي">
-<meta property="og:description" content="حالة الطقس والتوقعات 7 أيام ورادار الأمطار لشربين وكفر الترعة الجديد والمنصورة ودمياط وبورسعيد والقاهرة والدلتا.">
+<meta property="og:description" content="توقع الطقس النهاردة وبكره في شربين وكفر الترعة الجديد والمنصورة والدقهلية: حالة الجو، الحرارة، نسبة المطر، والرياح — وكل التوقعات 7 أيام ورادار الأمطار.">
 <meta property="og:image" content="https://ezbet-zaki.github.io/og-brand.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <script src="pwa.js?v=86bedf68"></script>
-<link rel="stylesheet" href="style.css?v=3f7a2e2448167">
+<link rel="stylesheet" href="style.css?v=61bed64848962">
 </head>
 <body>
 <div class="topbar">
@@ -93,6 +93,10 @@
   <div class="wx-error" id="wx-error" hidden></div>
   <div class="wx-hero" id="wx-now"><div class="sb-empty">بنحمّل حالة الطقس…</div></div>
 
+  <div class="hub__h">النهاردة وبكره</div>
+  <div class="wx-tt" id="wx-tt"></div>
+  <p class="wx-tt__note">كفر الترعة الجديد مش ليها محطة طقس مستقلة، فبناخد أقرب خلية (نفس خلية شربين) — ممكن الأرقام تطلع قريبة من شربين. الدقهلية على خلية وسط المحافظة.</p>
+
   <div class="hub__h">المناطق</div>
   <div class="wx-places" id="wx-places"></div>
 
@@ -117,7 +121,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script src="follow.js?v=9bc025b8" defer></script>
-<script src="weather.js?v=566e1550" defer></script>
+<script src="weather.js?v=456e88e7" defer></script>
 </main>
 <footer class="footer">
   
@@ -189,6 +193,7 @@
     });
   });
 </script>
+<script src="wx-alert.js?v=01c9a89b" defer></script>
 <script src="notif-float.js?v=c3bbae01" defer></script>
 <script src="logo-fix.js?v=ece2386e" defer></script>
 <script src="score_render.js?v=03f156fb" defer></script>

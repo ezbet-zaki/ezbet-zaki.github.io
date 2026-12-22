@@ -8,6 +8,7 @@
     { id: 'sherbin', name: 'شربين', lat: 31.2039, lon: 31.5255, zoom: 9 },
     { id: 'kafr', name: 'كفر الترعة الجديد', lat: 31.1900, lon: 31.5400, zoom: 12 },
     { id: 'mansoura', name: 'المنصورة', lat: 31.0409, lon: 31.3785, zoom: 11 },
+    { id: 'dakahlia', name: 'محافظة الدقهلية', lat: 31.1000, lon: 31.4500, zoom: 10 },
     { id: 'damietta', name: 'دمياط', lat: 31.4165, lon: 31.8133, zoom: 11 },
     { id: 'portsaid', name: 'بورسعيد', lat: 31.2653, lon: 32.3019, zoom: 11 },
     { id: 'cairo', name: 'القاهرة', lat: 30.0444, lon: 31.2357, zoom: 10 },
@@ -235,9 +236,39 @@
     });
   }
 
+  /* النهاردة وبكره — أربع مناطق أساسية: شربين، كفر الترعة الجديد، المنصورة، الدقهلية.
+     كل الأرقام من توقعات أوبن ميتيو اليومية (نفس الطلب اللي بيغذي باقي الصفحة). */
+  var TT_IDS = ['sherbin', 'kafr', 'mansoura', 'dakahlia'];
+  function ttRow(d, i, label) {
+    if (!d.time || !d.time[i]) return '';
+    return '<div class="wx-tt__row">' +
+      '<div class="wx-tt__d">' + label + '<span>' + dateAr(d.time[i]) + '</span></div>' +
+      '<div class="wx-tt__e">' + emo((d.weather_code || [])[i]) + '</div>' +
+      '<div class="wx-tt__c">' + desc((d.weather_code || [])[i]) + '</div>' +
+      '<div class="wx-tt__t"><b>' + num((d.temperature_2m_max || [])[i], 0) + '°</b> / ' + num((d.temperature_2m_min || [])[i], 0) + '°</div>' +
+      '<div class="wx-tt__r">مطر ' + num((d.precipitation_probability_max || [])[i], 0) + '%</div>' +
+      '<div class="wx-tt__w">رياح ' + num((d.wind_speed_10m_max || [])[i], 0) + ' كم/س</div>' +
+      '</div>';
+  }
+  function renderTodayTomorrow() {
+    var box = document.getElementById('wx-tt');
+    if (!box) return;
+    box.innerHTML = TT_IDS.map(function (id) {
+      var p = PLACES.filter(function (x) { return x.id === id; })[0];
+      if (!p) return '';
+      var j = state.data[id];
+      if (!j) return '<div class="wx-tt__card is-load"><div class="wx-tt__name">' + p.name + '</div>' +
+        '<div class="wx-tt__load">بنحمّل التوقع…</div></div>';
+      var d = j.daily || {};
+      return '<div class="wx-tt__card"><div class="wx-tt__name">' + p.name + '</div>' +
+        ttRow(d, 0, 'النهاردة') + ttRow(d, 1, 'بكره') + '</div>';
+    }).join('');
+  }
+
   function renderAll() {
     var j = state.data[state.place.id];
     renderCards();
+    renderTodayTomorrow();
     if (j) { renderNow(state.place, j); renderHourly(j); renderDaily(j); }
   }
 
