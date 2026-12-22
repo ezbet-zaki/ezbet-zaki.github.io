@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-22T20:03:54+02:00",
+ "updated_iso": "2026-12-22T20:17:55+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -332,10 +332,10 @@
    "away": "المقاولون العرب",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/7.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/11.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 13,
    "venue": "استاد غزل المحلة",
    "round": ""
   },
@@ -348,10 +348,10 @@
    "away": "القناة",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/2188.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/12.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 16,
    "venue": "استاد السلام",
    "round": ""
   },
