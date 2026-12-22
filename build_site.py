@@ -417,6 +417,16 @@ def _ljsv():
 
 LJSV = _ljsv()
 
+def _wxav_ver():
+    p = os.path.join(ROOT, 'audio', 'weather-today.mp3')
+    try:
+        st = os.stat(p)
+        return hashlib.md5(('%d-%d' % (st.st_mtime, st.st_size)).encode()).hexdigest()[:8]
+    except Exception:
+        return ''
+
+WXAUDIO_VER = _wxav_ver()
+
 def _wxav():
     try:
         return hashlib.md5(open(os.path.join(ROOT, 'wx-alert.js'), 'rb').read()).hexdigest()[:8]
@@ -1361,9 +1371,13 @@ for slug, label, _ in SECS:
         section_page(slug, label)
 
 def weather_page():
+    _wx_btn = ''
+    if WXAUDIO_VER:
+        _wx_btn = ('<button type="button" class="listen" data-audio="audio/weather-today.mp3?v=%s" '
+                   'data-label="اسمع توقعات النهاردة" aria-pressed="false">' % WXAUDIO_VER) + ic('speaker') + '<span class="listen__dot"></span><span class="listen__txt">اسمع توقعات النهاردة</span></button>'
     body = f'''<h1 class="sr">الطقس في شربين وكفر الترعة الجديد والدقهلية ودمياط</h1>
 <div class="wx" id="wx">
-  <button type="button" class="listen" data-listen="#wx-now,#wx-tt" data-label="اسمع توقعات النهاردة" aria-pressed="false">{ic('speaker')}<span class="listen__dot"></span><span class="listen__txt">اسمع توقعات النهاردة</span></button>
+  {_wx_btn}
   <div class="wx__head">
     <h2>{ic('cloud')}الطقس دلوقتي</h2>
     <div class="wx__stamp">بيانات مباشرة من أوبن ميتيو — بتتحدّث كل 10 دقايق</div>
