@@ -1240,6 +1240,7 @@ def sports_page():
     <div id="fb-table" hidden>
       <div class="hub__chips" id="fb-leagues"></div>
       <div id="fb-standings">{egypt_table}</div>
+      {results_block}
     </div>
   </div>
 
