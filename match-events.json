@@ -8730,11 +8730,590 @@
  },
  "fg-375969": {
   "events": [],
-  "squads": {}
+  "squads": {
+   "610": {
+    "starting": [
+     {
+      "name": "أمجد يوسف",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "عبد الرحمن مدحت",
+      "pos": "مدافع",
+      "num": 30,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "محمود عوكل",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "أحمد شكري",
+      "pos": "مدافع",
+      "num": 20,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "علي مهران",
+      "pos": "مدافع",
+      "num": 4,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "أحمد حمزاوي",
+      "pos": "وسط",
+      "num": 17,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "ألابي فلورين سلام",
+      "pos": "وسط",
+      "num": 31,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "أحمد يونس",
+      "pos": "وسط",
+      "num": 7,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "مصطفى صدفة",
+      "pos": "وسط",
+      "num": 11,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "محمد عيد",
+      "pos": "وسط",
+      "num": 9,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "تشي بوندي",
+      "pos": "مهاجم",
+      "num": 35,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "عبد العزيز أحمد",
+      "pos": "حارس مرمى",
+      "num": 25,
+      "spare": true,
+      "order": 9
+     },
+     {
+      "name": "محمد هشه",
+      "pos": "وسط",
+      "num": 22,
+      "spare": true,
+      "order": 10
+     },
+     {
+      "name": "فتحي جمال",
+      "pos": "وسط",
+      "num": 8,
+      "spare": true,
+      "order": 11
+     },
+     {
+      "name": "خالد عبد العال",
+      "pos": "مدافع",
+      "num": 34,
+      "spare": true,
+      "order": 12
+     },
+     {
+      "name": "جـوشـوا إيـجـاجـي",
+      "pos": "مهاجم",
+      "num": 38,
+      "spare": true,
+      "order": 13
+     },
+     {
+      "name": "عبد الرحمن الخميسي",
+      "pos": "وسط",
+      "num": 26,
+      "spare": true,
+      "order": 14
+     },
+     {
+      "name": "أحمد عربي",
+      "pos": "مهاجم",
+      "num": 14,
+      "spare": true,
+      "order": 15
+     },
+     {
+      "name": "مؤمن عيد",
+      "pos": "وسط",
+      "num": 2,
+      "spare": true,
+      "order": 16
+     }
+    ]
+   },
+   "150": {
+    "starting": [
+     {
+      "name": "عبد الرحمن سمير",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "محمد شرقية",
+      "pos": "مدافع",
+      "num": 36,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "أحمد خليل كالوشا",
+      "pos": "مدافع",
+      "num": 4,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "سيف الخشاب",
+      "pos": "مدافع",
+      "num": 5,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "محمد حمدي إبراهيم",
+      "pos": "مدافع",
+      "num": 47,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "حسام غانم",
+      "pos": "مهاجم",
+      "num": 18,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "عماد ميهوب",
+      "pos": "وسط",
+      "num": 14,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "أحمد نادر حواش",
+      "pos": "وسط",
+      "num": 7,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "زياد كمال",
+      "pos": "وسط",
+      "num": 6,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "حامد عبد الله",
+      "pos": "وسط",
+      "num": 28,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "محمد النحاس",
+      "pos": "مهاجم",
+      "num": 9,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "يوسف عبدالواحد",
+      "pos": "مدافع",
+      "num": 74,
+      "spare": true,
+      "order": 10
+     },
+     {
+      "name": "محمد عصام",
+      "pos": "وسط",
+      "num": 30,
+      "spare": true,
+      "order": 11
+     },
+     {
+      "name": "سيد سعيد",
+      "pos": "وسط",
+      "num": 25,
+      "spare": true,
+      "order": 12
+     },
+     {
+      "name": "رضا السيد",
+      "pos": "حارس مرمى",
+      "num": 16,
+      "spare": true,
+      "order": 13
+     },
+     {
+      "name": "علي إيهاب",
+      "pos": "وسط",
+      "num": 19,
+      "spare": true,
+      "order": 14
+     },
+     {
+      "name": "محمود كهربا",
+      "pos": "مهاجم",
+      "num": 10,
+      "spare": true,
+      "order": 15
+     },
+     {
+      "name": "أحمد العجوز",
+      "pos": "وسط",
+      "num": 22,
+      "spare": true,
+      "order": 16
+     },
+     {
+      "name": "محمد شريف حتحوت",
+      "pos": "وسط",
+      "num": 11,
+      "spare": true,
+      "order": 17
+     },
+     {
+      "name": "مروان داوود",
+      "pos": "مدافع",
+      "num": 3,
+      "spare": true,
+      "order": 18
+     }
+    ]
+   }
+  }
  },
  "fg-375970": {
   "events": [],
-  "squads": {}
+  "squads": {
+   "1016": {
+    "starting": [
+     {
+      "name": "عمرو حسام",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "شادي ماهر",
+      "pos": "مدافع",
+      "num": 2,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "سيف تقا",
+      "pos": "مدافع",
+      "num": 28,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "محمود عادل",
+      "pos": "مدافع",
+      "num": 19,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "عمر عدلي",
+      "pos": "مدافع",
+      "num": 3,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "أحمد سيد",
+      "pos": "وسط",
+      "num": 8,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "أحمد رضا",
+      "pos": "مدافع",
+      "num": 21,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "محمد عبد العاطي",
+      "pos": "وسط",
+      "num": 14,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "يوسف أويا",
+      "pos": "وسط",
+      "num": 7,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "إبراهيم البهنسي",
+      "pos": "وسط",
+      "num": 25,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "محمود دياسطي",
+      "pos": "وسط",
+      "num": 10,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "أحمد فاروق",
+      "pos": "مهاجم",
+      "num": 32,
+      "spare": true,
+      "order": 10
+     },
+     {
+      "name": "زياد صيام",
+      "pos": "حارس مرمى",
+      "num": 13,
+      "spare": true,
+      "order": 11
+     },
+     {
+      "name": "زياد أسامة زيزو",
+      "pos": "وسط",
+      "num": 22,
+      "spare": true,
+      "order": 12
+     },
+     {
+      "name": "إسلام عادل",
+      "pos": "وسط",
+      "num": 4,
+      "spare": true,
+      "order": 13
+     },
+     {
+      "name": "أحمد أيمن أحمد",
+      "pos": "مدافع",
+      "num": 23,
+      "spare": true,
+      "order": 14
+     },
+     {
+      "name": "محمد عبد الرحيم",
+      "pos": "وسط",
+      "num": 11,
+      "spare": true,
+      "order": 15
+     },
+     {
+      "name": "محمد سعيد جهينة",
+      "pos": "وسط",
+      "num": 20,
+      "spare": true,
+      "order": 16
+     },
+     {
+      "name": "يحيى مصطفى",
+      "pos": "مدافع",
+      "num": 15,
+      "spare": true,
+      "order": 17
+     },
+     {
+      "name": "محمد رجب",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": true,
+      "order": 18
+     }
+    ]
+   },
+   "812": {
+    "starting": [
+     {
+      "name": "محمد سعيد شيكا",
+      "pos": "حارس مرمى",
+      "num": 25,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "أحمد فايز",
+      "pos": "مدافع",
+      "num": 5,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "أحمد عوض",
+      "pos": "مدافع",
+      "num": 20,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "محمد دبش",
+      "pos": "مدافع",
+      "num": 4,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "أحمد داهش",
+      "pos": "مدافع",
+      "num": 27,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "عماد حمدي",
+      "pos": "وسط",
+      "num": 8,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "عمر إبراهيم",
+      "pos": "وسط",
+      "num": 15,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "مصطفى شحاتة",
+      "pos": "وسط",
+      "num": 11,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "محمد أشرف أوشا",
+      "pos": "وسط",
+      "num": 7,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "برينس توينيبواه",
+      "pos": "وسط",
+      "num": 37,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "علي حسين",
+      "pos": "مهاجم",
+      "num": 29,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "السيد الصاوي",
+      "pos": "حارس مرمى",
+      "num": 16,
+      "spare": true,
+      "order": 10
+     },
+     {
+      "name": "فيفور أكيم",
+      "pos": "وسط",
+      "num": 23,
+      "spare": true,
+      "order": 11
+     },
+     {
+      "name": "جابر كامل",
+      "pos": "مدافع",
+      "num": 3,
+      "spare": true,
+      "order": 12
+     },
+     {
+      "name": "إسلام أشرف",
+      "pos": "مدافع",
+      "num": 12,
+      "spare": true,
+      "order": 13
+     },
+     {
+      "name": "محمد مجدي",
+      "pos": "وسط",
+      "num": 10,
+      "spare": true,
+      "order": 14
+     },
+     {
+      "name": "أحمد خالد",
+      "pos": "وسط",
+      "num": 22,
+      "spare": true,
+      "order": 15
+     },
+     {
+      "name": "سيف الدين شيكا",
+      "pos": "وسط",
+      "num": 21,
+      "spare": true,
+      "order": 16
+     },
+     {
+      "name": "جيديون كوفي كوايسون",
+      "pos": "وسط",
+      "num": 13,
+      "spare": true,
+      "order": 17
+     },
+     {
+      "name": "زياد فرج",
+      "pos": "وسط",
+      "num": 28,
+      "spare": true,
+      "order": 18
+     }
+    ]
+   }
+  }
  },
  "fg-375971": {
   "events": [],
