@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-22T18:22:45+02:00",
+ "updated_iso": "2026-12-22T18:46:56+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -301,9 +301,9 @@
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/610.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/150.png",
    "status": "in",
-   "hs": 0,
+   "hs": 1,
    "as": 1,
-   "minute": 61,
+   "minute": 85,
    "venue": "ستاد الكلية الحربية",
    "round": ""
   },
@@ -319,7 +319,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 58,
+   "minute": 82,
    "venue": "استاد برج العرب",
    "round": ""
   },
