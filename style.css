@@ -1612,3 +1612,18 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   .wxa__in{padding:9px 40px 9px 12px}
   .wxa__row{font-size:13px;line-height:1.65}
 }
+
+/* ===== 2026-12-22 (ن): ألوان النص بس — من غير أي طبقة أو خلفية أو بوكس ورا الكلام =====
+   زياد طلب: اللون نفسه يتغيّر (أبيض ناصع)، ومفيش scrim ولا overlay. أقصى حاجة ظل خفيف جدًا. */
+.hub__h,.sb-league__h,main.wrap h2,main.wrap h3{
+  color:#ffffff !important;text-shadow:0 1px 2px rgba(0,0,0,.45) !important}
+.hub__h *,.sb-league__h *,main.wrap h2 *{color:#ffffff !important}
+/* نص الوصف والفقرات جوه البلوكات الكحلي: أبيض فاتح بدل الكحلي الغامق */
+.nlintro,.panel p,.panel li,.panel h4,.panel small,.panel .note,.panel figcaption,
+.hub__panel p,.hub__panel li,.nled p,.latest p,.wx-note,.wx-legend{
+  color:#f4f8fd !important}
+.nlintro{font-size:14.5px}
+/* اللينكات الذهبية الغامق */
+.archlink,a.archlink,.nlmore{color:#ffd977 !important}
+/* عنوان السلايدر: أبيض ناصع + ظل خفيف جدًا */
+.slide__title,.slide__title span{color:#ffffff !important;text-shadow:0 1px 3px rgba(0,0,0,.55) !important}
