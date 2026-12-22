@@ -98,6 +98,7 @@ textarea#body{min-height:230px}
 .story__kicker{background:var(--navy);color:#fff;padding:2px 9px;border-radius:6px;font-size:11.5px}
 .story h1{font-size:21px;line-height:1.45;margin:6px 0 12px;color:var(--navy);font-weight:900}
 .story img.lead{width:100%;max-width:420px;border-radius:10px;display:block;margin:0 auto 14px}
+.story .leadcard{width:58%;max-width:300px;margin:0 auto 16px;box-shadow:0 4px 16px rgba(10,26,50,.18)}
 .story p{font-size:15px;line-height:1.95;margin:0 0 12px;color:#22344a}
 .story h3{font-size:17px;color:var(--navy);margin:18px 0 8px}
 .story .q{background:#f2f6fc;border-inline-start:4px solid var(--gold);padding:10px 12px;border-radius:8px;font-weight:700;font-size:14px}
@@ -285,7 +286,7 @@ var AR_WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعا
 var AR_MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 var MON_EN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-var S = { sec: 'sherbin', imgs: [], bg: 'photo', bgColor: '#0d2a4a', accent: '#d19a12', icon: '', iconUp: null, busy: false };
+var S = { sec: 'sherbin', imgs: [], bg: 'photo', bgColor: '#0d2a4a', accent: '', icon: '', iconUp: null, busy: false };
 
 function $(id) { return document.getElementById(id); }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -343,7 +344,7 @@ function tagsText() {
 }
 
 /* ============ المعاينة ============ */
-function renderCard() {
+function cardInner() {
   var si = secInfo(S.sec), hasPhoto = S.bg === 'photo' && coverUrl();
   var bgStyle = hasPhoto ? 'background-image:url(' + coverUrl() + ')' : '';
   var bgFlat = hasPhoto ? '' : 'background:linear-gradient(180deg,' + S.bgColor + ' 0%,' + S.bgColor + ' 100%)';
@@ -351,8 +352,7 @@ function renderCard() {
   var markHtml = mark
     ? '<img class="kcard__mark' + (S.icon || S.iconUp ? '' : ' round') + '" src="' + esc(mark) + '" alt="">'
     : '';
-  $('kcard').innerHTML =
-    '<div class="kcard__bg" style="' + bgStyle + ';' + bgFlat + '"></div>' +
+  return '<div class="kcard__bg" style="' + bgStyle + ';' + bgFlat + '"></div>' +
     (hasPhoto ? '<div class="kcard__ov"></div>' : '<div class="kcard__ov" style="background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.34))"></div>') +
     '<div class="kcard__fr" style="border-color:' + S.accent + '"></div>' +
     markHtml +
@@ -366,6 +366,7 @@ function renderCard() {
       '<div class="kcard__foot">صفحة عزبة زكي - ' + esc(si[3]) + '</div>' +
     '</div>';
 }
+function renderCard() { $('kcard').innerHTML = cardInner(); }
 
 function renderSection() {
   var si = secInfo(S.sec);
@@ -382,7 +383,8 @@ function renderStory() {
     '<span>·</span><span>المصدر: ' + esc(($('source').value || 'منشور صفحة عزبة زكي')) + '</span></div>' +
     '<h1>' + (esc(curTitle()) || 'عنوان الخبر') + '</h1>';
   var cover = coverUrl();
-  if (cover) html += '<img class="lead" src="' + cover + '" alt="">';
+  if (cover || S.bg === 'color') html += '<div class="kcard leadcard">' + cardInner() + '</div>';
+  else html += '<div class="kcard leadcard">' + cardInner() + '</div>';
   bodyLines().forEach(function (b) {
     html += b.kind === 'h' ? '<h3>' + esc(b.text) + '</h3>' : '<p>' + esc(b.text) + '</p>';
   });
