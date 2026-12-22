@@ -343,6 +343,30 @@ GSC_VERIFY = ''
 # وهو اللي بيولّد سكربت الإعلانات في <head> لكل الصفحات + ملف ads.txt تلقائي.
 ADSENSE_CLIENT = 'ca-pub-5746991777980617'
 
+# مساحات الإعلانات: بعد ما الحساب يتقبل وزياد يعمل وحدات إعلانية في AdSense،
+# بيتحط هنا رقم data-ad-slot بتاع كل وحدة (أرقام بس) وهتشتغل أوتوماتيك في كل الصفحات.
+# سايب فاضي = المكان موجود في القالب بس مش بيظهر منه أي حاجة لحد ما يتحط الرقم.
+ADS_SLOTS = {
+    'article-top': '',   # تحت العنوان فوق صورة المقال
+    'article-mid': '',   # جوه نص المقال بعد الفقرة التانية
+    'article-end': '',   # آخر المقال قبل الفوتر
+    'home-mid':    '',   # الرئيسية بين بلوكات الأخبار
+    'footer':      '',   # بانر أفقي في الفوتر — في كل الصفحات
+}
+ADS_FORMAT = {'footer': 'horizontal'}   # الباقي auto (متجاوب)
+
+
+def ad_slot(key):
+    """مكان إعلان واحد. بيرجع فاضي لو مفيش slot id — يعني مفيش أي ماركب في الصفحة."""
+    sid = str(ADS_SLOTS.get(key) or '').strip()
+    if not ADSENSE_CLIENT or not sid:
+        return ''
+    return ('<div class="adwrap adwrap--%s" data-ad="%s">'
+            '<span class="adwrap__lbl">إعلان</span>'
+            '<ins class="adsbygoogle" data-ad-client="%s" data-ad-slot="%s" '
+            'data-ad-format="%s" data-full-width-responsive="true"></ins></div>'
+            % (key, key, ADSENSE_CLIENT, e(sid), ADS_FORMAT.get(key, 'auto')))
+
 def _cssv():
     try:
         _p = os.path.join(ROOT, 'static3.css')
@@ -564,6 +588,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 {body}
 </main>
 <footer class="footer">
+  {ad_slot('footer')}
   <div class="wrap footer__in">
     <div class="footer__links">
       <a href="privacy.html">سياسة الخصوصية</a>
@@ -594,6 +619,28 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 <script src="scoreboard.js?v={JSV}" defer></script>
 <script src="page-bg.js?v={PBV}" defer></script>
 <script src="myfollows.js?v={MJV}" defer></script>
+<script>
+/* مساحات الإعلانات: بنعمل push لكل وحدة، وبانظهر شكل الحاوية بس لما إعلان يتملى.
+   لو الإعلان متملاش، الحاوية بتفضل من غير أي حدود ولا لون — مفيش فراغ ولا layout shift. */
+(function(){{
+  var wraps=[].slice.call(document.querySelectorAll('.adwrap'));
+  if(!wraps.length) return;
+  function fill(w){{ w.classList.add('is-filled'); }}
+  wraps.forEach(function(w){{
+    var ins=w.querySelector('ins.adsbygoogle');
+    if(!ins) return;
+    try{{ (window.adsbygoogle=window.adsbygoogle||[]).push({{}}); }}catch(err){{}}
+    function check(){{
+      var st=ins.getAttribute('data-ad-status');
+      if(st==='filled') fill(w);
+      else if(st==='unfilled'){{ w.classList.remove('is-filled'); }}
+    }}
+    try{{ new MutationObserver(check).observe(ins,{{attributes:true,attributeFilter:['data-ad-status']}}); }}catch(err){{}}
+    setTimeout(check,1200);
+    setTimeout(check,3000);
+  }});
+}})();
+</script>
 </body>
 </html>
 ''')
@@ -724,6 +771,7 @@ def home():
 {weather_card()}
 </div>
 {latest_block()}
+{ad_slot('home-mid')}
 <section class="panel panel--wide">
   <div class="panel__head"><span>الأكثر قراءة{ic('star')}</span></div>
   <div class="mostread">{most}</div>
@@ -779,6 +827,16 @@ def story(s):
             parts.append(f'<h3>{e(b["text"])}</h3>')
         else:
             parts.append('<ul>' + ''.join(f'<li>{e(x)}</li>' for x in b['items']) + '</ul>')
+    # إعلان جوه المقال بعد الفقرة التانية (لو فيه أقل من فقرتين، مفيش إعلان نصّي)
+    _mid = ad_slot('article-mid')
+    if _mid:
+        _seen = 0
+        for _i, _p in enumerate(parts):
+            if _p.startswith('<p>'):
+                _seen += 1
+                if _seen == 2:
+                    parts.insert(_i + 1, _mid)
+                    break
     gal = ''
     if s.get('gallery'):
         gal = '<div class="strip">' + ''.join(
@@ -817,6 +875,7 @@ def story(s):
   <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   <h1>{e(s['title'])}</h1>
   {upd}
+  {ad_slot('article-top')}
   <img class="lead{portrait}" src="{s['cover']}" alt="{e(s['title'])}">
   {covercap}
   {''.join(parts)}
@@ -824,6 +883,7 @@ def story(s):
   {q}
   {srcs_html}
   {rel_html}
+  {ad_slot('article-end')}
   <div class="src">النص والصور منشورة على صفحة عزبة زكي — {e(s['date'])}.</div>
 </article>'''
     _og, _ogw, _ogh = OG_BRAND, 1200, 630

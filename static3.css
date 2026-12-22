@@ -1547,3 +1547,20 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .story .upd a,.page .upd a{color:#0d2a4a !important;text-decoration:underline}
 .story .sendbox p,.story .sendbox li,.page .sendbox p,.page .sendbox li{color:#12233c !important}
 .story .sendbox a,.page .sendbox a{color:#0d2a4a !important;text-decoration:underline}
+
+/* ===== مساحات الإعلانات (AdSense) =====
+   الحاوية بتظهر بشكلها بس لما إعلان يتملّيها (ins[data-ad-status="filled"]).
+   طول ما مفيش إعلان: مفيش حدود ولا لون ولا فراغ — الصفحة تفضل نضيفة. */
+.adwrap{display:block;margin:0;padding:0;background:none;border:0;text-align:center;line-height:0}
+.adwrap ins.adsbygoogle{display:block;width:100%;margin:0 auto}
+.adwrap__lbl{display:none}
+.adwrap.is-filled{padding:12px 10px 8px;margin:20px 0;background:rgba(4,16,36,.42);
+  border-top:1px solid rgba(214,178,84,.26);border-bottom:1px solid rgba(214,178,84,.26);border-radius:14px;line-height:normal}
+.adwrap.is-filled .adwrap__lbl{display:block;margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.4px;
+  color:#d6b254;opacity:.82}
+.adwrap--footer.is-filled{max-width:970px;margin:22px auto 0}
+.adwrap--article-top.is-filled{margin-top:16px}
+@media (max-width:899px){
+  .adwrap.is-filled{margin:16px 0;padding:10px 6px 6px;border-radius:12px}
+  .adwrap ins.adsbygoogle{min-height:100px}
+}
