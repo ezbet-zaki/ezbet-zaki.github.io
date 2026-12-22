@@ -246,8 +246,10 @@
       '<div class="wx-tt__e">' + emo((d.weather_code || [])[i]) + '</div>' +
       '<div class="wx-tt__c">' + desc((d.weather_code || [])[i]) + '</div>' +
       '<div class="wx-tt__t"><b>' + num((d.temperature_2m_max || [])[i], 0) + '°</b> / ' + num((d.temperature_2m_min || [])[i], 0) + '°</div>' +
-      '<div class="wx-tt__r">مطر ' + num((d.precipitation_probability_max || [])[i], 0) + '%</div>' +
-      '<div class="wx-tt__w">رياح ' + num((d.wind_speed_10m_max || [])[i], 0) + ' كم/س</div>' +
+      '<div class="wx-tt__rw">' +
+        '<span class="wx-tt__r">مطر ' + num((d.precipitation_probability_max || [])[i], 0) + '%</span>' +
+        '<span class="wx-tt__w">رياح ' + num((d.wind_speed_10m_max || [])[i], 0) + ' كم/س</span>' +
+      '</div>' +
       '</div>';
   }
   function renderTodayTomorrow() {

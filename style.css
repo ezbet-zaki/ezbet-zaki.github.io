@@ -1578,6 +1578,7 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .wx-tt__c{color:#cfe0f2}
 .wx-tt__t{color:#dfe9f7;white-space:nowrap}
 .wx-tt__t b{color:#f2d98b;font-size:15px}
+.wx-tt__rw{display:flex;gap:12px;align-items:center;white-space:nowrap}
 .wx-tt__r{color:#8fd0ff;white-space:nowrap}
 .wx-tt__w{color:#a8c4e0;white-space:nowrap}
 .wx-tt__load{color:#9fb3cc;font-size:13px;padding:6px 0}
@@ -1585,12 +1586,14 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 @media (max-width:899px){
   .wx-tt{grid-template-columns:1fr;gap:10px}
   .wx-tt__card{padding:10px 12px}
-  .wx-tt__row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;padding:9px 0}
-  .wx-tt__d{flex:0 0 auto;min-width:58px}
-  .wx-tt__e{flex:0 0 auto;font-size:19px}
-  .wx-tt__c{flex:1 1 auto;min-width:0}
-  .wx-tt__t{flex:0 0 auto;margin-inline-start:auto}
-  .wx-tt__r,.wx-tt__w{flex:0 0 auto;font-size:12px;color:#9fb8d4;white-space:nowrap}
+  .wx-tt__row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"d e c t" "rw rw rw rw";gap:5px 8px;font-size:13px;padding:9px 0}
+  .wx-tt__d{grid-area:d;min-width:56px}
+  .wx-tt__e{grid-area:e;font-size:19px}
+  .wx-tt__c{grid-area:c;min-width:0}
+  .wx-tt__t{grid-area:t;white-space:nowrap}
+  .wx-tt__rw{grid-area:rw;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#9fb8d4}
+  .wx-tt__r,.wx-tt__w{white-space:nowrap}
 }
 
 /* ===== شريط تنبيه الطقس ===== */
