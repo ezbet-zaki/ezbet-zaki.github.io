@@ -9475,6 +9475,66 @@
     "minute": 11,
     "extra": 0,
     "half": "الشوط الاول"
+   },
+   {
+    "kind": "injury",
+    "type": "إصابة",
+    "team": "المقاولون العرب",
+    "player": "جوزيف أوتشايا",
+    "player2": "",
+    "minute": 12,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "غزل المحلة",
+    "player": "موري توريه",
+    "player2": "",
+    "minute": 26,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "غزل المحلة",
+    "player": "عبد الرحمن أسامة شيكا",
+    "player2": "",
+    "minute": 28,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "غزل المحلة",
+    "player": "عبد الرحمن أسامة شيكا",
+    "player2": "",
+    "minute": 38,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "غزل المحلة",
+    "player": "موري توريه",
+    "player2": "",
+    "minute": 41,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "غزل المحلة",
+    "player": "أحمد عتمان",
+    "player2": "",
+    "minute": 41,
+    "extra": 0,
+    "half": "الشوط الاول"
    }
   ],
   "squads": {
@@ -9669,30 +9729,30 @@
       "order": 5
      },
      {
+      "name": "دوكو دودو",
+      "pos": "وسط",
+      "num": 6,
+      "spare": false,
+      "order": 6
+     },
+     {
       "name": "عمر الوحش",
       "pos": "وسط",
       "num": 12,
       "spare": false,
-      "order": 6
+      "order": 7
      },
      {
       "name": "جوزيف أوتشايا",
       "pos": "مدافع",
       "num": 23,
       "spare": false,
-      "order": 7
+      "order": 8
      },
      {
       "name": "مصطفى جمال ",
       "pos": "وسط",
       "num": 14,
-      "spare": false,
-      "order": 8
-     },
-     {
-      "name": "أحمد فؤاد",
-      "pos": "وسط",
-      "num": 6,
       "spare": false,
       "order": 9
      },
@@ -9713,74 +9773,112 @@
     ],
     "subs": [
      {
+      "name": "أحمد فؤاد",
+      "pos": "وسط",
+      "num": 8,
+      "spare": true,
+      "order": 11
+     },
+     {
       "name": "شكري نجيب",
       "pos": "مهاجم",
       "num": 10,
       "spare": true,
-      "order": 10
+      "order": 12
      },
      {
       "name": "نادر هشام",
       "pos": "مدافع",
       "num": 24,
       "spare": true,
-      "order": 11
+      "order": 13
      },
      {
       "name": "أحمد ولد باهية",
       "pos": "وسط",
       "num": 19,
       "spare": true,
-      "order": 12
+      "order": 14
      },
      {
       "name": "محمد سالم",
       "pos": "مهاجم",
       "num": 9,
       "spare": true,
-      "order": 13
+      "order": 15
      },
      {
       "name": "محمد رفعت",
       "pos": "وسط",
       "num": 17,
       "spare": true,
-      "order": 14
+      "order": 16
      },
      {
       "name": "محمد عمار",
       "pos": "مدافع",
-      "num": 0,
+      "num": 5,
       "spare": true,
-      "order": 15
+      "order": 17
      },
      {
       "name": "خالد عبد الفتاح",
       "pos": "مدافع",
       "num": 27,
       "spare": true,
-      "order": 16
+      "order": 18
      },
      {
       "name": "محمد فوزي",
       "pos": "حارس مرمى",
       "num": 18,
       "spare": true,
-      "order": 17
+      "order": 19
      },
      {
       "name": "يواكيم أوجيرا",
       "pos": "مهاجم",
       "num": 25,
       "spare": true,
-      "order": 18
+      "order": 20
      }
     ]
    }
   }
  },
  "fg-375972": {
-  "events": [],
+  "events": [
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "البنك الأهلي",
+    "player": "أحمد ياسر ريان",
+    "player2": "",
+    "minute": 21,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "البنك الأهلي",
+    "player": "مصطفى دويدار",
+    "player2": "",
+    "minute": 21,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "القناة",
+    "player": "",
+    "player2": "",
+    "minute": 40,
+    "extra": 0,
+    "half": "الشوط الاول"
+   }
+  ],
   "squads": {
    "2188": {
     "starting": [
@@ -9945,60 +10043,67 @@
       "order": 2
      },
      {
+      "name": "مهاب سامي",
+      "pos": "مدافع",
+      "num": 15,
+      "spare": false,
+      "order": 3
+     },
+     {
       "name": "إبراهيم سامي",
       "pos": "مدافع",
       "num": 5,
       "spare": false,
-      "order": 3
+      "order": 4
      },
      {
       "name": "مؤمن مهدي",
       "pos": "مدافع",
       "num": 2,
       "spare": false,
-      "order": 4
+      "order": 5
      },
      {
       "name": "محمود بحيري حرشة",
       "pos": "وسط",
       "num": 8,
       "spare": false,
-      "order": 5
+      "order": 6
      },
      {
       "name": "محمد القط",
       "pos": "وسط",
       "num": 13,
       "spare": false,
-      "order": 6
+      "order": 7
      },
      {
       "name": "أحمد علي عامر",
       "pos": "وسط",
       "num": 27,
       "spare": false,
-      "order": 7
+      "order": 8
      },
      {
       "name": "محمد صادق",
       "pos": "وسط",
       "num": 33,
       "spare": false,
-      "order": 8
+      "order": 9
      },
      {
       "name": "محمود شلاطة",
       "pos": "وسط",
       "num": 10,
       "spare": false,
-      "order": 9
+      "order": 10
      },
      {
       "name": "حازم أبو سنة",
       "pos": "مهاجم",
       "num": 9,
       "spare": false,
-      "order": 10
+      "order": 11
      }
     ],
     "subs": [
