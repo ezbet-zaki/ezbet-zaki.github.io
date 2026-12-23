@@ -422,7 +422,8 @@
           }
           draw(m);
         })
-        .catch(function () {
+        .catch(function (e) {
+          try { console.error('[mp]', e && (e.stack || e)); } catch (x) {}
           box.innerHTML = '<div class="mp__err">مقدرناش نجيب تفاصيل الماتش دلوقتي. جرّب تحديث الصفحة.' + back() + '</div>';
         });
     }
