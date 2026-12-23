@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-23T19:50:51+02:00",
+ "updated_iso": "2026-12-23T20:05:49+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -332,10 +332,10 @@
    "away": "بيراميدز",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/860.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1451.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 3,
    "venue": "استاد برج العرب",
    "round": ""
   },
@@ -348,10 +348,10 @@
    "away": "طلائع الجيش",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/2.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/304.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 4,
    "venue": "استاد هيئة قناة السويس بالإسماعيلية",
    "round": ""
   },
