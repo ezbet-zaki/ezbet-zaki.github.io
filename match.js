@@ -423,7 +423,6 @@
           draw(m);
         })
         .catch(function (e) {
-          try { console.error('[mp]', e && (e.stack || e)); } catch (x) {}
           box.innerHTML = '<div class="mp__err">مقدرناش نجيب تفاصيل الماتش دلوقتي. جرّب تحديث الصفحة.' + back() + '</div>';
         });
     }
@@ -507,12 +506,12 @@
       }
       /* كارت الأحداث الأول (الأهم)، وبعده كارت التشكيل لوحده */
       /* زرار مشاهدة رسمي للماتش المباشر — بيفتح صفحة الناقل الرسمي بس (مفيش بث جوه الموقع) */
-      if (st === 'in') {
+      if (st === 'in' || st === 'pre') {
         var wOf2 = (window.EZLS && window.EZLS.watchOf) ? window.EZLS.watchOf(m.comp || '') : null;
         if (wOf2) {
           out += '<div class="mp__sec mp__watch"><h3>شاهد الماتش</h3>' +
-            '<a class="mp__wbtn" href="' + esc(wOf2.url) + '" target="_blank" rel="noopener noreferrer">مشاهدة الآن · ' + esc(wOf2.name) + '</a>' +
-            '<p class="mp__wnote">الزرار بيفتح صفحة الناقل الرسمي — مفيش بث جوه الموقع.</p></div>';
+            '<a class="mp__wbtn" href="' + esc(wOf2.url) + '" target="_blank" rel="noopener noreferrer">مشاهدة الماتش</a>' +
+            '<p class="mp__wnote">البث على الناقل الرسمي: ' + esc(wOf2.name) + '</p></div>';
         }
       }
       out += '<div id="mpFgEvents"><div class="mp__sec"><h3>أحداث الماتش</h3><p class="mp__note">بنحمّل الأحداث…</p></div></div>';

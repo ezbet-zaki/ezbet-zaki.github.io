@@ -76,7 +76,7 @@
       name: 'beIN SPORTS', url: BEIN_SCHEDULE },
     /* الدوري المصري: الناقل الرسمي أون سبورت (تأكدت من المصدر ٢٢ ديسمبر ٢٠٢٦) — بنروح لصفحة التطبيق الرسمي بتاعهم */
     { keys: ['الدوري المصري', 'الدورى المصرى'],
-      name: 'أون سبورت', url: 'https://www.onsportplus.com/' }
+      name: 'أون سبورت', url: 'https://www.youtube.com/@ONSporteg/live' }
   ];
 
   function watchOf(comp) {
@@ -148,7 +148,7 @@
     if (!post) {
       foot = '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
           (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
-        (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">مشاهدة الآن · ' + esc(w.name) + '</a>' : '');
+        (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">مشاهدة الماتش · ' + esc(w.name) + '</a>' : '');
     }
     /* اليوم + المكان بخط صغير تحت الكارت (بيتبعتوا من صفحة الماتشات في تاب «القادمة») */
     var metaBits = [];
