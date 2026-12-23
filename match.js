@@ -94,6 +94,8 @@
     return k;
   }
 
+  var ALIAS_MP = { 'بيراميدز': 'بيراميدز (الأهرام)' };
+  function aliasMp(n) { var k = String(n == null ? '' : n).trim(); return ALIAS_MP[k] || n; }
   function esc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -489,13 +491,18 @@
       out += '<div class="mp__top">' + back() + '<span class="mp__comp">' + esc(m.comp || 'ماتش كورة') + '</span></div>';
       out += '<div class="mp__board' + (st === 'in' ? ' is-live' : '') + '" data-lid="' + esc(m.id || '') + '">' +
         '<div class="mp__half mp__half--h"><div class="mp__side">' + logo({ logo: m.homeLogo }, m.home) +
-          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.home) + '">' + esc(m.home) + '</a>' + FB2.h + '</div>' +
+          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.home) + '">' + esc(aliasMp(m.home)) + '</a>' + FB2.h + '</div>' +
           (showScore ? '<b class="mp__g" dir="ltr" data-hs>' + esc(hs) + '</b>' : '') + '</div>' +
         '<div class="mp__mid">' + mid + FB2.m + '</div>' +
         '<div class="mp__half mp__half--a">' + (showScore ? '<b class="mp__g" dir="ltr" data-as>' + esc(as) + '</b>' : '') +
           '<div class="mp__side">' + logo({ logo: m.awayLogo }, m.away) +
-          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.away) + '">' + esc(m.away) + '</a>' + FB2.a + '</div></div>' +
+          '<a class="mp__name" dir="auto" href="team.html?t=' + encodeURIComponent(m.away) + '">' + esc(aliasMp(m.away)) + '</a>' + FB2.a + '</div></div>' +
         '</div>';
+      if (st === 'in') {
+        var pinPayload = { id: m.id || '', home: m.home || '', away: m.away || '', hLogo: m.homeLogo || '', aLogo: m.awayLogo || '',
+          hs: hs, as: as, kick: m.date || '', url: 'match.html?fg=' + encodeURIComponent(String(m.id || '')) };
+        out += '<div class="mp__prow"><button type="button" class="mp__pin" data-pin="' + esc(JSON.stringify(pinPayload)) + '">تثبيت النتيجة</button></div>';
+      }
       var metaHtml = '<div class="mp__meta">' + meta.map(esc).join(' · ') + '</div>';
       if (st === 'post') {
         out += '<div class="mp__sec"><h3>النتيجة النهائية</h3><p class="mp__note">' +

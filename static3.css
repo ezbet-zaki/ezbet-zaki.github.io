@@ -1648,3 +1648,23 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 @media(max-width:759px){
   .mp__sec--squads .mps__list{margin-bottom:10px}
 }
+
+/* تثبيت النتيجة: زرار + شريحة عائمة */
+.ezls__pin{display:inline-block;margin-top:3px;font-size:11px;font-weight:900;color:#0b1c33 !important;
+  border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:3px 10px;cursor:pointer;
+  background:linear-gradient(180deg,#ffe08a,#e0a51a);white-space:nowrap;line-height:1.5}
+.ezls__pin:active{transform:scale(.97)}
+.mp__pin{display:inline-block;margin-top:10px;font-size:13px;font-weight:900;color:#0b1c33 !important;
+  border:1px solid rgba(255,255,255,.35);border-radius:22px;padding:7px 16px;cursor:pointer;
+  background:linear-gradient(180deg,#ffe08a,#e0a51a)}
+.ezpin{position:fixed;top:64px;right:8px;z-index:9998;display:none;align-items:center;gap:6px;
+  padding:5px 8px;border-radius:999px;background:rgba(9,26,45,.96);border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 8px 22px rgba(0,0,0,.38);touch-action:none;max-width:calc(100vw - 16px)}
+.ezpin.is-drag{opacity:.94}
+.ezpin__body{display:flex;align-items:center;gap:6px;text-decoration:none;color:#fff !important}
+.ezpin__lg{width:18px;height:18px;border-radius:50%;object-fit:contain;background:#fff2}
+.ezpin__sc{font-size:14px;font-weight:900;color:#fff;display:flex;align-items:center;gap:3px}
+.ezpin__sc i{font-style:normal;color:#9fb2c8}
+.ezpin__min{font-size:11px;font-weight:800;color:#ffd76a;white-space:nowrap}
+.ezpin__x{border:0;background:transparent;color:#c9d6e6;font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
+@media(max-width:520px){.ezpin{top:58px;padding:4px 6px;gap:4px}.ezpin__lg{width:16px;height:16px}.ezpin__sc{font-size:13px}.ezpin__min{font-size:10px}}

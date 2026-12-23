@@ -3,6 +3,13 @@
   'use strict';
   var box = document.getElementById('ezlive');
 
+  /* أسماء الفرق اللي ليها اسم تاني شهير — بنعرض الاسمين عشان محدش يتلخبط */
+  var ALIAS = { 'بيراميدز': 'بيراميدز (الأهرام)' };
+  function aliasName(n) {
+    var k = String(n == null ? '' : n).trim();
+    return ALIAS[k] || n;
+  }
+
   var TARGETS = [
     { ar: 'الأهلي', keys: ['al ahly', 'ahly', 'الأهلي', 'الاهلي'] },
     { ar: 'الزمالك', keys: ['zamalek', 'الزمالك'] },
@@ -114,7 +121,7 @@
       return '<div class="ezls__side">' +
         '<a class="ezls__line" href="' + esc(link) + '">' +
           (url ? '<img class="ezls__img" src="' + esc(logo(url)) + '" data-remote="' + esc(url) + '" data-nm="' + esc(name) + '" alt="">' : '') +
-          '<span class="ezls__nm" dir="auto">' + esc(name) + '</span>' +
+          '<span class="ezls__nm" dir="auto">' + esc(aliasName(name)) + '</span>' +
         '</a>' +
         (on
           ? '<button type="button" class="ezls__fbtn ezls__fbtn--team ezls__fbtn--off" data-team-follow="' + esc(name) + '" data-force="off">إلغاء المتابعة</button>'
@@ -150,7 +157,13 @@
       foot = '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
           (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
         (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">مشاهدة الماتش</a>'
-           : (live ? '<span class="ezls__nowatch">لا يوجد بث مباشر لهذا الماتش</span>' : ''));
+           : (live ? '<span class="ezls__nowatch">لا يوجد بث مباشر لهذا الماتش</span>' : '')) +
+        (live ? '<button type="button" class="ezls__pin" data-pin="' + esc(JSON.stringify({
+            id: m.id || '', home: m.home || '', away: m.away || '',
+            hLogo: m.homeLogo || '', aLogo: m.awayLogo || '',
+            hs: m.hs == null ? '' : String(m.hs), as: m.as == null ? '' : String(m.as),
+            kick: m.kickoff || m.date || '', url: m.link || ('match.html?fg=' + (m.id || ''))
+          })) + '">تثبيت النتيجة</button>' : '');
     }
     /* اليوم + المكان بخط صغير تحت الكارت (بيتبعتوا من صفحة الماتشات في تاب «القادمة») */
     var metaBits = [];
@@ -565,4 +578,148 @@
 
   window.EZLS = Object.assign(window.EZLS || {}, { render: render, card: cardHtml, fixLogos: fixLogos, watchOf: watchOf });
   if (box) { tick(); setInterval(tick, 60000); }
+
+  /* ================== تثبيت النتيجة: شريحة عائمة جوه الموقع ================== */
+  var PIN_KEY = 'ezpin:v1';
+  var PIN = null, pinBox = null, pinTimer = null, pinFetchAt = 0;
+
+  function pinLoad() {
+    try { PIN = JSON.parse(localStorage.getItem(PIN_KEY) || 'null'); } catch (e) { PIN = null; }
+    if (PIN && !PIN.id) PIN = null;
+  }
+  function pinSave() {
+    try { if (PIN) localStorage.setItem(PIN_KEY, JSON.stringify(PIN)); else localStorage.removeItem(PIN_KEY); } catch (e) {}
+  }
+  function arNum(v) { return String(v == null ? '' : v); }
+
+  function pinEl() {
+    if (pinBox) return pinBox;
+    pinBox = document.createElement('div');
+    pinBox.className = 'ezpin';
+    pinBox.setAttribute('role', 'status');
+    pinBox.setAttribute('aria-live', 'polite');
+    pinBox.innerHTML =
+      '<a class="ezpin__body" href="#">' +
+        '<img class="ezpin__lg" data-h alt="" src="">' +
+        '<b class="ezpin__sc" dir="rtl"><span data-ph>0</span><i>:</i><span data-pa>0</span></b>' +
+        '<img class="ezpin__lg" data-a alt="" src="">' +
+        '<span class="ezpin__min" data-pmin>مباشر</span>' +
+      '</a>' +
+      '<button type="button" class="ezpin__x" aria-label="إغلاق">×</button>';
+    document.body.appendChild(pinBox);
+
+    var body = pinBox.querySelector('.ezpin__body');
+    body.addEventListener('click', function (e) {
+      if (PIN && PIN.url) { e.preventDefault(); location.href = PIN.url; }
+    });
+    pinBox.querySelector('.ezpin__x').addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      PIN = null; pinSave(); pinHide();
+    });
+    /* السحب */
+    var drag = null;
+    pinBox.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('.ezpin__x')) return;
+      var r = pinBox.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
+      pinBox.classList.add('is-drag');
+      try { pinBox.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    pinBox.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var x = Math.max(6, Math.min(window.innerWidth - drag.w - 6, e.clientX - drag.dx));
+      var y = Math.max(6, Math.min(window.innerHeight - drag.h - 6, e.clientY - drag.dy));
+      pinBox.style.left = x + 'px';
+      pinBox.style.top = y + 'px';
+      pinBox.style.right = 'auto';
+      pinBox.style.bottom = 'auto';
+    });
+    pinBox.addEventListener('pointerup', function () {
+      if (!drag) return;
+      drag = null; pinBox.classList.remove('is-drag');
+      try {
+        localStorage.setItem(PIN_KEY + ':pos', JSON.stringify({ left: pinBox.style.left, top: pinBox.style.top }));
+      } catch (e) {}
+    });
+    return pinBox;
+  }
+
+  function pinRender() {
+    if (!PIN) { pinHide(); return; }
+    var el = pinEl();
+    el.style.display = 'flex';
+    var h = el.querySelector('[data-h]'), a = el.querySelector('[data-a]');
+    h.src = PIN.hLogo || ''; a.src = PIN.aLogo || '';
+    h.style.visibility = PIN.hLogo ? 'visible' : 'hidden';
+    a.style.visibility = PIN.aLogo ? 'visible' : 'hidden';
+    el.querySelector('[data-ph]').textContent = arNum(PIN.hs === '' ? '0' : PIN.hs);
+    el.querySelector('[data-pa]').textContent = arNum(PIN.as === '' ? '0' : PIN.as);
+    var b = el.querySelector('.ezpin__body');
+    if (b) b.setAttribute('href', PIN.url || '#');
+    pinTick();
+  }
+  function pinHide() {
+    if (pinBox) pinBox.style.display = 'none';
+    if (pinTimer) { clearInterval(pinTimer); pinTimer = null; }
+  }
+
+  /* الدقيقة بتتحدث كل ثانية من نفس منطق الكروت، والنتيجة من caf.json كل دقيقة */
+  function pinTick() {
+    if (!PIN) return;
+    var el = pinBox; if (!el) return;
+    var mn = el.querySelector('[data-pmin]');
+    if (PIN.state === 'post') { if (mn) mn.textContent = 'انتهت'; return; }
+    var computed = minuteFromKick(PIN.kick);
+    var feed = parseInt(String(PIN.feedMin || '').replace(/[^0-9]/g, ''), 10);
+    var best = computed == null ? (isFinite(feed) ? feed : 0) : Math.max(computed, isFinite(feed) ? feed : 0);
+    if (mn) mn.textContent = best ? ('د ' + best) : 'مباشر';
+  }
+  function pinRefresh() {
+    if (!PIN) return;
+    if (Date.now() - pinFetchAt < 55000) return;
+    pinFetchAt = Date.now();
+    jget('caf.json?t=' + Date.now()).then(function (j) {
+      if (!PIN || !j) return;
+      var m = (j.matches || []).filter(function (x) { return x.id === PIN.id; })[0];
+      if (!m) return;
+      PIN.hs = m.hs == null ? '' : String(m.hs);
+      PIN.as = m.as == null ? '' : String(m.as);
+      PIN.state = m.status === 'post' ? 'post' : (m.status === 'in' ? 'in' : 'pre');
+      PIN.feedMin = m.minute == null ? '' : String(m.minute);
+      PIN.kick = m.date || PIN.kick;
+      pinSave(); pinRender();
+    });
+  }
+
+  function pinStart(data) {
+    PIN = { id: data.id, home: data.home, away: data.away, hLogo: data.hLogo, aLogo: data.aLogo,
+            hs: data.hs, as: data.as, kick: data.kick, url: data.url, state: 'in', feedMin: '' };
+    pinSave();
+    pinRender();
+    if (pinTimer) clearInterval(pinTimer);
+    pinTimer = setInterval(function () { pinTick(); pinRefresh(); }, 1000);
+  }
+
+  /* الزرار في الكروت وصفحة الماتش */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-pin]') : null;
+    if (!b) return;
+    e.preventDefault();
+    try { pinStart(JSON.parse(b.getAttribute('data-pin'))); } catch (x) {}
+  });
+
+  pinLoad();
+  if (PIN) {
+    try {
+      var pos = JSON.parse(localStorage.getItem(PIN_KEY + ':pos') || 'null');
+      if (pos && pos.left && pos.top) {
+        var el0 = pinEl();
+        el0.style.left = pos.left; el0.style.top = pos.top;
+        el0.style.right = 'auto'; el0.style.bottom = 'auto';
+      }
+    } catch (e) {}
+    pinRender();
+    pinTimer = setInterval(function () { pinTick(); pinRefresh(); }, 1000);
+  }
+  window.EZPin = { pin: pinStart, clear: function () { PIN = null; pinSave(); pinHide(); } };
 })();

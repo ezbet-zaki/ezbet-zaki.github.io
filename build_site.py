@@ -1097,6 +1097,15 @@ def team_cell(name, cls=''):
     img = ('<img class="tlogo" src="%s" alt="" width="26" height="26" loading="lazy">' % lg) if lg else _ph_span(name)
     return '<span class="tcell %s">%s<span class="tname">%s</span></span>' % (cls, img, e(str(name)))
 
+
+# أسماء بديلة معروفة إعلاميًا (زي: بيراميدز = الأهرام)
+TEAM_ALIAS = {'بيراميدز': 'بيراميدز (الأهرام)'}
+
+
+def team_alias(n):
+    k = str(n or '').strip()
+    return TEAM_ALIAS.get(k, n)
+
 def _egypt_table_html():
     """جدول ترتيب الدوري المصري كامل مكتوب في الـHTML نفسه (مش مستني جافاسكريبت)."""
     try:
@@ -1113,7 +1122,7 @@ def _egypt_table_html():
         body.append('<tr><td class="st-rank"><span class="st-rk">%s</span></td><td class="st-team">%s</td><td>%s</td>'
                     '<td class="st-hide">%s</td><td class="st-hide">%s</td><td class="st-hide">%s</td>'
                     '<td class="st-hide">%s</td><td class="st-hide">%s</td><td class="st-gd">%s</td><td class="st-pts">%s</td></tr>' % (
-                        r.get('rank'), team_cell(r.get('team')), r.get('played'), r.get('won'), r.get('drawn'),
+                        r.get('rank'), team_cell(team_alias(r.get('team'))), r.get('played'), r.get('won'), r.get('drawn'),
                         r.get('lost'), gf, ga, gd, r.get('points')))
     return ('<div class="st-card"><div class="st-card__head"><span class="st-card__t">جدول ترتيب الدوري المصري الممتاز</span>'
             '<span class="st-card__hint">اسحب الجدول أفقيًا على الموبايل</span></div>'
