@@ -60,7 +60,8 @@ async function filgoalDay(offsetDays) {
       homeLogo: m.HomeTeamLogo || '', awayLogo: m.AwayTeamLogo || '',
       hs: m.HomeScore == null ? '' : String(m.HomeScore),
       as: m.AwayScore == null ? '' : String(m.AwayScore),
-      kickoff: m.Date || '',
+      /* فيل جول بيرجّع الوقت من غير توقيت — بنثبته على توقيت القاهرة عشان الإشعارات تطلع بالساعة الصح */
+      kickoff: (m.Date && !/[+Z]/.test(String(m.Date))) ? (String(m.Date) + '+02:00') : (m.Date || ''),
       state: done ? 'post' : (live ? 'in' : 'pre'),
       minute: minute,
       statusName: st,
