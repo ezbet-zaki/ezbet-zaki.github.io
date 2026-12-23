@@ -1668,3 +1668,5 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .ezpin__min{font-size:11px;font-weight:800;color:#ffd76a;white-space:nowrap}
 .ezpin__x{border:0;background:transparent;color:#c9d6e6;font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
 @media(max-width:520px){.ezpin{top:58px;padding:4px 6px;gap:4px}.ezpin__lg{width:16px;height:16px}.ezpin__sc{font-size:13px}.ezpin__min{font-size:10px}}
+
+.sb-note2{display:inline-block;margin-top:4px;font-size:11.5px;color:#9fb2c8 !important}
