@@ -317,6 +317,7 @@ async function tick(env) {
         m._goalMinute = g.minute;
       }
       /* كل حدث مش جون (كروت/تبديلات) بيتبعت مرة واحدة بلحظته — والجون ليه مساره المؤكد بالنتيجة */
+      const isSeed = !(prev && prev.evSent);   /* أول دورة بعد التحديث: نسجّل الأحداث القديمة من غير ما نبعت */
       const evSent = (prev && prev.evSent) || [];
       for (const ev of evs) {
         const k2 = String(ev.kind) + '@' + String(ev.minute) + '@' + String(ev.extra || 0) + '@' + norm(ev.player) + '@' + norm(ev.team);
@@ -324,6 +325,7 @@ async function tick(env) {
         if (ev.kind === 'goal' || ev.kind === 'own' || ev.kind === 'pen') { evSent.push(k2); continue; }
         if (['yellow', 'red', 'sub'].indexOf(ev.kind) === -1) { evSent.push(k2); continue; }
         evSent.push(k2);
+        if (isSeed) continue;
         m._ev = ev;
         sent.push({ m: m.id, kind: ev.kind, res: await send(env, m, ev.kind) });
       }
