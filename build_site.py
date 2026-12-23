@@ -870,6 +870,10 @@ def story(s):
             parts.append(f'<p>{e(b["text"])}</p>')
         elif b['kind'] == 'h':
             parts.append(f'<h3>{e(b["text"])}</h3>')
+        elif b['kind'] == 'note':
+            parts.append('<div style="background:#fff8e1;border-right:5px solid #d19a12;border-radius:10px;'
+                         'padding:12px 14px;margin:0 0 16px;font-weight:700;color:#5a4300;line-height:1.9">'
+                         + e(b['text']) + '</div>')
         else:
             parts.append('<ul>' + ''.join(f'<li>{e(x)}</li>' for x in b['items']) + '</ul>')
     # إعلان جوه المقال بعد الفقرة التانية (لو فيه أقل من فقرتين، مفيش إعلان نصّي)
