@@ -10,6 +10,12 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 TZ = datetime.timezone(datetime.timedelta(hours=2))
 
 
+
+
+def clean_name(v):
+    return ' '.join(str(v or '').split())
+
+
 def cairo_today():
     return datetime.datetime.now(TZ).date()
 
@@ -186,8 +192,8 @@ def main():
                 'date': (m.get('Date') or '') + '+02:00',
                 'comp': champ,
                 'order': order,
-                'home': m.get('HomeTeamName') or '',
-                'away': m.get('AwayTeamName') or '',
+                'home': clean_name(m.get('HomeTeamName')) or '',
+                'away': clean_name(m.get('AwayTeamName')) or '',
                 'homeLogo': logo(m.get('HomeTeamLogoUrl')),
                 'awayLogo': logo(m.get('AwayTeamLogoUrl')),
                 'status': st,
