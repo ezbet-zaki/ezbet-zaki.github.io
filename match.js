@@ -312,7 +312,7 @@
           out += '<div class="mps__lbl">البدلاء</div><ul class="mps__list mps__list--sub">' + squad.subs.map(row).join('') + '</ul>';
         }
       } else {
-        out += '<p class="mp__note">التشكيل مش متاح للماتش ده من المصدر دلوقتي.</p>';
+        out += '<p class="mp__note">' + (rec.__state === 'pre' ? 'التشكيل هيتحدث أول ما يتاح من المصدر.' : 'التشكيل مش متاح من المصدر للماتش ده.') + '</p>';
         var rows = teamEv.filter(function (e) { return ['goal', 'own', 'pen', 'yellow', 'red', 'sub'].indexOf(e.kind) > -1; });
         if (rows.length) {
           out += '<div class="mps__lbl">أحداث الفريق</div><ul class="mps__list">' + rows.map(function (e) {
@@ -482,18 +482,29 @@
         if (json === lastEventsJson) return;      /* مفيش جديد — مفيش إعادة رسم ولا حركة للصفحة */
         lastEventsJson = json;
         var sq = document.getElementById('mpFgSquads');
-        if (sq) sq.innerHTML = teamBlocks(rec || {}, m);
+        if (sq) sq.innerHTML = teamBlocks(Object.assign({ __state: st }, rec || {}), m);
       }
-      function refreshEvents() {
-        return fetch('https://ezbet-push.yf41439.workers.dev/events?id=' + encodeURIComponent(m.id) + '&t=' + Date.now(), { cache: 'no-store' })
+      function loadSquads() {
+        if (window.__ezSquads && Object.keys(window.__ezSquads).length) return Promise.resolve(window.__ezSquads);
+        return fetch('match-events.json?t=' + Date.now(), { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (j) {
+            var rec = (j || {})[m.id] || {};
+            window.__ezSquads = rec.squads || {};
+            return window.__ezSquads;
+          })
+          .catch(function () { return window.__ezSquads || {}; });
+      }
+      function refreshEvents() {
+        return Promise.all([
+          fetch('https://ezbet-push.yf41439.workers.dev/events?id=' + encodeURIComponent(m.id) + '&t=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+          loadSquads()
+        ])
+          .then(function (pair) {
+            var j = pair[0], sqd = pair[1] || {};
             if (j && j.events && j.events.length) {
-              paintEvents({ events: j.events, squads: (window.__ezSquads || {}) });
-              /* لو التشكيل وصل بعد الأحداث، نرسم تاني عشان يظهر */
-              if (!window.__ezSquads || !Object.keys(window.__ezSquads).length) {
-                setTimeout(function () { try { refreshEvents(); } catch (e) {} }, 1500);
-              }
+              paintEvents({ events: j.events, squads: sqd });
               return;
             }
             throw new Error('no events');
@@ -501,7 +512,11 @@
           .catch(function () {
             return fetch('match-events.json?t=' + Date.now(), { cache: 'no-store' })
               .then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (j) { paintEvents((j || {})[m.id] || {}); })
+              .then(function (j) {
+                var rec = (j || {})[m.id] || {};
+                window.__ezSquads = rec.squads || window.__ezSquads || {};
+                paintEvents(rec);
+              })
               .catch(function () {});
           });
       }
