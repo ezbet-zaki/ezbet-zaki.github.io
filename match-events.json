@@ -10325,6 +10325,56 @@
     "minute": 43,
     "extra": 0,
     "half": "الشوط الاول"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "الجونة",
+    "player": "محمد رضا",
+    "player2": "بلال السيد",
+    "minute": 46,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "الجونة",
+    "player": "أحمد جمال",
+    "player2": "علاء شعبان",
+    "minute": 46,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "المصري",
+    "player": "عميد صوافطة",
+    "player2": "محمد مخلوف",
+    "minute": 46,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المصري",
+    "player": "علي سليمان",
+    "player2": "",
+    "minute": 51,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "المصري",
+    "player": "عبد الله زياني",
+    "player2": "",
+    "minute": 51,
+    "extra": 0,
+    "half": "الشوط الثاني"
    }
   ],
   "squads": {
