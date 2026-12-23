@@ -104,7 +104,14 @@
     osReady().then(function (OS) {
       if (!OS || !OS.User) return;
       var p = OS.User.PushSubscription;
-      if (!p || !p.optedIn) return;
+      if (!p) return;
+      /* لو الـ SDK لسه مش عامل opt-in، بنحاول نعمله ونكمل مزامنة الوسوم برضه —
+         من غير كده الوسوم عمرها ما تتسجل والاشتراك يفضل من غير فرق/ماتشات */
+      if (!p.optedIn) {
+        try { if (p.optIn) p.optIn(); } catch (e) {}
+        setTimeout(function () { try { syncTags(); } catch (e) {} }, 1500);
+        return;
+      }
       var d = api.data();
       var want = {};
       d.teams.forEach(function (t) { want[teamTag(t)] = '1'; });
