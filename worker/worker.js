@@ -32,7 +32,9 @@ function cairoDate(d) {
   const g = t => (p.find(x => x.type === t) || {}).value;
   return g('year') + '-' + g('month') + '-' + g('day');
 }
+var FETCHES = 0;
 async function jget(url) {
+  FETCHES++;
   try {
     const r = await fetch(url, { headers: { 'user-agent': 'ezbet-zaki-push/1.0' } });
     if (!r.ok) return null;
@@ -1286,8 +1288,8 @@ export default {
     }
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/tick') {
-      try { const r = await tick(env); r.sends = SENDS; return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } }); }
-      catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e), sends: SENDS, stack: String(e && e.stack || '').slice(0, 600) }), { status: 500, headers: { 'content-type': 'application/json' } }); }
+      try { FETCHES = 0; const r = await tick(env); r.sends = SENDS; r.fetches = FETCHES; return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } }); }
+      catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e), sends: SENDS, fetches: FETCHES, stack: String(e && e.stack || '').slice(0, 300) }), { status: 500, headers: { 'content-type': 'application/json' } }); }
     }
     if (u.pathname === '/run') {
       let r;
