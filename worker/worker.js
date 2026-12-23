@@ -120,18 +120,29 @@ async function send(env, m, kind) {
     head = 'بدأ ماتش ' + t1;
     body = t1 + ' × ' + t2 + (m.comp ? (' · ' + m.comp) : '') + ' — النتيجة هتوصلك أول بأول';
   } else if (kind === 'goal') {
-    head = m._goalTeam ? ('جووول ' + ('لل' + String(m._goalTeam).replace(/^ال/, ''))) : 'جووول!';
-    body = scoreLine + (m._scorer ? (' · ' + m._scorer) : '') + (minTxt ? (' · د ' + minTxt) : '');
+    head = m._goalTeam ? ('جون — ' + m._goalTeam) : 'جون!';
+    body = (m._scorer || '') + (m._goalTeam ? (' — ' + m._goalTeam) : '') +
+      ' — النتيجة ' + t1 + ' ' + (m.hs || '0') + '-' + (m.as || '0') + ' ' + t2 +
+      (minTxt ? (' (د ' + minTxt + ')') : '');
   } else if (kind === 'ht') {
     head = 'نهاية الشوط الأول';
     body = scoreLine + ' — فاضل الشوط التاني';
   } else if (kind === 'h2') {
     head = 'بداية الشوط الثاني';
     body = scoreLine;
-  } else if (kind === 'red') {
-    head = 'كارت أحمر';
-    body = (m._redPlayer || '') + (m._redTeam ? (' — ' + m._redTeam) : '') +
-      (m._redMinute ? (' · د ' + m._redMinute) : '') + ' · ' + scoreLine;
+  } else if (kind === 'red' || kind === 'yellow') {
+    const ev = m._ev || {};
+    head = (kind === 'red') ? 'كارت أحمر' : 'كارت أصفر';
+    body = (ev.player || m._redPlayer || '') +
+      (ev.team || m._redTeam ? (' — ' + (ev.team || m._redTeam)) : '') +
+      ((ev.minute != null ? ev.minute : m._redMinute) != null ? (' (د ' + (ev.minute != null ? ev.minute : m._redMinute) + ')') : '') +
+      ' · ' + scoreLine;
+  } else if (kind === 'sub') {
+    const ev2 = m._ev || {};
+    head = 'تبديل';
+    body = (ev2.player || '') + (ev2.player2 ? (' ← ' + ev2.player2) : '') +
+      (ev2.team ? (' — ' + ev2.team) : '') +
+      (ev2.minute != null ? (' (د ' + ev2.minute + ')') : '') + ' · ' + scoreLine;
   } else {
     head = 'انتهى الماتش';
     body = scoreLine + (m.comp ? (' · ' + m.comp) : '');
@@ -143,7 +154,7 @@ async function send(env, m, kind) {
     chrome_web_icon: iconFor('match'),
     web_push_topic: uniq('wpt'),
     big_picture: m.homeLogo || ICON,
-    url: m.link,
+    url: m.link || (m.id ? (SITE + '/match.html?fg=' + encodeURIComponent(String(m.id))) : SITE),
     ttl: 3600
   };
   async function post(body2) {
@@ -305,16 +316,19 @@ async function tick(env) {
         m._goalTeam = g.team || '';
         m._goalMinute = g.minute;
       }
-      const reds = evs.filter(function (e) { return e.kind === 'red'; });
-      const sentReds = (prev && prev.redSent) || [];
-      for (const rd of reds) {
-        const key2 = rd.player + '@' + rd.minute;
-        if (sentReds.indexOf(key2) > -1) continue;
-        sentReds.push(key2);
-        m._redPlayer = rd.player; m._redTeam = rd.team; m._redMinute = rd.minute;
-        sent.push({ m: m.id, kind: 'red', res: await send(env, m, 'red') });
+      /* كل حدث مش جون (كروت/تبديلات) بيتبعت مرة واحدة بلحظته — والجون ليه مساره المؤكد بالنتيجة */
+      const evSent = (prev && prev.evSent) || [];
+      for (const ev of evs) {
+        const k2 = String(ev.kind) + '@' + String(ev.minute) + '@' + String(ev.extra || 0) + '@' + norm(ev.player) + '@' + norm(ev.team);
+        if (evSent.indexOf(k2) > -1) continue;
+        if (ev.kind === 'goal' || ev.kind === 'own' || ev.kind === 'pen') { evSent.push(k2); continue; }
+        if (['yellow', 'red', 'sub'].indexOf(ev.kind) === -1) { evSent.push(k2); continue; }
+        evSent.push(k2);
+        m._ev = ev;
+        sent.push({ m: m.id, kind: ev.kind, res: await send(env, m, ev.kind) });
       }
-      cur.redSent = sentReds;
+      cur.evSent = evSent;
+      cur.redSent = evSent;
     }
 
     /* ٤) نتيجة الماتش */
