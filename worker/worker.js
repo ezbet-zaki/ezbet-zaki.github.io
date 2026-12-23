@@ -87,7 +87,7 @@ async function filgoalAllDays() {
   return out;
 }
 
-async function send(env, m, kind) {
+async function send(env, m, kind, tagOverride) {
   const key = env.ONESIGNAL_REST_KEY;
   if (!key) return 'no key';
   if (kind === 'news') {
@@ -117,7 +117,20 @@ async function send(env, m, kind) {
   const scoreLine = t1 + ' ' + (m.hs || '0') + ' — ' + t2 + ' ' + (m.as || '0');
   const minTxt = String(m.minute || '').replace(/[^0-9+]/g, '');
   let head = '', body = '';
-  if (kind === 'remind') {
+  if (kind === 'pre24') {
+    head = 'ماتش فريقك ' + dayArCairo(m.kickoff);
+    body = t1 + ' × ' + t2 + ' — ' + dayArCairo(m.kickoff) + ' ' + timeArCairo(m.kickoff) +
+      (m.venue ? (' · ' + m.venue) : '') + (m.comp ? (' · ' + m.comp) : '');
+  } else if (kind === 'pre3') {
+    head = 'ماتش فريقك بعد شوية';
+    body = t1 + ' × ' + t2 + ' — ' + timeArCairo(m.kickoff) +
+      (m.venue ? (' · ' + m.venue) : '') + (m.comp ? (' · ' + m.comp) : '');
+  } else if (kind === 'next') {
+    const nx = m._next || {};
+    head = 'ماتش فريقك الجاي';
+    body = norm(nx.home) + ' × ' + norm(nx.away) + ' — ' + dayArCairo(nx.kickoff) + ' ' + timeArCairo(nx.kickoff) +
+      (nx.venue ? (' · ' + nx.venue) : '');
+  } else if (kind === 'remind') {
     head = 'ماتش ' + t1 + ' بعد نص ساعة';
     body = t1 + ' × ' + t2 + ' · ' + timeArCairo(m.kickoff) + (m.comp ? (' · ' + m.comp) : '') + ' — اضغط للتفاصيل';
   } else if (kind === 'start') {
@@ -158,7 +171,9 @@ async function send(env, m, kind) {
     chrome_web_icon: iconFor('match'),
     web_push_topic: uniq('wpt'),
     big_picture: m.homeLogo || ICON,
-    url: m.link || (m.id ? (SITE + '/match.html?fg=' + encodeURIComponent(String(m.id))) : SITE),
+    url: (kind === 'next' && m._next && m._next.id)
+      ? (SITE + '/match.html?fg=' + encodeURIComponent(String(m._next.id)))
+      : (m.link || (m.id ? (SITE + '/match.html?fg=' + encodeURIComponent(String(m.id))) : SITE)),
     ttl: 3600
   };
   async function post(body2) {
@@ -171,7 +186,7 @@ async function send(env, m, kind) {
     return { status: r.status, text: t };
   }
   /* ممنوع أي fallback لكل المشتركين: الإشعارات لمتابعي الفريقين بس */
-  const withFilter = Object.assign({}, base, { filters: filters });
+  const withFilter = Object.assign({}, base, { filters: tagOverride ? [{ field: 'tag', key: tagOverride, relation: '=', value: '1' }] : filters });
   const res = await post(withFilter);
   return res.status + ' ' + res.text.slice(0, 120);
 }
@@ -264,11 +279,48 @@ async function tick(env) {
       hs: m.hs, as: m.as,
       kickoff: m.kickoff,
       reminded: prev ? !!prev.reminded : false,
+      pre24: prev ? !!prev.pre24 : false,
+      pre3: prev ? !!prev.pre3 : false,
+      nextSent: prev ? !!prev.nextSent : false,
       goalSent: (prev && prev.goalSent) || '',
       pending: '',
       half: (prev && prev.half) || '',
       redSent: (prev && prev.redSent) || []
     };
+
+    /* ٠) إشعارات متابعة الفريق: ٢٤ ساعة قبل + ٢–٣ ساعات قبل + الماتش الجاي بعد النهاية */
+    if (m.state === 'pre' && isFinite(kick)) {
+      const hrs = (kick - now) / 3600000;
+      /* أول مرة نشوف الماتش: لو إحنا جوّه النافذة أصلاً، منبعتش مرحلة فاتت */
+      if (!prev && hrs <= 24) cur.pre24 = true;
+      if (!prev && hrs <= 3) { cur.pre3 = true; cur.pre24 = true; }
+      if (!cur.pre24 && hrs <= 24 && hrs > 3) {
+        cur.pre24 = true;
+        sent.push({ m: m.id, kind: 'pre24', res: await send(env, m, 'pre24') });
+      }
+      if (!cur.pre3 && hrs <= 3 && hrs > 0.5) {
+        cur.pre3 = true;
+        sent.push({ m: m.id, kind: 'pre3', res: await send(env, m, 'pre3') });
+      }
+    }
+    /* الماتش الجاي للفريقين أول ما الماتش يخلص */
+    if (prev && prev.state !== 'post' && m.state === 'post' && !cur.nextSent) {
+      cur.nextSent = true;
+      let nx = null;
+      for (const x of all) {
+        if (x.state !== 'pre' || !isFinite(Date.parse(x.kickoff))) continue;
+        if (Date.parse(x.kickoff) <= now) continue;
+        if (x.id === m.id) continue;
+        if (norm(x.home) === norm(m.home) || norm(x.away) === norm(m.home) ||
+            norm(x.home) === norm(m.away) || norm(x.away) === norm(m.away)) {
+          if (!nx || Date.parse(x.kickoff) < Date.parse(nx.kickoff)) nx = x;
+        }
+      }
+      if (nx) {
+        m._next = nx;
+        sent.push({ m: m.id, kind: 'next', res: await send(env, m, 'next') });
+      }
+    }
 
     /* ١) تذكير قبل الماتش بساعتين — مرة واحدة بس لكل ماتش */
     if (!cur.reminded && m.state === 'pre' && isFinite(kick) && now >= kick - 30 * 60 * 1000 && now < kick) {
@@ -386,6 +438,18 @@ function timeArCairo(iso) {
       .format(new Date(iso)).replace(/\u200f/g, '');
   } catch (e) { return ''; }
 }
+function dayArCairo(iso) {
+  try {
+    const d = new Date(iso);
+    const today = cairoDate(new Date());
+    const tomorrow = cairoDate(new Date(Date.now() + 86400000));
+    const dk = cairoDate(d);
+    if (dk === tomorrow) return 'بكرة';
+    if (dk === today) return 'النهاردة';
+    return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long' }).format(d).replace(/\u200f/g, '');
+  } catch (e) { return ''; }
+}
+
 async function morningDigest(env, force) {
   const now = cairoNow();
   const today = cairoDate(new Date());
@@ -897,6 +961,29 @@ export default {
       });
       const txt = await rr.text();
       return new Response(JSON.stringify({ tag: tag, status: rr.status, response: txt.slice(0, 400) }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
+    if (u.pathname === '/trytag') {
+      const tag = u.searchParams.get('tag') || '';
+      const kind = u.searchParams.get('kind') || 'pre24';
+      const id = u.searchParams.get('id') || '';
+      if (!tag || !id) return new Response('need tag & id', { status: 400 });
+      const all = await filgoalAllDays();
+      const m = all.find(function (x) { return x.id === id; });
+      if (!m) return new Response('no match ' + id, { status: 404 });
+      if (kind === 'next') {
+        let nx = null;
+        const now = Date.now();
+        for (const x of all) {
+          if (x.state !== 'pre' || !isFinite(Date.parse(x.kickoff)) || Date.parse(x.kickoff) <= now || x.id === m.id) continue;
+          if (norm(x.home) === norm(m.home) || norm(x.away) === norm(m.home) || norm(x.home) === norm(m.away) || norm(x.away) === norm(m.away)) {
+            if (!nx || Date.parse(x.kickoff) < Date.parse(nx.kickoff)) nx = x;
+          }
+        }
+        if (!nx) return new Response('no next match for ' + id, { status: 404 });
+        m._next = nx;
+      }
+      const r = await send(env, m, kind, tag);
+      return new Response(JSON.stringify({ tag: tag, kind: kind, match: m.id, res: r }), { headers: { 'content-type': 'application/json' } });
     }
     if (u.pathname === '/pushtest') {
       /* إشعار تجريبي لاشتراك واحد بس — تشخيص. بيرجع رد OneSignal بالحرف */

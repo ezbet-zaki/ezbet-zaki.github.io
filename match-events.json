@@ -10673,6 +10673,26 @@
     "minute": 59,
     "extra": 0,
     "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سموحة",
+    "player": "محمد الدسوقي",
+    "player2": "",
+    "minute": 74,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بيراميدز",
+    "player": "مصطفى عبد الرؤوف زيكو",
+    "player2": "",
+    "minute": 74,
+    "extra": 0,
+    "half": "الشوط الثاني"
    }
   ],
   "squads": {
@@ -11212,6 +11232,56 @@
     "player": "عبد الله السعيد",
     "player2": "",
     "minute": 69,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "other",
+    "type": "تسديدة في العارضة",
+    "team": "طلائع الجيش",
+    "player": "محمد عاطف",
+    "player2": "",
+    "minute": 71,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "طلائع الجيش",
+    "player": "حامد خالد الجابري",
+    "player2": "كريم طارق",
+    "minute": 72,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الزمالك",
+    "player": "عمر جابر",
+    "player2": "",
+    "minute": 75,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الزمالك",
+    "player": "شيكو بانزا",
+    "player2": "",
+    "minute": 75,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "other",
+    "type": "طرد المدرب",
+    "team": "الزمالك",
+    "player": "",
+    "player2": "",
+    "minute": 76,
     "extra": 0,
     "half": "الشوط الثاني"
    }
