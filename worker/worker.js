@@ -595,6 +595,12 @@ const AREAS = [
   ['cairo', 'القاهرة', 30.0444, 31.2357],
   ['delta', 'الدلتا', 30.7885, 30.9982]
 ];
+function secTag(id) {
+  const s = norm(id).toLowerCase();
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 'sec_' + h.toString(36);
+}
 function areaTag(id) {
   const s = norm(id).toLowerCase();
   let h = 0;
@@ -1152,6 +1158,30 @@ async function commitAll(env, files, message, tries) {
   }
   return { commit: commit.sha };
 }
+/* إشعار متابعي القسم بعد النشر */
+async function pushStory(env, story) {
+  const key = env.ONESIGNAL_REST_KEY;
+  if (!key) return 'no key';
+  const sec = String(story.section || '');
+  const payload = {
+    app_id: APP_ID,
+    headings: { ar: newsHead(story), en: 'Ezbet Zaki' },
+    contents: { ar: (newsLead(story) || ('خبر جديد في ' + (SEC_LABEL[sec] || 'الموقع'))), en: 'New on the site' },
+    chrome_web_icon: iconFor('news'),
+    web_push_topic: 'pub-' + String(story.id || ''),
+    url: SITE + '/news-' + encodeURIComponent(String(story.id || '')) + '.html',
+    priority: 10,
+    ttl: 86400,
+    filters: [{ field: 'tag', key: secTag(sec), relation: '=', value: '1' }]
+  };
+  const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+    body: JSON.stringify(payload)
+  });
+  const t = await r.text();
+  return r.status + ' ' + t.slice(0, 140);
+}
 async function adminPublish(req, env, u) {
   const key = String(env.PUBLISH_KEY || '');
   const parts = u.pathname.split('/').filter(Boolean);   /* admin / publish / <key> / <action?> */
@@ -1226,7 +1256,16 @@ async function adminPublish(req, env, u) {
     cur.data.stories.unshift(story);
     const all = files.concat([{ path: 'news.json', bytes: new TextEncoder().encode(JSON.stringify(cur.data, null, 1)) }]);
     const out = await commitAll(env, all, 'خبر جديد: ' + String(story.title).slice(0, 70));
-    return pubJson({ ok: true, id: story.id, commit: out.commit, url: PUB_ORIGIN + '/news-' + story.id + '.html' });
+    let push = 'skipped';
+    if (body.test || story.test) push = 'test (متجاهل)';
+    else if (!SEC_LABEL[String(story.section || '')]) push = 'skipped (قسم مش معروف)';
+    else {
+      try {
+        push = await pushStory(env, story);
+        try { await stPut('n:' + story.id, { at: Date.now(), res: String(push).slice(0, 120), admin: 1 }, 60 * 86400); } catch (e) {}
+      } catch (e) { push = 'error: ' + String(e.message || e); }
+    }
+    return pubJson({ ok: true, id: story.id, commit: out.commit, url: PUB_ORIGIN + '/news-' + story.id + '.html', push: push, tag: secTag(String(story.section || '')) });
   } catch (e) {
     return pubJson({ ok: false, error: String(e.message || e) }, 502);
   }
