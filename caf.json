@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-23T23:50:52+02:00",
+ "updated_iso": "2026-12-24T01:24:19+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -497,6 +497,70 @@
    "as": null,
    "minute": null,
    "venue": "استاد السلام",
+   "round": ""
+  },
+  {
+   "id": "fg-375984",
+   "date": "2026-12-29T17:00:00+02:00",
+   "comp": "الدوري المصري",
+   "order": 5,
+   "home": "وادي دجلة",
+   "away": "بترول أسيوط",
+   "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1016.png",
+   "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/610.png",
+   "status": "pre",
+   "hs": null,
+   "as": null,
+   "minute": null,
+   "venue": "استاد السلام",
+   "round": ""
+  },
+  {
+   "id": "fg-375986",
+   "date": "2026-12-29T17:00:00+02:00",
+   "comp": "الدوري المصري",
+   "order": 5,
+   "home": "طلائع الجيش",
+   "away": "سيراميكا كليوباترا",
+   "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/304.png",
+   "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/12723.png",
+   "status": "pre",
+   "hs": null,
+   "as": null,
+   "minute": null,
+   "venue": "استاد جهاز الرياضة العسكري",
+   "round": ""
+  },
+  {
+   "id": "fg-375981",
+   "date": "2026-12-29T20:00:00+02:00",
+   "comp": "الدوري المصري",
+   "order": 5,
+   "home": "مودرن سبورت",
+   "away": "المصري",
+   "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/12724.png",
+   "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/8.png",
+   "status": "pre",
+   "hs": null,
+   "as": null,
+   "minute": null,
+   "venue": "استاد السويس",
+   "round": ""
+  },
+  {
+   "id": "fg-375982",
+   "date": "2026-12-29T20:00:00+02:00",
+   "comp": "الدوري المصري",
+   "order": 5,
+   "home": "زد",
+   "away": "سموحة",
+   "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1683.png",
+   "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/860.png",
+   "status": "pre",
+   "hs": null,
+   "as": null,
+   "minute": null,
+   "venue": "استاد المقاولون العرب",
    "round": ""
   }
  ]
