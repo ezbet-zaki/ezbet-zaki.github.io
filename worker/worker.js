@@ -267,7 +267,7 @@ async function clearMatchTag(env, id) {
 
 /* حد الطلبات في الاستدعاء ٥٠ — بنسقّف عدد الإشعارات في الدورة الواحدة،
    وأي حدث ما اتبعتش بيفضل مسجّل إنه لسه ما اتبعتش ويروح في الدورة اللي بعدها */
-var MAX_SENDS = 8;
+var MAX_SENDS = 3;
 var SENDS = 0;
 
 async function send(env, m, kind, tagOverride) {
@@ -395,6 +395,7 @@ async function tick(env) {
         if (evSent.indexOf(k2) > -1) continue;
         if (ev.kind === 'goal' || ev.kind === 'own' || ev.kind === 'pen') { evSent.push(k2); continue; }
         if (['yellow', 'red', 'sub'].indexOf(ev.kind) === -1) { evSent.push(k2); continue; }
+        if (SENDS >= MAX_SENDS) break;   /* ميزانية الطلبات خلصت — الحدث ده هيتسجل الدورة الجاية */
         evSent.push(k2);
         if (isSeed) continue;
         m._ev = ev;
@@ -1280,7 +1281,7 @@ export default {
     }
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/tick') {
-      try { const r = await tick(env); return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } }); }
+      try { const r = await tick(env); r.sends = SENDS; return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } }); }
       catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e), stack: String(e && e.stack || '').slice(0, 600) }), { status: 500, headers: { 'content-type': 'application/json' } }); }
     }
     if (u.pathname === '/run') {
