@@ -21,6 +21,12 @@ function teamTag(name) {
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return 'team_' + h.toString(36);
 }
+function matchTag(id) {
+  const s = norm(String(id || '')).toLowerCase();
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 'match_' + h.toString(36);
+}
 function cairoDate(d) {
   const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
   const g = t => (p.find(x => x.type === t) || {}).value;
@@ -98,6 +104,11 @@ async function send(env, m, kind) {
     if (i) filters.push({ operator: 'OR' });
     filters.push({ field: 'tag', key: teamTag(t), relation: '=', value: '1' });
   });
+  /* كمان أي حد متابع الماتش نفسه (وسم match_<id>) */
+  if (m.id) {
+    filters.push({ operator: 'OR' });
+    filters.push({ field: 'tag', key: matchTag(m.id), relation: '=', value: '1' });
+  }
   /* النتيجة بتتحط جنب اسم كل فريق — ممنوع سطر «2 - 1» مجمّع (بيتقري مقلوب في RTL) */
   const scoreLine = t1 + ' ' + (m.hs || '0') + ' — ' + t2 + ' ' + (m.as || '0');
   const minTxt = String(m.minute || '').replace(/[^0-9+]/g, '');
@@ -191,6 +202,37 @@ async function fgEvents(id) {
   return out;
 }
 
+/* شيل وسم الماتش من كل الاشتراكات — عشان المتابعة تتلغى لوحدها بعد نهاية الماتش */
+async function clearMatchTag(env, id) {
+  const key = env.ONESIGNAL_REST_KEY;
+  if (!key || !id) return 'skip';
+  const tag = matchTag(id);
+  let off = 0, cleared = 0, seen = 0;
+  for (let round = 0; round < 10; round++) {
+    const r = await fetch('https://onesignal.com/api/v1/players?app_id=' + APP_ID + '&limit=300&offset=' + off, { headers: { authorization: 'Basic ' + key } });
+    if (!r.ok) break;
+    const j = await r.json().catch(function () { return null; });
+    const ps = (j && j.players) || [];
+    if (!ps.length) break;
+    seen += ps.length;
+    for (const p of ps) {
+      if (p.tags && p.tags[tag]) {
+        try {
+          await fetch('https://onesignal.com/api/v1/players/' + p.id, {
+            method: 'PUT',
+            headers: { authorization: 'Basic ' + key, 'content-type': 'application/json' },
+            body: JSON.stringify({ app_id: APP_ID, tags: { [tag]: '' } })
+          });
+          cleared++;
+        } catch (e) {}
+      }
+    }
+    if (ps.length < 300) break;
+    off += 300;
+  }
+  return 'cleared ' + cleared + '/' + seen;
+}
+
 async function tick(env) {
   /* مصدر واحد للنتايج والأسماء: فيل جول (عربي، وبيتحدث كل دقيقة) —
      عشان كده مفيش تكرار من مصدرين ومفيش أسماء إنجليزي في الإشعارات. */
@@ -278,6 +320,8 @@ async function tick(env) {
     /* ٤) نتيجة الماتش */
     if (prev && prev.state !== 'post' && m.state === 'post') {
       sent.push({ m: m.id, kind: 'end', res: await send(env, m, 'end') });
+      /* الماتش خلص: نشيل وسم المتابعة فورًا بعد ما إشعار النهاية اتبعت */
+      try { sent.push({ m: m.id, kind: 'untag', res: await clearMatchTag(env, m.id) }); } catch (e) {}
     }
 
     await stPut(k, cur, 172800);

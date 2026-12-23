@@ -87,6 +87,7 @@
     return prefix + '_' + h.toString(36);
   }
   function sectionTag(k) { return tagOf('sec', k); }
+  function matchTag(id) { return tagOf('match', String(id || '')); }
   function areaTag(k) { return tagOf('area', k); }
   function osReady() {
     return new Promise(function (res) {
@@ -109,6 +110,7 @@
       d.teams.forEach(function (t) { want[teamTag(t)] = '1'; });
       (d.sections || []).forEach(function (k) { want[sectionTag(k)] = '1'; });
       (d.areas || []).forEach(function (k) { want[areaTag(k)] = '1'; });
+      (d.matches || []).forEach(function (m) { if (m && m.id) want[matchTag(m.id)] = '1'; });
       var known = [];
       try { known = JSON.parse(localStorage.getItem('ezfollow-tags') || '[]'); } catch (e) {}
       var reading = (OS.User.getTags ? Promise.resolve(OS.User.getTags()) : Promise.resolve({}));
@@ -119,7 +121,7 @@
           if (have[k] !== '1') ops.push(Promise.resolve(OS.User.addTag(k, '1')).catch(function () {}));
         });
         var toRemove = {};
-        function ours(k) { return k.indexOf('team_') === 0 || k.indexOf('sec_') === 0 || k.indexOf('area_') === 0; }
+        function ours(k) { return k.indexOf('team_') === 0 || k.indexOf('sec_') === 0 || k.indexOf('area_') === 0 || k.indexOf('match_') === 0; }
         Object.keys(have).forEach(function (k) { if (ours(k) && !want[k]) toRemove[k] = 1; });
         known.forEach(function (k) { if (ours(k) && !want[k]) toRemove[k] = 1; });
         Object.keys(toRemove).forEach(function (k) {
@@ -222,6 +224,7 @@
   };
   api.teamTag = teamTag;
   api.sectionTag = sectionTag;
+  api.matchTag = matchTag;
   api.areaTag = areaTag;
   api.syncTags = syncTags;
   window.EZFollow = api;
@@ -380,6 +383,10 @@
       try { m = JSON.parse(f.getAttribute('data-fav')); } catch (err) {}
       if (m) {
         var on = api.toggleMatch(m);
+        osReady().then(function (OS) {
+          if (!OS) return;
+          return ensureSubscribed(OS).then(function () { syncTags(); });
+        }).catch(function () {});
         f.classList.toggle('is-on', on);
         f.setAttribute('title', on ? 'متابع — دوس للإلغاء' : 'متابعة الماتش');
         f.textContent = on ? 'متابَع ✓' : (f.getAttribute('data-off') || 'متابعة الماتش');
