@@ -74,7 +74,8 @@ async function filgoalDay(offsetDays) {
 
 /* كل ماتشات فيل جول في يوم قبل ويوم الماتش ويوم بعده — عشان التذكير قبل الماتش بساعتين */
 async function filgoalAllDays() {
-  const days = await Promise.all([filgoalDay(-1), filgoalDay(0), filgoalDay(1)]);
+  /* بنجيب كمان الأيام الجاية عشان إشعارات «٢٤ ساعة قبل» و«الماتش الجاي» يلاقوا الماتش */
+  const days = await Promise.all([filgoalDay(-1), filgoalDay(0), filgoalDay(1), filgoalDay(2), filgoalDay(3), filgoalDay(4)]);
   const seen = new Set();
   const out = [];
   for (const list of days) {
