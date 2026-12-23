@@ -875,6 +875,29 @@ export default {
       });
       return new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } });
     }
+    if (u.pathname === '/pushtag') {
+      /* إشعار تجريبي بالوسم — بيرجع رد OneSignal بالحرف */
+      const key = env.ONESIGNAL_REST_KEY;
+      if (!key) return new Response('no key', { status: 500 });
+      const tag = u.searchParams.get('tag') || '';
+      if (!tag) return new Response(JSON.stringify({ error: 'no tag' }), { status: 400, headers: { 'content-type': 'application/json' } });
+      const body = {
+        app_id: APP_ID,
+        filters: [{ field: 'tag', key: tag, relation: '=', value: '1' }],
+        headings: { ar: 'تجربة إشعار الماتش', en: 'test' },
+        contents: { ar: 'ده اختبار لمتابعة الماتش — لو وصلك يبقى الإشعارات بتوصل صح.', en: 'test' },
+        chrome_web_icon: ICON,
+        url: SITE + '/match.html?fg=fg-375975',
+        ttl: 600
+      };
+      const rr = await fetch('https://api.onesignal.com/notifications?c=web', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+        body: JSON.stringify(body)
+      });
+      const txt = await rr.text();
+      return new Response(JSON.stringify({ tag: tag, status: rr.status, response: txt.slice(0, 400) }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
     if (u.pathname === '/pushtest') {
       /* إشعار تجريبي لاشتراك واحد بس — تشخيص. بيرجع رد OneSignal بالحرف */
       const key = env.ONESIGNAL_REST_KEY;
