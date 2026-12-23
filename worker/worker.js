@@ -1238,7 +1238,8 @@ async function adminPublish(req, env, u) {
       for (const it of (dir || [])) {
         const n = it.name || '';
         if (it.type !== 'file') continue;
-        if (n === 'news-' + id + '.html' || n.indexOf('photo-' + id) === 0 || n === 'cardicon-up-' + id + '.png') del.push(it.path);
+        if (n === 'news-' + id + '.html' || n.indexOf('photo-' + id) === 0 || n === 'cardicon-up-' + id + '.png' ||
+            n === 'poster-' + id + '.jpg' || n === 'thumb-poster-' + id + '.jpg' || n === 'slide-poster-' + id + '.jpg') del.push(it.path);
       }
       const out = await commitAll(env, [{ path: 'news.json', bytes: new TextEncoder().encode(JSON.stringify(cur.data, null, 1)) }], 'مسح خبر: ' + id);
       for (const p of del) {
