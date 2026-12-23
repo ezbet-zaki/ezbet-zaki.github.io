@@ -11070,6 +11070,152 @@
       "order": 9
      }
     ]
+   },
+   "304": {
+    "starting": [
+     {
+      "name": "عمر رضوان",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "زغلول الزغبي",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "مؤمن محمود",
+      "pos": "مدافع",
+      "num": 2,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "محمد فتح الله",
+      "pos": "مدافع",
+      "num": 4,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "عمرو طارق",
+      "pos": "مدافع",
+      "num": 3,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "أحمد طارق",
+      "pos": "وسط",
+      "num": 25,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "مصطفى الخواجة",
+      "pos": "وسط",
+      "num": 22,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "يحيى مصطفى",
+      "pos": "وسط",
+      "num": 32,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "كريم طارق",
+      "pos": "وسط",
+      "num": 11,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "إسلام محارب",
+      "pos": "مهاجم",
+      "num": 12,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "رجب عمران",
+      "pos": "مهاجم",
+      "num": 7,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "عماد السيد",
+      "pos": "حارس مرمى",
+      "num": 18,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "أحمد عبد الرحمن",
+      "pos": "مدافع",
+      "num": 8,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "حامد خالد الجابري",
+      "pos": "مدافع",
+      "num": 19,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "خالد سطوحي",
+      "pos": "مدافع",
+      "num": 6,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "محمد عاطف",
+      "pos": "وسط",
+      "num": 30,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "خالد أبو زيادة",
+      "pos": "مدافع",
+      "num": 21,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "أحمد وحيد",
+      "pos": "وسط",
+      "num": 14,
+      "spare": true,
+      "order": 7
+     },
+     {
+      "name": "إسماعيل أورو أجورو",
+      "pos": "مهاجم",
+      "num": 28,
+      "spare": true,
+      "order": 8
+     },
+     {
+      "name": "كومي أرنو كوملافي",
+      "pos": "وسط",
+      "num": 13,
+      "spare": true,
+      "order": 9
+     }
+    ]
    }
   }
  },
