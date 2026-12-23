@@ -390,9 +390,16 @@
       try { m = JSON.parse(f.getAttribute('data-fav')); } catch (err) {}
       if (m) {
         var on = api.toggleMatch(m);
+        /* تسجيل الوسم مباشرة على الاشتراك — من غير ما نستنى المزامنة العامة */
         osReady().then(function (OS) {
-          if (!OS) return;
-          return ensureSubscribed(OS).then(function () { syncTags(); });
+          if (!OS || !OS.User) return;
+          return ensureSubscribed(OS).then(function () {
+            try {
+              if (on && m.id) OS.User.addTag(matchTag(m.id), '1');
+              else if (!on && m.id) OS.User.removeTag(matchTag(m.id));
+            } catch (e) {}
+            syncTags();
+          });
         }).catch(function () {});
         f.classList.toggle('is-on', on);
         f.setAttribute('title', on ? 'متابع — دوس للإلغاء' : 'متابعة الماتش');
@@ -442,6 +449,13 @@
       if (force === 'off') { if (wasOn) api.toggleTeam(nm); on2 = false; }
       else if (force === 'on') { if (!wasOn) api.toggleTeam(nm); on2 = true; }
       else { on2 = api.toggleTeam(nm); }
+      osReady().then(function (OS) {
+        if (!OS || !OS.User) return;
+        return ensureSubscribed(OS).then(function () {
+          try { if (on2) OS.User.addTag(teamTag(nm), '1'); else OS.User.removeTag(teamTag(nm)); } catch (e) {}
+          syncTags();
+        });
+      }).catch(function () {});
       t.classList.toggle('is-on', on2);
       t.textContent = on2 ? ('✓ بتتابع ' + nm) : (t.getAttribute('data-off') || ('متابعة ' + nm));
       syncTags();
