@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-23T18:18:53+02:00",
+ "updated_iso": "2026-12-23T19:01:59+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -317,9 +317,9 @@
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/8.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/617.png",
    "status": "in",
-   "hs": 3,
-   "as": 0,
-   "minute": 54,
+   "hs": 5,
+   "as": 2,
+   "minute": 96,
    "venue": "استاد السويس",
    "round": ""
   },

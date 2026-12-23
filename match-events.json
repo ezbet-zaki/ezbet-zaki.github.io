@@ -10237,42 +10237,12 @@
     "half": "الشوط الاول"
    },
    {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "المصري",
-    "player": "عمرو السعداوي",
-    "player2": "",
-    "minute": 20,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
     "kind": "goal",
     "type": "هدف",
     "team": "المصري",
     "player": "عمرو السعداوي",
     "player2": "",
     "minute": 26,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
-    "kind": "other",
-    "type": "مساعدة",
-    "team": "المصري",
-    "player": "منذر طمين",
-    "player2": "",
-    "minute": 26,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "الجونة",
-    "player": "علاء شعبان",
-    "player2": "",
-    "minute": 30,
     "extra": 0,
     "half": "الشوط الاول"
    },
@@ -10283,26 +10253,6 @@
     "player": "علي سليمان",
     "player2": "",
     "minute": 34,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
-    "kind": "other",
-    "type": "مساعدة",
-    "team": "المصري",
-    "player": "ياسين الملاح",
-    "player2": "",
-    "minute": 34,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "المصري",
-    "player": "محمد مخلوف",
-    "player2": "",
-    "minute": 40,
     "extra": 0,
     "half": "الشوط الاول"
    },
@@ -10327,36 +10277,6 @@
     "half": "الشوط الاول"
    },
    {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "الجونة",
-    "player": "محمد رضا",
-    "player2": "بلال السيد",
-    "minute": 46,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "الجونة",
-    "player": "أحمد جمال",
-    "player2": "علاء شعبان",
-    "minute": 46,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "المصري",
-    "player": "عميد صوافطة",
-    "player2": "محمد مخلوف",
-    "minute": 46,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
     "kind": "goal",
     "type": "هدف",
     "team": "المصري",
@@ -10367,12 +10287,52 @@
     "half": "الشوط الثاني"
    },
    {
-    "kind": "other",
-    "type": "مساعدة",
-    "team": "المصري",
-    "player": "عبد الله زياني",
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الجونة",
+    "player": "محمد رضا",
     "player2": "",
-    "minute": 51,
+    "minute": 58,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الجونة",
+    "player": "رضا صلاح",
+    "player2": "",
+    "minute": 64,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "other",
+    "type": "إحراز ركلة جزاء",
+    "team": "المصري",
+    "player": "صلاح محسن",
+    "player2": "",
+    "minute": 69,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "المصري",
+    "player": "محمد سيحا",
+    "player2": "",
+    "minute": 81,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المصري",
+    "player": "حسن علي",
+    "player2": "",
+    "minute": 82,
     "extra": 0,
     "half": "الشوط الثاني"
    }
@@ -10674,7 +10634,293 @@
  },
  "fg-375974": {
   "events": [],
-  "squads": {}
+  "squads": {
+   "860": {
+    "starting": [
+     {
+      "name": "حسين تيمور",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "هشام حافظ",
+      "pos": "مدافع",
+      "num": 2,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "محمد رجب",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "علي جمال",
+      "pos": "مدافع",
+      "num": 30,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "عبد الرحمن عامر",
+      "pos": "مدافع",
+      "num": 6,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "محمد الدسوقي",
+      "pos": "مدافع",
+      "num": 3,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "عمرو السيسي",
+      "pos": "وسط",
+      "num": 7,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "أتدجيكو سامادو",
+      "pos": "وسط",
+      "num": 15,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "محمد كونيه",
+      "pos": "وسط",
+      "num": 66,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "بابي بادجي",
+      "pos": "مهاجم",
+      "num": 20,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "سمير فكري",
+      "pos": "مهاجم",
+      "num": 8,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "محمد حيدر",
+      "pos": "حارس مرمى",
+      "num": 16,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "مروان حمدي",
+      "pos": "وسط",
+      "num": 9,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "محمد سعيد",
+      "pos": "وسط",
+      "num": 14,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "خالد الغندور",
+      "pos": "وسط",
+      "num": 10,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "محمد عادل",
+      "pos": "وسط",
+      "num": 19,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "عبد الغني محمد",
+      "pos": "وسط",
+      "num": 21,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "فادي فريد",
+      "pos": "مهاجم",
+      "num": 23,
+      "spare": true,
+      "order": 7
+     },
+     {
+      "name": "محمد عبد السميع",
+      "pos": "وسط",
+      "num": 22,
+      "spare": true,
+      "order": 8
+     },
+     {
+      "name": "عمر محسن",
+      "pos": "مدافع",
+      "num": 25,
+      "spare": true,
+      "order": 9
+     }
+    ]
+   },
+   "1451": {
+    "starting": [
+     {
+      "name": "أحمد الشناوي",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "محمد الشيبي",
+      "pos": "مدافع",
+      "num": 15,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "خالد عوض",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "إياد العسقلاني",
+      "pos": "مدافع",
+      "num": 34,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "كريم حافظ",
+      "pos": "مدافع",
+      "num": 29,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "محمود صابر",
+      "pos": "وسط",
+      "num": 8,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "وليد الكرتي",
+      "pos": "وسط",
+      "num": 18,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "أحمد عاطف",
+      "pos": "وسط",
+      "num": 23,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "عبد الرحمن مجدي",
+      "pos": "وسط",
+      "num": 20,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "إيفرتون دا سيلفا",
+      "pos": "وسط",
+      "num": 32,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "أحمد عبد القادر",
+      "pos": "مهاجم",
+      "num": 9,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "محمود جاد",
+      "pos": "حارس مرمى",
+      "num": 28,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "حامد حمدان",
+      "pos": "وسط",
+      "num": 5,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "يوسف أوباما",
+      "pos": "وسط",
+      "num": 7,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "مصطفى فتحي",
+      "pos": "وسط",
+      "num": 11,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "أحمد توفيق",
+      "pos": "وسط",
+      "num": 12,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "محمود عبد الحفيظ زلاكة",
+      "pos": "وسط",
+      "num": 17,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "مصطفى عبد الرؤوف زيكو",
+      "pos": "مهاجم",
+      "num": 30,
+      "spare": true,
+      "order": 7
+     },
+     {
+      "name": "نذير بن بوعلي",
+      "pos": "مهاجم",
+      "num": 13,
+      "spare": true,
+      "order": 8
+     }
+    ]
+   }
+  }
  },
  "fg-375975": {
   "events": [],
