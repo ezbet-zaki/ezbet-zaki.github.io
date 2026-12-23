@@ -971,7 +971,10 @@ export default {
       const all = await filgoalAllDays();
       const m = all.find(function (x) { return x.id === id; });
       if (!m) return new Response('no match ' + id, { status: 404 });
-      if (kind === 'next') {
+      if (kind === 'next' && u.searchParams.get('nxhome')) {
+        m._next = { id: u.searchParams.get('nxid') || '', home: u.searchParams.get('nxhome'), away: u.searchParams.get('nxaway'),
+          kickoff: u.searchParams.get('nxkick') || '', venue: u.searchParams.get('nxvenue') || '' };
+      } else if (kind === 'next') {
         let nx = null;
         const now = Date.now();
         for (const x of all) {
