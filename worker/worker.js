@@ -287,6 +287,9 @@ async function tick(env) {
   const sent = [];
   var todayK = cairoDate(new Date());
   var yestK = cairoDate(new Date(Date.now() - 86400000));
+  /* خريطة واحدة لكل حالات الماتشات: عملية KV واحدة بدل عمليتين لكل ماتش
+     (عمليات KV بتتحسب في حد الطلبات، وكانت بتعدّي الـ٥٠) */
+  var MAP = (await stGet('m:all')) || {};
   for (const m of all) {
     if (SENDS >= MAX_SENDS) break;   /* خلصت ميزانية الطلبات في الدورة دي — الباقي في اللي بعدها */
     if (!m.home || !m.away) continue;
@@ -294,7 +297,7 @@ async function tick(env) {
     var mk = String(m.kickoff || '').slice(0, 10);
     if (mk && mk !== todayK && mk !== yestK) continue;
     const k = 'm:' + m.id;
-    const prev = await stGet(k);
+    const prev = MAP[k] || null;
     const kick = Date.parse(m.kickoff);
     const cur = {
       state: m.state,
@@ -419,10 +422,14 @@ async function tick(env) {
       try { sent.push({ m: m.id, kind: 'untag', res: await clearMatchTag(env, m.id) }); } catch (e) {}
     }
 
-    await stPut(k, cur, 172800);
+    cur.at = Date.now();
+    MAP[k] = cur;
   }
-  const newsSent = await newsTick(env);
-  return { matches: all.length, sent, newsSent };
+  /* تنضيف أي حالة أقدم من ٣ أيام */
+  var cut = Date.now() - 3 * 86400000;
+  Object.keys(MAP).forEach(function (kk) { if (!MAP[kk] || !MAP[kk].at || MAP[kk].at < cut) delete MAP[kk]; });
+  await stPut('m:all', MAP, 172800);
+  return { matches: all.length, sent, newsSent: null };
 }
 
 /* أخبار الرياضة الجديدة من news.json — إشعار مرة واحدة لكل خبر */
