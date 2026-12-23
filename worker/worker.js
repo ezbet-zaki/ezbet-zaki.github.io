@@ -283,9 +283,14 @@ async function tick(env) {
   const all = await filgoalAllDays();
   const now = Date.now();
   const sent = [];
+  var todayK = cairoDate(new Date());
+  var yestK = cairoDate(new Date(Date.now() - 86400000));
   for (const m of all) {
     if (SENDS >= MAX_SENDS) break;   /* خلصت ميزانية الطلبات في الدورة دي — الباقي في اللي بعدها */
     if (!m.home || !m.away) continue;
+    /* عمليات KV بتتحسب ضمن حد الطلبات — بنعالج ماتشات النهاردة وامبارح بس */
+    var mk = String(m.kickoff || '').slice(0, 10);
+    if (mk && mk !== todayK && mk !== yestK) continue;
     const k = 'm:' + m.id;
     const prev = await stGet(k);
     const kick = Date.parse(m.kickoff);
