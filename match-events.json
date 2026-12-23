@@ -10295,6 +10295,36 @@
     "minute": 34,
     "extra": 0,
     "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "المصري",
+    "player": "محمد مخلوف",
+    "player2": "",
+    "minute": 40,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الجونة",
+    "player": "أحمد مسعود",
+    "player2": "",
+    "minute": 43,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الجونة",
+    "player": "أحمد بلية",
+    "player2": "",
+    "minute": 43,
+    "extra": 0,
+    "half": "الشوط الاول"
    }
   ],
   "squads": {
