@@ -121,9 +121,9 @@
           if (have[k] !== '1') ops.push(Promise.resolve(OS.User.addTag(k, '1')).catch(function () {}));
         });
         var toRemove = {};
-        function ours(k) { return k.indexOf('team_') === 0 || k.indexOf('sec_') === 0 || k.indexOf('area_') === 0 || k.indexOf('match_') === 0; }
-        Object.keys(have).forEach(function (k) { if (ours(k) && !want[k]) toRemove[k] = 1; });
-        known.forEach(function (k) { if (ours(k) && !want[k]) toRemove[k] = 1; });
+        /* بنشيل بس الوسوم اللي كانت متسجلة عندنا قبل كده واتلغت — مش أي وسم مش في القايمة الحالية
+           (عشان مايحصلش مسح جماعي لو الصفحة فتحت والبيانات لسه ماتحمّلتش) */
+        known.forEach(function (k) { if (k && !want[k]) toRemove[k] = 1; });
         Object.keys(toRemove).forEach(function (k) {
           ops.push(Promise.resolve(OS.User.removeTag(k)).catch(function () {}));
         });

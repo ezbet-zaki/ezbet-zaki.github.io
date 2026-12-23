@@ -875,6 +875,42 @@ export default {
       });
       return new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } });
     }
+    if (u.pathname === '/pushtest') {
+      /* إشعار تجريبي لاشتراك واحد بس — تشخيص. بيرجع رد OneSignal بالحرف */
+      const key = env.ONESIGNAL_REST_KEY;
+      if (!key) return new Response('no key', { status: 500 });
+      const idx = parseInt(u.searchParams.get('i') || '-1', 10);
+      const r = await fetch('https://onesignal.com/api/v1/players?app_id=' + APP_ID + '&limit=300', { headers: { authorization: 'Basic ' + key } });
+      const j = await r.json().catch(function () { return null; });
+      const ps = (j && j.players) || [];
+      const p2 = (idx >= 0 && idx < ps.length) ? ps[idx] : null;
+      if (!p2) return new Response(JSON.stringify({ error: 'no such index', total: ps.length }), { status: 400, headers: { 'content-type': 'application/json' } });
+      const body = {
+        app_id: APP_ID,
+        include_subscription_ids: [p2.id],
+        headings: { ar: 'تجربة إشعارات', en: 'test' },
+        contents: { ar: 'إشعار تجريبي للتأكد إن الإشعارات واصلة على الجهاز ده.', en: 'test' },
+        chrome_web_icon: ICON,
+        url: SITE + '/match.html?fg=fg-375975',
+        ttl: 600
+      };
+      const rr = await fetch('https://api.onesignal.com/notifications?c=web', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+        body: JSON.stringify(body)
+      });
+      const txt = await rr.text();
+      return new Response(JSON.stringify({
+        index: idx,
+        invalid: !!p2.invalid_identifier,
+        notification_types: p2.notification_types,
+        device_type: p2.device_type,
+        last_active: p2.last_active ? new Date(p2.last_active * 1000).toISOString() : null,
+        tags: Object.keys(p2.tags || {}),
+        status: rr.status,
+        response: txt.slice(0, 400)
+      }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
     if (u.pathname === '/subs') {
       /* تشخيص الاشتراكات — بدون أي بيانات حساسة: مفيش توكينات ولا IPs ولا معرّفات أجهزة */
       const key = env.ONESIGNAL_REST_KEY;
