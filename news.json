@@ -4,6 +4,27 @@
  "today": "السبت 19 ديسمبر 2026",
  "stories": [
   {
+   "id": "test-uitest-23dec",
+   "section": "variety",
+   "kicker": "",
+   "date": "الأربعاء ٢٣ ديسمبر ٢٠٢٦",
+   "published": "2026-12-23T10:40:00+02:00",
+   "title": "ZZTEST خبر للتأكد من المسح",
+   "excerpt": "تجربة مسح من الصفحة.",
+   "cover": "photo-test-uitest-23dec.jpg",
+   "source": "تجربة",
+   "blocks": [
+    {
+     "kind": "p",
+     "text": "خبر تجريبي للتأكد إن المسح من الصفحة بيمسح الخبر الصح بس."
+    }
+   ],
+   "question": "",
+   "gallery": [],
+   "galleryLabel": "",
+   "test": true
+  },
+  {
    "id": "weather-23dec",
    "section": "ezba",
    "kicker": "",
