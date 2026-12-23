@@ -369,6 +369,41 @@
       '<p class="mp__note mp__note--sm">الأحداث من فيل جول — الهداف والكروت والتبديلات بالدقيقة.</p>';
   }
 
+  /* التشكيل لوحده في كارت منفصل — من غير أي أحداث */
+  function squadsHtml(sq, m, state) {
+    sq = sq || {};
+    function idOf(u) { var x = /(\d+)\.png/.exec(String(u || '')); return x ? x[1] : ''; }
+    function norm(x) {
+      return String(x || '').replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim();
+    }
+    function li(p) {
+      return '<li class="mps__p">' +
+        '<span class="mps__n" dir="ltr">' + (p.num ? esc(String(p.num)) : '') + '</span>' +
+        '<span class="mps__nm">' + esc(p.name) + '</span>' +
+        '<span class="mps__pos">' + esc(p.pos || '') + '</span></li>';
+    }
+    function team(name, teamId) {
+      var s2 = sq[teamId] || null;
+      var out = '<div class="mps__team"><div class="mps__tname">' + esc(name) + '</div>';
+      if (!s2 || !(s2.starting || []).length) {
+        out += '<p class="mp__note">' + (state === 'pre' ? 'التشكيل هيتحدث أول ما يتاح من المصدر.' : 'التشكيل مش متاح من المصدر للماتش ده.') + '</p>';
+        return out + '</div>';
+      }
+      out += '<div class="mps__lbl">الأساسي (' + s2.starting.length + ')</div><ul class="mps__list">' + s2.starting.map(li).join('') + '</ul>';
+      if (s2.subs && s2.subs.length) {
+        out += '<div class="mps__lbl">البدلاء (' + s2.subs.length + ')</div><ul class="mps__list mps__list--sub">' + s2.subs.map(li).join('') + '</ul>';
+      }
+      return out + '</div>';
+    }
+    var hid = idOf(m.homeLogo), aid = idOf(m.awayLogo);
+    var has = Object.keys(sq).length;
+    var body = '';
+    if (m.home) body += team(m.home, hid);
+    if (m.away) body += team(m.away, aid);
+    return '<div class="mp__sec mps mp__sec--squads"><h3>التشكيل</h3>' + body +
+      (has ? '<p class="mp__note mp__note--sm">التشكيل من فيل جول.</p>' : '') + '</div>';
+  }
+
   function renderFg(fgId) {
     var want = String(fgId).indexOf('fg-') === 0 ? String(fgId) : ('fg-' + fgId);
     var tries = 0;
@@ -468,8 +503,9 @@
         out += '<div class="mp__sec"><h3>موعد الماتش</h3><p class="mp__note">' +
           esc(dateAr(m.date)) + ' — ' + esc(timeAr(m.date)) + ' بتوقيت القاهرة' + '</p></div>';
       }
-      /* التشكيل اتشال مؤقتًا: كان بيعرض تشكيل فريق تاني (مطابقة ESPN بالوقت بس) */
-      out += '<div id="mpFgSquads"><div class="mp__sec"><p class="mp__note">بنحمّل التشكيل والأحداث…</p></div></div>';
+      /* كارت الأحداث الأول (الأهم)، وبعده كارت التشكيل لوحده */
+      out += '<div id="mpFgEvents"><div class="mp__sec"><h3>أحداث الماتش</h3><p class="mp__note">بنحمّل الأحداث…</p></div></div>';
+      out += '<div id="mpFgSquads"><div class="mp__sec"><h3>التشكيل</h3><p class="mp__note">بنحمّل التشكيل…</p></div></div>';
       out += metaHtml;
       out += '<div class="mp__sec"><p class="mp__note">بيانات الماتش من فيل جول' +
         (st === 'in' ? ' — الدقيقة والنتيجة بيتحدّثوا مع تحديث الموقع (كل ربع ساعة في أوقات الماتشات)' : '') + '</p></div>';
@@ -481,8 +517,10 @@
         var json = JSON.stringify(rec || {});
         if (json === lastEventsJson) return;      /* مفيش جديد — مفيش إعادة رسم ولا حركة للصفحة */
         lastEventsJson = json;
+        var evBox = document.getElementById('mpFgEvents');
+        if (evBox) evBox.innerHTML = eventsHtml((rec && rec.events) || [], m);
         var sq = document.getElementById('mpFgSquads');
-        if (sq) sq.innerHTML = teamBlocks(Object.assign({ __state: st }, rec || {}), m);
+        if (sq) sq.innerHTML = squadsHtml((rec && rec.squads) || {}, m, st);
       }
       function loadSquads() {
         if (window.__ezSquads && Object.keys(window.__ezSquads).length) return Promise.resolve(window.__ezSquads);
