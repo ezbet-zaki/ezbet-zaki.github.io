@@ -4,14 +4,14 @@
  "today": "السبت 19 ديسمبر 2026",
  "stories": [
   {
-   "id": "test-nopush-23dec",
+   "id": "test-push-23dec",
    "section": "ezba",
    "kicker": "",
    "date": "الأربعاء ٢٣ ديسمبر ٢٠٢٦",
    "published": "2026-12-23T10:20:00+02:00",
    "title": "خبر تجريبي للتأكد من صفحة الإدارة — هيتشال",
    "excerpt": "خبر تجريبي بيتنشر من صفحة الإدارة الجديدة عشان نتأكد إن النشر شغال، وهيتشال بعد التجربة.",
-   "cover": "photo-test-nopush-23dec.jpg",
+   "cover": "photo-test-push-23dec.jpg",
    "source": "تجربة داخلية",
    "blocks": [
     {
@@ -25,10 +25,9 @@
    ],
    "question": "",
    "gallery": [
-    "photo-test-nopush-23dec-2.jpg"
+    "photo-test-push-23dec-2.jpg"
    ],
-   "galleryLabel": "صور من الخبر",
-   "test": true
+   "galleryLabel": "صور من الخبر"
   },
   {
    "id": "weather-23dec",
