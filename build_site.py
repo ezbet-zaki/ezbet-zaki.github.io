@@ -922,8 +922,15 @@ def story(s):
             '<li><a href="%s">%s</a></li>' % (spath(x), e(x['title'])) for x in _rel) + '</ul></div>')
     listen_btn = ''
     if s.get('audio'):
+        _ap = os.path.join(ROOT, s['audio'])
+        _av = ''
+        try:
+            _st2 = os.stat(_ap)
+            _av = '?v=%x' % ((int(_st2.st_mtime) * 1000003 + _st2.st_size) & 0xffffffff)
+        except Exception:
+            _av = ''
         listen_btn = ('<button type="button" class="listen" data-audio="%s" data-label="اسمع الخبر" aria-pressed="false">'
-                      % e(s['audio'])) + ic('speaker') + '<span class="listen__dot"></span><span class="listen__txt">اسمع الخبر</span></button>'
+                      % e(s['audio'] + _av)) + ic('speaker') + '<span class="listen__dot"></span><span class="listen__txt">اسمع الخبر</span></button>'
     body = f'''<article class="story">
   <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   {listen_btn}
