@@ -100,6 +100,36 @@
   /* مزامنة وسوم الفرق مع الاشتراك نفسه (الوسوم بتاعة كل مشترك/جهاز لوحده).
      بنقرأ الوسوم الحالية ونصلّح الفرق: نضيف المتابَع ونشيل اللي اتلغى.
      لو الاشتراك مش متصل، الحالة بتفضل محفوظة محليًا وهتتزامن أول ما يتصل. */
+
+  /* تسجيل وسم على الاشتراك بشكل مضمون: بنستنى لحد ما الاشتراك يبقى optedIn
+     وبعدها بنضيف الوسم ونتأكد إنه اتسجل فعلاً (مع إعادة محاولة) */
+  function pushTag(key, val, tries) {
+    tries = (tries === undefined) ? 16 : tries;
+    return osReady().then(function (OS) {
+      if (!OS || !OS.User) return false;
+      var p = OS.User.PushSubscription;
+      if (!p) return false;
+      if (!p.optedIn && p.optIn) { try { p.optIn(); } catch (e) {} }
+      var add = function () {
+        try { OS.User.addTag(key, val || '1'); } catch (e) {}
+        return new Promise(function (res) { setTimeout(res, 400); })
+          .then(function () {
+            var g = (OS.User.getTags ? Promise.resolve(OS.User.getTags()) : Promise.resolve({}));
+            return g.catch(function () { return {}; }).then(function (tags) {
+              if (tags && String(tags[key]) === String(val || '1')) return true;
+              if (tries > 0) return pushTag(key, val, tries - 1);
+              return false;
+            });
+          });
+      };
+      if (p.optedIn) return add();
+      if (tries > 0) {
+        return new Promise(function (res) { setTimeout(res, 600); }).then(function () { return pushTag(key, val, tries - 1); });
+      }
+      return add();
+    }).catch(function () { return false; });
+  }
+
   function syncTags() {
     osReady().then(function (OS) {
       if (!OS || !OS.User) return;
@@ -391,16 +421,8 @@
       if (m) {
         var on = api.toggleMatch(m);
         /* تسجيل الوسم مباشرة على الاشتراك — من غير ما نستنى المزامنة العامة */
-        osReady().then(function (OS) {
-          if (!OS || !OS.User) return;
-          return ensureSubscribed(OS).then(function () {
-            try {
-              if (on && m.id) OS.User.addTag(matchTag(m.id), '1');
-              else if (!on && m.id) OS.User.removeTag(matchTag(m.id));
-            } catch (e) {}
-            syncTags();
-          });
-        }).catch(function () {});
+        if (on && m.id) pushTag(matchTag(m.id), '1').then(function () { syncTags(); });
+        else if (m.id) osReady().then(function (OS) { try { OS.User.removeTag(matchTag(m.id)); } catch (e) {} syncTags(); });
         f.classList.toggle('is-on', on);
         f.setAttribute('title', on ? 'متابع — دوس للإلغاء' : 'متابعة الماتش');
         f.textContent = on ? 'متابَع ✓' : (f.getAttribute('data-off') || 'متابعة الماتش');
@@ -449,13 +471,8 @@
       if (force === 'off') { if (wasOn) api.toggleTeam(nm); on2 = false; }
       else if (force === 'on') { if (!wasOn) api.toggleTeam(nm); on2 = true; }
       else { on2 = api.toggleTeam(nm); }
-      osReady().then(function (OS) {
-        if (!OS || !OS.User) return;
-        return ensureSubscribed(OS).then(function () {
-          try { if (on2) OS.User.addTag(teamTag(nm), '1'); else OS.User.removeTag(teamTag(nm)); } catch (e) {}
-          syncTags();
-        });
-      }).catch(function () {});
+      if (on2) pushTag(teamTag(nm), '1').then(function () { syncTags(); });
+      else osReady().then(function (OS) { try { OS.User.removeTag(teamTag(nm)); } catch (e) {} syncTags(); });
       t.classList.toggle('is-on', on2);
       t.textContent = on2 ? ('✓ بتتابع ' + nm) : (t.getAttribute('data-off') || ('متابعة ' + nm));
       syncTags();
