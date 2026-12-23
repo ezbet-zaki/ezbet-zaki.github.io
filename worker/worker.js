@@ -33,6 +33,8 @@ function cairoDate(d) {
   return g('year') + '-' + g('month') + '-' + g('day');
 }
 var FETCHES = 0;
+var KV_OPS = 0;
+var SENDS_N = 0;
 async function jget(url) {
   FETCHES++;
   try {
@@ -274,7 +276,7 @@ var SENDS = 0;
 
 async function send(env, m, kind, tagOverride) {
   /* كل إشعار = طلب واحد. بنعدّهم عشان الاستدعاء ما يعدّيش حد الـ٥٠ طلب */
-  SENDS++;
+  SENDS++; SENDS_N++;
   return sendMatch(env, m, kind, tagOverride);
 }
 
@@ -442,9 +444,11 @@ let ENV = null;
 /* الحالة في KV (EZ_STATE). الكتابة بتحصل بس لما الحالة تتغير، فالحد المجاني بيكفي.
    ملاحظة: Cache API مش بيحفظ بين الطلبات في الـworker ده (اتأكدنا بالتجربة)، فمينفعش نعتمد عليه. */
 async function stGet(k) {
+  KV_OPS++;
   try { return await ENV.EZ_STATE.get(k, 'json'); } catch (e) { return null; }
 }
 async function stPut(k, obj, ttl) {
+  KV_OPS++;
   try { await ENV.EZ_STATE.put(k, JSON.stringify(obj), { expirationTtl: ttl || 172800 }); } catch (e) {}
 }
 
@@ -1295,8 +1299,8 @@ export default {
     }
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
     if (u.pathname === '/tick') {
-      try { FETCHES = 0; const r = await tick(env); r.sends = SENDS; r.fetches = FETCHES; return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } }); }
-      catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e), sends: SENDS, fetches: FETCHES, stack: String(e && e.stack || '').slice(0, 300) }), { status: 500, headers: { 'content-type': 'application/json' } }); }
+      try { FETCHES = 0; KV_OPS = 0; const r = await tick(env); r.sends = SENDS; r.fetches = FETCHES; r.kv = KV_OPS; return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } }); }
+      catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e), sends: SENDS, fetches: FETCHES, kv: KV_OPS, stack: String(e && e.stack || '').slice(0, 200) }), { status: 500, headers: { 'content-type': 'application/json' } }); }
     }
     if (u.pathname === '/run') {
       let r;
