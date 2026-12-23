@@ -91,6 +91,72 @@ def logo(u):
     return u
 
 
+
+ONSPORT_CHANNEL = 'UCo2TvjBHS1BtyIkeGGTMe6w'
+ONSPORT_HANDLE = '@ONSporteg'
+
+
+def _norm_ar(t):
+    t = str(t or '')
+    for a, b in (('أ', 'ا'), ('إ', 'ا'), ('آ', 'ا'), ('ى', 'ي'), ('ة', 'ه'), ('ـ', '')):
+        t = t.replace(a, b)
+    return ' '.join(t.split())
+
+
+def onsport_live():
+    """بيرجّع (اسم الفيديو المباشر, اللينك) لو قناة أون سبورت الرسمية على يوتيوب بتبث دلوقتي، وإلا None."""
+    url = 'https://www.youtube.com/%s/live' % ONSPORT_HANDLE
+    try:
+        req = urllib.request.Request(url, headers={
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+            'Accept-Language': 'ar,en'})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            final = r.geturl()
+            html = r.read().decode('utf-8', 'ignore')
+    except Exception as e:
+        print('  watch: تعذر فحص يوتيوب (%s)' % e)
+        return None
+    vid = None
+    if '/watch?v=' in final:
+        vid = final.split('/watch?v=')[1].split('&')[0]
+    elif '"isLive":true' in html:
+        m = re.search(r'"videoId":"([\w-]{6,})"', html)
+        vid = m.group(1) if m else None
+    if not vid:
+        return None
+    title = ''
+    m = re.search(r'<meta name="title" content="([^"]{0,200})"', html)
+    if m:
+        title = m.group(1)
+    else:
+        m = re.search(r'"videoDetails":\{[^}]*"title":"([^"]{0,200})"', html)
+        if m:
+            title = m.group(1)
+    return (title, 'https://www.youtube.com/watch?v=' + vid)
+
+
+def attach_watch(matches):
+    """بس لو فيه بث مباشر فعلي من الناقل الرسمي — غير كده مفيش زرار خالص."""
+    live = onsport_live()
+    for m in matches:
+        m.pop('watch', None)
+        if m.get('status') != 'in':
+            continue
+        comp = _norm_ar(m.get('comp'))
+        if 'الدوري المصري' not in comp and 'الدورى المصرى' not in comp:
+            continue
+        if not live:
+            continue
+        title = _norm_ar(live[0])
+        names = [_norm_ar(m.get('home')), _norm_ar(m.get('away'))]
+        # لازم عنوان البث فيه اسم واحد من الفريقين على الأقل — عشان منربطش ماتش ببث مش بتاعه
+        if any(n and n in title for n in names):
+            m['watch'] = {'name': 'أون سبورت', 'url': live[1], 'title': live[0]}
+            print('  watch: %s × %s → %s' % (m.get('home'), m.get('away'), live[1]))
+        else:
+            print('  watch: فيه بث مباشر بس مش للماتش (%s)' % live[0][:60])
+    return matches
+
 def main():
     clubs = egypt_clubs()
     today = cairo_today()
@@ -142,6 +208,7 @@ def main():
         keep = [m for m in prev if not (lo_d <= (m.get('date') or '')[:10] <= hi_d)]
         out = keep + out
     out.sort(key=lambda x: x['date'])
+    attach_watch(out)
     data = {
         'updated_iso': datetime.datetime.now(TZ).replace(microsecond=0).isoformat(),
         'source': 'FilGoal',

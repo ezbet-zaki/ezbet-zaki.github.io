@@ -506,13 +506,14 @@
       }
       /* كارت الأحداث الأول (الأهم)، وبعده كارت التشكيل لوحده */
       /* زرار مشاهدة رسمي للماتش المباشر — بيفتح صفحة الناقل الرسمي بس (مفيش بث جوه الموقع) */
-      if (st === 'in' || st === 'pre') {
-        var wOf2 = (window.EZLS && window.EZLS.watchOf) ? window.EZLS.watchOf(m.comp || '') : null;
-        if (wOf2) {
-          out += '<div class="mp__sec mp__watch"><h3>شاهد الماتش</h3>' +
-            '<a class="mp__wbtn" href="' + esc(wOf2.url) + '" target="_blank" rel="noopener noreferrer">مشاهدة الماتش</a>' +
-            '<p class="mp__wnote">البث على الناقل الرسمي: ' + esc(wOf2.name) + '</p></div>';
-        }
+      if (st === 'in') {
+        var wOf2 = (m.watch && m.watch.url) ? m.watch : null;
+        out += '<div class="mp__sec mp__watch"><h3>شاهد الماتش</h3>' +
+          (wOf2
+            ? '<a class="mp__wbtn" href="' + esc(wOf2.url) + '" target="_blank" rel="noopener noreferrer">مشاهدة الماتش</a>' +
+              '<p class="mp__wnote">البث على الناقل الرسمي: ' + esc(wOf2.name) + '</p>'
+            : '<p class="mp__wnone">لا يوجد بث مباشر لهذا الماتش</p>') +
+          '</div>';
       }
       out += '<div id="mpFgEvents"><div class="mp__sec"><h3>أحداث الماتش</h3><p class="mp__note">بنحمّل الأحداث…</p></div></div>';
       out += '<div id="mpFgSquads"><div class="mp__sec"><h3>التشكيل</h3><p class="mp__note">بنحمّل التشكيل…</p></div></div>';

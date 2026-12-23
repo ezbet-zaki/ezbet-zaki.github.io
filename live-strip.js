@@ -143,12 +143,14 @@
     /* حسب حالة الماتش: المباشر بس اللي بيتفرج عليه، والماتش اللي خلص مابيتابعش،
        والماتش الجاي بيتابع بس ومفيش «شاهد الماتش» ولا «مباشر» */
     var post = m.state === 'post';
-    var w = live ? watchOf(m.comp) : null;
+    /* الزرار بس لو فيه بث مباشر فعلي من الناقل الرسمي (بيتحدد وقت التحديث في caf.json) */
+    var w = (live && m.watch && m.watch.url) ? m.watch : null;
     var foot = '';
     if (!post) {
       foot = '<button type="button" class="ezls__fbtn ezls__fbtn--match' + (mOn ? ' is-on' : '') + '" data-fav="' + payload + '" data-off="متابعة الماتش">' +
           (mOn ? 'متابَع ✓' : 'متابعة الماتش') + '</button>' +
-        (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">مشاهدة الماتش · ' + esc(w.name) + '</a>' : '');
+        (w ? '<a class="ezls__watch" href="' + esc(w.url) + '" target="_blank" rel="noopener nofollow">مشاهدة الماتش</a>'
+           : (live ? '<span class="ezls__nowatch">لا يوجد بث مباشر لهذا الماتش</span>' : ''));
     }
     /* اليوم + المكان بخط صغير تحت الكارت (بيتبعتوا من صفحة الماتشات في تاب «القادمة») */
     var metaBits = [];

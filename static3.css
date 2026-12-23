@@ -1361,6 +1361,8 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
   background:linear-gradient(180deg,#e53935,#c62828);white-space:nowrap;line-height:1.5;
   box-shadow:0 3px 10px rgba(198,40,40,.32)}
 .ezls__watch:hover{background:linear-gradient(180deg,#ef5350,#b71c1c)}
+.ezls__nowatch{display:inline-block;margin-top:3px;font-size:10.5px;color:#9fb2c8 !important;font-weight:700}
+.mp__wnone{color:#c9d6e6 !important;font-size:14px;margin:6px 0 0}
 @media(max-width:520px){.ezls__watch{font-size:9.5px;padding:2px 7px}}
 
 /* أحداث الماتش في صفحة التفاصيل */
