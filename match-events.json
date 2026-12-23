@@ -10924,7 +10924,154 @@
  },
  "fg-375975": {
   "events": [],
-  "squads": {}
+  "squads": {
+   "2": {
+    "starting": [
+     {
+      "name": "مهدي سليمان",
+      "pos": "حارس مرمى",
+      "num": 37,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "محمد فرج",
+      "pos": "مدافع",
+      "num": 58,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "محمد إسماعيل",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "محمود حمدي الونش",
+      "pos": "مدافع",
+      "num": 28,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "محمود بنتايك",
+      "pos": "مدافع",
+      "num": 3,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "محمد شحاتة",
+      "pos": "وسط",
+      "num": 17,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "أحمد ربيع",
+      "pos": "وسط",
+      "num": 12,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "عدي الدباغ",
+      "pos": "وسط",
+      "num": 98,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "عبد الله السعيد",
+      "pos": "وسط",
+      "num": 19,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "شيكو بانزا",
+      "pos": "وسط",
+      "num": 81,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "أحمد شريف",
+      "pos": "مهاجم",
+      "num": 31,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "محمد عواد",
+      "pos": "حارس مرمى",
+      "num": 99,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "عمر جابر",
+      "pos": "مدافع",
+      "num": 4,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "السيد أسامة",
+      "pos": "وسط",
+      "num": 43,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "أحمد خضري",
+      "pos": "مدافع",
+      "num": 97,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "محمود جهاد",
+      "pos": "وسط",
+      "num": 6,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "محمد السيد",
+      "pos": "وسط",
+      "num": 39,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "محمد حمد",
+      "pos": "وسط",
+      "num": 55,
+      "spare": true,
+      "order": 7
+     },
+     {
+      "name": "أحمد عبد الرحيم",
+      "pos": "وسط",
+      "num": 11,
+      "spare": true,
+      "order": 8
+     },
+     {
+      "name": "ناصر منسي",
+      "pos": "مهاجم",
+      "num": 9,
+      "spare": true,
+      "order": 9
+     }
+    ]
+   }
+  }
  },
  "fg-375976": {
   "events": [],
