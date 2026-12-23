@@ -204,6 +204,17 @@ textarea#body{min-height:230px}
   </div>
 
   <div class="card">
+    <div class="card__h"><i>🔔</i>الإشعار <span style="font-weight:600;color:#5b7189;font-size:12px">(اللي هيوصل لمتابعي القسم)</span></div>
+    <label class="lbl">عنوان الإشعار <span>(افتراضي: عنوان الخبر)</span></label>
+    <input id="ntTitle" type="text" placeholder="سيبه فاضي وهيتحط عنوان الخبر">
+    <label class="lbl">نص الإشعار <span>(افتراضي: أول سطر من الخبر)</span></label>
+    <input id="ntBody" type="text" placeholder="سيبه فاضي وهيتحط أول سطر من الخبر">
+    <label class="lbl">صورة الإشعار <span>(افتراضي: صورة الخبر الأولى)</span></label>
+    <div class="chips" id="ntIconChips"></div>
+    <div class="hint">الصورة بتظهر صغيرة جنب الإشعار على الموبايل — يفضل صورة مربعة وواضحة.</div>
+  </div>
+
+  <div class="card">
     <div class="card__h"><i>6</i>تفاصيل أخيرة <span style="font-weight:600;color:#5b7189;font-size:12px">(اختياري)</span></div>
     <label class="lbl">سؤال للقراء في آخر الخبر</label>
     <input id="question" type="text" placeholder="مثال: إيه رأيكم في الموضوع ده؟">
@@ -257,7 +268,7 @@ var AR_WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعا
 var AR_MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 var MON_EN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-var S = { sec: 'sherbin', imgs: [], bg: 'photo', bgColor: '#0d2a4a', accent: '', icon: '', iconUp: null, busy: false };
+var S = { sec: 'sherbin', imgs: [], bg: 'photo', bgColor: '#0d2a4a', accent: '', icon: '', iconUp: null, busy: false, ntIcon: '' };
 
 function $(id) { return document.getElementById(id); }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -438,6 +449,19 @@ function readImg(file, maxSide, q) {
   });
 }
 
+function renderNtIcons() {
+  var box = $('ntIconChips');
+  if (!box) return;
+  var html = '<div class="chip' + (S.ntIcon === '' ? ' on' : '') + '" data-nt="">صورة الخبر الأولى</div>';
+  S.imgs.forEach(function (im, i) {
+    html += '<div class="chip' + (S.ntIcon === ('__' + i) ? ' on' : '') + '" data-nt="__' + i + '">صورة ' + (i + 1) + '</div>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll('.chip').forEach(function (c) {
+    c.onclick = function () { S.ntIcon = c.getAttribute('data-nt') || ''; renderNtIcons(); };
+  });
+}
+
 function renderThumbs() {
   $('thumbs').innerHTML = S.imgs.map(function (im, i) {
     return '<div class="th"><img src="' + im.data + '" alt="">' +
@@ -445,7 +469,7 @@ function renderThumbs() {
       '<button onclick="delImg(' + i + ')">×</button></div>';
   }).join('');
 }
-function delImg(i) { S.imgs.splice(i, 1); renderThumbs(); renderAll(); }
+function delImg(i) { S.imgs.splice(i, 1); renderThumbs(); renderNtIcons(); renderAll(); }
 
 $('drop').onclick = function () { $('file').click(); };
 $('file').onchange = function () {
@@ -454,7 +478,7 @@ $('file').onchange = function () {
   $('drop').textContent = 'جاري تجهيز الصور…';
   Promise.all(fs.map(function (f) { return readImg(f, 1600, 0.86); })).then(function (arr) {
     S.imgs = S.imgs.concat(arr);
-    renderThumbs(); renderAll();
+    renderThumbs(); renderNtIcons(); renderAll();
     $('drop').innerHTML = 'اضغط هنا واختار صورة أو أكتر <b>من موبايلك</b>';
     this.value = '';
   }.bind(this)).catch(function () {
@@ -591,10 +615,20 @@ function publish() {
     if (iIcon >= 0) step(iIcon, 'done');
     step(iNews, 'run');
     $('pubMsg').textContent = 'بننشر على السيرفر…';
+    var ntIcon = coverName;
+    if (S.ntIcon && S.ntIcon.indexOf('__') === 0) {
+      var ni = parseInt(S.ntIcon.slice(2), 10);
+      ntIcon = ni === 0 ? coverName : (gal[ni - 1] || coverName);
+    }
+    var pushCfg = {
+      title: ($('ntTitle') ? $('ntTitle').value : '').trim(),
+      body: ($('ntBody') ? $('ntBody').value : '').trim(),
+      icon: ntIcon
+    };
     return fetch(PUB, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-admin-pass': getPass() },
-      body: JSON.stringify({ story: story, files: payloadFiles, message: 'خبر جديد: ' + title.slice(0, 70) })
+      body: JSON.stringify({ story: story, files: payloadFiles, message: 'خبر جديد: ' + title.slice(0, 70), push: pushCfg })
     }).then(function (r) {
       if (r.status === 401) { setPass(''); showGate(true); $('passMsg').textContent = 'كلمة السر غلط.'; throw new Error('كلمة السر غلط — اكتبها تاني.'); }
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -658,11 +692,14 @@ function publish() {
 
 function newStory() {
   $('title').value = ''; $('body').value = ''; $('excerpt').value = ''; $('question').value = '';
+  if ($('ntTitle')) $('ntTitle').value = '';
+  if ($('ntBody')) $('ntBody').value = '';
+  S.ntIcon = '';
   S.imgs = []; S.iconUp = null; S.icon = ''; S.bg = 'photo'; S.bgColor = '#0d2a4a'; S.accent = '';
   $('pubSteps').innerHTML = ''; $('pubMsg').textContent = 'لسه مفيش حاجة اتنشرت.';
   document.querySelectorAll('#bgChips .chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-bg') === 'photo'); });
   $('bgColorRow').style.display = 'none';
-  renderThumbs(); buildChips(); renderAll();
+  renderThumbs(); renderNtIcons(); buildChips(); renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -687,7 +724,7 @@ Array.prototype.forEach.call(document.querySelectorAll('#bgChips .chip'), functi
   $(id).addEventListener('input', renderAll);
 });
 buildChips();
-renderThumbs();
+renderThumbs(); renderNtIcons();
 renderAll();
 checkServer();
 </script>

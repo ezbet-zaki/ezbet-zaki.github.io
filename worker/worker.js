@@ -1159,15 +1159,21 @@ async function commitAll(env, files, message, tries) {
   return { commit: commit.sha };
 }
 /* إشعار متابعي القسم بعد النشر */
-async function pushStory(env, story) {
+async function pushStory(env, story, ov) {
   const key = env.ONESIGNAL_REST_KEY;
   if (!key) return 'no key';
   const sec = String(story.section || '');
+  ov = ov || {};
+  const head = String(ov.title || '').trim() || newsHead(story);
+  const bodyTxt = String(ov.body || '').trim() || newsLead(story) || ('خبر جديد في ' + (SEC_LABEL[sec] || 'الموقع'));
+  let icon = iconFor('news');
+  const ic = String(ov.icon || '').trim();
+  if (/^photo-[a-z0-9][a-z0-9-]*\.jpg$/.test(ic)) icon = SITE + '/' + ic;
   const payload = {
     app_id: APP_ID,
-    headings: { ar: newsHead(story), en: 'Ezbet Zaki' },
-    contents: { ar: (newsLead(story) || ('خبر جديد في ' + (SEC_LABEL[sec] || 'الموقع'))), en: 'New on the site' },
-    chrome_web_icon: iconFor('news'),
+    headings: { ar: head.slice(0, 120), en: 'Ezbet Zaki' },
+    contents: { ar: bodyTxt.slice(0, 200), en: 'New on the site' },
+    chrome_web_icon: icon,
     web_push_topic: 'pub-' + String(story.id || ''),
     url: SITE + '/news-' + encodeURIComponent(String(story.id || '')) + '.html',
     priority: 10,
@@ -1261,7 +1267,7 @@ async function adminPublish(req, env, u) {
     else if (!SEC_LABEL[String(story.section || '')]) push = 'skipped (قسم مش معروف)';
     else {
       try {
-        push = await pushStory(env, story);
+        push = await pushStory(env, story, body.push);
         try { await stPut('n:' + story.id, { at: Date.now(), res: String(push).slice(0, 120), admin: 1 }, 60 * 86400); } catch (e) {}
       } catch (e) { push = 'error: ' + String(e.message || e); }
     }
