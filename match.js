@@ -360,13 +360,14 @@
       else theirs.push(e);
     });
     function block(title, arr) {
-      if (!arr.length) return '<div class="mp__sec"><h3>' + esc(title) + '</h3><p class="mp__note">مفيش أحداث للفريق ده لحد دلوقتي.</p></div>';
-      return '<div class="mp__sec"><h3>' + esc(title) + '</h3><div class="mpe__list">' + arr.map(row).join('') + '</div></div>';
+      if (!arr.length) return '<div class="mpe__team"><div class="mps__tname">' + esc(title) + '</div><p class="mp__note">مفيش أحداث للفريق ده لحد دلوقتي.</p></div>';
+      return '<div class="mpe__team"><div class="mps__tname">' + esc(title) + '</div><div class="mpe__list">' + arr.map(row).join('') + '</div></div>';
     }
-    if (!list.length) return '<div class="mp__sec"><h3>أحداث الماتش</h3><p class="mp__note">مفيش أحداث مسجّلة للماتش ده لحد دلوقتي.</p></div>';
-    return block('أحداث ' + ((m && m.home) || 'الفريق الأول'), mine) +
-      block('أحداث ' + ((m && m.away) || 'الفريق التاني'), theirs) +
-      '<p class="mp__note mp__note--sm">الأحداث من فيل جول — الهداف والكروت والتبديلات بالدقيقة.</p>';
+    var head2 = '<div class="mp__sec mp__sec--events"><h3>أحداث الماتش</h3>';
+    if (!list.length) return head2 + '<p class="mp__note">مفيش أحداث مسجّلة للماتش ده لحد دلوقتي.</p></div>';
+    return head2 + block(((m && m.home) || 'الفريق الأول'), mine) +
+      block(((m && m.away) || 'الفريق التاني'), theirs) +
+      '<p class="mp__note mp__note--sm">الأحداث من فيل جول — الأهداف والكروت والتبديلات بالدقيقة.</p></div>';
   }
 
   /* التشكيل لوحده في كارت منفصل — من غير أي أحداث */
