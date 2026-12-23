@@ -89,7 +89,7 @@ async function filgoalAllDays() {
   return out;
 }
 
-async function send(env, m, kind, tagOverride) {
+async function sendMatch(env, m, kind, tagOverride) {
   const key = env.ONESIGNAL_REST_KEY;
   if (!key) return 'no key';
   if (kind === 'news') {
@@ -265,13 +265,26 @@ async function clearMatchTag(env, id) {
   return 'cleared ' + cleared + '/' + seen;
 }
 
+/* حد الطلبات في الاستدعاء ٥٠ — بنسقّف عدد الإشعارات في الدورة الواحدة،
+   وأي حدث ما اتبعتش بيفضل مسجّل إنه لسه ما اتبعتش ويروح في الدورة اللي بعدها */
+var MAX_SENDS = 8;
+var SENDS = 0;
+
+async function send(env, m, kind, tagOverride) {
+  /* كل إشعار = طلب واحد. بنعدّهم عشان الاستدعاء ما يعدّيش حد الـ٥٠ طلب */
+  SENDS++;
+  return sendMatch(env, m, kind, tagOverride);
+}
+
 async function tick(env) {
+  SENDS = 0;
   /* مصدر واحد للنتايج والأسماء: فيل جول (عربي، وبيتحدث كل دقيقة) —
      عشان كده مفيش تكرار من مصدرين ومفيش أسماء إنجليزي في الإشعارات. */
   const all = await filgoalAllDays();
   const now = Date.now();
   const sent = [];
   for (const m of all) {
+    if (SENDS >= MAX_SENDS) break;   /* خلصت ميزانية الطلبات في الدورة دي — الباقي في اللي بعدها */
     if (!m.home || !m.away) continue;
     const k = 'm:' + m.id;
     const prev = await stGet(k);
