@@ -145,46 +145,18 @@ textarea#body{min-height:230px}
 
 <div class="wrap">
 
-  <div class="gate" id="gate">
-    <span>الصفحة دي محتاجة <b>توكن جيت هاب</b> مرة واحدة بس عشان تقدر تنشر. من غير التوكن الصفحة بتكتب وبتعاين بس ومش بتنشر.</span>
-    <button class="gate__b" onclick="openTok(1)">افتح الإعداد</button>
+  <div class="gate" id="passGate" style="display:none">
+    <div style="width:100%">
+      <div style="margin-bottom:8px">اكتب كلمة السر عشان تفتح صفحة الإدارة.</div>
+      <input id="passIn" type="password" autocomplete="off" spellcheck="false" placeholder="كلمة السر" style="max-width:320px">
+      <div style="margin-top:10px"><button class="gate__b" onclick="unlock()">افتح</button>
+      <button class="btn ghost" onclick="lockNow()">اقفل</button></div>
+      <div class="hint" id="passMsg" style="margin-top:8px"></div>
+    </div>
   </div>
 
-  <div class="card" id="tokPanel" style="display:none">
-    <div class="card__h"><i>🔑</i>توكن جيت هاب</div>
-    <div class="hint" style="margin-bottom:8px">التوكن بيتخزن في المتصفح اللي انت عليه بس (مش بيتبعت لأي مكان غير جيت هاب نفسه). لو فتحت الصفحة من موبايل تاني هتحتاج تلزقه هناك كمان مرة.</div>
-    <label class="lbl">الصق التوكن هنا</label>
-    <input id="tokIn" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
-    <div class="row" style="margin-top:10px">
-      <button class="btn pri" onclick="saveTok()">احفظ التوكن</button>
-      <button class="btn ghost" onclick="testTok()">اختبر الاتصال</button>
-      <button class="btn dan" onclick="delTok()">امسح التوكن</button>
-      <button class="btn" onclick="toggleGuide()">إزاي أجيب التوكن؟ (شرح مصور)</button>
-    </div>
-    <div id="tokMsg" class="hint"></div>
-    <div class="guide" id="guide">
-      <ol class="gsteps">
-        <li>ادخل جيت هاب بالحساب بتاع الصفحة، واضغط على صورة حسابك فوق يمين ← <b>Settings</b>.</li>
-        <li>في آخر صفحة الإعدادات (على الشمال) اضغط <b>Developer settings</b>، وبعدها <b>Personal access tokens</b> ← <b>Fine-grained tokens</b>.</li>
-        <li>اضغط الزرار الأخضر <b>Generate new token</b>.</li>
-        <li>جيت هاب هيطلب منك تأكيد إنك صاحب الحساب: اضغط <b>Verify via email</b> وهيوصلك كود ٨ أرقام على إيميل الحساب (mkm493140@gmail.com) — حطّه هناك.</li>
-        <li>بعد كده املأ الخانات كده بالظبط:
-          <ul>
-            <li><b>Token name:</b> لوحة أخبار عزبة زكي</li>
-            <li><b>Expiration:</b> سنة (1 year) — أو «No expiration» لو مش عايز تعملها تاني</li>
-            <li><b>Repository access:</b> Only select repositories ← اختار <b>ezbet-zaki.github.io</b></li>
-            <li><b>Permissions</b> ← Repository permissions ← دوّر على <b>Contents</b> واختار <b>Read and write</b> (وبس، متغيّرش حاجة تانية)</li>
-          </ul>
-        </li>
-        <li>انزل آخر الصفحة واضغط <b>Generate token</b>. هتلاقي التوكن ظهر — اضغط أيقونة النسخ (مربعين فوق بعض) وارجع هنا الصقه في الخانة اللي فوق واضغط «احفظ التوكن».</li>
-      </ol>
-      <figure><img src="g-7k3q-1.jpg" alt="صفحة Fine-grained tokens"><figcaption>الصفحة اللي هتوصلها في الخطوة ٢ و٣ — الزرار الأخضر «Generate new token».</figcaption></figure>
-      <figure><img src="g-7k3q-2.jpg" alt="تأكيد الهوية"><figcaption>الخطوة ٤ — جيت هاب بيطلب تأكيد الهوية قبل ما تفتح الصفحة.</figcaption></figure>
-      <div class="hint" style="background:#f2f6fc;border-radius:10px;padding:10px;margin-top:6px">
-        <b>مهم:</b> جيت هاب بيعرض التوكن <b>مرة واحدة بس</b>. لو قفلت الصفحة قبل ما تلزقه هنا، اعمل توكن جديد من الأول.
-        ولو حسّيت إن حد شافه، امسحه من نفس الصفحة واعمل واحد جديد.
-      </div>
-    </div>
+  <div class="card" style="border-right:4px solid #1f7a4d">
+    <div class="hint" style="margin:0">الصفحة دي بتنشر على السيرفر مباشرة — مفيش توكن جيت هاب ولا بيانات سرية في المتصفح. اكتب كلمة السر، اكتب الخبر، اختار القسم والصورة، واضغط «انشر الخبر».</div>
   </div>
 
   <div class="card">
@@ -265,8 +237,7 @@ textarea#body{min-height:230px}
 "use strict";
 /* ============ ثوابت الموقع ============ */
 var REPO = 'ezbet-zaki/ezbet-zaki.github.io', BR = 'main', SITE = 'https://ezbet-zaki.github.io/';
-var API = 'https://api.github.com/repos/' + REPO + '/contents/';
-var TOK_KEY = 'ezbet_admin_token_v1';
+var PUB = 'https://ezbet-push.yf41439.workers.dev/admin/publish/134415e8266f0361b289fb45e8369cbb';
 var SECS = [
   ['ezba', 'أخبار العزبة', '#0d2a4a', 'العزبة'],
   ['sherbin', 'أخبار شربين', '#0d2a4a', 'شربين'],
@@ -497,55 +468,47 @@ $('iconFile').onchange = function () {
   this.value = '';
 };
 
-/* ============ التوكن ============ */
-function getTok() { try { return localStorage.getItem(TOK_KEY) || ''; } catch (e) { return ''; } }
+/* ============ كلمة السر والاتصال ============ */
+var PASS_KEY = 'ezbet_admin_pass_v1';
+function getPass() { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } }
+function setPass(v) { try { if (v) sessionStorage.setItem(PASS_KEY, v); else sessionStorage.removeItem(PASS_KEY); } catch (e) {} }
 function setConn(state, txt) {
   var el = $('conn');
+  if (!el) return;
   el.className = 'top__st' + (state ? ' ' + state : '');
   el.textContent = txt;
 }
-function refreshGate() {
-  var t = getTok();
-  $('gate').style.display = t ? 'none' : 'flex';
-  $('tokIn').value = t ? '••••••••••••' : '';
-  setConn(t ? '' : 'no', t ? 'التوكن محفوظ' : 'من غير توكن');
-  if (t) { setConn('', 'التوكن محفوظ'); testTok(true); }
-}
-function openTok(scroll) {
-  $('tokPanel').style.display = 'block';
-  if (scroll) $('tokPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-function saveTok() {
-  var v = ($('tokIn').value || '').trim();
-  if (!v || v.indexOf('•') >= 0) { $('tokMsg').textContent = 'الصق التوكن الأول.'; return; }
-  if (!/^(github_pat_|ghp_|gho_)/.test(v)) { $('tokMsg').textContent = 'ده مش شكل توكن جيت هاب — بيتبدأ بـ github_pat_'; return; }
-  try { localStorage.setItem(TOK_KEY, v); } catch (e) { $('tokMsg').textContent = 'المتصفح رافض يخزّن — جرّب متصفح تاني.'; return; }
-  $('tokMsg').textContent = 'اتحفظ على الجهاز ده. بنجرب الاتصال…';
-  testTok();
-}
-function delTok() {
-  try { localStorage.removeItem(TOK_KEY); } catch (e) {}
-  $('tokIn').value = ''; $('tokMsg').textContent = 'اتمسح من الجهاز ده.';
-  refreshGate();
-}
-function testTok(silent) {
-  var t = getTok();
-  if (!t) { if (!silent) $('tokMsg').textContent = 'مفيش توكن محفوظ.'; return Promise.resolve(false); }
-  return fetch('https://api.github.com/repos/' + REPO, { headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json' } })
+function showGate(on) { var g = $('passGate'); if (g) g.style.display = on ? 'flex' : 'none'; }
+function pingServer(pass) {
+  return fetch(PUB + '/ping', { cache: 'no-store', headers: { 'x-admin-pass': pass } })
     .then(function (r) {
-      if (r.status === 401) throw new Error('التوكن غلط أو منتهي.');
-      if (!r.ok) throw new Error('جيت هاب رفض الطلب (' + r.status + ').');
-      return r.json();
+      if (r.status === 401) return { ok: false, bad: true };
+      return r.json().catch(function () { return { ok: false }; }).then(function (j) { return j || { ok: false }; });
     })
-    .then(function (j) {
-      var ok = j.permissions && j.permissions.push;
-      if (ok) { setConn('ok', 'متصل ✓'); if (!silent) $('tokMsg').textContent = 'الاتصال شغال — التوكن بيقدر ينشر على ' + REPO; }
-      else { setConn('no', 'صلاحية ناقصة'); if (!silent) $('tokMsg').textContent = 'التوكن مقروء بس مش بيقدر يكتب — لازم Contents: Read and write.'; }
-      return !!ok;
-    })
-    .catch(function (e) { setConn('no', 'مش متصل'); if (!silent) $('tokMsg').textContent = e.message; return false; });
+    .catch(function () { return { ok: false, net: true }; });
 }
-function toggleGuide() { $('guide').classList.toggle('on'); }
+function unlock() {
+  var v = ($('passIn').value || '').trim();
+  if (!v) { $('passMsg').textContent = 'اكتب كلمة السر.'; return; }
+  $('passMsg').textContent = 'بنتأكد…';
+  pingServer(v).then(function (j) {
+    if (j.bad) { $('passMsg').textContent = 'كلمة السر غلط.'; return; }
+    if (!j.ok) { $('passMsg').textContent = j.net ? 'مفيش اتصال بالسيرفر.' : 'السيرفر مش جاهز دلوقتي.'; return; }
+    setPass(v); $('passIn').value = ''; $('passMsg').textContent = ''; showGate(false);
+    setConn('ok', 'متصل ✓');
+  });
+}
+function lockNow() { setPass(''); $('passIn').value = ''; showGate(true); setConn('', 'مقفول'); }
+function checkServer() {
+  var p = getPass();
+  if (!p) { setConn('', 'مقفول'); showGate(true); return Promise.resolve(false); }
+  return pingServer(p).then(function (j) {
+    if (j.ok) { showGate(false); setConn('ok', 'متصل ✓'); return true; }
+    setPass(''); setConn('', 'مقفول'); showGate(true);
+    if (j.bad) $('passMsg').textContent = 'كلمة السر غلط.';
+    return false;
+  });
+}
 
 /* ============ النشر ============ */
 function b64utf8(str) {
@@ -561,25 +524,6 @@ function blobB64(blob) {
     fr.readAsDataURL(blob);
   });
 }
-function gh(path, opt) {
-  var t = getTok();
-  var o = opt || {};
-  o.headers = Object.assign({ Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }, o.headers || {});
-  return fetch(API + path, o).then(function (r) {
-    if (r.status === 401) throw new Error('التوكن غلط أو منتهي — اعمله من جديد.');
-    if (r.status === 403) throw new Error('جيت هاب رفض (403) — اتأكد إن التوكن فيه Contents: Read and write على الريبو.');
-    if (r.status === 404) return { __404: true };
-    if (r.status === 409) return { __409: true };
-    if (!r.ok) return r.text().then(function (t) { throw new Error('جيت هاب رفض (' + r.status + '): ' + t.slice(0, 160)); });
-    return r.json();
-  });
-}
-function putFile(path, b64, msg, sha) {
-  var body = { message: msg, content: b64, branch: BR };
-  if (sha) body.sha = sha;
-  return gh(path, { method: 'PUT', body: JSON.stringify(body) });
-}
-
 var STEPS = [];
 function stepsUI() {
   $('pubSteps').innerHTML = '<div class="steps"><ol>' + STEPS.map(function (s) {
@@ -590,7 +534,7 @@ function step(i, st, t) { if (t) STEPS[i].t = t; STEPS[i].st = st; stepsUI(); }
 
 function publish() {
   if (S.busy) return;
-  if (!getTok()) { openTok(1); $('pubMsg').textContent = 'محتاج التوكن الأول عشان تنشر.'; return; }
+  if (!getPass()) { showGate(true); $('pubMsg').textContent = 'اكتب كلمة السر الأول.'; return; }
   var title = curTitle(), blocks = bodyLines();
   if (!title) { $('pubMsg').textContent = 'اكتب عنوان الخبر الأول.'; $('title').focus(); return; }
   if (!blocks.length) { $('pubMsg').textContent = 'اكتب نص الخبر.'; $('body').focus(); return; }
@@ -629,41 +573,35 @@ function publish() {
   stepsUI();
   $('pubMsg').textContent = 'بنرفع…';
 
+  var payloadFiles = [];
   var chain = Promise.resolve();
   imgs.forEach(function (im, i) {
     chain = chain.then(function () {
       var name = i === 0 ? coverName : gal[i - 1];
-      return blobB64(im.blob).then(function (b64) {
-        return putFile(name, b64, 'صور خبر: ' + title.slice(0, 60));
-      }).then(function (r) { if (r && r.__409) throw new Error('في تعديل بيحصل في نفس اللحظة — استنى ثانية وجرّب تاني.'); });
+      return blobB64(im.blob).then(function (b64) { payloadFiles.push({ path: name, b64: b64 }); });
     });
   });
   if (S.iconUp) {
     chain = chain.then(function () {
-      if (iImg >= 0) step(iImg, 'done');
-      step(iIcon, 'run');
-      return blobB64(S.iconUp.blob).then(function (b64) {
-        return putFile(iconName, b64, 'أيقونة كارت: ' + title.slice(0, 40));
-      });
+      return blobB64(S.iconUp.blob).then(function (b64) { payloadFiles.push({ path: iconName, b64: b64 }); });
     });
   }
   chain = chain.then(function () {
     if (iImg >= 0) step(iImg, 'done');
     if (iIcon >= 0) step(iIcon, 'done');
     step(iNews, 'run');
-    $('pubMsg').textContent = 'بنضيف الخبر…';
-    return gh('news.json?ref=' + BR).then(function (j) {
-      if (!j || !j.content) throw new Error('مش قادر أقرأ ملف الأخبار من جيت هاب.');
-      var bin = atob(j.content.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      var data = JSON.parse(new TextDecoder().decode(bytes));
-      data.stories = data.stories || [];
-      data.stories.unshift(story);
-      return putFile('news.json', b64utf8(JSON.stringify(data, null, 1)), 'خبر جديد: ' + title.slice(0, 70), j.sha);
+    $('pubMsg').textContent = 'بننشر على السيرفر…';
+    return fetch(PUB, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-admin-pass': getPass() },
+      body: JSON.stringify({ story: story, files: payloadFiles, message: 'خبر جديد: ' + title.slice(0, 70) })
     }).then(function (r) {
-      if (r && r.__409) throw new Error('في تعديل تاني بيحصل في نفس اللحظة — استنى ثانية واضغط «انشر» تاني.');
-      step(iNews, 'done');
-    });
+      if (r.status === 401) { setPass(''); showGate(true); $('passMsg').textContent = 'كلمة السر غلط.'; throw new Error('كلمة السر غلط — اكتبها تاني.'); }
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || !j.ok) throw new Error((j && j.error) || ('السيرفر رفض الطلب (' + r.status + ')'));
+        return j;
+      });
+    }).then(function () { step(iNews, 'done'); });
   }).then(function () {
     step(iBuild, 'run');
     $('pubMsg').textContent = 'الموقع بيتبني… استنى شوية.';
@@ -675,8 +613,8 @@ function publish() {
           rej(new Error('البناء خد وقت أطول من المتوقع. الخبر محفوظ في جيت هاب — افتح Actions وشوف لو فيه خطأ.'));
           return;
         }
-        gh('news-' + id + '.html?ref=' + BR).then(function (r) {
-          if (r && !r.__404) { clearInterval(iv); res(); }
+        fetch(SITE + 'news-' + id + '.html?cb=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+          if (r && r.ok) { clearInterval(iv); res(); }
         }).catch(function () {});
       }, 6000);
     });
@@ -751,7 +689,7 @@ Array.prototype.forEach.call(document.querySelectorAll('#bgChips .chip'), functi
 buildChips();
 renderThumbs();
 renderAll();
-refreshGate();
+checkServer();
 </script>
 </body>
 </html>

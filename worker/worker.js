@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v15-clean';
+const VER = 'v17-admin-pass';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -786,6 +786,7 @@ export default {
   async fetch(req, env) {
     ENV = env;
     const u = new URL(req.url);
+    if (u.pathname.startsWith('/admin/publish/')) return await adminPublish(req, env, u);
     if (u.pathname === '/notif') {
       const key = env.ONESIGNAL_REST_KEY;
       if (!key) return new Response('no key', { status: 500 });
@@ -1051,3 +1052,182 @@ export default {
     return new Response('ezbet-zaki push worker ok', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 };
+
+/* ================= نشر من صفحة الإدارة (من غير توكن في المتصفح) ================= */
+const PUB_REPO = 'ezbet-zaki/ezbet-zaki.github.io';
+const PUB_BRANCH = 'main';
+const PUB_ORIGIN = 'https://ezbet-zaki.github.io';
+const PUB_MAX_FILE = 6 * 1024 * 1024;      /* ٦ ميجا للصورة الواحدة */
+const PUB_MAX_TOTAL = 20 * 1024 * 1024;    /* ٢٠ ميجا للطلب كله */
+const PUB_PATH_OK = /^(news\.json|photo-[a-z0-9][a-z0-9-]*\.jpg|cardicon-up-[a-z0-9][a-z0-9-]*\.png|news-[a-z0-9][a-z0-9-]*\.html)$/;
+
+function pubCors(extra) {
+  return Object.assign({
+    'access-control-allow-origin': PUB_ORIGIN,
+    'access-control-allow-methods': 'GET,POST,OPTIONS',
+    'access-control-allow-headers': 'content-type,x-admin-pass',
+    'access-control-max-age': '86400',
+    'cache-control': 'no-store'
+  }, extra || {});
+}
+function pubJson(obj, status) {
+  return new Response(JSON.stringify(obj), { status: status || 200, headers: pubCors({ 'content-type': 'application/json; charset=utf-8' }) });
+}
+function safeEq(a, b) {
+  a = String(a || ''); b = String(b || '');
+  const n = Math.max(a.length, b.length);
+  let d = a.length ^ b.length;
+  for (let i = 0; i < n; i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+}
+async function ghApi(env, path, opt) {
+  const o = opt || {};
+  const r = await fetch('https://api.github.com' + path, {
+    method: o.method || 'GET',
+    headers: {
+      authorization: 'Bearer ' + env.GH_TOKEN,
+      accept: 'application/vnd.github+json',
+      'content-type': 'application/json',
+      'user-agent': 'ezbet-admin-publish/1.0'
+    },
+    body: o.body ? JSON.stringify(o.body) : undefined
+  });
+  const txt = await r.text();
+  let j = null;
+  try { j = JSON.parse(txt); } catch (e) {}
+  if (!r.ok) {
+    const err = new Error('github ' + r.status + ' ' + txt.slice(0, 180));
+    err.status = r.status;
+    throw err;
+  }
+  return j;
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return btoa(bin);
+}
+async function readNews(env) {
+  const r = await fetch('https://raw.githubusercontent.com/' + PUB_REPO + '/' + PUB_BRANCH + '/news.json?cb=' + Date.now(), { headers: { 'user-agent': 'ezbet-admin-publish/1.0' } });
+  if (!r.ok) throw new Error('مش قادر أقرأ news.json (' + r.status + ')');
+  return { data: JSON.parse(await r.text()) };
+}
+/* كوميت واحد فيه كل الملفات — من غير تعارض نسخ */
+async function commitAll(env, files, message, tries) {
+  const left = (tries === undefined) ? 2 : tries;
+  const ref = await ghApi(env, '/repos/' + PUB_REPO + '/git/ref/heads/' + PUB_BRANCH);
+  const headSha = ref.object.sha;
+  const head = await ghApi(env, '/repos/' + PUB_REPO + '/git/commits/' + headSha);
+  const tree = [];
+  for (const f of files) {
+    const blob = await ghApi(env, '/repos/' + PUB_REPO + '/git/blobs', {
+      method: 'POST',
+      body: { content: bytesToB64(f.bytes), encoding: 'base64' }
+    });
+    tree.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  const newTree = await ghApi(env, '/repos/' + PUB_REPO + '/git/trees', {
+    method: 'POST',
+    body: { base_tree: head.tree.sha, tree: tree }
+  });
+  const commit = await ghApi(env, '/repos/' + PUB_REPO + '/git/commits', {
+    method: 'POST',
+    body: { message: message, tree: newTree.sha, parents: [headSha] }
+  });
+  try {
+    await ghApi(env, '/repos/' + PUB_REPO + '/git/refs/heads/' + PUB_BRANCH, {
+      method: 'PATCH',
+      body: { sha: commit.sha, force: false }
+    });
+  } catch (e) {
+    if (left > 1 && (e.status === 422 || e.status === 409)) return await commitAll(env, files, message, left - 1);
+    throw e;
+  }
+  return { commit: commit.sha };
+}
+async function adminPublish(req, env, u) {
+  const key = String(env.PUBLISH_KEY || '');
+  const parts = u.pathname.split('/').filter(Boolean);   /* admin / publish / <key> / <action?> */
+  if (!key || parts.length < 3 || parts[2] !== key) return new Response('not found', { status: 404 });
+  const action = parts[3] || '';
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: pubCors() });
+  if (!env.GH_TOKEN) return pubJson({ ok: false, error: 'السيرفر مش متظبط (توكن جيت هاب ناقص).' }, 500);
+  if (!env.ADMIN_PASS) return pubJson({ ok: false, error: 'السيرفر مش متظبط (كلمة السر ناقصة).' }, 503);
+  const given = req.headers.get('x-admin-pass') || '';
+  if (!safeEq(given, env.ADMIN_PASS)) return new Response('unauthorized', { status: 401, headers: pubCors({ 'content-type': 'text/plain; charset=utf-8' }) });
+
+  if (action === 'ping') {
+    try {
+      const r = await ghApi(env, '/repos/' + PUB_REPO);
+      return pubJson({ ok: true, repo: r.full_name, can_push: !!(r.permissions && r.permissions.push) });
+    } catch (e) { return pubJson({ ok: false, error: String(e.message || e) }, 502); }
+  }
+
+  if (req.method !== 'POST') return pubJson({ ok: false, error: 'POST بس.' }, 405);
+  let body;
+  try { body = await req.json(); } catch (e) { return pubJson({ ok: false, error: 'الطلب مش JSON سليم.' }, 400); }
+
+  const files = [];
+  let total = 0;
+  for (const f of (body.files || [])) {
+    const path = String(f.path || '');
+    if (!PUB_PATH_OK.test(path)) return pubJson({ ok: false, error: 'مسار ملف غير مسموح: ' + path }, 400);
+    if (path === 'news.json') return pubJson({ ok: false, error: 'news.json بيتكتب من السيرفر بس.' }, 400);
+    let bytes;
+    try { bytes = b64ToBytes(String(f.b64 || '')); } catch (e) { return pubJson({ ok: false, error: 'صورة مش سليمة: ' + path }, 400); }
+    if (!bytes.length) return pubJson({ ok: false, error: 'ملف فاضي: ' + path }, 400);
+    if (bytes.length > PUB_MAX_FILE) return pubJson({ ok: false, error: 'الملف كبير أوي: ' + path }, 413);
+    total += bytes.length;
+    if (total > PUB_MAX_TOTAL) return pubJson({ ok: false, error: 'الطلب كله كبير أوي.' }, 413);
+    files.push({ path: path, bytes: bytes });
+  }
+
+  try {
+    if (body.deleteId) {
+      const id = String(body.deleteId);
+      if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(id)) return pubJson({ ok: false, error: 'معرّف غلط.' }, 400);
+      const cur = await readNews(env);
+      const before = (cur.data.stories || []).length;
+      cur.data.stories = (cur.data.stories || []).filter(function (s) { return s.id !== id; });
+      const removed = before - cur.data.stories.length;
+      const del = [];
+      const dir = await ghApi(env, '/repos/' + PUB_REPO + '/contents/?ref=' + PUB_BRANCH);
+      for (const it of (dir || [])) {
+        const n = it.name || '';
+        if (it.type !== 'file') continue;
+        if (n === 'news-' + id + '.html' || n.indexOf('photo-' + id) === 0 || n === 'cardicon-up-' + id + '.png') del.push(it.path);
+      }
+      const out = await commitAll(env, [{ path: 'news.json', bytes: new TextEncoder().encode(JSON.stringify(cur.data, null, 1)) }], 'مسح خبر: ' + id);
+      for (const p of del) {
+        try {
+          const cur2 = await ghApi(env, '/repos/' + PUB_REPO + '/contents/' + encodeURI(p));
+          await ghApi(env, '/repos/' + PUB_REPO + '/contents/' + encodeURI(p), { method: 'DELETE', body: { message: 'مسح ملفات الخبر: ' + id, sha: cur2.sha, branch: PUB_BRANCH } });
+        } catch (e) {}
+      }
+      return pubJson({ ok: true, deleted: id, removed_stories: removed, files_removed: del.length, commit: out.commit });
+    }
+
+    const story = body.story;
+    if (!story || typeof story !== 'object') return pubJson({ ok: false, error: 'مفيش خبر في الطلب.' }, 400);
+    if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(String(story.id || ''))) return pubJson({ ok: false, error: 'معرّف الخبر غلط.' }, 400);
+    if (!String(story.title || '').trim()) return pubJson({ ok: false, error: 'الخبر من غير عنوان.' }, 400);
+    if (!Array.isArray(story.blocks) || !story.blocks.length) return pubJson({ ok: false, error: 'الخبر من غير نص.' }, 400);
+
+    const cur = await readNews(env);
+    cur.data.stories = cur.data.stories || [];
+    if (cur.data.stories.some(function (s) { return s.id === story.id; })) return pubJson({ ok: false, error: 'الخبر ده موجود بالفعل.' }, 409);
+    cur.data.stories.unshift(story);
+    const all = files.concat([{ path: 'news.json', bytes: new TextEncoder().encode(JSON.stringify(cur.data, null, 1)) }]);
+    const out = await commitAll(env, all, 'خبر جديد: ' + String(story.title).slice(0, 70));
+    return pubJson({ ok: true, id: story.id, commit: out.commit, url: PUB_ORIGIN + '/news-' + story.id + '.html' });
+  } catch (e) {
+    return pubJson({ ok: false, error: String(e.message || e) }, 502);
+  }
+}
