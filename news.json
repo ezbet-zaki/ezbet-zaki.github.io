@@ -4,6 +4,27 @@
  "today": "السبت 19 ديسمبر 2026",
  "stories": [
   {
+   "id": "test-delflow-23dec",
+   "section": "variety",
+   "kicker": "",
+   "date": "الأربعاء ٢٣ ديسمبر ٢٠٢٦",
+   "published": "2026-12-23T10:32:00+02:00",
+   "title": "خبر تجريبي لاختبار المسح بكلمة السر — هيتشال",
+   "excerpt": "تجربة زرار المسح بكلمة سر.",
+   "cover": "photo-test-delflow-23dec.jpg",
+   "source": "تجربة",
+   "blocks": [
+    {
+     "kind": "p",
+     "text": "خبر تجريبي للتأكد إن المسح بيطلب كلمة السر تاني وإنه مابيمسحش لو الكلمة غلط."
+    }
+   ],
+   "question": "",
+   "gallery": [],
+   "galleryLabel": "",
+   "test": true
+  },
+  {
    "id": "weather-23dec",
    "section": "ezba",
    "kicker": "",
