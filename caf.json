@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-23T20:05:49+02:00",
+ "updated_iso": "2026-12-23T20:18:49+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -335,7 +335,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 3,
+   "minute": 16,
    "venue": "استاد برج العرب",
    "round": ""
   },
@@ -351,7 +351,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 4,
+   "minute": 17,
    "venue": "استاد هيئة قناة السويس بالإسماعيلية",
    "round": ""
   },
