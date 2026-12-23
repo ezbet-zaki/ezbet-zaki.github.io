@@ -10225,7 +10225,78 @@
   }
  },
  "fg-375973": {
-  "events": [],
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الجونة",
+    "player": "علاء شعبان",
+    "player2": "",
+    "minute": 17,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "المصري",
+    "player": "عمرو السعداوي",
+    "player2": "",
+    "minute": 20,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المصري",
+    "player": "عمرو السعداوي",
+    "player2": "",
+    "minute": 26,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "المصري",
+    "player": "منذر طمين",
+    "player2": "",
+    "minute": 26,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "الجونة",
+    "player": "علاء شعبان",
+    "player2": "",
+    "minute": 30,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "المصري",
+    "player": "علي سليمان",
+    "player2": "",
+    "minute": 34,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "المصري",
+    "player": "ياسين الملاح",
+    "player2": "",
+    "minute": 34,
+    "extra": 0,
+    "half": "الشوط الاول"
+   }
+  ],
   "squads": {
    "8": {
     "starting": [

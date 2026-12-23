@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-23T16:50:46+02:00",
+ "updated_iso": "2026-12-23T17:34:57+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -316,10 +316,10 @@
    "away": "الجونة",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/8.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/617.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 2,
+   "as": 0,
+   "minute": 34,
    "venue": "استاد السويس",
    "round": ""
   },
