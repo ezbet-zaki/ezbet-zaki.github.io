@@ -1130,7 +1130,7 @@ def _egypt_table_html():
             '<th class="st-hide">فوز</th><th class="st-hide">تعادل</th><th class="st-hide">خسارة</th>'
             '<th class="st-hide">له</th><th class="st-hide">عليه</th><th>+/-</th><th>نقاط</th></tr></thead><tbody>'
             + ''.join(body) + '</tbody></table></div></div>'
-            '<div class="sb-note">%s%s</div>' % (e(d.get('standings_source') or 'الدوري المصري'),
+            '<div class="sb-note">%s%s<br><span class="sb-note2">الترتيب بيتحدث بعد اعتماد نتائج الجولة</span></div>' % (e(d.get('standings_source') or 'الدوري المصري'),
                                                  (' — آخر تحديث: ' + e(ar_stamp(d['updated_iso']) or d.get('updated'))) if (d.get('updated_iso') or d.get('updated')) else ''))
 
 def _egypt_results_html():
