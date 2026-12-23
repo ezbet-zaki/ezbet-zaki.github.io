@@ -135,7 +135,7 @@ async function sendMatch(env, m, kind, tagOverride) {
     const nx = m._next || {};
     head = 'ماتش فريقك الجاي';
     body = norm(nx.home) + ' × ' + norm(nx.away) + ' — ' + dayArCairo(nx.kickoff) + ' ' + timeArCairo(nx.kickoff) +
-      (nx.venue ? (' · ' + nx.venue) : '');
+      (nx.venue ? (' · ' + nx.venue) : '') + (nx.comp ? (' · ' + nx.comp) : '');
   } else if (kind === 'remind') {
     head = 'ماتش ' + t1 + ' بعد نص ساعة';
     body = t1 + ' × ' + t2 + ' · ' + timeArCairo(m.kickoff) + (m.comp ? (' · ' + m.comp) : '') + ' — اضغط للتفاصيل';
