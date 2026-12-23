@@ -100,13 +100,17 @@ async function send(env, m, kind) {
   }
   const t1 = norm(m.home), t2 = norm(m.away);
   const filters = [];
-  [t1, t2].forEach(function (t, i) {
-    if (i) filters.push({ operator: 'OR' });
-    filters.push({ field: 'tag', key: teamTag(t), relation: '=', value: '1' });
-  });
-  /* كمان أي حد متابع الماتش نفسه (وسم match_<id>) */
+  /* الأصفر والتبديلات: لمتابعي الماتش بس — متابعي الفريق زي ما هم مبياخدوش غير الجون والكروت الحمراء والنهاية */
+  const matchOnly = (kind === 'yellow' || kind === 'sub');
+  if (!matchOnly) {
+    [t1, t2].forEach(function (t, i) {
+      if (i) filters.push({ operator: 'OR' });
+      filters.push({ field: 'tag', key: teamTag(t), relation: '=', value: '1' });
+    });
+  }
+  /* أي حد متابع الماتش نفسه (وسم match_<id>) — بياخد كل الأحداث */
   if (m.id) {
-    filters.push({ operator: 'OR' });
+    if (filters.length) filters.push({ operator: 'OR' });
     filters.push({ field: 'tag', key: matchTag(m.id), relation: '=', value: '1' });
   }
   /* النتيجة بتتحط جنب اسم كل فريق — ممنوع سطر «2 - 1» مجمّع (بيتقري مقلوب في RTL) */
