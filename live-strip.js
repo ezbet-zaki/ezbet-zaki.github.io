@@ -525,7 +525,9 @@
       var computed = minuteFromKick(kick);
       var shown = parseInt(String(mn.textContent || '').replace(/[^0-9]/g, ''), 10);
       var feed = isFinite(shown) ? shown : 0;
-      var best = computed == null ? feed : Math.max(computed, feed);
+      var best;
+      if (isFinite(feed) && feed > 0) best = (computed != null && computed >= feed && computed - feed <= 5) ? computed : feed;
+      else best = computed == null ? feed : computed;
       if (!best) return;
       var bdi = mn.querySelector('bdi');
       var inline = mn.getAttribute('data-min-fmt') === 'inline';
@@ -669,10 +671,7 @@
     var el = pinBox; if (!el) return;
     var mn = el.querySelector('[data-pmin]');
     if (PIN.state === 'post') { if (mn) mn.textContent = 'انتهت'; return; }
-    var computed = minuteFromKick(PIN.kick);
-    var feed = parseInt(String(PIN.feedMin || '').replace(/[^0-9]/g, ''), 10);
-    var best = computed == null ? (isFinite(feed) ? feed : 0) : Math.max(computed, isFinite(feed) ? feed : 0);
-    if (mn) mn.textContent = best ? ('د ' + best) : 'مباشر';
+    if (mn) mn.textContent = pinMinuteText() || 'مباشر';
   }
   function pinRefresh() {
     if (!PIN) return;
@@ -709,9 +708,16 @@
     x.fillText((PIN.home || '') + ' × ' + (PIN.away || ''), c.width / 2, 84);
   }
   function pinMinuteText() {
+    /* الدقيقة من فيل جول هي الأصل. الحساب من وقت الانطلاق بيستخدم بس للعدّ بين التحديثات
+       (ولو فارق أكتر من ٥ دقايق يبقى وقت الانطلاق مش دقيق — نرجع لدقيقة المصدر) */
     var computed = minuteFromKick(PIN.kick);
     var feed = parseInt(String(PIN.feedMin || '').replace(/[^0-9]/g, ''), 10);
-    var best = computed == null ? (isFinite(feed) ? feed : 0) : Math.max(computed, isFinite(feed) ? feed : 0);
+    var best;
+    if (isFinite(feed) && feed > 0) {
+      best = (computed != null && computed >= feed && computed - feed <= 5) ? computed : feed;
+    } else {
+      best = computed == null ? 0 : computed;
+    }
     return best ? ('د ' + best) : '';
   }
   function tryPip() {
