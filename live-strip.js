@@ -154,7 +154,7 @@
       if (m.venue) metaBits.push(esc(String(m.venue)));
     }
     var meta = metaBits.length ? '<div class="ezls__meta">' + metaBits.join(' · ') + '</div>' : '';
-    return '<div class="ezls__card' + (live ? ' is-live' : '') + (post ? ' is-post' : '') + '" data-lid="' + esc(m.id || '') + '">' +
+    return '<div class="ezls__card' + (live ? ' is-live' : '') + (post ? ' is-post' : '') + '" data-lid="' + esc(m.id || '') + '" data-kick="' + esc(m.kickoff || m.date || '') + '">' +
       side(m.home, m.homeLogo, m.link) +
       mid +
       side(m.away, m.awayLogo, m.link) +
@@ -486,6 +486,39 @@
       }
     });
   }
+
+  /* عدّاد الدقيقة اللحظي: بيتحسب من وقت انطلاق الماتش كل ثانية،
+     بيتوقف عند 45 في الاستراحة، وبياخد أقصى قيمة بين المحسوب واللي جاي من الفيد */
+  function minuteFromKick(kickIso) {
+    var t0 = Date.parse(kickIso || '');
+    if (!isFinite(t0)) return null;
+    var el = Math.floor((Date.now() - t0) / 60000);
+    if (el < 0) return null;
+    if (el <= 45) return el;                 /* الشوط الأول */
+    if (el < 60) return 45;                  /* استراحة */
+    return el - 15;                          /* الشوط التاني (بعد خصم الـ15 دقيقة) */
+  }
+  function tickMinutes() {
+    var cards = document.querySelectorAll('.ezls__card.is-live[data-kick]');
+    Array.prototype.forEach.call(cards, function (card) {
+      var mn = card.querySelector('[data-min]');
+      if (!mn) return;
+      var kick = card.getAttribute('data-kick') || '';
+      var computed = minuteFromKick(kick);
+      var shown = parseInt(String(mn.textContent || '').replace(/[^0-9]/g, ''), 10);
+      var feed = isFinite(shown) ? shown : 0;
+      var best = computed == null ? feed : Math.max(computed, feed);
+      if (!best) return;
+      var bdi = mn.querySelector('bdi');
+      var inline = mn.getAttribute('data-min-fmt') === 'inline';
+      if (bdi) { if (bdi.textContent !== String(best)) bdi.textContent = best; }
+      else {
+        var want = inline ? (' · د' + best) : ('د ' + best);
+        if (mn.textContent !== want) mn.textContent = want;
+      }
+    });
+  }
+  setInterval(tickMinutes, 1000);
 
   function scheduleLive() {
     clearTimeout(liveTimer);
