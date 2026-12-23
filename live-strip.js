@@ -691,11 +691,65 @@
     });
   }
 
+  /* محاولة Picture-in-Picture: canvas → captureStream → video → requestPictureInPicture
+     (شغال على كروم الديسكتوب. لو المتصفح رفض، بنسيب الشريحة جوه الصفحة بس) */
+  var pipCanvas = null, pipVideo = null, pipTimer = null, pipOn = false;
+  function pipDraw() {
+    if (!pipCanvas || !PIN) return;
+    var c = pipCanvas, x = c.getContext('2d');
+    x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = '#0b1c33'; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#ffd76a'; x.font = 'bold 22px system-ui, sans-serif'; x.textAlign = 'center';
+    var sc = (PIN.hs === '' ? '0' : PIN.hs) + ' - ' + (PIN.as === '' ? '0' : PIN.as);
+    x.fillText(sc, c.width / 2, 34);
+    x.fillStyle = '#dce7f6'; x.font = 'bold 17px system-ui, sans-serif';
+    var mn = PIN.state === 'post' ? 'انتهت' : (pinMinuteText() || 'مباشر');
+    x.fillText(mn, c.width / 2, 62);
+    x.fillStyle = '#9fb2c8'; x.font = '14px system-ui, sans-serif';
+    x.fillText((PIN.home || '') + ' × ' + (PIN.away || ''), c.width / 2, 84);
+  }
+  function pinMinuteText() {
+    var computed = minuteFromKick(PIN.kick);
+    var feed = parseInt(String(PIN.feedMin || '').replace(/[^0-9]/g, ''), 10);
+    var best = computed == null ? (isFinite(feed) ? feed : 0) : Math.max(computed, isFinite(feed) ? feed : 0);
+    return best ? ('د ' + best) : '';
+  }
+  function tryPip() {
+    if (!('pictureInPictureEnabled' in document) || !document.pictureInPictureEnabled) return false;
+    if (typeof HTMLVideoElement.prototype.requestPictureInPicture !== 'function') return false;
+    if (!HTMLCanvasElement.prototype.captureStream) return false;
+    try {
+      if (!pipCanvas) { pipCanvas = document.createElement('canvas'); pipCanvas.width = 360; pipCanvas.height = 96; }
+      if (!pipVideo) {
+        pipVideo = document.createElement('video');
+        pipVideo.muted = true; pipVideo.playsInline = true;
+        pipVideo.setAttribute('playsinline', '');
+        pipVideo.style.position = 'fixed'; pipVideo.style.width = '1px'; pipVideo.style.height = '1px';
+        pipVideo.style.opacity = '0'; pipVideo.style.pointerEvents = 'none';
+        document.body.appendChild(pipVideo);
+      }
+      pipDraw();
+      pipVideo.srcObject = pipCanvas.captureStream(4);
+      var pr = pipVideo.play();
+      var go = function () {
+        pipVideo.requestPictureInPicture().then(function () {
+          pipOn = true;
+          if (pipTimer) clearInterval(pipTimer);
+          pipTimer = setInterval(pipDraw, 1000);
+        }).catch(function () { pipOn = false; });
+      };
+      if (pr && pr.then) pr.then(go).catch(function () { go(); });
+      else go();
+      return true;
+    } catch (e) { return false; }
+  }
+
   function pinStart(data) {
     PIN = { id: data.id, home: data.home, away: data.away, hLogo: data.hLogo, aLogo: data.aLogo,
             hs: data.hs, as: data.as, kick: data.kick, url: data.url, state: 'in', feedMin: '' };
     pinSave();
     pinRender();
+    try { tryPip(); } catch (e) {}
     if (pinTimer) clearInterval(pinTimer);
     pinTimer = setInterval(function () { pinTick(); pinRefresh(); }, 1000);
   }
