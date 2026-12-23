@@ -68,8 +68,11 @@ def status_of(m):
     if not isinstance(mins, (int, float)):
         return 'in', None
     mins = int(mins)
-    # الشوط الثاني: الوقت المنقضي محسوب من بداية الشوط، فبنجمع 45 
-    if 'الثاني' in nm:
+    # استراحة ما بين الشوطين: العدّاد بيرجع صفر، فبنعرض 45 بدل رقم غلط
+    if 'استراحة' in nm or 'استراحه' in nm:
+        return 'in', 45
+    # الشوط الثاني: الوقت المنقضي محسوب من بداية الشوط، فبنجمع 45
+    if 'الثاني' in nm or 'الثانى' in nm:
         mins += 45
     elif 'إضافي' in nm or 'اضافي' in nm:
         mins += 90
