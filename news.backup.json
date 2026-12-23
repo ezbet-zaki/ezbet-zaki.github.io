@@ -4,29 +4,6 @@
  "today": "السبت 19 ديسمبر 2026",
  "stories": [
   {
-   "id": "test-delete-23dec",
-   "section": "variety",
-   "kicker": "",
-   "date": "الأربعاء ٢٣ ديسمبر ٢٠٢٦",
-   "published": "2026-12-23T10:30:00+02:00",
-   "title": "خبر تجريبي للمسح — هيتشال",
-   "excerpt": "خبر تجريبي للتأكد من زرار المسح.",
-   "cover": "photo-test-delete-23dec.jpg",
-   "source": "تجربة",
-   "blocks": [
-    {
-     "kind": "p",
-     "text": "خبر تجريبي للتأكد إن زرار المسح بيشيل الخبر من الموقع بالكامل."
-    }
-   ],
-   "question": "",
-   "gallery": [
-    "photo-test-delete-23dec-2.jpg"
-   ],
-   "galleryLabel": "صور من الخبر",
-   "test": true
-  },
-  {
    "id": "weather-23dec",
    "section": "ezba",
    "kicker": "",

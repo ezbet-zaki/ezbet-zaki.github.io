@@ -578,23 +578,25 @@ function renderDelList() {
       '<div style="font-size:12px;color:#5b7189">' + esc(sec) + ' · ' + esc(st.date || '') + '</div>' +
       '</div>' +
       (armed
-        ? '<button class="btn dan" onclick="doDelete(\'' + id + '\')">متأكد؟ امسح</button>' +
+        ? '<input id="delPass" type="password" autocomplete="off" placeholder="اكتب كلمة السر تاني" style="max-width:190px;padding:8px;border:1px solid #cfdbe8;border-radius:8px">' +
+          '<button class="btn dan" onclick="doDelete(\'' + id + '\')">متأكد؟ امسح</button>' +
           '<button class="btn ghost" onclick="cancelDelete()">إلغاء</button>'
         : '<button class="btn dan" onclick="armDelete(\'' + id + '\')">امسح</button>') +
       '</div>';
   }).join('');
 }
-function armDelete(id) { DEL_ARM = id; $('delMsg').textContent = ''; renderDelList(); }
+function armDelete(id) { DEL_ARM = id; $('delMsg').textContent = 'اكتب كلمة السر تاني عشان تتأكد إنك عايز تمسح.'; renderDelList(); var el = $('delPass'); if (el) el.focus(); }
 function cancelDelete() { DEL_ARM = ''; renderDelList(); }
 function doDelete(id) {
-  if (!getPass()) { showGate(true); return; }
-  $('delMsg').textContent = 'بنمسح…';
+  var typed = ($('delPass') ? $('delPass').value : '').trim();
+  if (!typed) { $('delMsg').textContent = 'اكتب كلمة السر في الخانة الأول — مفيش حاجة اتمسحت.'; if ($('delPass')) $('delPass').focus(); return; }
+  $('delMsg').textContent = 'بنتأكد من كلمة السر…';
   fetch(PUB, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-admin-pass': getPass() },
+    headers: { 'content-type': 'application/json', 'x-admin-pass': typed },
     body: JSON.stringify({ deleteId: id })
   }).then(function (r) {
-    if (r.status === 401) { setPass(''); showGate(true); $('passMsg').textContent = 'كلمة السر غلط.'; throw new Error('كلمة السر غلط.'); }
+    if (r.status === 401) { throw new Error('كلمة السر غلط — مفيش أي حاجة اتمسحت.'); }
     return r.json().catch(function () { return {}; }).then(function (j) {
       if (!r.ok || !j.ok) throw new Error((j && j.error) || ('السيرفر رفض (' + r.status + ')'));
       return j;
