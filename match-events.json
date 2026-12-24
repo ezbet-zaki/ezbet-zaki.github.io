@@ -11354,6 +11354,26 @@
  "fg-375976": {
   "events": [
    {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "زد",
+    "player": "عبد الرحمن جودة",
+    "player2": "",
+    "minute": 45,
+    "extra": 33,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "الاتحاد السكندري",
+    "player": "مؤمن عوض",
+    "player2": "",
+    "minute": 45,
+    "extra": 32,
+    "half": "الشوط الاول"
+   },
+   {
     "kind": "other",
     "type": "ركلة ركنية",
     "team": "زد",
