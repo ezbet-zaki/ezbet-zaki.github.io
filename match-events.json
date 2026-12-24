@@ -11353,7 +11353,154 @@
  },
  "fg-375976": {
   "events": [],
-  "squads": {}
+  "squads": {
+   "13": {
+    "starting": [
+     {
+      "name": "صبحي سليمان",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "مؤمن عوض",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "مصطفى إبراهيم",
+      "pos": "مدافع",
+      "num": 5,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "إسلام عبد اللاه",
+      "pos": "مدافع",
+      "num": 4,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "مازن أسامة",
+      "pos": "مدافع",
+      "num": 20,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "محمد فخري",
+      "pos": "وسط",
+      "num": 14,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "محمود عماد",
+      "pos": "وسط",
+      "num": 25,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "نور علاء الدين",
+      "pos": "وسط",
+      "num": 22,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "إسحاق سافيور",
+      "pos": "وسط",
+      "num": 23,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "يسري وحيد",
+      "pos": "وسط",
+      "num": 11,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "حسام حسن",
+      "pos": "مهاجم",
+      "num": 10,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "أحمد العربي",
+      "pos": "حارس مرمى",
+      "num": 16,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "أحمد ناجي",
+      "pos": "وسط",
+      "num": 34,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "خالد مسعد",
+      "pos": "مدافع",
+      "num": 30,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "أنس وائل",
+      "pos": "وسط",
+      "num": 77,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "كينيث سيماكولا",
+      "pos": "وسط",
+      "num": 44,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "جون إيبوكا",
+      "pos": "مهاجم",
+      "num": 18,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "أحمد حمدي",
+      "pos": "وسط",
+      "num": 15,
+      "spare": true,
+      "order": 7
+     },
+     {
+      "name": "مصطفى معوض",
+      "pos": "مدافع",
+      "num": null,
+      "spare": true,
+      "order": 8
+     },
+     {
+      "name": "محمد توني",
+      "pos": "وسط",
+      "num": 8,
+      "spare": true,
+      "order": 9
+     }
+    ]
+   }
+  }
  },
  "fg-375977": {
   "events": [],
