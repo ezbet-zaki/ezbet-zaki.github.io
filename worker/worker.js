@@ -170,12 +170,24 @@ async function sendMatch(env, m, kind, tagOverride) {
     head = 'انتهى الماتش';
     body = scoreLine + (m.comp ? (' · ' + m.comp) : '');
   }
+  /* إشعار الماتش المباشر: سطر واحد في شريط الإشعارات بيتحدّث لوحده.
+     بنستخدم موضوع ثابت لكل ماتش (live-<id>) فكل تحديث بيستبدل اللي قبله
+     بدل ما يتراكم عشر إشعارات. البداية والجون والشوط التاني والنهاية بس. */
+  const LIVE_KINDS = { start: 1, goal: 1, ht: 1, h2: 1, ft: 1 };
+  const isLive = !!LIVE_KINDS[kind] && !!m.id;
+  if (isLive) {
+    const evTxt = (kind === 'goal')
+      ? ((m._scorer ? (m._scorer + ' — ') : '') + (m._goalTeam ? (m._goalTeam + ' ') : '') + 'جون')
+      : head;
+    head = scoreLine;
+    body = evTxt + (minTxt ? (' · د ' + minTxt) : '');
+  }
   const base = {
     app_id: APP_ID,
     headings: { ar: head, en: head },
     contents: { ar: body, en: body },
     chrome_web_icon: iconFor('match'),
-    web_push_topic: uniq('wpt'),
+    web_push_topic: isLive ? ('live-' + String(m.id).replace(/^fg-/, '')) : uniq('wpt'),
     big_picture: m.homeLogo || ICON,
     url: (kind === 'next' && m._next && m._next.id)
       ? (SITE + '/match.html?fg=' + encodeURIComponent(String(m._next.id)))
