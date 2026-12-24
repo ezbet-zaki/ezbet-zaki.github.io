@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-24T20:02:44+02:00",
+ "updated_iso": "2026-12-24T20:09:44+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -383,7 +383,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 0,
+   "minute": 8,
    "venue": "استاد السويس",
    "round": ""
   },
@@ -396,10 +396,10 @@
    "away": "الأهلي",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/12723.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 6,
    "venue": "استاد المقاولون العرب",
    "round": ""
   },
