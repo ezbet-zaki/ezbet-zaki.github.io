@@ -11352,7 +11352,18 @@
   }
  },
  "fg-375976": {
-  "events": [],
+  "events": [
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "زد",
+    "player": "أحمد الصغيري",
+    "player2": "",
+    "minute": 45,
+    "extra": 18,
+    "half": "الشوط الاول"
+   }
+  ],
   "squads": {
    "13": {
     "starting": [
