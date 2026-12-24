@@ -11499,6 +11499,152 @@
       "order": 9
      }
     ]
+   },
+   "1683": {
+    "starting": [
+     {
+      "name": "علي لطفي",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "طارق علاء",
+      "pos": "مدافع",
+      "num": 23,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "عبد الرحمن جودة",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "سامح إبراهيم",
+      "pos": "مدافع",
+      "num": 15,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "محمد ربيعة",
+      "pos": "مدافع",
+      "num": 26,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "مُعط ماجاسا",
+      "pos": "وسط",
+      "num": 37,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "محمود العربي أوكا",
+      "pos": "وسط",
+      "num": 74,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "أحمد الصغيري",
+      "pos": "وسط",
+      "num": 18,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "مصطفى سعد",
+      "pos": "مهاجم",
+      "num": 10,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "أحمد عاطف",
+      "pos": "مهاجم",
+      "num": 9,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "أحمد عادل",
+      "pos": "مهاجم",
+      "num": 14,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "محمد مزيكا",
+      "pos": "حارس مرمى",
+      "num": 16,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "مروان حجي",
+      "pos": "وسط",
+      "num": 40,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "موسى محمد",
+      "pos": "مدافع",
+      "num": 34,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "محمد حسين",
+      "pos": "مدافع",
+      "num": 2,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "مروان حجيج",
+      "pos": "وسط",
+      "num": 72,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "محمد عز",
+      "pos": "وسط",
+      "num": 19,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "محمد إبراهيم",
+      "pos": "وسط",
+      "num": 33,
+      "spare": true,
+      "order": 7
+     },
+     {
+      "name": "رأفت خليل",
+      "pos": "وسط",
+      "num": 7,
+      "spare": true,
+      "order": 8
+     },
+     {
+      "name": "عبد الرحمن البانوبي",
+      "pos": "وسط",
+      "num": 11,
+      "spare": true,
+      "order": 9
+     }
+    ]
    }
   }
  },
