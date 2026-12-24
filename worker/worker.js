@@ -296,7 +296,19 @@ async function tick(env) {
   SENDS = 0;
   /* مصدر واحد للنتايج والأسماء: فيل جول (عربي، وبيتحدث كل دقيقة) —
      عشان كده مفيش تكرار من مصدرين ومفيش أسماء إنجليزي في الإشعارات. */
-  const all = await filgoalAllDays();
+  /* حد الطلبات في الاستدعاء الواحد ٥٠ (والـ KV بيتحسب منها)، وكان بيخلص على
+     ماتشات الأقسام الأدنى والفرق الصغيرة فإشعارات ماتشات الأهلي/الزمالك متوصلش.
+     بنعالج الأول الماتشات المباشرة، وبعدين المهمة بس. */
+  const allRaw = await filgoalAllDays();
+  const IMPORTANT = /الدوري المصري|أبطال أفريقيا|الكونفدرالية|دوري أبطال أوروبا|الدوري الإنجليزي|الدوري الإسباني|الدوري الإيطالي|الدوري الألماني|كأس مصر|كأس السوبر/;
+  const SKIP = /القسم الثاني|القسم الثالث|دوري القسم|سيدات|ناشئين|شباب|تحت \d+/;
+  const all = allRaw
+    .filter(function (m) { return !SKIP.test(String(m.comp || '') + ' ' + String(m.home || '') + ' ' + String(m.away || '')); })
+    .filter(function (m) { return IMPORTANT.test(String(m.comp || '')) || m.state === 'in'; })
+    .sort(function (a, b) {
+      var rank = function (m) { return m.state === 'in' ? 0 : (m.state === 'pre' ? 1 : 2); };
+      return rank(a) - rank(b);
+    });
   const now = Date.now();
   const sent = [];
   var todayK = cairoDate(new Date());
