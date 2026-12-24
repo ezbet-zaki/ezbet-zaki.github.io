@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-24T19:34:52+02:00",
+ "updated_iso": "2026-12-24T19:39:48+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -364,10 +364,10 @@
    "away": "زد",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/13.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1683.png",
-   "status": "in",
+   "status": "post",
    "hs": 2,
    "as": 0,
-   "minute": 94,
+   "minute": null,
    "venue": "استاد الإسكندرية",
    "round": ""
   },
