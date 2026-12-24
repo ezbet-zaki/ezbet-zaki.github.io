@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-24T21:47:37+02:00",
+ "updated_iso": "2026-12-24T21:59:46+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -383,7 +383,7 @@
    "status": "in",
    "hs": 0,
    "as": 1,
-   "minute": 81,
+   "minute": 93,
    "venue": "استاد السويس",
    "round": ""
   },
@@ -399,7 +399,7 @@
    "status": "in",
    "hs": 2,
    "as": 2,
-   "minute": 84,
+   "minute": 96,
    "venue": "استاد المقاولون العرب",
    "round": ""
   },
