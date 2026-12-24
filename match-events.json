@@ -11382,6 +11382,16 @@
     "minute": 45,
     "extra": 18,
     "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "ركلة ركنية",
+    "team": "زد",
+    "player": "أحمد الصغيري",
+    "player2": "",
+    "minute": 53,
+    "extra": 0,
+    "half": "الشوط الثاني"
    }
   ],
   "squads": {
