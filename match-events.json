@@ -11697,7 +11697,38 @@
   }
  },
  "fg-375977": {
-  "events": [],
+  "events": [
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "مودرن سبورت",
+    "player": "أحمد يوسف",
+    "player2": "",
+    "minute": 19,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "مودرن سبورت",
+    "player": "علي فوزي",
+    "player2": "",
+    "minute": 38,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "مودرن سبورت",
+    "player": "محمود الحلواني",
+    "player2": "",
+    "minute": 38,
+    "extra": 0,
+    "half": "الشوط الاول"
+   }
+  ],
   "squads": {
    "653": {
     "starting": [
@@ -12032,6 +12063,26 @@
     "player": "أحمد رمضان",
     "player2": "",
     "minute": 29,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "الأهلي",
+    "player": "مروان عطية",
+    "player2": "علي محمود",
+    "minute": 35,
+    "extra": 0,
+    "half": "الشوط الاول"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "الأهلي",
+    "player": "توفيق محمد",
+    "player2": "أحمد نبيل كوكا",
+    "minute": 35,
     "extra": 0,
     "half": "الشوط الاول"
    }
