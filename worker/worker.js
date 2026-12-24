@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v18-subrequest-fix';
+const VER = 'v19-alert-topic';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -187,7 +187,7 @@ async function sendMatch(env, m, kind, tagOverride) {
     headings: { ar: head, en: head },
     contents: { ar: body, en: body },
     chrome_web_icon: iconFor('match'),
-    web_push_topic: isLive ? ('live-' + String(m.id).replace(/^fg-/, '')) : uniq('wpt'),
+    web_push_topic: isLive && !m._uniqTopic ? ('live-' + String(m.id).replace(/^fg-/, '')) : uniq('wpt'),
     big_picture: m.homeLogo || ICON,
     url: (kind === 'next' && m._next && m._next.id)
       ? (SITE + '/match.html?fg=' + encodeURIComponent(String(m._next.id)))
@@ -1243,7 +1243,8 @@ export default {
         hs: q.get('hs') || '1', as: q.get('as') || '0',
         comp: q.get('comp') || 'الدوري المصري', kickoff: new Date(Date.now() + 30 * 60000).toISOString(),
         minute: q.get('min') || '34', link: SITE + '/sports.html',
-        _scorer: q.get('scorer') || '', _goalTeam: q.get('team') || '', _redPlayer: 'محمد شريف', _redTeam: 'الأهلي', _redMinute: '55'
+        _scorer: q.get('scorer') || '', _goalTeam: q.get('team') || '', _redPlayer: 'محمد شريف', _redTeam: 'الأهلي', _redMinute: '55',
+        _uniqTopic: q.get('uniq') === '1'
       };
       const res = await send(env, m, q.get('kind') || 'goal');
       return new Response(JSON.stringify({ kind: q.get('kind'), at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
