@@ -26,4 +26,24 @@
     try { window.__ezInstall.prompt(); } catch (e) { return false; }
     return true;
   };
+
+  /* زرار التثبيت في صفحة «إشعاراتي» — بيظهر بس لو المتصفح بيسمح بالتثبيت */
+  function wireBtn() {
+    var b = document.getElementById('ez-install-btn');
+    if (!b) return;
+    function sync() {
+      if (window.__ezInstall) { b.hidden = false; }
+      else if (document.documentElement.getAttribute('data-installable')) { b.hidden = false; }
+      else { b.hidden = true; }
+    }
+    b.addEventListener('click', function () {
+      if (window.EZInstall && window.EZInstall()) { b.hidden = true; }
+    });
+    window.addEventListener('beforeinstallprompt', sync);
+    window.addEventListener('appinstalled', function () { b.hidden = true; });
+    sync();
+    setTimeout(sync, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireBtn);
+  else wireBtn();
 })();
