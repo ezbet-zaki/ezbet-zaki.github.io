@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v19-alert-topic';
+const VER = 'v20-no-replace';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -187,7 +187,9 @@ async function sendMatch(env, m, kind, tagOverride) {
     headings: { ar: head, en: head },
     contents: { ar: body, en: body },
     chrome_web_icon: iconFor('match'),
-    web_push_topic: isLive && !m._uniqTopic ? ('live-' + String(m.id).replace(/^fg-/, '')) : uniq('wpt'),
+    /* قرار زياد (٢٤ ديسمبر): كل حدث يطلع إشعار جديد لوحده بتنبيه — مفيش topic ثابت
+       عشان كروم ما يستبدلش الكارت القديم. */
+    web_push_topic: uniq('wpt'),
     big_picture: m.homeLogo || ICON,
     url: (kind === 'next' && m._next && m._next.id)
       ? (SITE + '/match.html?fg=' + encodeURIComponent(String(m._next.id)))
