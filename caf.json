@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-24T19:14:49+02:00",
+ "updated_iso": "2026-12-24T19:24:25+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -365,9 +365,9 @@
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/13.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1683.png",
    "status": "in",
-   "hs": 1,
+   "hs": 2,
    "as": 0,
-   "minute": 74,
+   "minute": 84,
    "venue": "استاد الإسكندرية",
    "round": ""
   },
