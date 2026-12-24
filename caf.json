@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-24T21:59:46+02:00",
+ "updated_iso": "2026-12-24T22:03:01+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -380,10 +380,10 @@
    "away": "مودرن سبورت",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/653.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/12724.png",
-   "status": "in",
+   "status": "post",
    "hs": 0,
    "as": 1,
-   "minute": 93,
+   "minute": null,
    "venue": "استاد السويس",
    "round": ""
   },
@@ -396,10 +396,10 @@
    "away": "الأهلي",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/12723.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1.png",
-   "status": "in",
+   "status": "post",
    "hs": 2,
    "as": 2,
-   "minute": 96,
+   "minute": null,
    "venue": "استاد المقاولون العرب",
    "round": ""
   },
