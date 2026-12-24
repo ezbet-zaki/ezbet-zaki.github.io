@@ -203,26 +203,6 @@ def main():
                 'venue': clean_venue(m.get('StadiumName')),
                 'round': m.get('RoundName') or ''
             })
-    # حماية من اللقطات القديمة: فيل جول أحيانًا بيرجّع دقيقة أقدم من اللي عرضناها
-    # (كاش)، فبنمنع إن الدقيقة ترجع لورا أو إن الماتش يرجع "لم تبدأ" وهو شغال
-    try:
-        prev_all = json.load(open('caf.json', encoding='utf-8')).get('matches', [])
-    except Exception:
-        prev_all = []
-    prev_by_id = {m.get('id'): m for m in prev_all if m.get('id')}
-    for m in out:
-        p = prev_by_id.get(m.get('id'))
-        if not p or p.get('status') != 'in':
-            continue
-        if m['status'] == 'pre':
-            m['status'] = 'in'
-            m['minute'] = p.get('minute')
-            m['hs'] = p.get('hs') if m.get('hs') is None else m.get('hs')
-            m['as'] = p.get('as') if m.get('as') is None else m.get('as')
-        pm, nm = p.get('minute'), m.get('minute')
-        if isinstance(pm, (int, float)) and (not isinstance(nm, (int, float)) or nm < pm):
-            m['minute'] = int(pm)
-
     if quick:
         # في التحديث السريع بنحدّث نافذة الأيام القريبة بس، ونسيب باقي الأيام زي ما هي
         lo_d = days[0]
