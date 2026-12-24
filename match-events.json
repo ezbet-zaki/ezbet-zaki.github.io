@@ -12085,6 +12085,46 @@
     "minute": 35,
     "extra": 0,
     "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "سيراميكا كليوباترا",
+    "player": "جاستيس أرثر",
+    "player2": "",
+    "minute": 46,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "sub",
+    "type": "تبديل",
+    "team": "الأهلي",
+    "player": "محمود صلاح",
+    "player2": "سفيان بنجديدة",
+    "minute": 46,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "goal",
+    "type": "هدف",
+    "team": "الأهلي",
+    "player": "أشرف بنشرقي",
+    "player2": "",
+    "minute": 51,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "other",
+    "type": "مساعدة",
+    "team": "الأهلي",
+    "player": "حسين الشحات",
+    "player2": "",
+    "minute": 51,
+    "extra": 0,
+    "half": "الشوط الثاني"
    }
   ],
   "squads": {
