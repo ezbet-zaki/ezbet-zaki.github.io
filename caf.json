@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-24T19:28:49+02:00",
+ "updated_iso": "2026-12-24T19:34:52+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -367,7 +367,7 @@
    "status": "in",
    "hs": 2,
    "as": 0,
-   "minute": 88,
+   "minute": 94,
    "venue": "استاد الإسكندرية",
    "round": ""
   },
