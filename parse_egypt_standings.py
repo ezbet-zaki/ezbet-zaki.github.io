@@ -29,4 +29,12 @@ while i < n:
                     i = k
                     continue
     i += 1
-json.dump(rows, open('/dev/stdout', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+# جدول الترتيب الحقيقي هو أول ٢٠ صف — أي صف تاني (جداول فرعية زي آخر ٥ ماتشات) بيتشال
+seen, clean = set(), []
+for r in sorted(rows, key=lambda x: x['rank']):
+    if r['team'] in seen:
+        continue
+    seen.add(r['team'])
+    clean.append(r)
+clean = clean[:20]
+json.dump(clean, open('/dev/stdout', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
