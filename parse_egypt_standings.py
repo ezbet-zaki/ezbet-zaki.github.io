@@ -31,7 +31,7 @@ while i < n:
     i += 1
 # جدول الترتيب الحقيقي هو أول ٢٠ صف — أي صف تاني (جداول فرعية زي آخر ٥ ماتشات) بيتشال
 seen, clean = set(), []
-for r in sorted(rows, key=lambda x: x['rank']):
+for r in rows:   # بترتيب ظهورهم في الصفحة: الجدول الحقيقي بييجي الأول
     if r['team'] in seen:
         continue
     seen.add(r['team'])
