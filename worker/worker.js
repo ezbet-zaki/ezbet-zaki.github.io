@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v20-no-replace';
+const VER = 'v22-no-stale-any';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -327,6 +327,8 @@ async function tick(env) {
     const k = 'm:' + m.id;
     const prev = MAP[k] || null;
     const kick = Date.parse(m.kickoff);
+    /* ماتش بدأ من أكتر من ٣ ساعات ونص = خلص: مفيش أي إشعار جديد عنه */
+    const oldMatch = isFinite(kick) && (now - kick) > 3.5 * 3600000;
     const cur = {
       state: m.state,
       hs: m.hs, as: m.as,
@@ -357,7 +359,7 @@ async function tick(env) {
       }
     }
     /* الماتش الجاي للفريقين أول ما الماتش يخلص */
-    if (prev && prev.state !== 'post' && m.state === 'post' && !cur.nextSent) {
+    if (!oldMatch && prev && prev.state !== 'post' && m.state === 'post' && !cur.nextSent) {
       cur.nextSent = true;
       let nx = null;
       for (const x of all) {
@@ -382,7 +384,7 @@ async function tick(env) {
     }
 
     /* ٢) انطلاق المباراة */
-    if (prev && prev.state !== 'in' && m.state === 'in') {
+    if (prev && prev.state !== 'in' && m.state === 'in' && !oldMatch) {
       sent.push({ m: m.id, kind: 'start', res: await send(env, m, 'start') });
     }
 
@@ -390,7 +392,7 @@ async function tick(env) {
        في الدورة اللي بعدها قبل ما نبعت — عشان مفيش «جووول» وهمي. */
     const scoreKey = (m.hs !== '' && m.as !== '') ? (m.hs + '-' + m.as) : '';
     const prevScore = prev ? (String(prev.hs) + '-' + String(prev.as)) : '';
-    if (m.state === 'in' && scoreKey && prev && prev.pending === scoreKey) {
+    if (!oldMatch && m.state === 'in' && scoreKey && prev && prev.pending === scoreKey) {
       /* النتيجة الجديدة ثبتت دورتين ورا بعض — دلوقتي بس بنبعت الجول */
       if (cur.goalSent !== scoreKey) {
         cur.goalSent = scoreKey;
@@ -407,10 +409,10 @@ async function tick(env) {
     /* ٣ب) نهاية الشوط الأول وبداية التاني */
     const stName = String(m.statusName || '');
     const wasHalf = (prev && prev.half) || '';
-    if (m.state === 'in' && prev && /بين الشوطين|نهاية الشوط/.test(stName) && wasHalf !== 'ht') {
+    if (!oldMatch && m.state === 'in' && prev && /بين الشوطين|نهاية الشوط/.test(stName) && wasHalf !== 'ht') {
       cur.half = 'ht';
       sent.push({ m: m.id, kind: 'ht', res: await send(env, m, 'ht') });
-    } else if (m.state === 'in' && /الشوط الثاني/.test(stName) && wasHalf === 'ht') {
+    } else if (!oldMatch && m.state === 'in' && /الشوط الثاني/.test(stName) && wasHalf === 'ht') {
       cur.half = 'h2';
       sent.push({ m: m.id, kind: 'h2', res: await send(env, m, 'h2') });
     }
@@ -426,7 +428,8 @@ async function tick(env) {
         m._goalMinute = g.minute;
       }
       /* كل حدث مش جون (كروت/تبديلات) بيتبعت مرة واحدة بلحظته — والجون ليه مساره المؤكد بالنتيجة */
-      const isSeed = !(prev && prev.evSent);   /* أول دورة بعد التحديث: نسجّل الأحداث القديمة من غير ما نبعت */
+      /* أي حدث بيظهر متأخر لماتش خلص بيتسجل بس ومش بيتبعت */
+      const isSeed = !(prev && prev.evSent) || oldMatch;   /* أول دورة بعد التحديث: نسجّل الأحداث القديمة من غير ما نبعت */
       const evSent = (prev && prev.evSent) || [];
       for (const ev of evs) {
         const k2 = String(ev.kind) + '@' + String(ev.minute) + '@' + String(ev.extra || 0) + '@' + norm(ev.player) + '@' + norm(ev.team);
@@ -444,7 +447,7 @@ async function tick(env) {
     }
 
     /* ٤) نتيجة الماتش */
-    if (prev && prev.state !== 'post' && m.state === 'post') {
+    if (!oldMatch && prev && prev.state !== 'post' && m.state === 'post') {
       sent.push({ m: m.id, kind: 'end', res: await send(env, m, 'end') });
       /* الماتش خلص: نشيل وسم المتابعة فورًا بعد ما إشعار النهاية اتبعت */
       try { sent.push({ m: m.id, kind: 'untag', res: await clearMatchTag(env, m.id) }); } catch (e) {}
