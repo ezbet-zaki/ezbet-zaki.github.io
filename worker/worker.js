@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v22-no-stale-any';
+const VER = 'v23-quiet-hours';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -32,6 +32,15 @@ function cairoDate(d) {
   const g = t => (p.find(x => x.type === t) || {}).value;
   return g('year') + '-' + g('month') + '-' + g('day');
 }
+/* هدنة الإشعارات: من ١٢ بالليل لـ٨ الصبح بتوقيت القاهرة مفيش إشعارات
+   إلا لو فيه ماتش شغال فعليًا في اللحظة دي */
+function cairoHour() {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hour12: false }).formatToParts(new Date());
+  const h = (p.find(function (x) { return x.type === 'hour'; }) || {}).value;
+  return parseInt(h, 10) % 24;
+}
+function quietNow() { return cairoHour() < 8; }
+
 var FETCHES = 0;
 var KV_OPS = 0;
 var SENDS_N = 0;
@@ -289,6 +298,8 @@ var MAX_SENDS = 3;
 var SENDS = 0;
 
 async function send(env, m, kind, tagOverride) {
+  /* هدنة الليل: مفيش إشعار لماتش مش شغال دلوقتي بين ١٢ و٨ الصبح */
+  if (quietNow() && m.state !== 'in' && !m._force) return 'quiet-skip';
   /* كل إشعار = طلب واحد. بنعدّهم عشان الاستدعاء ما يعدّيش حد الـ٥٠ طلب */
   SENDS++; SENDS_N++;
   return sendMatch(env, m, kind, tagOverride);
@@ -659,6 +670,8 @@ async function newsTick(env) {
     fresh.push(st);
   }
   if (!fresh.length) return { sent: 0 };
+  /* هدنة الليل: الأخبار تستنى لحد ٨ الصبح */
+  if (quietNow()) return { quiet: fresh.length };
   /* لو نزل أكتر من ٤ أخبار مرة واحدة: إشعار واحد مجمع بدل رشقة إشعارات */
   if (fresh.length > 4) {
     const res = await sendNewsDigest(env, fresh.length);
@@ -1249,7 +1262,7 @@ export default {
         comp: q.get('comp') || 'الدوري المصري', kickoff: new Date(Date.now() + 30 * 60000).toISOString(),
         minute: q.get('min') || '34', link: SITE + '/sports.html',
         _scorer: q.get('scorer') || '', _goalTeam: q.get('team') || '', _redPlayer: 'محمد شريف', _redTeam: 'الأهلي', _redMinute: '55',
-        _uniqTopic: q.get('uniq') === '1'
+        _uniqTopic: q.get('uniq') === '1', _force: true
       };
       const res = await send(env, m, q.get('kind') || 'goal');
       return new Response(JSON.stringify({ kind: q.get('kind'), at: new Date().toISOString(), res: res }), { headers: { 'content-type': 'application/json; charset=utf-8' } });
@@ -1327,7 +1340,7 @@ export default {
         }
       });
     }
-    if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString());
+    if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString() + ' quiet=' + (quietNow() ? '1' : '0') + ' hour=' + cairoHour());
     if (u.pathname === '/tick') {
       try { FETCHES = 0; KV_OPS = 0; const r = await tick(env); r.sends = SENDS; r.fetches = FETCHES; r.kv = KV_OPS; return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } }); }
       catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e), sends: SENDS, fetches: FETCHES, kv: KV_OPS, stack: String(e && e.stack || '').slice(0, 200) }), { status: 500, headers: { 'content-type': 'application/json' } }); }
