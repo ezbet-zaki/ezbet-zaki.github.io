@@ -1142,8 +1142,9 @@ def _egypt_table_html():
         body.append('<tr><td class="st-rank"><span class="st-rk">%s</span></td><td class="st-team">%s</td><td>%s</td>'
                     '<td class="st-hide">%s</td><td class="st-hide">%s</td><td class="st-hide">%s</td>'
                     '<td class="st-hide">%s</td><td class="st-hide">%s</td><td class="st-gd">%s</td><td class="st-pts">%s</td></tr>' % (
-                        r.get('rank'), team_cell(team_alias(r.get('team'))), r.get('played'), r.get('won'), r.get('drawn'),
-                        r.get('lost'), gf, ga, gd, r.get('points')))
+                        _ar_digits(r.get('rank')), team_cell(team_alias(r.get('team'))), _ar_digits(r.get('played')),
+                        _ar_digits(r.get('won')), _ar_digits(r.get('drawn')),
+                        _ar_digits(r.get('lost')), _ar_digits(gf), _ar_digits(ga), _ar_digits(gd), _ar_digits(r.get('points'))))
     return ('<div class="st-card"><div class="st-card__head"><span class="st-card__t">جدول ترتيب الدوري المصري الممتاز</span>'
             '<span class="st-card__hint">اسحب الجدول أفقيًا على الموبايل</span></div>'
             '<div class="st-wrap"><table class="st"><thead><tr><th>#</th><th class="st-team">الفريق</th><th>لعب</th>'
@@ -1176,11 +1177,11 @@ def _egypt_results_html():
                    '<div class="mt__m"><span class="mt__st">انتهت</span></div>'
                    '<div class="mt__s mt__s--a"><b class="mt__sc">%s</b><span class="tcell">%s<span class="tname">%s</span></span></div>'
                    '</div>%s</div>' % (
-                       e(r.get('home', '')), _logo_img(r.get('home', '')), e(hs),
-                       e(as_), _logo_img(r.get('away', '')), e(r.get('away', '')),
+                       e(r.get('home', '')), _logo_img(r.get('home', '')), _ar_digits(hs),
+                       _ar_digits(as_), _logo_img(r.get('away', '')), e(r.get('away', '')),
                        ('<div class="mt__meta">%s</div>' % e(meta)) if meta else ''))
     return ('<div class="sb-league"><div class="sb-league__h">الدوري المصري<span>%s</span></div>' % (
-                ('ماتش واحد' if len(rows) == 1 else ('ماتشين' if len(rows) == 2 else (('%d ماتشات' % len(rows)) if len(rows) <= 10 else ('%d ماتش' % len(rows)))))) + ''.join(out) + '</div>'
+                ('ماتش واحد' if len(rows) == 1 else ('ماتشين' if len(rows) == 2 else ((_ar_digits('%d ماتشات' % len(rows))) if len(rows) <= 10 else (_ar_digits('%d ماتش' % len(rows))))))) + ''.join(out) + '</div>'
             '<div class="sb-note">%s</div>' % e(d.get('results_note') or 'نتايج ماتشات الدوري المصري — من في الجول'))
 
 
@@ -1195,7 +1196,7 @@ def _sport_block(*keys):
         if any(k in h for k in keys):
             items = ''.join('<li>%s</li>' % e(x) for x in b.get('items', []))
             return ('<div class="hub__st-h">%s</div><ul class="hub__list">%s</ul>'
-                    '<div class="sb-note">من نشرة %s — آخر تحديث</div>' % (e(h), items, e(ed.get('date', ''))))
+                    '<div class="sb-note">من نشرة %s — آخر تحديث</div>' % (e(h), items, _ar_digits(e(ed.get('date', '')))))
     return '<div class="sb-empty">مفيش بيانات منشورة عن اللعبة دي في النشرة الأخيرة.</div>'
 
 def _today_cairo():
@@ -1344,7 +1345,7 @@ def sports_page():
                         '<p>فعّل الإشعارات وهنبلّغك بأي جديد في ماتشات الفرق اللي بتتابعها: بداية الماتش، الأهداف، والنتيجة النهائية.</p>'
                         '<p class="ez-notif__hint">التنبيهات بتوصل في حدود دقيقة من الهدف أو بداية الماتش أو النهاية، في أوقات الماتشات.</p>'
                         '<p class="ez-notif__hint">إشعار الماتش بيفضل في شريط إشعارات التليفون وبيتحدّث لوحده مع كل جون، وآخر إشعار بيوصل بنتيجة الماتش النهائية.</p>'
-                        '<p class="ez-notif__hint ez-notif__hint--ios">على الآيفون: محتاج آي أو إس 16.4 أو أحدث، وتضيف الموقع للشاشة الرئيسية الأول (من سفاري: زرار المشاركة ← إضافة إلى الشاشة الرئيسية)، وبعد كده تفتحه من الأيقونة وتفعّل الإشعارات من هنا.</p>'
+                        '<p class="ez-notif__hint ez-notif__hint--ios">على الآيفون: محتاج آي أو إس ١٦.٤ أو أحدث، وتضيف الموقع للشاشة الرئيسية الأول (من سفاري: زرار المشاركة ← إضافة إلى الشاشة الرئيسية)، وبعد كده تفتحه من الأيقونة وتفعّل الإشعارات من هنا.</p>'
                         '<button type="button" id="ez-install-btn" hidden>ثبّت الموقع على شاشة التليفون</button>'
                         '<button type="button" id="ez-notif-btn">فعّل الإشعارات</button>'
                         '<p id="ez-notif-status" style="margin:8px 0 0"></p></div>'
@@ -1520,7 +1521,7 @@ page('about.html', 'من نحن — عزبة زكي', 'مين بيقف ورا م
 <p>ابعت خبرك أو شكوتك من <a href="{MSG}" target="_blank" rel="noopener">ماسنجر الصفحة</a>، أو تابعنا على <a href="{FB}" target="_blank" rel="noopener">فيسبوك</a>.</p>""")
 
 page('privacy.html', 'سياسة الخصوصية — عزبة زكي', 'سياسة الخصوصية: الكوكيز، إعلانات الطرف الثالث من جوجل، والخدمات الخارجية على موقع عزبة زكي.', '', """<h1>سياسة الخصوصية</h1>
-<p class="note">آخر تحديث: 14 ديسمبر 2026</p>
+<p class="note">آخر تحديث: ١٤ ديسمبر ٢٠٢٦</p>
 <p>الموقع ده هو الموقع الإخباري لصفحة «عزبة زكي» على فيسبوك، وبيعرض الأخبار اللي بتتنشر على الصفحة في صفحات ثابتة. السياسة دي بتوضح إيه البيانات اللي بتتجمع لما تزور الموقع، وإزاي بتُستخدم.</p>
 <h3>إيه اللي بنجمعه</h3>
 <ul>
@@ -1545,7 +1546,7 @@ page('privacy.html', 'سياسة الخصوصية — عزبة زكي', 'سيا�
   <li>لو ضغطت على لينك فيسبوك أو ماسنجر، بتنتقل لموقع فيسبوك وسياسة الخصوصية بتاعتهم هي اللي بتطبق هناك.</li>
 </ul>
 <h3>الأطفال</h3>
-<p>الموقع مش موجّه للأطفال تحت 13 سنة، ومش بنجمع بياناتهم عن قصد.</p>
+<p>الموقع مش موجّه للأطفال تحت ١٣ سنة، ومش بنجمع بياناتهم عن قصد.</p>
 <h3>حقوقك والتعديلات</h3>
 <p>لو عندك سؤال عن الخصوصية أو عن محتوى منشور، كلّمنا من صفحة فيسبوك. وأي تعديل على السياسة دي بيتنشر على الصفحة دي بتاريخ جديد.</p>""")
 
@@ -1637,7 +1638,7 @@ page('notifications.html', 'تفعيل الإشعارات — عزبة زكي',
 </script>""")
 
 page('terms.html', 'شروط الاستخدام — عزبة زكي', 'شروط استخدام موقع عزبة زكي: المحتوى، الملكية، الاستخدام المسموح، والمسؤولية.', '', """<h1>شروط الاستخدام</h1>
-<p class="note">آخر تحديث: 14 ديسمبر 2026</p>
+<p class="note">آخر تحديث: ١٤ ديسمبر ٢٠٢٦</p>
 <p>باستخدامك الموقع ده، إنت موافق على الشروط دي. لو مش موافق، من فضلك متستخدمش الموقع.</p>
 <h3>المحتوى</h3>
 <ul>
