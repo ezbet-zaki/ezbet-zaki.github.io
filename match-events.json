@@ -12454,7 +12454,300 @@
  },
  "fg-375980": {
   "events": [],
-  "squads": {}
+  "squads": {
+   "150": {
+    "starting": [
+     {
+      "name": "رضا السيد",
+      "pos": "حارس مرمى",
+      "num": 16,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "محمد شرقية",
+      "pos": "مدافع",
+      "num": 36,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "محمد حمدي إبراهيم",
+      "pos": "مدافع",
+      "num": 47,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "أحمد خليل كالوشا",
+      "pos": "مدافع",
+      "num": 4,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "سيف الخشاب",
+      "pos": "مدافع",
+      "num": 5,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "زياد كمال",
+      "pos": "وسط",
+      "num": 6,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "حسام غانم",
+      "pos": "مهاجم",
+      "num": 18,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "أحمد نادر حواش",
+      "pos": "وسط",
+      "num": 7,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "حامد عبد الله",
+      "pos": "وسط",
+      "num": 28,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "عماد ميهوب",
+      "pos": "وسط",
+      "num": 14,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "محمد النحاس",
+      "pos": "مهاجم",
+      "num": 9,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "رمضان مصطفى",
+      "pos": "حارس مرمى",
+      "num": 29,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "مروان داوود",
+      "pos": "مدافع",
+      "num": 3,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "محمد سمير",
+      "pos": "مدافع",
+      "num": 20,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "محمود كهربا",
+      "pos": "مهاجم",
+      "num": 10,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "أحمد العجوز",
+      "pos": "وسط",
+      "num": 22,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "سيد سعيد",
+      "pos": "وسط",
+      "num": 25,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "محمد عصام",
+      "pos": "وسط",
+      "num": 30,
+      "spare": true,
+      "order": 7
+     },
+     {
+      "name": "عمر أسامة حسن",
+      "pos": "وسط",
+      "num": 27,
+      "spare": true,
+      "order": 8
+     },
+     {
+      "name": "يوسف عبدالواحد",
+      "pos": "مدافع",
+      "num": 74,
+      "spare": true,
+      "order": 9
+     }
+    ]
+   },
+   "2188": {
+    "starting": [
+     {
+      "name": "عبد العزيز البلعوطي",
+      "pos": "حارس مرمى",
+      "num": 27,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "أمير مدحت",
+      "pos": "مدافع",
+      "num": 20,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "محمود الجزار",
+      "pos": "مدافع",
+      "num": 6,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "أحمد متعب",
+      "pos": "مدافع",
+      "num": 12,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "محمد ناصر",
+      "pos": "وسط",
+      "num": 17,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "مصطفى دويدار",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "محمد أشرف بنشرقي",
+      "pos": "وسط",
+      "num": 25,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "صلاح بوشامة",
+      "pos": "وسط",
+      "num": 19,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "كريم حامد",
+      "pos": "وسط",
+      "num": 18,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "فرانسيسكو أندرسون",
+      "pos": "وسط",
+      "num": 22,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "أحمد أمين قفة",
+      "pos": "مهاجم",
+      "num": 23,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "أحمد صبحي",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "حاتم محمد سكر",
+      "pos": "مدافع",
+      "num": 28,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "أسامة فيصل",
+      "pos": "مهاجم",
+      "num": 9,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "داو سيريل",
+      "pos": "مدافع",
+      "num": 33,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "علي حمدي",
+      "pos": "وسط",
+      "num": 14,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "خالد عبد الشافي",
+      "pos": "مدافع",
+      "num": 13,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "مصطفى شلبي",
+      "pos": "وسط",
+      "num": 11,
+      "spare": true,
+      "order": 7
+     },
+     {
+      "name": "أحمد مدبولي",
+      "pos": "وسط",
+      "num": 21,
+      "spare": true,
+      "order": 8
+     },
+     {
+      "name": "أحمد ياسر ريان",
+      "pos": "مهاجم",
+      "num": 29,
+      "spare": true,
+      "order": 9
+     }
+    ]
+   }
+  }
  },
  "fg-375983": {
   "events": [],
