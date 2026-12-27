@@ -644,50 +644,55 @@ async function newsTick(env) {
   const j = await jget(SITE + '/news.json?t=' + Date.now());
   const stories = (j && j.stories) || [];
   if (!stories.length) return { skipped: 'no news' };
-  /* أول تشغيل بعد النشر: نعلّم كل الأخبار القديمة كمرسلة من غير ما نبعت حاجة */
+  /* كل الأخبار اللي اتبعتت في مفتاح واحد — قبل كده كان لكل خبر مفتاح لوحده،
+     وده كان بيستهلك ٦٠ عملية KV في الدورة ويعدّي حد Cloudflare (٥٠) فالدورة تقع */
+  let seen = [];
+  try { seen = JSON.parse((await stGet('news:seen')) || '[]'); } catch (e) { seen = []; }
+  if (!Array.isArray(seen)) seen = [];
+  /* أول تشغيل بعد النشر: نعلّم الأخبار القديمة كمرسلة من غير ما نبعت حاجة */
   if (!(await stGet(NEWS_SEED_KEY))) {
     let n = 0;
     for (const st of stories) {
       const id = String((st && st.id) || '');
-      if (!id) continue;
+      if (!id || seen.indexOf(id) > -1) continue;
       const when0 = Date.parse(st.published || '');
-      /* الأخبار اللي نزلت خلال آخر نص ساعة تتساب عشان تاخد إشعارها عادي */
       if (isFinite(when0) && (Date.now() - when0) < 30 * 60 * 1000) continue;
-      await stPut('n:' + id, { seed: 1 }, 60 * 86400);
-      n++;
+      seen.push(id); n++;
     }
+    await stPut('news:seen', seen.slice(-120), 60 * 86400);
     await stPut(NEWS_SEED_KEY, { at: Date.now(), n: n }, 60 * 86400);
     return { seeded: n };
   }
   const fresh = [];
-  /* أحدث ٣٠ خبر بس (اللي ممكن يكونوا لسه نزلوا خلال ١٢ ساعة) — توفير قراءات الكاش */
   for (const st of stories.slice(0, 30)) {
     const id = String((st && st.id) || '');
-    if (!id) continue;
-    const k = 'n:' + id;
-    if (await stGet(k)) continue;
+    if (!id || seen.indexOf(id) > -1) continue;
     const sec = String(st.section || '');
-    if (!sec || !SEC_LABEL[sec]) { await stPut(k, 1, 60 * 86400); continue; }
+    if (!sec || !SEC_LABEL[sec]) { seen.push(id); continue; }
     const when = Date.parse(st.published || '');
-    if (isFinite(when) && (Date.now() - when) > 12 * 3600 * 1000) { await stPut(k, 1, 60 * 86400); continue; }
+    if (isFinite(when) && (Date.now() - when) > 12 * 3600 * 1000) { seen.push(id); continue; }
     fresh.push(st);
   }
-  if (!fresh.length) return { sent: 0 };
+  if (!fresh.length) {
+    return { sent: 0 };
+  }
   /* هدنة الليل: الأخبار تستنى لحد ٨ الصبح */
   if (quietNow()) return { quiet: fresh.length };
   /* لو نزل أكتر من ٤ أخبار مرة واحدة: إشعار واحد مجمع بدل رشقة إشعارات */
   if (fresh.length > 4) {
     const res = await sendNewsDigest(env, fresh.length);
-    for (const st of fresh) await stPut('n:' + st.id, { digest: 1, at: Date.now() }, 60 * 86400);
+    for (const st of fresh) seen.push(String(st.id));
+    await stPut('news:seen', seen.slice(-120), 60 * 86400);
     return { digest: fresh.length, res: res };
   }
   const out = [];
   for (const st of fresh) {
     const res = await sendNews(env, st, String(st.section || ''));
     out.push({ id: st.id, res: res });
-    await stPut('n:' + st.id, { at: Date.now(), res: String(res).slice(0, 120) }, 60 * 86400);
+    seen.push(String(st.id));
     await new Promise(function (r) { setTimeout(r, 1200); });
   }
+  await stPut('news:seen', seen.slice(-120), 60 * 86400);
   return { sent: out };
 }
 
