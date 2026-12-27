@@ -155,6 +155,30 @@
     paint();
   }
 
+  /* إصلاح تلقائي للاشتراك: لو الإذن مفعّل بس اشتراك OneSignal وقع أو اتفصل،
+     بنرجّعه من غير ما نطلب من الزائر يعمل حاجة. وبنعيد وسوم المتابعة المحفوظة. */
+  function repairPush() {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      var OS = window.OneSignal;
+      if (!OS || !OS.User || !OS.User.PushSubscription) return;
+      var p = OS.User.PushSubscription;
+      var broken = (!p.optedIn) || !p.id;
+      if (broken) { try { p.optIn(); } catch (e) {} }
+      var keys = [];
+      try { keys = JSON.parse(localStorage.getItem('ezfollow-tags') || '[]'); } catch (e) { keys = []; }
+      if (keys && keys.length && OS.User.addTags) {
+        setTimeout(function () {
+          try {
+            var t = {};
+            keys.forEach(function (k) { t[k] = '1'; });
+            OS.User.addTags(t);
+          } catch (e) {}
+        }, 2500);
+      }
+    } catch (e) {}
+  }
+
   function start() {
     setupButton();
     load(false);
@@ -164,6 +188,12 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start);
   } else { start(); }
+
+  if (window.OneSignalDeferred) {
+    window.OneSignalDeferred.push(function () { setTimeout(repairPush, 1500); });
+  } else {
+    setTimeout(repairPush, 2500);
+  }
 
   window.EZWX = { load: load, render: buildBanner, notify: notify };
 })();
