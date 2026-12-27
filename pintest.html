@@ -11,7 +11,7 @@ canvas{width:100%;max-width:640px;display:block}</style></head><body>
 <script>
 var PIN = {hs:'1', as:'0', state:'in', feedMin:'36', feedAt: Date.now(), kick:'', hLogo:'https://semedia.filgoal.com/Photos/Team/Medium/1451.png', aLogo:'https://semedia.filgoal.com/Photos/Team/Medium/2.png'};
 function pinMinuteText(){ return 'د 36'; }
-  var pipCanvas = null, pipVideo = null, pipTimer = null, pipOn = false, pipImgs = {};
+    var pipCanvas = null, pipVideo = null, pipTimer = null, pipOn = false, pipImgs = {};
 
   /* شعار الفريق: بنستخدم نسخة الموقع (logos/teams/fg-<id>.png) عشان تبقى من نفس الأصل
      (لو حمّلنا صورة من موقع تاني الكانفس يتلوّث وcaptureStream بيرفض) */
@@ -65,6 +65,8 @@ function pinMinuteText(){ return 'د 36'; }
     if (!pipCanvas || !PIN) return;
     var c = pipCanvas, x = c.getContext('2d'), W = c.width, H = c.height, mid = H / 2;
     x.clearRect(0, 0, W, H);
+    /* الرسم من الشمال لليمين: الرقم الشمال بتاع الضيف واليمين بتاع صاحب الأرض */
+    try { x.direction = 'ltr'; } catch (e) {}
     pipRound(x, W, H, mid);
     x.fillStyle = '#0b1c33'; x.fill();
     x.lineWidth = 3; x.strokeStyle = 'rgba(255,215,106,.55)'; x.stroke();
@@ -81,13 +83,14 @@ function pinMinuteText(){ return 'د 36'; }
     x.fillText('×', 128, mid);
 
     x.fillStyle = '#ffd76a'; x.font = 'bold 27px system-ui, sans-serif';
+    try { x.direction = 'rtl'; } catch (e) {}
     x.fillText(mn, 218, mid + 1);
+    try { x.direction = 'ltr'; } catch (e) {}
 
     /* الترتيب زي الشريط: الشمال = الضيف، اليمين = صاحب الأرض */
     x.fillStyle = '#ffffff'; x.font = 'bold 46px system-ui, sans-serif';
     x.fillText(as + ' - ' + hs, W / 2 + 52, mid + 1);
   }
-
 var pipCanvas = document.getElementById('c1');
 pipDraw(); setTimeout(pipDraw, 800); setTimeout(pipDraw, 1600);
 setTimeout(function(){ var c2=document.getElementById('c2'); c2.getContext('2d').drawImage(pipCanvas,0,0); }, 2200);

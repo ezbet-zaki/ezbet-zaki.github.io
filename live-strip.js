@@ -768,6 +768,8 @@
     if (!pipCanvas || !PIN) return;
     var c = pipCanvas, x = c.getContext('2d'), W = c.width, H = c.height, mid = H / 2;
     x.clearRect(0, 0, W, H);
+    /* الرسم من الشمال لليمين: الرقم الشمال بتاع الضيف واليمين بتاع صاحب الأرض */
+    try { x.direction = 'ltr'; } catch (e) {}
     pipRound(x, W, H, mid);
     x.fillStyle = '#0b1c33'; x.fill();
     x.lineWidth = 3; x.strokeStyle = 'rgba(255,215,106,.55)'; x.stroke();
@@ -784,7 +786,9 @@
     x.fillText('×', 128, mid);
 
     x.fillStyle = '#ffd76a'; x.font = 'bold 27px system-ui, sans-serif';
+    try { x.direction = 'rtl'; } catch (e) {}
     x.fillText(mn, 218, mid + 1);
+    try { x.direction = 'ltr'; } catch (e) {}
 
     /* الترتيب زي الشريط: الشمال = الضيف، اليمين = صاحب الأرض */
     x.fillStyle = '#ffffff'; x.font = 'bold 46px system-ui, sans-serif';
