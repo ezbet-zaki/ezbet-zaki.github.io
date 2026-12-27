@@ -1908,6 +1908,8 @@ def seo_pass():
             _mini.append('  <url><loc>%s</loc></url>' % _u)
         _mini.append('</urlset>')
         open(os.path.join(_mapdir, 'mini-%s.xml' % _stamp), 'w', encoding='utf-8').write('\n'.join(_mini) + '\n')
+        # نفس الخريطة على مسار ثابت (مش بتاريخ) عشان يفضل شغّال بعد ما التاريخ يتغيّر
+        open(os.path.join(_mapdir, 'mini.xml'), 'w', encoding='utf-8').write('\n'.join(_mini) + '\n')
         print('maps/: site-%s.xml و news-%s.xml' % (_stamp, _stamp))
     except Exception as _me:
         print('maps copy failed:', _me)
