@@ -101,7 +101,7 @@ def ar_date(dt):
 
 
 def ar_time(dt):
-    return '%d:%02d %s' % (dt.hour % 12 or 12, dt.minute, 'ص' if dt.hour < 12 else 'م')
+    return _ar_digits('%d:%02d' % (dt.hour % 12 or 12, dt.minute)) + ' ' + ('ص' if dt.hour < 12 else 'م')
 
 
 def ar_stamp(iso):
@@ -283,7 +283,7 @@ def weather():
         c = j['current']; d = j['daily']
         return {'t': round(c['temperature_2m']), 'code': c['weather_code'],
                 'max': round(d['temperature_2m_max'][0]), 'min': round(d['temperature_2m_min'][0]),
-                'at': datetime.datetime.now().strftime('%H:%M')}
+                'at': _ar_digits(datetime.datetime.now().strftime('%H:%M'))}
     except Exception as ex:
         print('weather failed:', ex); return None
 
