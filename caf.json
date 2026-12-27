@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-27T20:10:21+02:00",
+ "updated_iso": "2026-12-27T20:28:31+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -191,7 +191,7 @@
    "status": "in",
    "hs": 1,
    "as": 0,
-   "minute": 7,
+   "minute": 25,
    "venue": "استاد الدفاع الجوي",
    "round": ""
   },
