@@ -343,13 +343,15 @@
     var ty = String((e && e.type) || '');
     if (e && e.kind === 'goal' && /ركلة\s*جزاء/.test(ty)) return 'penaward';
     if (e && e.kind === 'other' && /(إحراز|احراز)\s*ركلة\s*جزاء/.test(ty)) return 'pengoal';
+    if (e && e.kind === 'other' && /ملغ/.test(ty)) return 'disallowed';
+    if (e && e.kind === 'other' && /(إهدار|اهدار|مهدر)/.test(ty)) return 'penmiss';
     return (e && e.kind) || '';
   }
 
   function eventsHtml(ev, m) {
-    var keep = ['goal', 'own', 'pengoal', 'penaward', 'yellow', 'red', 'sub'];
-    var icon = { goal: '⚽', own: '⚽', pengoal: '⚽', penaward: '•', yellow: '🟨', red: '🟥', sub: '🔁' };
-    var label = { goal: 'هدف', own: 'هدف عكسي', pengoal: 'هدف من ضربة جزاء', penaward: 'ركلة جزاء', yellow: 'بطاقة صفراء', red: 'بطاقة حمراء', sub: 'تبديل' };
+    var keep = ['goal', 'own', 'pengoal', 'penaward', 'penmiss', 'disallowed', 'yellow', 'red', 'sub'];
+    var icon = { goal: '⚽', own: '⚽', pengoal: '⚽', penaward: '•', penmiss: '🚫', disallowed: '🚫', yellow: '🟨', red: '🟥', sub: '🔁' };
+    var label = { goal: 'هدف', own: 'هدف عكسي', pengoal: 'هدف من ضربة جزاء', penaward: 'ركلة جزاء', penmiss: 'ركلة جزاء مهدرة', disallowed: 'هدف ملغي', yellow: 'بطاقة صفراء', red: 'بطاقة حمراء', sub: 'تبديل' };
     var raw = (ev || []).map(function (e) { return { e: e, k: evKind(e) }; })
       .filter(function (x) { return keep.indexOf(x.k) > -1; });
     /* لو الجزاء اتحوّل لهدف، مش بنكرر سطر «ركلة جزاء» — الهدف لوحده كفاية */
@@ -361,13 +363,25 @@
       if (!isFinite(mn)) mn = 0;
       conv[t] = Math.max(conv[t] || 0, mn);
     });
+    var miss = {};
+    raw.forEach(function (x) {
+      if (x.k !== 'penmiss') return;
+      var t = String(x.e.team || '');
+      var mn = parseInt(String(x.e.minute == null ? '' : x.e.minute).replace(/[^0-9]/g, ''), 10);
+      if (!isFinite(mn)) mn = 0;
+      miss[t] = Math.max(miss[t] || 0, mn);
+    });
     var list = raw.filter(function (x) {
       if (x.k !== 'penaward') return true;
       var t = String(x.e.team || '');
       var mn = parseInt(String(x.e.minute == null ? '' : x.e.minute).replace(/[^0-9]/g, ''), 10);
       if (!isFinite(mn)) mn = 0;
-      return !(conv[t] && conv[t] >= mn && conv[t] - mn <= 12);
+      if (conv[t] && conv[t] >= mn && conv[t] - mn <= 12) return false;   /* اتحولت لهدف */
+      if (miss[t] && miss[t] >= mn && miss[t] - mn <= 12) return false;   /* اتسجلت مهدرة */
+      return true;
     });
+    /* أي نوع تاني من المصدر (ركنية، إهدار جزاء، أي حاجة جديدة) بيظهر في «أحداث أخرى» — مفيش حدث بيختفي */
+    var others = raw.filter(function (x) { return keep.indexOf(x.k) === -1; });
     function norm(x) {
       return String(x || '').replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, '')
         .replace(/[أإآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
@@ -376,12 +390,12 @@
       var e = x.e, k = x.k;
       var min = (e.minute == null ? '' : e.minute) + (e.extra ? ('+' + e.extra) : '') + '′';
       var who = (k === 'sub') ? (esc(e.player) + (e.player2 ? ' ← ' + esc(e.player2) : '')) : esc(e.player);
-      var cls = (k === 'pengoal') ? 'goal' : (k === 'penaward' ? 'pen' : k);
+      var cls = (k === 'pengoal') ? 'goal' : ((k === 'penaward') ? 'pen' : ((k === 'disallowed' || k === 'penmiss') ? 'disallowed' : k));
       return '<div class="mpe mpe--' + cls + '">' +
         '<span class="mpe__min" dir="ltr">' + esc(min) + '</span>' +
         '<span class="mpe__i" aria-hidden="true">' + (icon[k] || '•') + '</span>' +
         '<span class="mpe__p">' + who + '</span>' +
-        '<span class="mpe__k">' + (label[k] || esc(e.type)) + '</span>' +
+        '<span class="mpe__k">' + (label[k] ? (label[k] + (/[()\-–]/.test(String(e.type || '')) ? ' ' + esc(String(e.type).replace(/^\s*هدف\s*ملغ[يو]?\s*/, '')) : '')) : esc(e.type)) + '</span>' +
         '</div>';
     }
     var home = norm(m && m.home), away = norm(m && m.away);
@@ -392,14 +406,25 @@
       if (t && home && (t === home || t.indexOf(home) > -1 || home.indexOf(t) > -1)) mine.push(x);
       else theirs.push(x);
     });
-    function block(title, arr) {
-      if (!arr.length) return '<div class="mpe__team"><div class="mps__tname">' + esc(title) + '</div><p class="mp__note">مفيش أحداث للفريق ده لحد دلوقتي.</p></div>';
-      return '<div class="mpe__team"><div class="mps__tname">' + esc(title) + '</div><div class="mpe__list">' + arr.map(row).join('') + '</div></div>';
+    var otherMine = [], otherTheirs = [];
+    others.forEach(function (x) {
+      var e = x.e;
+      var t = norm(e.team);
+      if (t && home && (t === home || t.indexOf(home) > -1 || home.indexOf(t) > -1)) otherMine.push(x);
+      else otherTheirs.push(x);
+    });
+    function block(title, arr, extra) {
+      if (!arr.length && !(extra && extra.length)) return '<div class="mpe__team"><div class="mps__tname">' + esc(title) + '</div><p class="mp__note">مفيش أحداث للفريق ده لحد دلوقتي.</p></div>';
+      var extraHtml = (extra && extra.length)
+        ? '<div class="mpe__other"><div class="mpe__olbl">أحداث أخرى</div>' + extra.map(row).join('') + '</div>'
+        : '';
+      return '<div class="mpe__team"><div class="mps__tname">' + esc(title) + '</div>' +
+        (arr.length ? '<div class="mpe__list">' + arr.map(row).join('') + '</div>' : '') + extraHtml + '</div>';
     }
     var head2 = '<div class="mp__sec mp__sec--events"><h3>أحداث الماتش</h3>';
     if (!list.length) return head2 + '<p class="mp__note">مفيش أحداث مسجّلة للماتش ده لحد دلوقتي.</p></div>';
-    return head2 + block(((m && m.home) || 'الفريق الأول'), mine) +
-      block(((m && m.away) || 'الفريق التاني'), theirs) +
+    return head2 + block(((m && m.home) || 'الفريق الأول'), mine, otherMine) +
+      block(((m && m.away) || 'الفريق التاني'), theirs, otherTheirs) +
       '<p class="mp__note mp__note--sm">الأحداث من فيل جول — الأهداف والكروت والتبديلات بالدقيقة.</p></div>';
   }
 

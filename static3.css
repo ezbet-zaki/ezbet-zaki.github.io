@@ -1377,6 +1377,11 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .mpe__k{grid-area:kind;font-size:11px;color:#b9c8da}
 .mpe--goal,.mpe--pen,.mpe--own{background:rgba(209,154,18,.16);border-color:rgba(209,154,18,.45)}
 .mpe--red{background:rgba(200,16,46,.18);border-color:rgba(200,16,46,.5)}
+.mpe--disallowed{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}
+.mpe--disallowed .mpe__p{color:#c3cfdd;text-decoration:line-through}
+.mpe__other{margin-top:10px}
+.mpe__olbl{font-size:11px;font-weight:800;color:#9fb2c8;margin:0 0 5px}
+.mpe__other .mpe{background:transparent;border-style:dashed}
 @media(max-width:520px){.mpe{grid-template-columns:18px 1fr;grid-template-areas:"min min" "icon player" ". kind";font-size:12.5px}
   .mpe__t{display:none}}
 
