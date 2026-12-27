@@ -769,32 +769,32 @@
   function pipDraw() {
     if (!pipCanvas || !PIN) return;
     var c = pipCanvas, x = c.getContext('2d'), W = c.width, H = c.height, mid = H / 2;
+    /* الكانفس كله كحلي — أي جزء فاضي في الفيديو بيطلع أبيض على أندرويد، فمفيش فاضي خالص */
     x.clearRect(0, 0, W, H);
-    /* الرسم من الشمال لليمين: الرقم الشمال بتاع الضيف واليمين بتاع صاحب الأرض */
+    x.fillStyle = '#0b1c33'; x.fillRect(0, 0, W, H);
     try { x.direction = 'ltr'; } catch (e) {}
-    pipRound(x, W, H, mid);
-    x.fillStyle = '#0b1c33'; x.fill();
-    x.lineWidth = 3; x.strokeStyle = 'rgba(255,215,106,.55)'; x.stroke();
 
     var hs = (PIN.hs === '' || PIN.hs == null) ? '0' : String(PIN.hs);
     var as = (PIN.as === '' || PIN.as == null) ? '0' : String(PIN.as);
     var mn = PIN.state === 'post' ? 'انتهت' : (pinMinuteText() || 'مباشر');
+    var r = Math.round(H * 0.30), cx1 = Math.round(H * 0.26) + 10, cx2 = W - cx1;
 
-    pipCircle(x, pipLogoImg(PIN.aLogo), 64, mid, 34);
-    pipCircle(x, pipLogoImg(PIN.hLogo), W - 64, mid, 34);
+    /* شعار الضيف شمال، وشعار صاحب الأرض يمين */
+    pipCircle(x, pipLogoImg(PIN.aLogo), cx1, mid, r);
+    pipCircle(x, pipLogoImg(PIN.hLogo), cx2, mid, r);
 
+    /* × صغير على الطرف (شكل بس — القفل الفعلي من زر النظام) */
+    x.fillStyle = '#c9d6e6'; x.font = 'bold ' + Math.round(H * 0.17) + 'px system-ui, sans-serif';
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillStyle = '#c9d6e6'; x.font = 'bold 30px system-ui, sans-serif';
-    x.fillText('×', 128, mid);
+    x.fillText('×', cx1 + r + 26, Math.round(H * 0.24));
 
-    x.fillStyle = '#ffd76a'; x.font = 'bold 27px system-ui, sans-serif';
+    /* الدقيقة فوق، والنتيجة تحتها في النص */
+    x.fillStyle = '#ffd76a'; x.font = 'bold ' + Math.round(H * 0.15) + 'px system-ui, sans-serif';
     try { x.direction = 'rtl'; } catch (e) {}
-    x.fillText(mn, 218, mid + 1);
+    x.fillText(mn, W / 2, Math.round(mid - H * 0.16));
     try { x.direction = 'ltr'; } catch (e) {}
-
-    /* الترتيب زي الشريط: الشمال = الضيف، اليمين = صاحب الأرض */
-    x.fillStyle = '#ffffff'; x.font = 'bold 46px system-ui, sans-serif';
-    x.fillText(as + ' - ' + hs, W / 2 + 52, mid + 1);
+    x.fillStyle = '#ffffff'; x.font = 'bold ' + Math.round(H * 0.30) + 'px system-ui, sans-serif';
+    x.fillText(as + ' - ' + hs, W / 2, Math.round(mid + H * 0.13));
   }
   function pinMinuteText() {
     /* الدقيقة: فيد /live هو الأصل طالما حديث (أقل من ٣ دقايق). لو الفيد واقف أو متأخر
@@ -817,14 +817,14 @@
     if (typeof HTMLVideoElement.prototype.requestPictureInPicture !== 'function') return false;
     if (!HTMLCanvasElement.prototype.captureStream) return false;
     try {
-      if (!pipCanvas) { pipCanvas = document.createElement('canvas'); pipCanvas.width = 640; pipCanvas.height = 112; }
+      if (!pipCanvas) { pipCanvas = document.createElement('canvas'); pipCanvas.width = 720; pipCanvas.height = 225; }
       if (!pipVideo) {
         pipVideo = document.createElement('video');
         pipVideo.muted = true; pipVideo.playsInline = true;
         pipVideo.setAttribute('playsinline', '');
         pipVideo.style.position = 'fixed'; pipVideo.style.width = '1px'; pipVideo.style.height = '1px';
         pipVideo.style.opacity = '0'; pipVideo.style.pointerEvents = 'none';
-        pipVideo.width = 640; pipVideo.height = 112;
+        pipVideo.width = 720; pipVideo.height = 225;
         document.body.appendChild(pipVideo);
       }
       pipDraw();
@@ -849,6 +849,8 @@
             hs: data.hs, as: data.as, kick: data.kick, url: data.url, state: 'in', feedMin: '', feedAt: 0 };
     pinSave();
     pinRender();
+    /* نافذة عائمة بره الصفحة (صورة في صورة) — الإطار بتاع أندرويد، والرسم جواه شريطنا */
+    try { tryPip(); } catch (e) {}
     if (pinTimer) clearInterval(pinTimer);
     pinTimer = setInterval(function () { pinTick(); pinRefresh(); }, 1000);
   }
