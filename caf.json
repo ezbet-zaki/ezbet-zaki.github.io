@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-27T19:08:42+02:00",
+ "updated_iso": "2026-12-27T19:13:34+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -172,10 +172,10 @@
    "away": "البنك الأهلي",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/150.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/2188.png",
-   "status": "in",
+   "status": "post",
    "hs": 1,
    "as": 0,
-   "minute": 100,
+   "minute": null,
    "venue": "استاد السلام",
    "round": ""
   },

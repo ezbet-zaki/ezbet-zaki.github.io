@@ -12475,32 +12475,12 @@
     "half": "الشوط الاول"
    },
    {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "الشرقية إنبي",
-    "player": "محمد حمدي إبراهيم",
-    "player2": "",
-    "minute": 20,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
     "kind": "yellow",
     "type": "بطاقة صفراء",
     "team": "الشرقية إنبي",
     "player": "أحمد نادر حواش",
     "player2": "",
     "minute": 29,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "البنك الأهلي",
-    "player": "علي حمدي",
-    "player2": "محمد أشرف بنشرقي",
-    "minute": 30,
     "extra": 0,
     "half": "الشوط الاول"
    },
@@ -12515,106 +12495,6 @@
     "half": "الشوط الاول"
    },
    {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "البنك الأهلي",
-    "player": "فرانسيسكو أندرسون",
-    "player2": "",
-    "minute": 41,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "البنك الأهلي",
-    "player": "أحمد ياسر ريان",
-    "player2": "",
-    "minute": 46,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "البنك الأهلي",
-    "player": "مصطفى شلبي",
-    "player2": "فرانسيسكو أندرسون",
-    "minute": 46,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "البنك الأهلي",
-    "player": "مصطفى شلبي",
-    "player2": "",
-    "minute": 57,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "البنك الأهلي",
-    "player": "أحمد مدبولي",
-    "player2": "محمد ناصر",
-    "minute": 58,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "البنك الأهلي",
-    "player": "أسامة فيصل",
-    "player2": "كريم حامد",
-    "minute": 65,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "الشرقية إنبي",
-    "player": "محمود كهربا",
-    "player2": "محمد النحاس",
-    "minute": 68,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "الشرقية إنبي",
-    "player": "سيد سعيد",
-    "player2": "حسام غانم",
-    "minute": 68,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "الشرقية إنبي",
-    "player": "يوسف عبدالواحد",
-    "player2": "حامد عبد الله",
-    "minute": 68,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "البنك الأهلي",
-    "player": "علي حمدي",
-    "player2": "",
-    "minute": 71,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
     "kind": "yellow",
     "type": "بطاقة صفراء",
     "team": "البنك الأهلي",
@@ -12625,23 +12505,13 @@
     "half": "الشوط الثاني"
    },
    {
-    "kind": "sub",
-    "type": "تبديل",
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
     "team": "الشرقية إنبي",
-    "player": "محمد سمير",
-    "player2": "عماد ميهوب",
-    "minute": 81,
-    "extra": 0,
-    "half": "الشوط الثاني"
-   },
-   {
-    "kind": "sub",
-    "type": "تبديل",
-    "team": "الشرقية إنبي",
-    "player": "أحمد العجوز",
-    "player2": "زياد كمال",
-    "minute": 87,
-    "extra": 0,
+    "player": "رضا السيد",
+    "player2": "",
+    "minute": 90,
+    "extra": 7,
     "half": "الشوط الثاني"
    },
    {
@@ -12972,7 +12842,154 @@
  },
  "fg-375983": {
   "events": [],
-  "squads": {}
+  "squads": {
+   "1451": {
+    "starting": [
+     {
+      "name": "أحمد الشناوي",
+      "pos": "حارس مرمى",
+      "num": 1,
+      "spare": false,
+      "order": 1
+     },
+     {
+      "name": "محمد الشيبي",
+      "pos": "مدافع",
+      "num": 15,
+      "spare": false,
+      "order": 2
+     },
+     {
+      "name": "أحمد سامي",
+      "pos": "مدافع",
+      "num": 4,
+      "spare": false,
+      "order": 3
+     },
+     {
+      "name": "محمود مرعي",
+      "pos": "مدافع",
+      "num": 3,
+      "spare": false,
+      "order": 4
+     },
+     {
+      "name": "كريم حافظ",
+      "pos": "مدافع",
+      "num": 29,
+      "spare": false,
+      "order": 5
+     },
+     {
+      "name": "محمود صابر",
+      "pos": "وسط",
+      "num": 8,
+      "spare": false,
+      "order": 6
+     },
+     {
+      "name": "حامد حمدان",
+      "pos": "وسط",
+      "num": 5,
+      "spare": false,
+      "order": 7
+     },
+     {
+      "name": "مصطفى فتحي",
+      "pos": "وسط",
+      "num": 11,
+      "spare": false,
+      "order": 8
+     },
+     {
+      "name": "ناصر ماهر",
+      "pos": "وسط",
+      "num": 22,
+      "spare": false,
+      "order": 9
+     },
+     {
+      "name": "محمود عبد الحفيظ زلاكة",
+      "pos": "وسط",
+      "num": 17,
+      "spare": false,
+      "order": 10
+     },
+     {
+      "name": "مصطفى عبد الرؤوف زيكو",
+      "pos": "مهاجم",
+      "num": 30,
+      "spare": false,
+      "order": 11
+     }
+    ],
+    "subs": [
+     {
+      "name": "محمود جاد",
+      "pos": "حارس مرمى",
+      "num": 28,
+      "spare": true,
+      "order": 1
+     },
+     {
+      "name": "خالد عوض",
+      "pos": "مدافع",
+      "num": 24,
+      "spare": true,
+      "order": 2
+     },
+     {
+      "name": "إياد العسقلاني",
+      "pos": "مدافع",
+      "num": 34,
+      "spare": true,
+      "order": 3
+     },
+     {
+      "name": "أحمد عبد القادر",
+      "pos": "وسط",
+      "num": 9,
+      "spare": true,
+      "order": 4
+     },
+     {
+      "name": "أحمد توفيق",
+      "pos": "وسط",
+      "num": 12,
+      "spare": true,
+      "order": 5
+     },
+     {
+      "name": "إيفرتون دا سيلفا",
+      "pos": "وسط",
+      "num": 32,
+      "spare": true,
+      "order": 6
+     },
+     {
+      "name": "عبد الرحمن مجدي",
+      "pos": "وسط",
+      "num": 20,
+      "spare": true,
+      "order": 7
+     },
+     {
+      "name": "يوسف أوباما",
+      "pos": "وسط",
+      "num": 7,
+      "spare": true,
+      "order": 8
+     },
+     {
+      "name": "نذير بن بوعلي",
+      "pos": "مهاجم",
+      "num": 13,
+      "spare": true,
+      "order": 9
+     }
+    ]
+   }
+  }
  },
  "fg-375988": {
   "events": [],
