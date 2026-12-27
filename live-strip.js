@@ -651,9 +651,12 @@
     var el = pinEl();
     el.style.display = 'flex';
     var h = el.querySelector('[data-h]'), a = el.querySelector('[data-a]');
-    h.src = PIN.hLogo || ''; a.src = PIN.aLogo || '';
-    h.style.visibility = PIN.hLogo ? 'visible' : 'hidden';
-    a.style.visibility = PIN.aLogo ? 'visible' : 'hidden';
+    /* شعارات الموقع نفسها (مش لينكات فيل جول الخارجية اللي بترجع مكسورة) */
+    var hSrc = pipLogoSrc(PIN.hLogo), aSrc = pipLogoSrc(PIN.aLogo);
+    if (h.getAttribute('src') !== hSrc) h.src = hSrc;
+    if (a.getAttribute('src') !== aSrc) a.src = aSrc;
+    h.style.visibility = hSrc ? 'visible' : 'hidden';
+    a.style.visibility = aSrc ? 'visible' : 'hidden';
     el.querySelector('[data-ph]').textContent = arNum(PIN.hs === '' ? '0' : PIN.hs);
     el.querySelector('[data-pa]').textContent = arNum(PIN.as === '' ? '0' : PIN.as);
     var b = el.querySelector('.ezpin__body');
@@ -673,21 +676,40 @@
     if (PIN.state === 'post') { if (mn) mn.textContent = 'انتهت'; return; }
     if (mn) mn.textContent = pinMinuteText() || 'مباشر';
   }
+  function pinApply(m) {
+    if (!PIN || !m) return;
+    PIN.hs = m.hs == null ? '' : String(m.hs);
+    PIN.as = m.as == null ? '' : String(m.as);
+    PIN.state = (m.status || m.state) === 'post' ? 'post' : (((m.status || m.state) === 'in') ? 'in' : 'pre');
+    PIN.feedMin = m.minute == null ? '' : String(m.minute);
+    PIN.feedAt = Date.now();
+    if (m.home) PIN.home = m.home;
+    if (m.away) PIN.away = m.away;
+    if (m.homeLogo) PIN.hLogo = m.homeLogo;
+    if (m.awayLogo) PIN.aLogo = m.awayLogo;
+    if (m.date || m.kickoff) PIN.kick = m.kick || m.date || m.kickoff;
+    pinSave(); pinRender();
+  }
   function pinRefresh() {
     if (!PIN) return;
-    if (Date.now() - pinFetchAt < 55000) return;
+    if (Date.now() - pinFetchAt < 15000) return;
     pinFetchAt = Date.now();
-    jget('caf.json?t=' + Date.now()).then(function (j) {
-      if (!PIN || !j) return;
-      var m = (j.matches || []).filter(function (x) { return x.id === PIN.id; })[0];
-      if (!m) return;
-      PIN.hs = m.hs == null ? '' : String(m.hs);
-      PIN.as = m.as == null ? '' : String(m.as);
-      PIN.state = m.status === 'post' ? 'post' : (m.status === 'in' ? 'in' : 'pre');
-      PIN.feedMin = m.minute == null ? '' : String(m.minute);
-      PIN.kick = m.date || PIN.kick;
-      pinSave(); pinRender();
-    });
+    /* الفيد اللحظي بتاع الوركر أول (نفس مصدر صفحة الماتشات) — ولو وقع نرجع لملف الموقع */
+    fetch(LIVE_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var m = j && (j.matches || []).filter(function (x) { return x.id === PIN.id; })[0];
+        if (m) { pinApply(m); return true; }
+        return false;
+      })
+      .catch(function () { return false; })
+      .then(function (done) {
+        if (done) return;
+        jget('caf.json?t=' + Date.now()).then(function (j) {
+          var m = j && (j.matches || []).filter(function (x) { return x.id === PIN.id; })[0];
+          if (m) pinApply(m);
+        });
+      });
   }
 
   /* محاولة Picture-in-Picture: canvas → captureStream → video → requestPictureInPicture
@@ -754,8 +776,8 @@
     var as = (PIN.as === '' || PIN.as == null) ? '0' : String(PIN.as);
     var mn = PIN.state === 'post' ? 'انتهت' : (pinMinuteText() || 'مباشر');
 
-    pipCircle(x, pipLogoImg(PIN.hLogo), 64, mid, 34);
-    pipCircle(x, pipLogoImg(PIN.aLogo), W - 64, mid, 34);
+    pipCircle(x, pipLogoImg(PIN.aLogo), 64, mid, 34);
+    pipCircle(x, pipLogoImg(PIN.hLogo), W - 64, mid, 34);
 
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillStyle = '#c9d6e6'; x.font = 'bold 30px system-ui, sans-serif';
@@ -764,19 +786,23 @@
     x.fillStyle = '#ffd76a'; x.font = 'bold 27px system-ui, sans-serif';
     x.fillText(mn, 218, mid + 1);
 
+    /* الترتيب زي الشريط: الشمال = الضيف، اليمين = صاحب الأرض */
     x.fillStyle = '#ffffff'; x.font = 'bold 46px system-ui, sans-serif';
-    x.fillText(hs + ' - ' + as, W / 2 + 52, mid + 1);
+    x.fillText(as + ' - ' + hs, W / 2 + 52, mid + 1);
   }
   function pinMinuteText() {
-    /* الدقيقة من فيل جول هي الأصل. الحساب من وقت الانطلاق بيستخدم بس للعدّ بين التحديثات
-       (ولو فارق أكتر من ٥ دقايق يبقى وقت الانطلاق مش دقيق — نرجع لدقيقة المصدر) */
+    /* الدقيقة: فيد /live هو الأصل طالما حديث (أقل من ٣ دقايق). لو الفيد واقف أو متأخر
+       بنحسبها من وقت انطلاق الماتش عشان ما تتجمّدش على رقم قديم */
     var computed = minuteFromKick(PIN.kick);
     var feed = parseInt(String(PIN.feedMin || '').replace(/[^0-9]/g, ''), 10);
+    var fresh = PIN.feedAt && (Date.now() - PIN.feedAt) < 180000;
     var best;
-    if (isFinite(feed) && feed > 0) {
-      best = (computed != null && computed >= feed && computed - feed <= 5) ? computed : feed;
+    if (isFinite(feed) && feed > 0 && fresh) {
+      best = (computed != null && computed >= feed && computed - feed <= 3) ? computed : feed;
+    } else if (computed != null) {
+      best = computed;
     } else {
-      best = computed == null ? 0 : computed;
+      best = (isFinite(feed) && feed > 0) ? feed : 0;
     }
     return best ? ('د ' + best) : '';
   }
@@ -814,7 +840,7 @@
 
   function pinStart(data) {
     PIN = { id: data.id, home: data.home, away: data.away, hLogo: data.hLogo, aLogo: data.aLogo,
-            hs: data.hs, as: data.as, kick: data.kick, url: data.url, state: 'in', feedMin: '' };
+            hs: data.hs, as: data.as, kick: data.kick, url: data.url, state: 'in', feedMin: '', feedAt: 0 };
     pinSave();
     pinRender();
     try { tryPip(); } catch (e) {}

@@ -1,14 +1,15 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<!doctype html><html lang="ar" dir="rtl"><head><meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>pin test</title>
-<style>body{background:#20303f;margin:0;padding:24px;font-family:system-ui}
-h1{color:#fff;font:700 16px system-ui;margin:0 0 14px}
-.cv{background:#111a24;padding:18px;border-radius:14px;margin-bottom:16px}
+<style>body{background:#20303f;margin:0;padding:20px;font-family:system-ui}
+h1{color:#fff;font:700 15px system-ui;margin:0 0 12px}
+.cv{background:#111a24;padding:14px;border-radius:12px;margin-bottom:14px}
+.cv.lt{background:#e9eef5}
 canvas{width:100%;max-width:640px;display:block}</style></head><body>
-<h1>معاينة شريط التثبيت (كانفس ٦٤٠×١١٢)</h1>
+<h1>معاينة شريط التثبيت العائم (٦٤٠×١١٢)</h1>
 <div class="cv"><canvas id="c1" width="640" height="112"></canvas></div>
-<div class="cv" style="background:#e9eef5"><canvas id="c2" width="640" height="112"></canvas></div>
+<div class="cv lt"><canvas id="c2" width="640" height="112"></canvas></div>
 <script>
-var PIN = {hs:'1', as:'0', state:'in', feedMin:'36', kick:'', hLogo:'https://semedia.filgoal.com/Photos/Team/Medium/1451.png', aLogo:'https://semedia.filgoal.com/Photos/Team/Medium/2.png'};
+var PIN = {hs:'1', as:'0', state:'in', feedMin:'36', feedAt: Date.now(), kick:'', hLogo:'https://semedia.filgoal.com/Photos/Team/Medium/1451.png', aLogo:'https://semedia.filgoal.com/Photos/Team/Medium/2.png'};
 function pinMinuteText(){ return 'د 36'; }
   var pipCanvas = null, pipVideo = null, pipTimer = null, pipOn = false, pipImgs = {};
 
@@ -72,8 +73,8 @@ function pinMinuteText(){ return 'د 36'; }
     var as = (PIN.as === '' || PIN.as == null) ? '0' : String(PIN.as);
     var mn = PIN.state === 'post' ? 'انتهت' : (pinMinuteText() || 'مباشر');
 
-    pipCircle(x, pipLogoImg(PIN.hLogo), 64, mid, 34);
-    pipCircle(x, pipLogoImg(PIN.aLogo), W - 64, mid, 34);
+    pipCircle(x, pipLogoImg(PIN.aLogo), 64, mid, 34);
+    pipCircle(x, pipLogoImg(PIN.hLogo), W - 64, mid, 34);
 
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillStyle = '#c9d6e6'; x.font = 'bold 30px system-ui, sans-serif';
@@ -82,11 +83,12 @@ function pinMinuteText(){ return 'د 36'; }
     x.fillStyle = '#ffd76a'; x.font = 'bold 27px system-ui, sans-serif';
     x.fillText(mn, 218, mid + 1);
 
+    /* الترتيب زي الشريط: الشمال = الضيف، اليمين = صاحب الأرض */
     x.fillStyle = '#ffffff'; x.font = 'bold 46px system-ui, sans-serif';
-    x.fillText(hs + ' - ' + as, W / 2 + 52, mid + 1);
+    x.fillText(as + ' - ' + hs, W / 2 + 52, mid + 1);
   }
 
 var pipCanvas = document.getElementById('c1');
-pipDraw(); setTimeout(pipDraw, 900); setTimeout(pipDraw, 1800);
-setTimeout(function(){ var c2=document.getElementById('c2'); var x=c2.getContext('2d'); x.drawImage(pipCanvas,0,0); }, 2400);
+pipDraw(); setTimeout(pipDraw, 800); setTimeout(pipDraw, 1600);
+setTimeout(function(){ var c2=document.getElementById('c2'); c2.getContext('2d').drawImage(pipCanvas,0,0); }, 2200);
 </script></body></html>
