@@ -1417,6 +1417,7 @@
     var date = bk.date || cairoToday();
     get('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + date).then(function (j) {
       var box = $('#bk-board');
+      if (!box) return;
       var evs = (j && j.events) || [];
       if (!evs.length) { box.innerHTML = '<div class="sb-empty">مفيش ماتشات NBA في اليوم ده.</div>'; return; }
       box.innerHTML = evs.map(function (ev) {
@@ -1442,6 +1443,7 @@
   function nbaStandings() {
     get('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings').then(function (d) {
       var box = $('#bk-standings');
+      if (!box) return;
       if (!d || !d.children) { box.innerHTML = '<div class="sb-empty">مفيش ترتيب متاح دلوقتي.</div>'; return; }
       box.innerHTML = d.children.map(function (conf) {
         var rows = (conf.standings && conf.standings.entries || []).map(function (e, i) {

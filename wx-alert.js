@@ -108,8 +108,8 @@
         if (g !== null && g > gMax) { gMax = g; gAt = times[m]; }
       }
       if (wMax >= WIND_KMH || gMax >= GUST_KMH) {
-        var wtxt = 'سرعة الرياح توصل ' + Math.round(wMax) + ' كم/س حوالي الساعة ' + hourAr(wAt) + ' بتوقيت القاهرة.';
-        if (gMax >= GUST_KMH) wtxt += ' والهبات توصل ' + Math.round(gMax) + ' كم/س.';
+        var wtxt = 'سرعة الرياح توصل ' + Math.round(wMax) + ' كم في الساعة حوالي الساعة ' + hourAr(wAt) + ' بتوقيت القاهرة.';
+        if (gMax >= GUST_KMH) wtxt += ' والهبات توصل ' + Math.round(gMax) + ' كم في الساعة.';
         alerts.push({ kind: 'wind', icon: '💨', title: 'تنبيه رياح:', text: wtxt + ' ثبّت أي حاجة خفيفة على السطوح.' });
         sig += 'w' + String(wAt).slice(0, 13) + Math.round(wMax);
       }

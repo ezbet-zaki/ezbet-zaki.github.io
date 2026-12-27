@@ -337,7 +337,7 @@ WX_JS = '''
     if(x)x.textContent=MX+'\u00b0';
     if(n)n.textContent=MN+'\u00b0';
     if(d)d.textContent=C[c.weather_code]||'أجواء متقلبة';
-    if(wd)wd.textContent=Math.round(c.wind_speed_10m)+' كم/س';
+    if(wd)wd.textContent=Math.round(c.wind_speed_10m)+' كم في الساعة';
     if(hm)hm.textContent=Math.round(c.relative_humidity_2m)+'%';
     if(fl)fl.textContent=Math.round(c.apparent_temperature)+'°';
     if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
@@ -747,14 +747,14 @@ def weather_card():
   <div class="wcard__head"><span>الطقس في عزبة زكي شربين</span>{ic('cloud')}</div>
   <div class="wcard__body">
     <div class="wcard__main">
-      <div class="wcard__now"><div class="wcard__temp" id="wtemp">{W['t']}°C</div><div class="wcard__desc" id="wdesc">{wdesc(W['code'])}</div></div>
+      <div class="wcard__now"><div class="wcard__temp" id="wtemp">{W['t']}°</div><div class="wcard__desc" id="wdesc">{wdesc(W['code'])}</div></div>
       <div class="wcard__rows">
         <div class="wcard__row"><b id="wmax">{W['max']}°</b><span>العظمى</span></div>
         <div class="wcard__row"><b id="wmin">{W['min']}°</b><span>الصغرى</span></div>
       </div>
     </div>
     <div class="wcard__row wcard__row--extra">
-      <div class="wcard__row"><b id="wwind">—</b><span>رياح كم/س</span></div>
+      <div class="wcard__row"><b id="wwind">—</b><span>رياح كم في الساعة</span></div>
       <div class="wcard__row"><b id="whum">—</b><span>رطوبة</span></div>
       <div class="wcard__row"><b id="wfeel">—</b><span>إحساس</span></div>
     </div>
@@ -966,7 +966,7 @@ def story(s):
             '<link rel="canonical" href="' + new + '">'
             '<meta http-equiv="refresh" content="0; url=' + new + '">'
             '<title>' + s['title'].replace('<', '') + '</title></head>'
-            '<body><p>الخبر اتنقل: <a href="' + new + '">' + new + '</a></p>'
+            '<body><p>الخبر اتنقل لصفحة جديدة على الموقع: <a href="' + new + '">اضغط هنا للخبر الجديد</a></p>'
             '<script>location.replace(' + repr(new) + ')</script></body></html>')
 
 
@@ -1265,10 +1265,6 @@ def sports_page():
   </div>
 
   <div class="hub__panel" data-panel="basket" hidden>
-    <div class="hub__h">NBA — ماتشات النهاردة</div>
-    <div class="sb"><div id="bk-board"><div class="sb-empty">بنحمّل ماتشات NBA…</div></div></div>
-    <div class="hub__h">ترتيب NBA</div>
-    <div class="sb"><div id="bk-standings"><div class="sb-empty">بنحمّل الترتيب…</div></div></div>
     <div class="hub__h">كرة السلة المصرية</div>
     <div class="hub__static">{basket_static}</div>
   </div>
@@ -1422,7 +1418,7 @@ def weather_page():
 
   <div class="hub__h">الساعات الجاية (24 ساعة)</div>
   <div class="wx-hourly" id="wx-hourly"></div>
-  <div class="wx-legend">السطر الأخير: سرعة الرياح كم/س · النسبة: احتمال المطر</div>
+  <div class="wx-legend">السطر الأخير: سرعة الرياح كم في الساعة · النسبة: احتمال المطر</div>
 
   <div class="hub__h">توقعات 7 أيام</div>
   <div class="wx-daily" id="wx-daily"></div>
@@ -1504,7 +1500,7 @@ page('privacy.html', 'سياسة الخصوصية — عزبة زكي', 'سيا�
 <h3>إيه اللي بنجمعه</h3>
 <ul>
   <li>الموقع مش فيه تسجيل دخول ولا حسابات ولا فورمات، فمش بنطلب منك اسم ولا إيميل ولا رقم تليفون.</li>
-  <li>زي أي موقع على الإنترنت، سيرفر الاستضافة بيسجّل بيانات تقنية أساسية زي عنوان IP ونوع المتصفح لأغراض الأمان وتشغيل الخدمة.</li>
+  <li>زي أي موقع على الإنترنت، سيرفر الاستضافة بيسجّل بيانات تقنية أساسية زي عنوان الآي بي ونوع المتصفح لأغراض الأمان وتشغيل الخدمة.</li>
   <li>مفيش عندنا قاعدة بيانات للزوار، ومفيش أداة تحليلات بتتبعك شخصيًا.</li>
 </ul>
 <h3>الكوكيز وإعلانات الطرف الثالث</h3>
@@ -1513,14 +1509,14 @@ page('privacy.html', 'سياسة الخصوصية — عزبة زكي', 'سيا�
   <li>جوجل كمزوّد إعلانات من طرف ثالث بيستخدم كوكيز لعرض إعلانات على الموقع ده ومواقع تانية، بناءً على زيارتك السابقة للموقع ده أو مواقع تانية على الإنترنت.</li>
   <li>استخدام جوجل لكوكيز الإعلانات بيمكّنها هي وشركائها من عرض إعلانات للمستخدمين بناءً على زيارتهم للموقع ده و/أو مواقع تانية.</li>
   <li>مزوّدون آخرون من طرف ثالث ممكن كمان يستخدموا كوكيز أو إشارات ويب لعرض إعلانات وقياس أدائها، وده بيحصل تحت سياساتهم هم مش سياساتنا.</li>
-  <li>تقدر توقف الإعلانات المخصصة من إعدادات إعلانات جوجل على <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener nofollow">google.com/settings/ads</a>، أو توقف كوكيز بعض المزوّدين التانيين من <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener nofollow">aboutads.info</a>. إيقاف الإعلانات المخصصة مش بيمنع ظهور الإعلانات، بس بيخليها أقل ارتباطًا باهتماماتك.</li>
-  <li>سياسة إعلانات جوجل: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener nofollow">policies.google.com/technologies/ads</a></li>
-  <li>وسياسة جوجل لاستخدام البيانات في المواقع والشركاء: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener nofollow">policies.google.com/technologies/partner-sites</a></li>
+  <li>تقدر توقف الإعلانات المخصصة من إعدادات إعلانات جوجل على <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener nofollow">صفحة إعدادات إعلانات جوجل</a>، أو توقف كوكيز بعض المزوّدين التانيين من <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener nofollow">صفحة اختيارات الإعلانات</a>. إيقاف الإعلانات المخصصة مش بيمنع ظهور الإعلانات، بس بيخليها أقل ارتباطًا باهتماماتك.</li>
+  <li>سياسة إعلانات جوجل: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener nofollow">تفاصيل سياسة إعلانات جوجل</a></li>
+  <li>وسياسة جوجل لاستخدام البيانات في المواقع والشركاء: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener nofollow">تفاصيل سياسة استخدام البيانات</a></li>
 </ul>
 <h3>خدمات خارجية بيحمّلها المتصفح</h3>
 <ul>
   <li>خطوط جوجل لعرض الخطوط العربية.</li>
-  <li>خدمة أوبن ميتيو لبيانات الطقس في الشريط العلوي؛ المتصفح بيطلبها مباشرة فبيبان لها عنوان IP بتاعك.</li>
+  <li>خدمة أوبن ميتيو لبيانات الطقس في الشريط العلوي؛ المتصفح بيطلبها مباشرة فبيبان لها عنوان الآي بي بتاعك.</li>
   <li>لو ضغطت على لينك فيسبوك أو ماسنجر، بتنتقل لموقع فيسبوك وسياسة الخصوصية بتاعتهم هي اللي بتطبق هناك.</li>
 </ul>
 <h3>الأطفال</h3>

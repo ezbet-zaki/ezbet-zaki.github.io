@@ -92,7 +92,7 @@
       '<div class="wx-card__temp">' + num(c.temperature_2m, 0) + '°</div>' +
       '<div class="wx-card__desc">' + desc(c.weather_code) + '</div>' +
       '<div class="wx-card__min">العظمى ' + num((d.temperature_2m_max || [])[0], 0) + '° · الصغرى ' + num((d.temperature_2m_min || [])[0], 0) + '°</div>' +
-      '<div class="wx-card__min">رياح ' + num(c.wind_speed_10m, 0) + ' كم/س · رطوبة ' + num(c.relative_humidity_2m, 0) + '%</div>' +
+      '<div class="wx-card__min">رياح ' + num(c.wind_speed_10m, 0) + ' كم في الساعة · رطوبة ' + num(c.relative_humidity_2m, 0) + '%</div>' +
       '<span class="wx-card__fav" data-area-btn="' + p.id + '" data-btn-class="fbtn--sm"></span>' +
       '</div>';
   }
@@ -165,8 +165,8 @@
       '</div>' +
       '<div class="wx-hero__grid">' +
         '<div class="wx-cell"><b>' + num(c.relative_humidity_2m, 0) + '%</b><span>الرطوبة</span></div>' +
-        '<div class="wx-cell"><b>' + num(c.wind_speed_10m, 0) + ' كم/س</b><span>الرياح ' + windDir(c.wind_direction_10m || 0) + '</span></div>' +
-        '<div class="wx-cell"><b>' + num(c.wind_gusts_10m, 0) + ' كم/س</b><span>هبات</span></div>' +
+        '<div class="wx-cell"><b>' + num(c.wind_speed_10m, 0) + ' كم في الساعة</b><span>الرياح ' + windDir(c.wind_direction_10m || 0) + '</span></div>' +
+        '<div class="wx-cell"><b>' + num(c.wind_gusts_10m, 0) + ' كم في الساعة</b><span>هبات</span></div>' +
         '<div class="wx-cell"><b>' + num(c.precipitation, 1) + ' مم</b><span>مطر الآن</span></div>' +
         '<div class="wx-cell"><b>' + num((d.temperature_2m_max || [])[0], 0) + '°</b><span>العظمى</span></div>' +
         '<div class="wx-cell"><b>' + num((d.temperature_2m_min || [])[0], 0) + '°</b><span>الصغرى</span></div>' +
@@ -203,7 +203,7 @@
         '<div class="wx-d__desc">' + desc(d.weather_code[i]) + '</div>' +
         '<div class="wx-d__temps"><b>' + num(d.temperature_2m_max[i], 0) + '°</b> / ' + num(d.temperature_2m_min[i], 0) + '°</div>' +
         '<div class="wx-d__rain">مطر ' + num(d.precipitation_probability_max[i], 0) + '%</div>' +
-        '<div class="wx-d__wind">رياح ' + num(d.wind_speed_10m_max[i], 0) + ' كم/س</div>' +
+        '<div class="wx-d__wind">رياح ' + num(d.wind_speed_10m_max[i], 0) + ' كم في الساعة</div>' +
         '</div>');
     }
     document.getElementById('wx-daily').innerHTML = out.join('');
@@ -248,7 +248,7 @@
       '<div class="wx-tt__t"><b>' + num((d.temperature_2m_max || [])[i], 0) + '°</b> / ' + num((d.temperature_2m_min || [])[i], 0) + '°</div>' +
       '<div class="wx-tt__rw">' +
         '<span class="wx-tt__r">مطر ' + num((d.precipitation_probability_max || [])[i], 0) + '%</span>' +
-        '<span class="wx-tt__w">رياح ' + num((d.wind_speed_10m_max || [])[i], 0) + ' كم/س</span>' +
+        '<span class="wx-tt__w">رياح ' + num((d.wind_speed_10m_max || [])[i], 0) + ' كم في الساعة</span>' +
       '</div>' +
       '</div>';
   }

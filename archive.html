@@ -32,7 +32,7 @@
 <link rel="manifest" href="site.webmanifest">
 <script src="pwa.js?v=7fca3518"></script>
 <script src="listen.js?v=b9dd3a20" defer></script>
-<link rel="stylesheet" href="style.css?v=9837d62756598">
+<link rel="stylesheet" href="style.css?v=9837d62738117">
 </head>
 <body>
 <div class="topbar">
@@ -128,7 +128,7 @@
     if(x)x.textContent=MX+'°';
     if(n)n.textContent=MN+'°';
     if(d)d.textContent=C[c.weather_code]||'أجواء متقلبة';
-    if(wd)wd.textContent=Math.round(c.wind_speed_10m)+' كم/س';
+    if(wd)wd.textContent=Math.round(c.wind_speed_10m)+' كم في الساعة';
     if(hm)hm.textContent=Math.round(c.relative_humidity_2m)+'%';
     if(fl)fl.textContent=Math.round(c.apparent_temperature)+'°';
     if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
@@ -159,12 +159,12 @@
     });
   });
 </script>
-<script src="wx-alert.js?v=635e55bb" defer></script>
+<script src="wx-alert.js?v=52028b66" defer></script>
 <script src="notif-float.js?v=c3bbae01" defer></script>
 <script src="logo-fix.js?v=ece2386e" defer></script>
 <script src="score_render.js?v=03f156fb" defer></script>
 <script src="live-strip.js?v=f1d5fe01" defer></script>
-<script src="scoreboard.js?v=389f9fff" defer></script>
+<script src="scoreboard.js?v=87d4ce6b" defer></script>
 <script src="page-bg.js?v=817b1358" defer></script>
 <script src="myfollows.js?v=a5f6c9f5" defer></script>
 <script>
