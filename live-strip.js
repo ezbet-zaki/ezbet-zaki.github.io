@@ -603,9 +603,11 @@
     pinBox.innerHTML =
       '<a class="ezpin__body" href="#">' +
         '<img class="ezpin__lg" data-h alt="" src="">' +
-        '<b class="ezpin__sc" dir="rtl"><span data-ph>0</span><i>:</i><span data-pa>0</span></b>' +
+        '<span class="ezpin__mid">' +
+          '<span class="ezpin__min" data-pmin>مباشر</span>' +
+          '<b class="ezpin__sc" dir="rtl"><span data-ph>0</span><i>:</i><span data-pa>0</span></b>' +
+        '</span>' +
         '<img class="ezpin__lg" data-a alt="" src="">' +
-        '<span class="ezpin__min" data-pmin>مباشر</span>' +
       '</a>' +
       '<button type="button" class="ezpin__x" aria-label="إغلاق">×</button>';
     document.body.appendChild(pinBox);
@@ -847,7 +849,6 @@
             hs: data.hs, as: data.as, kick: data.kick, url: data.url, state: 'in', feedMin: '', feedAt: 0 };
     pinSave();
     pinRender();
-    try { tryPip(); } catch (e) {}
     if (pinTimer) clearInterval(pinTimer);
     pinTimer = setInterval(function () { pinTick(); pinRefresh(); }, 1000);
   }

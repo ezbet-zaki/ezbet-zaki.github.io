@@ -1367,17 +1367,17 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 
 /* أحداث الماتش في صفحة التفاصيل */
 .mpe__list{display:flex;flex-direction:column;gap:6px}
-.mpe{display:grid;grid-template-columns:52px 20px 1fr auto;grid-template-areas:"min icon player team" "min icon kind kind";
-  gap:2px 8px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
-  border-radius:10px;padding:7px 10px;color:#eaf2fb;font-size:13px}
-.mpe__min{grid-area:min;font-weight:900;color:#f6d165;font-size:13px;text-align:center}
+.mpe{display:grid;grid-template-columns:20px 1fr auto;grid-template-areas:"min min min" "icon player team" ". kind kind";
+  gap:1px 8px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;padding:6px 10px;color:#eaf2fb;font-size:13px}
+.mpe__min{grid-area:min;font-weight:900;color:#f6d165;font-size:11px;text-align:start;line-height:1.3}
 .mpe__i{grid-area:icon;font-size:14px;text-align:center}
 .mpe__p{grid-area:player;font-weight:800}
 .mpe__t{grid-area:team;font-size:11.5px;color:#b9c8da;white-space:nowrap}
 .mpe__k{grid-area:kind;font-size:11px;color:#b9c8da}
 .mpe--goal,.mpe--pen,.mpe--own{background:rgba(209,154,18,.16);border-color:rgba(209,154,18,.45)}
 .mpe--red{background:rgba(200,16,46,.18);border-color:rgba(200,16,46,.5)}
-@media(max-width:520px){.mpe{grid-template-columns:44px 18px 1fr;grid-template-areas:"min icon player" "min icon kind";font-size:12.5px}
+@media(max-width:520px){.mpe{grid-template-columns:18px 1fr;grid-template-areas:"min min" "icon player" ". kind";font-size:12.5px}
   .mpe__t{display:none}}
 
 /* تشكيل كل فريق في بلوك لوحده */
@@ -1657,16 +1657,17 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 .mp__pin{display:inline-block;margin-top:10px;font-size:13px;font-weight:900;color:#0b1c33 !important;
   border:1px solid rgba(255,255,255,.35);border-radius:22px;padding:7px 16px;cursor:pointer;
   background:linear-gradient(180deg,#ffe08a,#e0a51a)}
-.ezpin{position:fixed;top:64px;right:8px;z-index:9998;display:none;align-items:center;gap:6px;
-  padding:5px 8px;border-radius:999px;background:rgba(9,26,45,.96);border:1px solid rgba(255,255,255,.18);
-  box-shadow:0 8px 22px rgba(0,0,0,.38);touch-action:none;max-width:calc(100vw - 16px)}
+.ezpin{position:fixed;top:64px;right:8px;z-index:9998;display:none;align-items:center;gap:5px;
+  padding:3px 7px;border-radius:999px;background:rgba(9,26,45,.92);border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 6px 16px rgba(0,0,0,.34);touch-action:none;max-width:calc(100vw - 16px);line-height:1}
 .ezpin.is-drag{opacity:.94}
-.ezpin__body{display:flex;align-items:center;gap:6px;text-decoration:none;color:#fff !important}
-.ezpin__lg{width:18px;height:18px;border-radius:50%;object-fit:contain;background:#fff2}
-.ezpin__sc{font-size:14px;font-weight:900;color:#fff;display:flex;align-items:center;gap:3px}
+.ezpin__body{display:flex;align-items:center;gap:5px;text-decoration:none;color:#fff !important}
+.ezpin__lg{width:15px;height:15px;border-radius:50%;object-fit:contain;background:#fff2}
+.ezpin__mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:38px}
+.ezpin__sc{font-size:12.5px;font-weight:900;color:#fff;display:flex;align-items:center;gap:2px;line-height:1.05}
 .ezpin__sc i{font-style:normal;color:#9fb2c8}
-.ezpin__min{font-size:11px;font-weight:800;color:#ffd76a;white-space:nowrap}
-.ezpin__x{border:0;background:transparent;color:#c9d6e6;font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
-@media(max-width:520px){.ezpin{top:58px;padding:4px 6px;gap:4px}.ezpin__lg{width:16px;height:16px}.ezpin__sc{font-size:13px}.ezpin__min{font-size:10px}}
+.ezpin__min{font-size:8.5px;font-weight:800;color:#ffd76a;white-space:nowrap;line-height:1.1}
+.ezpin__x{border:0;background:transparent;color:#c9d6e6;font-size:13px;line-height:1;cursor:pointer;padding:0 1px;align-self:flex-start}
+@media(max-width:520px){.ezpin{top:58px;padding:2px 6px;gap:4px}.ezpin__lg{width:14px;height:14px}.ezpin__sc{font-size:12px}.ezpin__min{font-size:8px}}
 
 .sb-note2{display:inline-block;margin-top:4px;font-size:11.5px;color:#9fb2c8 !important}
