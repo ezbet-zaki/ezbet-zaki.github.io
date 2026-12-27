@@ -10,7 +10,7 @@ canvas{width:244px;height:auto;display:block;border-radius:10px;box-shadow:0 8px
 </style></head><body>
 <div class="note">معاينة بمقاس نافذة أندرويد</div>
 <div class="wrap">
-  <canvas id="c2" width="1200" height="200"></canvas><div class="lbl">لو أندرويد مدّ الفيديو لنافذة ٢:١</div>
+  <canvas id="c2" width="1200" height="600"></canvas><div class="lbl">لو أندرويد مدّ الفيديو لنافذة ٢:١</div>
   <canvas id="c1" width="1200" height="200"></canvas><div class="lbl">الشكل الطبيعي (٦:١) لو النافذة بتحترم النسبة</div>
 </div>
 <script>
@@ -101,5 +101,5 @@ function pinMinuteText(){ return 'د 49'; }
 
 var pipCanvas = document.getElementById('c1');
 pipDraw(); setTimeout(pipDraw, 800); setTimeout(pipDraw, 1600);
-setTimeout(function(){ document.getElementById('c2').getContext('2d').drawImage(pipCanvas,0,0); }, 2200);
+setTimeout(function(){ document.getElementById('c2').getContext('2d').drawImage(pipCanvas,0,0,1200,600); }, 2200);
 </script></body></html>
