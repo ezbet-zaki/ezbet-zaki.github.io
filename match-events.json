@@ -12843,32 +12843,12 @@
  "fg-375983": {
   "events": [
    {
-    "kind": "pen",
-    "type": "ركلة جزاء",
-    "team": "بيراميدز",
-    "player": "محمد الشيبي",
-    "player2": "عبد الله السعيد",
-    "minute": 4,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
     "kind": "other",
     "type": "إحراز ركلة جزاء",
     "team": "بيراميدز",
     "player": "ناصر ماهر",
     "player2": "",
     "minute": 6,
-    "extra": 0,
-    "half": "الشوط الاول"
-   },
-   {
-    "kind": "other",
-    "type": "ركلة ركنية",
-    "team": "بيراميدز",
-    "player": "محمد الشيبي",
-    "player2": "",
-    "minute": 8,
     "extra": 0,
     "half": "الشوط الاول"
    },
@@ -12881,6 +12861,46 @@
     "minute": 21,
     "extra": 0,
     "half": "الشوط الاول"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بيراميدز",
+    "player": "محمد الشيبي",
+    "player2": "",
+    "minute": 57,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "الزمالك",
+    "player": "أحمد عبد الرحيم",
+    "player2": "",
+    "minute": 58,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بيراميدز",
+    "player": "محمود صابر",
+    "player2": "",
+    "minute": 75,
+    "extra": 0,
+    "half": "الشوط الثاني"
+   },
+   {
+    "kind": "yellow",
+    "type": "بطاقة صفراء",
+    "team": "بيراميدز",
+    "player": "أحمد الشناوي",
+    "player2": "",
+    "minute": 90,
+    "extra": 1,
+    "half": "الشوط الثاني"
    }
   ],
   "squads": {
