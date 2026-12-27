@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>نسخ كود وركر الإشعارات — عزبة زكي</title>
+<style>
+  :root{--navy:#0b1c33;--gold:#ffd76a;--ink:#eaf2fb}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0b1c33,#122b47 60%,#0b1c33);color:var(--ink);
+       font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;padding:18px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:20px;margin:6px 0 4px;color:#fff}
+  p.sub{margin:0 0 16px;font-size:14px;line-height:1.8;color:#b9c8da}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:18px 16px;font:inherit;
+       font-size:18px;font-weight:900;cursor:pointer;margin:0 0 12px;color:#0b1c33;
+       background:linear-gradient(180deg,#ffe08a,#e0a51a);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .btn:active{transform:scale(.99)}
+  .btn--ghost{background:transparent;color:var(--gold);border:2px solid rgba(255,215,106,.6);
+              box-shadow:none;font-size:16px;padding:14px 16px}
+  .btn[disabled]{opacity:.6;cursor:default}
+  textarea{width:100%;height:220px;margin:6px 0 14px;padding:12px;border-radius:12px;
+           border:1px solid rgba(255,255,255,.18);background:#08131f;color:#cfe0f2;
+           font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;
+           resize:vertical;white-space:pre}
+  .status{min-height:24px;font-size:14px;font-weight:800;color:#7ee0a1;margin:0 0 10px}
+  .status.err{color:#ffb4ab}
+  ol{font-size:14px;line-height:2;color:#b9c8da;padding-inline-start:20px;margin:8px 0 18px}
+  a{color:var(--gold)}
+  .hint{font-size:12.5px;color:#8fa3ba;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>كود وركر الإشعارات — نسخة جاهزة للّصق</h1>
+  <p class="sub">الصفحة دي بتعرض نفس كود الوركر اللي في الريبو، وتنقله للحافظة بضغطة واحدة عشان تلصقه في محرر كلاودفلير.</p>
+
+  <p class="status" id="status"></p>
+
+  <button class="btn" id="copy" type="button">انسخ الكود</button>
+  <a class="btn btn--ghost" id="dl" href="worker.js" download="worker.js" style="text-align:center;text-decoration:none">تحميل worker.js</a>
+
+  <textarea id="code" readonly dir="ltr" spellcheck="false" aria-label="كود الوركر">بنحمّل الكود…</textarea>
+
+  <ol>
+    <li>دوس <b>انسخ الكود</b>.</li>
+    <li>افتح <a href="https://dash.cloudflare.com/469aa6228ada8dad7da6e3c059bbab86/workers/services/edit/ezbet-push/production" target="_blank" rel="noopener">محرر الوركر في كلاودفلير</a>.</li>
+    <li>في المحرر: حدّد الكل (Ctrl+A) → امسح → الصق (Ctrl+V).</li>
+    <li>دوس <b>Deploy</b>.</li>
+  </ol>
+  <p class="hint">لو زرار النسخ مرفوض من المتصفح، الكود بيتحدد لوحده — دوس مطوّل عليه واختار «نسخ».</p>
+</div>
+
+<script>
+(function () {
+  var statusEl = document.getElementById('status');
+  var ta = document.getElementById('code');
+  var copyBtn = document.getElementById('copy');
+
+  function say(msg, isErr) {
+    statusEl.textContent = msg || '';
+    statusEl.className = 'status' + (isErr ? ' err' : '');
+  }
+
+  function legacyCopy() {
+    try {
+      ta.removeAttribute('readonly');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      ta.setAttribute('readonly', 'readonly');
+      if (ok) { say('اتنسخ ✓ — الصقه في محرر كلاودفلير بـ Ctrl+V'); return true; }
+    } catch (e) {}
+    ta.setAttribute('readonly', 'readonly');
+    return false;
+  }
+
+  function selectOnly() {
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    say('الكود اتحدد — دوس مطوّل عليه واختار «نسخ»', true);
+  }
+
+  copyBtn.addEventListener('click', function () {
+    if (!ta.value || ta.value.indexOf('بنحمّل') === 0) { say('الكود لسه بيحمّل… استنى ثانية', true); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(function () {
+        say('اتنسخ ✓ — الصقه في محرر كلاودفلير بـ Ctrl+V');
+      }).catch(function () {
+        if (!legacyCopy()) selectOnly();
+      });
+    } else {
+      if (!legacyCopy()) selectOnly();
+    }
+  });
+
+  fetch('worker.js?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (txt) {
+      ta.value = txt;
+      say('الكود جاهز (' + txt.length.toLocaleString('ar-EG') + ' حرف) — دوس «انسخ الكود»');
+    })
+    .catch(function () {
+      ta.value = '';
+      say('مش قادر أحمّل الكود — دوس «تحميل worker.js» وجيب الملف من هناك', true);
+    });
+})();
+</script>
+</body>
+</html>
