@@ -1,0 +1,92 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>pin test</title>
+<style>body{background:#20303f;margin:0;padding:24px;font-family:system-ui}
+h1{color:#fff;font:700 16px system-ui;margin:0 0 14px}
+.cv{background:#111a24;padding:18px;border-radius:14px;margin-bottom:16px}
+canvas{width:100%;max-width:640px;display:block}</style></head><body>
+<h1>معاينة شريط التثبيت (كانفس ٦٤٠×١١٢)</h1>
+<div class="cv"><canvas id="c1" width="640" height="112"></canvas></div>
+<div class="cv" style="background:#e9eef5"><canvas id="c2" width="640" height="112"></canvas></div>
+<script>
+var PIN = {hs:'1', as:'0', state:'in', feedMin:'36', kick:'', hLogo:'https://semedia.filgoal.com/Photos/Team/Medium/1451.png', aLogo:'https://semedia.filgoal.com/Photos/Team/Medium/2.png'};
+function pinMinuteText(){ return 'د 36'; }
+  var pipCanvas = null, pipVideo = null, pipTimer = null, pipOn = false, pipImgs = {};
+
+  /* شعار الفريق: بنستخدم نسخة الموقع (logos/teams/fg-<id>.png) عشان تبقى من نفس الأصل
+     (لو حمّلنا صورة من موقع تاني الكانفس يتلوّث وcaptureStream بيرفض) */
+  function pipLogoSrc(u) {
+    var t = String(u || '');
+    if (!t) return '';
+    var m = t.match(/(\d+)\.png/i);
+    var src = m ? ('logos/teams/fg-' + m[1] + '.png') : t;
+    if (/^https?:/i.test(src) && src.indexOf(location.origin) !== 0) return '';
+    return src;
+  }
+  function pipLogoImg(u) {
+    var src = pipLogoSrc(u);
+    if (!src) return null;
+    var im = pipImgs[src];
+    if (!im) {
+      im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.src = src;
+      pipImgs[src] = im;
+      return null;
+    }
+    return (im.complete && im.naturalWidth) ? im : null;
+  }
+  function pipRound(x, W, H, r) {
+    if (x.roundRect) { x.beginPath(); x.roundRect(0, 0, W, H, r); return; }
+    x.beginPath();
+    x.moveTo(r, 0); x.lineTo(W - r, 0); x.quadraticCurveTo(W, 0, W, r);
+    x.lineTo(W, H - r); x.quadraticCurveTo(W, H, W - r, H);
+    x.lineTo(r, H); x.quadraticCurveTo(0, H, 0, H - r);
+    x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0);
+    x.closePath();
+  }
+  function pipCircle(x, im, cx, cy, r) {
+    x.save();
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.clip();
+    x.fillStyle = '#ffffff'; x.fillRect(cx - r, cy - r, r * 2, r * 2);
+    if (im) {
+      var side = Math.min(im.naturalWidth, im.naturalHeight);
+      x.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side,
+        cx - r + 3, cy - r + 3, (r - 3) * 2, (r - 3) * 2);
+    }
+    x.restore();
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
+    x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.35)'; x.stroke();
+  }
+
+  /* نفس شكل الشريط اللي جوه الصفحة: شريط رفيع مدوّر، شعارين على الطرفين، النتيجة في النص،
+     الدقيقة، وعلامة × صغيرة — عشان النافذة العائمة بره الصفحة تبقى بنفس التصميم */
+  function pipDraw() {
+    if (!pipCanvas || !PIN) return;
+    var c = pipCanvas, x = c.getContext('2d'), W = c.width, H = c.height, mid = H / 2;
+    x.clearRect(0, 0, W, H);
+    pipRound(x, W, H, mid);
+    x.fillStyle = '#0b1c33'; x.fill();
+    x.lineWidth = 3; x.strokeStyle = 'rgba(255,215,106,.55)'; x.stroke();
+
+    var hs = (PIN.hs === '' || PIN.hs == null) ? '0' : String(PIN.hs);
+    var as = (PIN.as === '' || PIN.as == null) ? '0' : String(PIN.as);
+    var mn = PIN.state === 'post' ? 'انتهت' : (pinMinuteText() || 'مباشر');
+
+    pipCircle(x, pipLogoImg(PIN.hLogo), 64, mid, 34);
+    pipCircle(x, pipLogoImg(PIN.aLogo), W - 64, mid, 34);
+
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#c9d6e6'; x.font = 'bold 30px system-ui, sans-serif';
+    x.fillText('×', 128, mid);
+
+    x.fillStyle = '#ffd76a'; x.font = 'bold 27px system-ui, sans-serif';
+    x.fillText(mn, 218, mid + 1);
+
+    x.fillStyle = '#ffffff'; x.font = 'bold 46px system-ui, sans-serif';
+    x.fillText(hs + ' - ' + as, W / 2 + 52, mid + 1);
+  }
+
+var pipCanvas = document.getElementById('c1');
+pipDraw(); setTimeout(pipDraw, 900); setTimeout(pipDraw, 1800);
+setTimeout(function(){ var c2=document.getElementById('c2'); var x=c2.getContext('2d'); x.drawImage(pipCanvas,0,0); }, 2400);
+</script></body></html>

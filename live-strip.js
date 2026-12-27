@@ -692,20 +692,80 @@
 
   /* محاولة Picture-in-Picture: canvas → captureStream → video → requestPictureInPicture
      (شغال على كروم الديسكتوب. لو المتصفح رفض، بنسيب الشريحة جوه الصفحة بس) */
-  var pipCanvas = null, pipVideo = null, pipTimer = null, pipOn = false;
+  var pipCanvas = null, pipVideo = null, pipTimer = null, pipOn = false, pipImgs = {};
+
+  /* شعار الفريق: بنستخدم نسخة الموقع (logos/teams/fg-<id>.png) عشان تبقى من نفس الأصل
+     (لو حمّلنا صورة من موقع تاني الكانفس يتلوّث وcaptureStream بيرفض) */
+  function pipLogoSrc(u) {
+    var t = String(u || '');
+    if (!t) return '';
+    var m = t.match(/(\d+)\.png/i);
+    var src = m ? ('logos/teams/fg-' + m[1] + '.png') : t;
+    if (/^https?:/i.test(src) && src.indexOf(location.origin) !== 0) return '';
+    return src;
+  }
+  function pipLogoImg(u) {
+    var src = pipLogoSrc(u);
+    if (!src) return null;
+    var im = pipImgs[src];
+    if (!im) {
+      im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.src = src;
+      pipImgs[src] = im;
+      return null;
+    }
+    return (im.complete && im.naturalWidth) ? im : null;
+  }
+  function pipRound(x, W, H, r) {
+    if (x.roundRect) { x.beginPath(); x.roundRect(0, 0, W, H, r); return; }
+    x.beginPath();
+    x.moveTo(r, 0); x.lineTo(W - r, 0); x.quadraticCurveTo(W, 0, W, r);
+    x.lineTo(W, H - r); x.quadraticCurveTo(W, H, W - r, H);
+    x.lineTo(r, H); x.quadraticCurveTo(0, H, 0, H - r);
+    x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0);
+    x.closePath();
+  }
+  function pipCircle(x, im, cx, cy, r) {
+    x.save();
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.clip();
+    x.fillStyle = '#ffffff'; x.fillRect(cx - r, cy - r, r * 2, r * 2);
+    if (im) {
+      var side = Math.min(im.naturalWidth, im.naturalHeight);
+      x.drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side,
+        cx - r + 3, cy - r + 3, (r - 3) * 2, (r - 3) * 2);
+    }
+    x.restore();
+    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
+    x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.35)'; x.stroke();
+  }
+
+  /* نفس شكل الشريط اللي جوه الصفحة: شريط رفيع مدوّر، شعارين على الطرفين، النتيجة في النص،
+     الدقيقة، وعلامة × صغيرة — عشان النافذة العائمة بره الصفحة تبقى بنفس التصميم */
   function pipDraw() {
     if (!pipCanvas || !PIN) return;
-    var c = pipCanvas, x = c.getContext('2d');
-    x.clearRect(0, 0, c.width, c.height);
-    x.fillStyle = '#0b1c33'; x.fillRect(0, 0, c.width, c.height);
-    x.fillStyle = '#ffd76a'; x.font = 'bold 22px system-ui, sans-serif'; x.textAlign = 'center';
-    var sc = (PIN.hs === '' ? '0' : PIN.hs) + ' - ' + (PIN.as === '' ? '0' : PIN.as);
-    x.fillText(sc, c.width / 2, 34);
-    x.fillStyle = '#dce7f6'; x.font = 'bold 17px system-ui, sans-serif';
+    var c = pipCanvas, x = c.getContext('2d'), W = c.width, H = c.height, mid = H / 2;
+    x.clearRect(0, 0, W, H);
+    pipRound(x, W, H, mid);
+    x.fillStyle = '#0b1c33'; x.fill();
+    x.lineWidth = 3; x.strokeStyle = 'rgba(255,215,106,.55)'; x.stroke();
+
+    var hs = (PIN.hs === '' || PIN.hs == null) ? '0' : String(PIN.hs);
+    var as = (PIN.as === '' || PIN.as == null) ? '0' : String(PIN.as);
     var mn = PIN.state === 'post' ? 'انتهت' : (pinMinuteText() || 'مباشر');
-    x.fillText(mn, c.width / 2, 62);
-    x.fillStyle = '#9fb2c8'; x.font = '14px system-ui, sans-serif';
-    x.fillText((PIN.home || '') + ' × ' + (PIN.away || ''), c.width / 2, 84);
+
+    pipCircle(x, pipLogoImg(PIN.hLogo), 64, mid, 34);
+    pipCircle(x, pipLogoImg(PIN.aLogo), W - 64, mid, 34);
+
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#c9d6e6'; x.font = 'bold 30px system-ui, sans-serif';
+    x.fillText('×', 128, mid);
+
+    x.fillStyle = '#ffd76a'; x.font = 'bold 27px system-ui, sans-serif';
+    x.fillText(mn, 218, mid + 1);
+
+    x.fillStyle = '#ffffff'; x.font = 'bold 46px system-ui, sans-serif';
+    x.fillText(hs + ' - ' + as, W / 2 + 52, mid + 1);
   }
   function pinMinuteText() {
     /* الدقيقة من فيل جول هي الأصل. الحساب من وقت الانطلاق بيستخدم بس للعدّ بين التحديثات
@@ -725,19 +785,21 @@
     if (typeof HTMLVideoElement.prototype.requestPictureInPicture !== 'function') return false;
     if (!HTMLCanvasElement.prototype.captureStream) return false;
     try {
-      if (!pipCanvas) { pipCanvas = document.createElement('canvas'); pipCanvas.width = 360; pipCanvas.height = 96; }
+      if (!pipCanvas) { pipCanvas = document.createElement('canvas'); pipCanvas.width = 640; pipCanvas.height = 112; }
       if (!pipVideo) {
         pipVideo = document.createElement('video');
         pipVideo.muted = true; pipVideo.playsInline = true;
         pipVideo.setAttribute('playsinline', '');
         pipVideo.style.position = 'fixed'; pipVideo.style.width = '1px'; pipVideo.style.height = '1px';
         pipVideo.style.opacity = '0'; pipVideo.style.pointerEvents = 'none';
+        pipVideo.width = 640; pipVideo.height = 112;
         document.body.appendChild(pipVideo);
       }
       pipDraw();
       pipVideo.srcObject = pipCanvas.captureStream(4);
       var pr = pipVideo.play();
       var go = function () {
+        pipVideo.addEventListener('leavepictureinpicture', function () { pipOn = false; if (pipTimer) { clearInterval(pipTimer); pipTimer = null; } });
         pipVideo.requestPictureInPicture().then(function () {
           pipOn = true;
           if (pipTimer) clearInterval(pipTimer);
