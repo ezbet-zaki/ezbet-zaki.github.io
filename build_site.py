@@ -648,6 +648,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
     <div class="footer__links">
       <a href="privacy.html">سياسة الخصوصية</a>
       <a href="terms.html">شروط الاستخدام</a>
+      <a href="all-news.html">كل الأخبار</a>
       <a href="archive.html">الأرشيف</a>
       <a href="contact.html">اتصل بنا</a>
     </div>
@@ -722,8 +723,9 @@ def latest_block():
       <span class="latest__sec" style="background:{SEC_COLOR[x['section']]}">{e(SEC_LABEL[x['section']])}</span>
       <span class="latest__t">{e(x['title'])}</span>
       <span class="latest__d">{e(_full_dt(x))}</span>
-    </a>''' for x in RECENT[:8])
-    more = '<a class="latest__more" href="archive.html">الأرشيف</a>' if ARCHIVE else ''
+    </a>''' for x in RECENT[:10])
+    more = ('<a class="latest__more" href="all-news.html">كل الأخبار</a> '
+            + ('<a class="latest__more" href="archive.html">الأرشيف</a>' if ARCHIVE else ''))
     return f'''<section class="latest">
   <div class="latest__head"><span>آخر الأخبار{ic('news')}</span>{more}</div>
   <div class="latest__list">{rows}</div>
@@ -1363,7 +1365,7 @@ def sports_page():
 
 
 # ---------------- build ----------------
-GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'archive.html', 'sports.html', 'sports-news.html', 'match.html', 'style.css']
+GEN = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'archive.html', 'all-news.html', 'sports.html', 'sports-news.html', 'match.html', 'style.css']
 for f in GEN:
     p = os.path.join(OUT, f)
     if os.path.exists(p):
@@ -1550,6 +1552,19 @@ _arch_rows = ''.join(
 page('archive.html', 'الأرشيف — عزبة زكي', 'أرشيف أخبار موقع عزبة زكي الأقدم من أسبوع.', '', f'''<h1>الأرشيف</h1>
 <p>{_arch_intro}</p>
 <ul class="archlist">{_arch_rows}</ul>''')
+
+def _arn(n):
+    return str(n).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+
+
+_all_rows = ''.join(
+    f'<li><a href="news-{x["id"]}.html">{e(x["title"])}</a> <span class="archd">{e(_full_dt(x))} · {e(SEC_LABEL[x["section"]])}</span></li>'
+    for x in STORIES) or '<li>مفيش أخبار منشورة لسه.</li>'
+page('all-news.html', 'كل الأخبار — عزبة زكي',
+     'كل أخبار موقع عزبة زكي من الأحدث للأقدم في صفحة واحدة.',
+     '', f'''<h1>كل الأخبار</h1>
+<p class="note">كل الأخبار المنشورة على الموقع — من الأحدث للأقدم ({_arn(len(STORIES))} خبر). <a href="index.html">الرجوع للصفحة الرئيسية</a></p>
+<ul class="archlist">{_all_rows}</ul>''')
 
 page('notifications.html', 'تفعيل الإشعارات — عزبة زكي',
      'خطوات تفعيل إشعارات موقع عزبة زكي بالصور على الآيفون (سفاري) والأندرويد (كروم).', '', """<h1>تفعيل الإشعارات</h1>
