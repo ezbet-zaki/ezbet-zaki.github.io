@@ -4,3 +4,6 @@ Disallow: /admin-7k3q9m2x.html
 
 Sitemap: https://ezbet-zaki.github.io/sitemap.xml
 Sitemap: https://ezbet-zaki.github.io/news-sitemap.xml
+Sitemap: https://ezbet-zaki.github.io/sitemap_index.xml
+Sitemap: https://ezbet-zaki.github.io/maps/site-2026-12-27.xml
+Sitemap: https://ezbet-zaki.github.io/maps/news-2026-12-27.xml

@@ -1887,6 +1887,23 @@ def seo_pass():
         _n += 1
     ns.append('</urlset>')
     open(os.path.join(OUT, 'news-sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(ns) + '\n')
+    # نسخة بمسار جديد بتاريخ النهاردة — عشان جوجل يعمل محاولة جلب جديدة من غير حالة قديمة
+    _stamp = _dt.datetime.now(CAIRO).strftime('%Y-%m-%d')
+    try:
+        _mapdir = os.path.join(OUT, 'maps')
+        os.makedirs(_mapdir, exist_ok=True)
+        for _f in os.listdir(_mapdir):
+            if _f.endswith('.xml') and _stamp not in _f:
+                try:
+                    os.remove(os.path.join(_mapdir, _f))
+                except Exception:
+                    pass
+        open(os.path.join(_mapdir, 'site-%s.xml' % _stamp), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
+        open(os.path.join(_mapdir, 'news-%s.xml' % _stamp), 'w', encoding='utf-8').write('\n'.join(ns) + '\n')
+        print('maps/: site-%s.xml و news-%s.xml' % (_stamp, _stamp))
+    except Exception as _me:
+        print('maps copy failed:', _me)
+        _stamp = '' 
     print('news-sitemap:', _n)
     # حرس: أي حرف غير ASCII جوّه <loc> بيرجّع «تعذّرت قراءة خريطة الموقع» في Search Console
     for _f in ('sitemap.xml', 'news-sitemap.xml'):
@@ -1897,8 +1914,10 @@ def seo_pass():
         else:
             print('sitemap guard: %s سليم (%d لينك، كله ASCII)' % (_f, len(re.findall(r'<loc>', _txt))))
     open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8').write(
-        'User-agent: *\nAllow: /\nDisallow: /%s\n\nSitemap: %ssitemap.xml\nSitemap: %snews-sitemap.xml\n'
-        % (ADMIN_PAGE, BASE, BASE))
+        ('User-agent: *\nAllow: /\nDisallow: /%s\n\n'
+         'Sitemap: %ssitemap.xml\nSitemap: %snews-sitemap.xml\nSitemap: %ssitemap_index.xml\n'
+         + (('Sitemap: %smaps/site-%s.xml\nSitemap: %smaps/news-%s.xml\n' % (BASE, _stamp, BASE, _stamp)) if _stamp else ''))
+        % (ADMIN_PAGE, BASE, BASE, BASE))
     _ads_txt = os.path.join(OUT, 'ads.txt')
     if ADSENSE_CLIENT:
         open(_ads_txt, 'w', encoding='utf-8').write(
