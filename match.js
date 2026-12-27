@@ -281,10 +281,11 @@
     function badges(k) {
       var arr = byPlayer[k] || [], out = '';
       arr.forEach(function (e) {
-        var ic = { goal: '⚽', own: '⚽', pen: '⚽', yellow: '🟨', red: '🟥' }[e.kind];
+        var k = evKind(e);
+        var ic = { goal: '⚽', own: '⚽', pengoal: '⚽', yellow: '🟨', red: '🟥' }[k];
         if (!ic) return;
         var min = (e.minute == null ? '' : e.minute) + (e.extra ? '+' + e.extra : '');
-        out += '<span class="mps__b mps__b--' + e.kind + '">' + ic + (min ? ' <bdi dir="ltr">' + esc(min) + '′</bdi>' : '') + '</span>';
+        out += '<span class="mps__b mps__b--' + (k === 'pengoal' ? 'goal' : k) + '">' + ic + (min ? ' <bdi dir="ltr">' + esc(min) + '′</bdi>' : '') + '</span>';
       });
       return out;
     }
@@ -315,12 +316,13 @@
         }
       } else {
         out += '<p class="mp__note">' + (rec.__state === 'pre' ? 'التشكيل هيتحدث أول ما يتاح من المصدر.' : 'التشكيل مش متاح من المصدر للماتش ده.') + '</p>';
-        var rows = teamEv.filter(function (e) { return ['goal', 'own', 'pen', 'yellow', 'red', 'sub'].indexOf(e.kind) > -1; });
+        var rows = teamEv.filter(function (e) { return ['goal', 'own', 'pengoal', 'yellow', 'red', 'sub'].indexOf(evKind(e)) > -1; });
         if (rows.length) {
           out += '<div class="mps__lbl">أحداث الفريق</div><ul class="mps__list">' + rows.map(function (e) {
             var min = (e.minute == null ? '' : e.minute) + (e.extra ? '+' + e.extra : '') + '′';
-            var ic = { goal: '⚽', own: '⚽', pen: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' }[e.kind] || '•';
-            var who = (e.kind === 'sub') ? (esc(e.player) + (e.player2 ? ' ← ' + esc(e.player2) : '')) : esc(e.player);
+            var kk = evKind(e);
+            var ic = { goal: '⚽', own: '⚽', pengoal: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' }[kk] || '•';
+            var who = (kk === 'sub') ? (esc(e.player) + (e.player2 ? ' ← ' + esc(e.player2) : '')) : esc(e.player);
             return '<li class="mps__p"><span class="mps__n" dir="ltr">' + esc(min) + '</span><span class="mps__nm">' + ic + ' ' + who + '</span></li>';
           }).join('') + '</ul>';
         }
@@ -335,31 +337,60 @@
     return out + '<p class="mp__note mp__note--sm">التشكيل والأحداث من فيل جول — نفس الماتش.</p>';
   }
 
+  /* فيل جول بيسجّل ركلة الجزاء كـ goal/«ركلة جزاء» (صاحبها اللي بياخدها) — دي مش هدف.
+     الهدف الفعلي من الجزاء بييجي كحدث تاني: other/«إحراز ركلة جزاء» */
+  function evKind(e) {
+    var ty = String((e && e.type) || '');
+    if (e && e.kind === 'goal' && /ركلة\s*جزاء/.test(ty)) return 'penaward';
+    if (e && e.kind === 'other' && /(إحراز|احراز)\s*ركلة\s*جزاء/.test(ty)) return 'pengoal';
+    return (e && e.kind) || '';
+  }
+
   function eventsHtml(ev, m) {
-    var keep = ['goal', 'own', 'pen', 'yellow', 'red', 'sub'];
-    var list = (ev || []).filter(function (e) { return keep.indexOf(e.kind) > -1; });
-    var icon = { goal: '⚽', own: '⚽', pen: '⚽', yellow: '🟨', red: '🟥', sub: '🔁' };
-    var label = { goal: 'هدف', own: 'هدف عكسي', pen: 'هدف من ضربة جزاء', yellow: 'بطاقة صفراء', red: 'بطاقة حمراء', sub: 'تبديل' };
+    var keep = ['goal', 'own', 'pengoal', 'penaward', 'yellow', 'red', 'sub'];
+    var icon = { goal: '⚽', own: '⚽', pengoal: '⚽', penaward: '•', yellow: '🟨', red: '🟥', sub: '🔁' };
+    var label = { goal: 'هدف', own: 'هدف عكسي', pengoal: 'هدف من ضربة جزاء', penaward: 'ركلة جزاء', yellow: 'بطاقة صفراء', red: 'بطاقة حمراء', sub: 'تبديل' };
+    var raw = (ev || []).map(function (e) { return { e: e, k: evKind(e) }; })
+      .filter(function (x) { return keep.indexOf(x.k) > -1; });
+    /* لو الجزاء اتحوّل لهدف، مش بنكرر سطر «ركلة جزاء» — الهدف لوحده كفاية */
+    var conv = {};
+    raw.forEach(function (x) {
+      if (x.k !== 'pengoal') return;
+      var t = String(x.e.team || '');
+      var mn = parseInt(String(x.e.minute == null ? '' : x.e.minute).replace(/[^0-9]/g, ''), 10);
+      if (!isFinite(mn)) mn = 0;
+      conv[t] = Math.max(conv[t] || 0, mn);
+    });
+    var list = raw.filter(function (x) {
+      if (x.k !== 'penaward') return true;
+      var t = String(x.e.team || '');
+      var mn = parseInt(String(x.e.minute == null ? '' : x.e.minute).replace(/[^0-9]/g, ''), 10);
+      if (!isFinite(mn)) mn = 0;
+      return !(conv[t] && conv[t] >= mn && conv[t] - mn <= 12);
+    });
     function norm(x) {
       return String(x || '').replace(/[\u064B-\u0652\u0640\u200e\u200f]/g, '')
         .replace(/[أإآا]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
     }
-    function row(e) {
+    function row(x) {
+      var e = x.e, k = x.k;
       var min = (e.minute == null ? '' : e.minute) + (e.extra ? ('+' + e.extra) : '') + '′';
-      var who = (e.kind === 'sub') ? (esc(e.player) + (e.player2 ? ' ← ' + esc(e.player2) : '')) : esc(e.player);
-      return '<div class="mpe mpe--' + e.kind + '">' +
+      var who = (k === 'sub') ? (esc(e.player) + (e.player2 ? ' ← ' + esc(e.player2) : '')) : esc(e.player);
+      var cls = (k === 'pengoal') ? 'goal' : (k === 'penaward' ? 'pen' : k);
+      return '<div class="mpe mpe--' + cls + '">' +
         '<span class="mpe__min" dir="ltr">' + esc(min) + '</span>' +
-        '<span class="mpe__i" aria-hidden="true">' + (icon[e.kind] || '•') + '</span>' +
+        '<span class="mpe__i" aria-hidden="true">' + (icon[k] || '•') + '</span>' +
         '<span class="mpe__p">' + who + '</span>' +
-        '<span class="mpe__k">' + (label[e.kind] || esc(e.type)) + '</span>' +
+        '<span class="mpe__k">' + (label[k] || esc(e.type)) + '</span>' +
         '</div>';
     }
     var home = norm(m && m.home), away = norm(m && m.away);
     var mine = [], theirs = [];
-    list.forEach(function (e) {
+    list.forEach(function (x) {
+      var e = x.e;
       var t = norm(e.team);
-      if (t && home && (t === home || t.indexOf(home) > -1 || home.indexOf(t) > -1)) mine.push(e);
-      else theirs.push(e);
+      if (t && home && (t === home || t.indexOf(home) > -1 || home.indexOf(t) > -1)) mine.push(x);
+      else theirs.push(x);
     });
     function block(title, arr) {
       if (!arr.length) return '<div class="mpe__team"><div class="mps__tname">' + esc(title) + '</div><p class="mp__note">مفيش أحداث للفريق ده لحد دلوقتي.</p></div>';
