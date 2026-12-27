@@ -1822,6 +1822,15 @@ def seo_pass():
     sm.append('</urlset>')
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
 
+    # فهرس الخرائط: ملف واحد بيشاور على الخريطتين — أسهل في الإرسال وأوثق عند جوجل
+    _today_iso = _dt.datetime.now().astimezone().strftime('%Y-%m-%dT%H:%M:%S+02:00')
+    _smx = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            '  <sitemap><loc>%ssitemap.xml</loc><lastmod>%s</lastmod></sitemap>\n'
+            '  <sitemap><loc>%snews-sitemap.xml</loc><lastmod>%s</lastmod></sitemap>\n'
+            '</sitemapindex>\n' % (SITE_BASE, _today_iso, SITE_BASE, _today_iso))
+    open(os.path.join(OUT, 'sitemap_index.xml'), 'w', encoding='utf-8').write(_smx)
+
     # خلاصة RSS — بتساعد جوجل والقرّاء على اكتشاف الأخبار الجديدة
     try:
         import email.utils as _eu
