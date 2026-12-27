@@ -338,14 +338,15 @@ WX_JS = '''
   function paint(j){
     var c=j.current,dl=j.daily;
     var T=Math.round(c.temperature_2m),MX=Math.round(dl.temperature_2m_max[0]),MN=Math.round(dl.temperature_2m_min[0]);
-    if(t)t.textContent=T+'\u00b0C';
-    if(tb)tb.textContent=T+'\u00b0';
-    if(x)x.textContent=MX+'\u00b0';
-    if(n)n.textContent=MN+'\u00b0';
+    var ad=function(v){return String(v).replace(/[0-9]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'[+c]})};
+    if(t)t.textContent=ad(T)+'\u00b0';
+    if(tb)tb.textContent=ad(T)+'\u00b0';
+    if(x)x.textContent=ad(MX)+'\u00b0';
+    if(n)n.textContent=ad(MN)+'\u00b0';
     if(d)d.textContent=C[c.weather_code]||'أجواء متقلبة';
-    if(wd)wd.textContent=Math.round(c.wind_speed_10m)+' كم في الساعة';
-    if(hm)hm.textContent=Math.round(c.relative_humidity_2m)+'%';
-    if(fl)fl.textContent=Math.round(c.apparent_temperature)+'°';
+    if(wd)wd.textContent=ad(Math.round(c.wind_speed_10m))+' كم في الساعة';
+    if(hm)hm.textContent=ad(Math.round(c.relative_humidity_2m))+'%';
+    if(fl)fl.textContent=ad(Math.round(c.apparent_temperature))+'°';
     if(u)u.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
   }
   function load(){
@@ -572,7 +573,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
            ' crossorigin="anonymous"></script>\n' % ADSENSE_CLIENT) if ADSENSE_CLIENT else ''
     wtop = ''
     if W:
-        wtop = f'''<span class="topbar__item">{ic('cloud')}<b id="ttemp">{W['t']}°</b></span>
+        wtop = f'''<span class="topbar__item">{ic('cloud')}<b id="ttemp">{_ar_digits(W['t'])}°</b></span>
       <span class="topbar__item">{ic('pin')}عزبة زكي</span>'''
     return _safe_imgs(f'''<!doctype html>
 <html lang="ar" dir="rtl">
@@ -766,10 +767,10 @@ def weather_card():
   <div class="wcard__head"><span>الطقس في عزبة زكي شربين</span>{ic('cloud')}</div>
   <div class="wcard__body">
     <div class="wcard__main">
-      <div class="wcard__now"><div class="wcard__temp" id="wtemp">{W['t']}°</div><div class="wcard__desc" id="wdesc">{wdesc(W['code'])}</div></div>
+      <div class="wcard__now"><div class="wcard__temp" id="wtemp">{_ar_digits(W['t'])}°</div><div class="wcard__desc" id="wdesc">{wdesc(W['code'])}</div></div>
       <div class="wcard__rows">
-        <div class="wcard__row"><b id="wmax">{W['max']}°</b><span>العظمى</span></div>
-        <div class="wcard__row"><b id="wmin">{W['min']}°</b><span>الصغرى</span></div>
+        <div class="wcard__row"><b id="wmax">{_ar_digits(W['max'])}°</b><span>العظمى</span></div>
+        <div class="wcard__row"><b id="wmin">{_ar_digits(W['min'])}°</b><span>الصغرى</span></div>
       </div>
     </div>
     <div class="wcard__row wcard__row--extra">

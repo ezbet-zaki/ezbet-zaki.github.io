@@ -34,7 +34,8 @@
   function desc(c) { return (WCODE[c] || ['أجواء متقلبة', '🌡️'])[0]; }
   function emo(c) { return (WCODE[c] || ['أجواء متقلبة', '🌡️'])[1]; }
   function windDir(d) { return DIRS[Math.round(((d % 360) / 45)) % 8]; }
-  function num(n, d) { return (n == null || isNaN(n)) ? '—' : (d === 0 ? Math.round(n) : Number(n).toFixed(d)); }
+  function ad(t) { return String(t).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); }
+  function num(n, d) { return (n == null || isNaN(n)) ? '—' : ad(d === 0 ? Math.round(n) : Number(n).toFixed(d)); }
 
   function dayAr(iso) {
     var d = new Date(iso + 'T12:00:00');
@@ -42,11 +43,11 @@
   }
   function dateAr(iso) {
     var d = new Date(iso + 'T12:00:00');
-    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(d);
+    return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' }).format(d);
   }
   function hourAr(iso) {
     var d = new Date(iso);
-    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }).format(d);
+    return new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' }).format(d);
   }
 
   var URL = 'https://api.open-meteo.com/v1/forecast';
