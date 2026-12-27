@@ -1,0 +1,42 @@
+# نشر وركر الإشعارات (ezbet-push) على كلاودفلير من GitHub
+# بعد أي تعديل في worker/worker.js بيتنشر تلقائي، أو يدوي من تاب Actions
+name: deploy-worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/worker.js'
+      - 'worker/wrangler.toml'
+      - '.github/workflows/deploy-worker.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: نشر الوركر
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
+
+      - name: تأكيد إن النسخة الجديدة شغالة
+        run: |
+          for i in 1 2 3 4 5 6; do
+            sleep 10
+            out=$(curl -s https://ezbet-push.yf41439.workers.dev/ver || true)
+            echo "$out"
+            case "$out" in
+              *"$(date -u +%Y)"*) echo "الوركر بيرد ✓"; exit 0 ;;
+            esac
+          done
+          echo "الوركر مش بيرد بالنسخة الجديدة"; exit 1
