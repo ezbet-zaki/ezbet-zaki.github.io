@@ -779,24 +779,24 @@
     var mn = PIN.state === 'post' ? 'انتهت' : (pinMinuteText() || 'مباشر');
     /* أندرويد بيفرض مقاس أدنى للنافذة (حوالي ٢:١) وبيتمدّد الفيديو جواها — فبنرسم بنفس النسبة
        عشان الشكل مايتشوّهش (ده اللي كان بيعمل البيضاوي الممدود) */
-    var r = Math.round(H * 0.26), cx1 = Math.round(W * 0.16), cx2 = W - cx1;
+    var r = Math.round(H * 0.24), cx1 = Math.round(H * 0.40) + 8, cx2 = W - cx1;
 
     /* شعار الضيف شمال، وشعار صاحب الأرض يمين */
     pipCircle(x, pipLogoImg(PIN.aLogo), cx1, mid, r);
     pipCircle(x, pipLogoImg(PIN.hLogo), cx2, mid, r);
 
     /* × صغير على الطرف (شكل بس — القفل الفعلي من زر النظام) */
-    x.fillStyle = '#c9d6e6'; x.font = 'bold ' + Math.round(H * 0.13) + 'px system-ui, sans-serif';
+    x.fillStyle = '#c9d6e6'; x.font = 'bold ' + Math.round(H * 0.14) + 'px system-ui, sans-serif';
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('×', cx1 + r + Math.round(W * 0.05), Math.round(H * 0.16));
+    x.fillText('×', cx1 + r + Math.round(H * 0.30), Math.round(H * 0.18));
 
     /* الدقيقة فوق، والنتيجة تحتها في النص */
-    x.fillStyle = '#ffd76a'; x.font = 'bold ' + Math.round(H * 0.13) + 'px system-ui, sans-serif';
+    x.fillStyle = '#ffd76a'; x.font = 'bold ' + Math.round(H * 0.15) + 'px system-ui, sans-serif';
     try { x.direction = 'rtl'; } catch (e) {}
-    x.fillText(mn, W / 2, Math.round(mid - H * 0.14));
+    x.fillText(mn, W / 2, Math.round(mid - H * 0.17));
     try { x.direction = 'ltr'; } catch (e) {}
-    x.fillStyle = '#ffffff'; x.font = 'bold ' + Math.round(H * 0.24) + 'px system-ui, sans-serif';
-    x.fillText(as + ' - ' + hs, W / 2, Math.round(mid + H * 0.12));
+    x.fillStyle = '#ffffff'; x.font = 'bold ' + Math.round(H * 0.30) + 'px system-ui, sans-serif';
+    x.fillText(as + ' - ' + hs, W / 2, Math.round(mid + H * 0.16));
   }
   function pinMinuteText() {
     /* الدقيقة: فيد /live هو الأصل طالما حديث (أقل من ٣ دقايق). لو الفيد واقف أو متأخر
@@ -819,14 +819,14 @@
     if (typeof HTMLVideoElement.prototype.requestPictureInPicture !== 'function') return false;
     if (!HTMLCanvasElement.prototype.captureStream) return false;
     try {
-      if (!pipCanvas) { pipCanvas = document.createElement('canvas'); pipCanvas.width = 720; pipCanvas.height = 360; }
+      if (!pipCanvas) { pipCanvas = document.createElement('canvas'); pipCanvas.width = 1200; pipCanvas.height = 200; }
       if (!pipVideo) {
         pipVideo = document.createElement('video');
         pipVideo.muted = true; pipVideo.playsInline = true;
         pipVideo.setAttribute('playsinline', '');
         pipVideo.style.position = 'fixed'; pipVideo.style.width = '1px'; pipVideo.style.height = '1px';
         pipVideo.style.opacity = '0'; pipVideo.style.pointerEvents = 'none';
-        pipVideo.width = 720; pipVideo.height = 360;
+        pipVideo.width = 1200; pipVideo.height = 200;
         document.body.appendChild(pipVideo);
       }
       pipDraw();

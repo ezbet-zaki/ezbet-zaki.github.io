@@ -3,17 +3,20 @@
 <style>
 html,body{margin:0;height:100%}
 body{background:#0b1c33 url('bg-news.jpg') center/cover no-repeat;font-family:system-ui}
-.note{position:absolute;top:8px;right:10px;color:#fff;font:700 12px system-ui;background:#0009;padding:4px 8px;border-radius:8px}
-.wrap{position:absolute;top:120px;left:50%;transform:translateX(-50%);width:244px}
-canvas{width:244px;height:auto;display:block;border-radius:12px;box-shadow:0 10px 30px #0006}
-.lbl{color:#fff;font:700 11px system-ui;text-align:center;margin-top:8px;text-shadow:0 1px 3px #000}
+.note{position:absolute;top:6px;right:8px;color:#fff;font:700 11px system-ui;background:#0009;padding:3px 7px;border-radius:8px}
+.wrap{position:absolute;top:70px;left:50%;transform:translateX(-50%);width:244px}
+canvas{width:244px;height:auto;display:block;border-radius:10px;box-shadow:0 8px 24px #0006}
+.lbl{color:#fff;font:700 10.5px system-ui;text-align:center;margin:6px 0 14px;text-shadow:0 1px 3px #000}
 </style></head><body>
-<div class="note">معاينة: الشريط بمقاس نافذة أندرويد تقريبًا فوق خلفية حقيقية</div>
-<div class="wrap"><canvas id="c1" width="720" height="360"></canvas><div class="lbl">الشكل جوه النافذة العائمة</div></div>
+<div class="note">معاينة بمقاس نافذة أندرويد</div>
+<div class="wrap">
+  <canvas id="c2" width="1200" height="200"></canvas><div class="lbl">لو أندرويد مدّ الفيديو لنافذة ٢:١</div>
+  <canvas id="c1" width="1200" height="200"></canvas><div class="lbl">الشكل الطبيعي (٦:١) لو النافذة بتحترم النسبة</div>
+</div>
 <script>
-var PIN = {hs:'1', as:'0', state:'in', feedMin:'46', feedAt: Date.now(), kick:'', hLogo:'https://semedia.filgoal.com/Photos/Team/Medium/1451.png', aLogo:'https://semedia.filgoal.com/Photos/Team/Medium/2.png'};
-function pinMinuteText(){ return 'د 46'; }
-    var pipCanvas = null, pipVideo = null, pipTimer = null, pipOn = false, pipImgs = {};
+var PIN = {hs:'1', as:'0', state:'in', feedMin:'49', feedAt: Date.now(), kick:'', hLogo:'https://semedia.filgoal.com/Photos/Team/Medium/1451.png', aLogo:'https://semedia.filgoal.com/Photos/Team/Medium/2.png'};
+function pinMinuteText(){ return 'د 49'; }
+  var pipCanvas = null, pipVideo = null, pipTimer = null, pipOn = false, pipImgs = {};
 
   /* شعار الفريق: بنستخدم نسخة الموقع (logos/teams/fg-<id>.png) عشان تبقى من نفس الأصل
      (لو حمّلنا صورة من موقع تاني الكانفس يتلوّث وcaptureStream بيرفض) */
@@ -76,25 +79,27 @@ function pinMinuteText(){ return 'د 46'; }
     var mn = PIN.state === 'post' ? 'انتهت' : (pinMinuteText() || 'مباشر');
     /* أندرويد بيفرض مقاس أدنى للنافذة (حوالي ٢:١) وبيتمدّد الفيديو جواها — فبنرسم بنفس النسبة
        عشان الشكل مايتشوّهش (ده اللي كان بيعمل البيضاوي الممدود) */
-    var r = Math.round(H * 0.26), cx1 = Math.round(W * 0.16), cx2 = W - cx1;
+    var r = Math.round(H * 0.24), cx1 = Math.round(H * 0.40) + 8, cx2 = W - cx1;
 
     /* شعار الضيف شمال، وشعار صاحب الأرض يمين */
     pipCircle(x, pipLogoImg(PIN.aLogo), cx1, mid, r);
     pipCircle(x, pipLogoImg(PIN.hLogo), cx2, mid, r);
 
     /* × صغير على الطرف (شكل بس — القفل الفعلي من زر النظام) */
-    x.fillStyle = '#c9d6e6'; x.font = 'bold ' + Math.round(H * 0.13) + 'px system-ui, sans-serif';
+    x.fillStyle = '#c9d6e6'; x.font = 'bold ' + Math.round(H * 0.14) + 'px system-ui, sans-serif';
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('×', cx1 + r + Math.round(W * 0.05), Math.round(H * 0.16));
+    x.fillText('×', cx1 + r + Math.round(H * 0.30), Math.round(H * 0.18));
 
     /* الدقيقة فوق، والنتيجة تحتها في النص */
-    x.fillStyle = '#ffd76a'; x.font = 'bold ' + Math.round(H * 0.13) + 'px system-ui, sans-serif';
+    x.fillStyle = '#ffd76a'; x.font = 'bold ' + Math.round(H * 0.15) + 'px system-ui, sans-serif';
     try { x.direction = 'rtl'; } catch (e) {}
-    x.fillText(mn, W / 2, Math.round(mid - H * 0.14));
+    x.fillText(mn, W / 2, Math.round(mid - H * 0.17));
     try { x.direction = 'ltr'; } catch (e) {}
-    x.fillStyle = '#ffffff'; x.font = 'bold ' + Math.round(H * 0.24) + 'px system-ui, sans-serif';
-    x.fillText(as + ' - ' + hs, W / 2, Math.round(mid + H * 0.12));
+    x.fillStyle = '#ffffff'; x.font = 'bold ' + Math.round(H * 0.30) + 'px system-ui, sans-serif';
+    x.fillText(as + ' - ' + hs, W / 2, Math.round(mid + H * 0.16));
   }
+
 var pipCanvas = document.getElementById('c1');
 pipDraw(); setTimeout(pipDraw, 800); setTimeout(pipDraw, 1600);
+setTimeout(function(){ document.getElementById('c2').getContext('2d').drawImage(pipCanvas,0,0); }, 2200);
 </script></body></html>
