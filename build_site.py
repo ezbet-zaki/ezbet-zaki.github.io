@@ -1419,7 +1419,7 @@ def weather_page():
   {_wx_btn}
   <div class="wx__head">
     <h2>{ic('cloud')}الطقس دلوقتي</h2>
-    <div class="wx__stamp">بيانات مباشرة من أوبن ميتيو — بتتحدّث كل 10 دقايق</div>
+    <div class="wx__stamp">بيانات مباشرة من أوبن ميتيو — بتتحدّث كل ١٠ دقايق</div>
   </div>
   <div class="wx-error" id="wx-error" hidden></div>
   <div class="wx-hero" id="wx-now"><div class="sb-empty">بنحمّل حالة الطقس…</div></div>
@@ -1441,11 +1441,11 @@ def weather_page():
   </button>
   <div class="wx-places wx-vil" id="wx-villages" hidden></div>
 
-  <div class="hub__h">الساعات الجاية (24 ساعة)</div>
+  <div class="hub__h">الساعات الجاية (٢٤ ساعة)</div>
   <div class="wx-hourly" id="wx-hourly"></div>
   <div class="wx-legend">السطر الأخير: سرعة الرياح كم في الساعة · النسبة: احتمال المطر</div>
 
-  <div class="hub__h">توقعات 7 أيام</div>
+  <div class="hub__h">توقعات ٧ أيام</div>
   <div class="wx-daily" id="wx-daily"></div>
 
   <div class="hub__h">رادار الأمطار</div>
@@ -1459,7 +1459,7 @@ def weather_page():
 <script src="follow.js?v={FJSV}" defer></script>
 <script src="weather.js?v={WJSV}" defer></script>'''
     open(os.path.join(OUT, 'weather.html'), 'w', encoding='utf-8').write(
-        shell('الطقس — عزبة زكي', 'توقع الطقس النهاردة وبكره في شربين وكفر الترعة الجديد والمنصورة والدقهلية: حالة الجو، الحرارة، نسبة المطر، والرياح — وكل التوقعات 7 أيام ورادار الأمطار.', 'weather', body))
+        shell('الطقس — عزبة زكي', 'توقع الطقس النهاردة وبكره في شربين وكفر الترعة الجديد والمنصورة والدقهلية: حالة الجو، الحرارة، نسبة المطر، والرياح — وكل التوقعات ٧ أيام ورادار الأمطار.', 'weather', body))
 
 weather_page()
 
