@@ -900,6 +900,32 @@ function sectionTag(slug) {
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return 'sec_' + h.toString(36);
 }
+/* تنبيه صيانة: لو دورة الإشعارات وقعت (حد الطلبات أو KV) بيوصل إشعار لصاحب الموقع
+   مرة واحدة في الساعة على الأكثر — عشان المشكلة ما تعديش صامتة زي ٢٧ ديسمبر */
+async function alertOnce(env, where, e) {
+  try {
+    const msg = String((e && e.message) || e || 'خطأ').slice(0, 140);
+    const last = await stGet('alert:' + where);
+    if (last && (Date.now() - Number(last)) < 3600000) return 'muted';
+    await stPut('alert:' + where, String(Date.now()), 7200);
+    const key = env.ONESIGNAL_REST_KEY;
+    if (!key) return 'no key';
+    const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+      body: JSON.stringify({
+        app_id: APP_ID,
+        headings: { ar: 'تنبيه صيانة — عزبة زكي', en: 'maintenance' },
+        contents: { ar: 'دورة الإشعارات (' + where + ') وقعت: ' + msg, en: 'worker tick failed: ' + msg },
+        chrome_web_icon: ICON, url: SITE + '/',
+        web_push_topic: uniq('alert'), ttl: 43200,
+        included_segments: ['Subscribed Users']
+      })
+    });
+    return r.status + ' ' + (await r.text()).slice(0, 100);
+  } catch (x) { return 'alert failed'; }
+}
+
 async function sendRaw(env, tag, head, body, url, collapse) {
   const key = env.ONESIGNAL_REST_KEY;
   if (!key) return 'no key';
@@ -997,8 +1023,8 @@ export default {
       /* الأخبار لوحدها كل دقيقة: خفيفة (طلب واحد) وبكده حد الطلبات مبيخلصش قبلها */
       /* الأخبار والماتشات في استدعاءين منفصلين (بالتبادل كل دقيقة) — عشان حد الطلبات
          (٥٠ طلب في الاستدعاء) ميتعدّاش وكل الإشعارات تفضل شغالة */
-      if (n.m % 2 === 0) { try { await newsTick(env); } catch (e) {} }
-      else { try { await tick(env); } catch (e) { /* عطل في الماتشات ميمنعش الأخبار */ } }
+      if (n.m % 2 === 0) { try { await newsTick(env); } catch (e) { await alertOnce(env, 'news', e); } }
+      else { try { await tick(env); } catch (e) { await alertOnce(env, 'tick', e); } }
       if (n.h === 9 && n.m < 15) { try { await morningDigest(env, false); } catch (e) {} }
     })());
   },
