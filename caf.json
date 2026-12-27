@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-27T19:26:07+02:00",
+ "updated_iso": "2026-12-27T20:03:45+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -188,10 +188,10 @@
    "away": "الزمالك",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1451.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/2.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 0,
    "venue": "استاد الدفاع الجوي",
    "round": ""
   },
