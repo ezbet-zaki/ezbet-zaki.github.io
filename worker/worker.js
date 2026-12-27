@@ -311,6 +311,7 @@ async function send(env, m, kind, tagOverride) {
 
 async function tick(env) {
   SENDS = 0;
+  if (!(await kvWritable(env))) return { skipped: 'kv-readonly' };
   /* مصدر واحد للنتايج والأسماء: فيل جول (عربي، وبيتحدث كل دقيقة) —
      عشان كده مفيش تكرار من مصدرين ومفيش أسماء إنجليزي في الإشعارات. */
   /* حد الطلبات في الاستدعاء الواحد ٥٠ (والـ KV بيتحسب منها)، وكان بيخلص على
@@ -496,6 +497,22 @@ async function stGet(k) {
   KV_OPS++;
   try { return await ENV.EZ_STATE.get(k, 'json'); } catch (e) { return null; }
 }
+/* فحص سريع: هل KV بتقبل كتابة دلوقتي؟
+   لو الحصة اليومية خلصت، أي إشعار بيتبعت مش هيتسجل → السايكل اللي بعده يبعته تاني.
+   عشان كده لو الكتابة مرفوضة بنوقف الدورة كلها من غير أي إرسال. */
+var KV_OK = null, KV_CHECK_AT = 0;
+async function kvWritable(env) {
+  if (KV_OK !== null && (Date.now() - KV_CHECK_AT) < 60000) return KV_OK;
+  KV_CHECK_AT = Date.now();
+  try {
+    await env.EZ_STATE.put('kv:probe', String(Date.now()), { expirationTtl: 120 });
+    KV_OK = true;
+  } catch (e) {
+    KV_OK = false;
+  }
+  return KV_OK;
+}
+
 async function stPut(k, obj, ttl) {
   KV_OPS++;
   try { await ENV.EZ_STATE.put(k, JSON.stringify(obj), { expirationTtl: ttl || 172800 }); } catch (e) {}
@@ -647,6 +664,7 @@ async function sendNewsDigest(env, count) {
   return r.status + ' ' + t.slice(0, 110);
 }
 async function newsTick(env) {
+  if (!(await kvWritable(env))) return { skipped: 'kv-readonly' };
   const j = await jget(SITE + '/news.json?t=' + Date.now());
   const stories = (j && j.stories) || [];
   if (!stories.length) return { skipped: 'no news' };
@@ -676,7 +694,7 @@ async function newsTick(env) {
     const sec = String(st.section || '');
     if (!sec || !SEC_LABEL[sec]) { seen.push(id); continue; }
     const when = Date.parse(st.published || '');
-    if (isFinite(when) && (Date.now() - when) > 12 * 3600 * 1000) { seen.push(id); continue; }
+    if (isFinite(when) && (Date.now() - when) > 3 * 3600 * 1000) { seen.push(id); continue; }
     fresh.push(st);
   }
   if (!fresh.length) {
@@ -1029,6 +1047,9 @@ export default {
       /* الأخبار لوحدها كل دقيقة: خفيفة (طلب واحد) وبكده حد الطلبات مبيخلصش قبلها */
       /* الأخبار والماتشات في استدعاءين منفصلين (بالتبادل كل دقيقة) — عشان حد الطلبات
          (٥٠ طلب في الاستدعاء) ميتعدّاش وكل الإشعارات تفضل شغالة */
+      /* لو KV مش بتقبل كتابة (حصة اليوم خلصت) مفيش أي إرسال: أي إشعار هيتبعت
+         مش هيتسجل، والسايكل اللي بعده هيبعته تاني — وده اللي عمل تكرار ٢٧ ديسمبر */
+      if (!(await kvWritable(env))) return;
       if (n.m % 2 === 0) { try { await newsTick(env); } catch (e) { await alertOnce(env, 'news', e); } }
       else { try { await tick(env); } catch (e) { await alertOnce(env, 'tick', e); } }
       if (n.h === 9 && n.m < 15) { try { await morningDigest(env, false); } catch (e) {} }
