@@ -1054,9 +1054,9 @@ def _nl_edition(ed, lead=False):
     if lead:
         badge = 'أحدث نشرة' if ed.get('_today') else 'آخر نشرة منشورة'
         return ('<article class="nled nled--open"><div class="nled__head"><span class="nled__badge">%s</span>'
-                '<h3>%s</h3><time>%s</time></div>%s</article>') % (badge, e(ed['title']), e(ed['date']), body)
+                '<h3>%s</h3><time>%s</time></div>%s</article>') % (badge, e(ed['title']), _ar_digits(e(ed['date'])), body)
     return ('<details class="nled"><summary><span class="nled__d">%s</span><span class="nled__t">%s</span></summary>'
-            '<div class="nled__body">%s</div></details>') % (e(ed['date']), e(ed['title']), body)
+            '<div class="nled__body">%s</div></details>') % (_ar_digits(e(ed['date'])), e(ed['title']), body)
 
 
 
