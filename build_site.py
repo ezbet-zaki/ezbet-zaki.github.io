@@ -932,7 +932,7 @@ def story(s):
         listen_btn = ('<button type="button" class="listen" data-audio="%s" data-label="اسمع الخبر" aria-pressed="false">'
                       % e(s['audio'] + _av)) + ic('speaker') + '<span class="listen__dot"></span><span class="listen__txt">اسمع الخبر</span></button>'
     body = f'''<article class="story">
-  <div class="story__meta"><span class="story__kicker">{e(SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
+  <div class="story__meta"><span class="story__kicker">{e(s.get('kicker') or SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   {listen_btn}
   <h1>{e(s['title'])}</h1>
   {upd}
