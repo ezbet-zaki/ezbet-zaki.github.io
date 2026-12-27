@@ -605,6 +605,8 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
+<meta name="robots" content="max-image-preview:large">
+<link rel="alternate" type="application/rss+xml" title="عزبة زكي" href="feed.xml">
 <script src="pwa.js?v={PWAV}"></script>
 <script src="wx-banner.js?v={WXBANV}" defer></script>
 <script src="listen.js?v={LJSV}" defer></script>
@@ -940,6 +942,20 @@ def story(s):
     if _rel:
         rel_html = ('<div class="rel"><b>أخبار ذات صلة</b><ul>' + ''.join(
             '<li><a href="%s">%s</a></li>' % (spath(x), e(x['title'])) for x in _rel) + '</ul></div>')
+    _nav = ''
+    _idx = next((k for k, x in enumerate(STORIES) if x['id'] == s['id']), None)
+    if _idx is not None:
+        _bits = []
+        if _idx > 0:
+            _p = STORIES[_idx - 1]
+            _bits.append('<a href="%s" style="display:block;background:rgba(13,42,74,.55);border:1px solid #1e4a7a;border-radius:12px;padding:10px 12px;text-decoration:none;color:#eaf2fa"><span style="display:block;font-size:12px;color:#8fb4d6;margin-bottom:4px">الخبر الأحدث</span><b style="font-size:14.5px;line-height:1.7">%s</b></a>'
+                         % (spath(_p), e(_p['title'])))
+        if _idx + 1 < len(STORIES):
+            _n2 = STORIES[_idx + 1]
+            _bits.append('<a href="%s" style="display:block;background:rgba(13,42,74,.55);border:1px solid #1e4a7a;border-radius:12px;padding:10px 12px;text-decoration:none;color:#eaf2fa"><span style="display:block;font-size:12px;color:#8fb4d6;margin-bottom:4px">الخبر الأقدم</span><b style="font-size:14.5px;line-height:1.7">%s</b></a>'
+                         % (spath(_n2), e(_n2['title'])))
+        if _bits:
+            _nav = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0">' + ''.join(_bits) + '</div>'
     listen_btn = ''
     if s.get('audio'):
         _ap = os.path.join(ROOT, s['audio'])
@@ -957,13 +973,14 @@ def story(s):
   <h1>{e(s['title'])}</h1>
   {upd}
   {ad_slot('article-top')}
-  <img class="lead{portrait}" src="{s['cover']}" alt="{e(s['title'])}">
+  <img class="lead{portrait}" src="{s['cover']}" alt="{e(s['title'])}" fetchpriority="high" decoding="async">
   {covercap}
   {''.join(parts)}
   {gal}
   {q}
   {srcs_html}
   {rel_html}
+  {_nav}
   {ad_slot('article-end')}
   <div class="src">النص والصور منشورة على صفحة عزبة زكي — {e(s['date'])}.</div>
 </article>'''
@@ -1804,6 +1821,37 @@ def seo_pass():
         sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod></url>' % (_loc(url), lm))
     sm.append('</urlset>')
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
+
+    # خلاصة RSS — بتساعد جوجل والقرّاء على اكتشاف الأخبار الجديدة
+    try:
+        import email.utils as _eu
+        def _x(t):
+            return (str(t or '').replace('&', '&amp;').replace('<', '&lt;')
+                    .replace('>', '&gt;').replace('"', '&quot;'))
+        _items = []
+        for _s in STORIES[:30]:
+            _link = SITE_BASE + spath(_s)
+            _iso = _s.get('published') or ''
+            try:
+                _dtf = _dt.datetime.fromisoformat(str(_iso))
+                if _dtf.tzinfo is None:
+                    _dtf = _dtf.replace(tzinfo=CAIRO)
+                _pub = _eu.format_datetime(_dtf)
+            except Exception:
+                _pub = ''
+            _items.append('  <item>\n    <title>%s</title>\n    <link>%s</link>\n'
+                          '    <guid isPermaLink="true">%s</guid>\n    <pubDate>%s</pubDate>\n'
+                          '    <description>%s</description>\n  </item>'
+                          % (_x(_s['title']), _x(_link), _x(_link), _pub, _x(_s.get('excerpt', ''))))
+        _feed = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+                 '  <title>عزبة زكي — الموقع الإخباري</title>\n  <link>%s</link>\n'
+                 '  <description>أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية</description>\n'
+                 '  <language>ar</language>\n  <atom:link href="%sfeed.xml" rel="self" type="application/rss+xml"/>\n'
+                 '%s\n</channel>\n</rss>\n' % (SITE_BASE, SITE_BASE, '\n'.join(_items)))
+        open(os.path.join(OUT, 'feed.xml'), 'w', encoding='utf-8').write(_feed)
+        print('feed.xml:', len(_items), 'items')
+    except Exception as _fe:
+        print('feed failed:', _fe)
     # خرائط أخبار جوجل: آخر 48 ساعة بس (الحد الرسمي لخرائط أخبار جوجل)
     _now = _dt.datetime.now().astimezone()
     ns = ['<?xml version="1.0" encoding="UTF-8"?>',
