@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v23-quiet-hours';
+const VER = 'v24-batch-alert';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -43,6 +43,7 @@ function quietNow() { return cairoHour() < 8; }
 
 var FETCHES = 0;
 var KV_OPS = 0;
+var LAST_STAGE = 'start';
 var SENDS_N = 0;
 async function jget(url) {
   FETCHES++;
@@ -315,6 +316,7 @@ async function tick(env) {
   /* حد الطلبات في الاستدعاء الواحد ٥٠ (والـ KV بيتحسب منها)، وكان بيخلص على
      ماتشات الأقسام الأدنى والفرق الصغيرة فإشعارات ماتشات الأهلي/الزمالك متوصلش.
      بنعالج الأول الماتشات المباشرة، وبعدين المهمة بس. */
+  LAST_STAGE = 'filgoal';
   const allRaw = await filgoalAllDays();
   const IMPORTANT = /الدوري المصري|أبطال أفريقيا|الكونفدرالية|دوري أبطال أوروبا|الدوري الإنجليزي|الدوري الإسباني|الدوري الإيطالي|الدوري الألماني|كأس مصر|كأس السوبر/;
   const SKIP = /القسم الثاني|القسم الثالث|دوري القسم|سيدات|ناشئين|شباب|تحت \d+/;
@@ -331,6 +333,7 @@ async function tick(env) {
   var yestK = cairoDate(new Date(Date.now() - 86400000));
   /* خريطة واحدة لكل حالات الماتشات: عملية KV واحدة بدل عمليتين لكل ماتش
      (عمليات KV بتتحسب في حد الطلبات، وكانت بتعدّي الـ٥٠) */
+  LAST_STAGE = 'map';
   var MAP = (await stGet('m:all')) || {};
   for (const m of all) {
     if (SENDS >= MAX_SENDS) break;   /* خلصت ميزانية الطلبات في الدورة دي — الباقي في اللي بعدها */
@@ -433,6 +436,7 @@ async function tick(env) {
 
     /* ٣ج) اسم الهداف + الكروت الحمراء (من أحداث فيل جول، مرة واحدة لكل حدث) */
     if (m.state === 'in' && prev) {
+      LAST_STAGE = 'events:' + m.id;
       const evs = await fgEvents(m.id);
       const goals = evs.filter(function (e) { return e.kind === 'goal'; });
       if (goals.length) {
@@ -473,7 +477,9 @@ async function tick(env) {
   /* تنضيف أي حالة أقدم من ٣ أيام */
   var cut = Date.now() - 3 * 86400000;
   Object.keys(MAP).forEach(function (kk) { if (!MAP[kk] || !MAP[kk].at || MAP[kk].at < cut) delete MAP[kk]; });
+  LAST_STAGE = 'put';
   await stPut('m:all', MAP, 172800);
+  LAST_STAGE = 'after-put';
   return { matches: all.length, sent, newsSent: null };
 }
 
@@ -1377,7 +1383,7 @@ export default {
     if (u.pathname === '/ver') return new Response(VER + ' ' + new Date().toISOString() + ' quiet=' + (quietNow() ? '1' : '0') + ' hour=' + cairoHour());
     if (u.pathname === '/tick') {
       try { FETCHES = 0; KV_OPS = 0; const r = await tick(env); r.sends = SENDS; r.fetches = FETCHES; r.kv = KV_OPS; return new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json' } }); }
-      catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e), sends: SENDS, fetches: FETCHES, kv: KV_OPS, stack: String(e && e.stack || '').slice(0, 200) }), { status: 500, headers: { 'content-type': 'application/json' } }); }
+      catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e), sends: SENDS, fetches: FETCHES, kv: KV_OPS, stack: String(e && e.stack || '').slice(0, 900), stage: LAST_STAGE }), { status: 500, headers: { 'content-type': 'application/json' } }); }
     }
     if (u.pathname === '/run') {
       let r;
