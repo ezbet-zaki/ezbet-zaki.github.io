@@ -92,8 +92,12 @@ def cairo_now():
     return datetime.datetime.now(CAIRO)
 
 
+def _ar_digits(t):
+    return str(t).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+
+
 def ar_date(dt):
-    return '%s %d %s %d' % (_AR_WD[dt.weekday()], dt.day, _AR_MON[dt.month], dt.year)
+    return _ar_digits('%s %d %s %d' % (_AR_WD[dt.weekday()], dt.day, _AR_MON[dt.month], dt.year))
 
 
 def ar_time(dt):
@@ -176,7 +180,9 @@ def _hm(s):
     if not d:
         return ''
     h = d.hour % 12 or 12
-    return '%d:%02d %s' % (h, d.minute, 'ص' if d.hour < 12 else 'م')
+    _t = '%d:%02d' % (h, d.minute)
+    _t = _t.translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+    return _t + ' ' + ('ص' if d.hour < 12 else 'م')
 
 def _full_dt(s):
     d = _pub(s)
@@ -733,7 +739,7 @@ def latest_block():
 
 def mostread_row(i, s):
     return f'''<a href="{spath(s)}">
-  <span class="n">{i}</span>
+  <span class="n">{_ar_digits(i)}</span>
   <span class="t">{e(s['title'])}</span>
   <img src="{img_for(s)}" alt="" loading="lazy">
 </a>'''
