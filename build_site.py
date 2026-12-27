@@ -435,6 +435,16 @@ def _wxav():
 
 WXAV = _wxav()
 
+
+def _wxbv():
+    try:
+        return hashlib.md5(open(os.path.join(ROOT, 'wx-banner.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+
+WXBANV = _wxbv()
+
 def _mjsv():
     try:
         return hashlib.md5(open(os.path.join(ROOT, 'match.js'), 'rb').read()).hexdigest()[:8]
@@ -589,6 +599,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <script src="pwa.js?v={PWAV}"></script>
+<script src="wx-banner.js?v={WXBANV}" defer></script>
 <script src="listen.js?v={LJSV}" defer></script>
 <link rel="stylesheet" href="style.css?v={CSSV}">
 </head>
@@ -1403,6 +1414,11 @@ def weather_page():
   </div>
   <div class="wx-error" id="wx-error" hidden></div>
   <div class="wx-hero" id="wx-now"><div class="sb-empty">بنحمّل حالة الطقس…</div></div>
+
+  <div style="margin:14px 0 4px;padding:14px;border:1px solid #1e4a7a;border-radius:14px;background:rgba(13,42,74,.55)">
+    <button type="button" id="wx-notif-btn" style="width:100%;padding:12px 14px;border:0;border-radius:10px;background:#d19a12;color:#1b1200;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer">فعّل تنبيهات الطقس</button>
+    <div id="wx-notif-state" style="margin-top:8px;font-size:13px;color:#cfe0f0;font-weight:600"></div>
+  </div>
 
   <div class="hub__h">النهاردة وبكره</div>
   <div class="wx-tt" id="wx-tt"></div>
