@@ -248,7 +248,10 @@ async function fgEvents(id) {
     seen.add(e.Id);
     const t = String(e.MatchEventTypeName || '');
     let kind = 'other';
-    if (t === 'هدف' || t === 'هدف عكسي' || t === 'ضربة جزاء' || t === 'ركلة جزاء') kind = 'goal';
+    if (t === 'هدف' || t === 'هدف عكسي') kind = 'goal';
+    /* ركلة الجزاء الممنوحة مش هدف — الهدف الحقيقي بييجي كحدث «إحراز ركلة جزاء» */
+    else if (t === 'إحراز ركلة جزاء' || t === 'احراز ركلة جزاء') kind = 'goal';
+    else if (t === 'ضربة جزاء' || t === 'ركلة جزاء') kind = 'pen';
     else if (t === 'بطاقة حمراء') kind = 'red';
     else if (t === 'بطاقة صفراء') kind = 'yellow';
     else if (t === 'تبديل') kind = 'sub';
