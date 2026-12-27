@@ -1900,6 +1900,14 @@ def seo_pass():
                     pass
         open(os.path.join(_mapdir, 'site-%s.xml' % _stamp), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
         open(os.path.join(_mapdir, 'news-%s.xml' % _stamp), 'w', encoding='utf-8').write('\n'.join(ns) + '\n')
+        # خريطة صغيرة ١٠ روابط — نسخة تشخيصية للفهرسة
+        _mini = ['<?xml version="1.0" encoding="UTF-8"?>',
+                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        for _u in ([BASE, BASE + 'all-news.html', BASE + 'weather.html', BASE + 'sports.html']
+                   + [_loc(BASE + spath(_st)) for _st in STORIES[:6]]):
+            _mini.append('  <url><loc>%s</loc></url>' % _u)
+        _mini.append('</urlset>')
+        open(os.path.join(_mapdir, 'mini-%s.xml' % _stamp), 'w', encoding='utf-8').write('\n'.join(_mini) + '\n')
         print('maps/: site-%s.xml و news-%s.xml' % (_stamp, _stamp))
     except Exception as _me:
         print('maps copy failed:', _me)
