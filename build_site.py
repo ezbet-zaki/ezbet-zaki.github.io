@@ -1011,7 +1011,7 @@ _REL_PLACES = ('ميت غمر', 'المنصورة', 'دمياط', 'دكرنس', 
                'شربين', 'كوم النور', 'سمبو', 'كفر الترعة', 'عزبة زكي', 'الدقهلية')
 
 
-def related_stories(s, n=3):
+def related_stories(s, n=6):
     """أخبار ذات صلة: نفس المكان الأول، وبعدين نفس القسم — عشان كل خبر يوصل للي جنبه."""
     others = [x for x in STORIES if x['id'] != s['id']]
     def blob(x):
@@ -1793,10 +1793,13 @@ def seo_pass():
     _git_lm = {}
 
     def _git_iso(f):
+        # تاريخ أول إضافة للملف مش آخر كوميت: الصفحات الثابتة بتتبني من جديد كل مرة،
+        # فلو خدنا آخر كوميت هيبقى lastmod بيتغير كل يوم وده بيخلي جوجل يتجاهله.
         if f not in _git_lm:
             try:
-                _git_lm[f] = _sp.run(['git', 'log', '-1', '--format=%cI', '--', f], cwd=ROOT,
-                                     capture_output=True, text=True).stdout.strip()
+                out = _sp.run(['git', 'log', '--diff-filter=A', '--format=%cI', '--', f], cwd=ROOT,
+                              capture_output=True, text=True).stdout.strip().splitlines()
+                _git_lm[f] = out[-1] if out else ''
             except Exception:
                 _git_lm[f] = ''
         return _git_lm[f]
