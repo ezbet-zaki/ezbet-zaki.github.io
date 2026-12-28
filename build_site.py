@@ -362,7 +362,7 @@ OG_BRAND = 'og-brand.jpg'
 # صفحة الإدارة السرية — مش متلينكة من أي مكان، وبنمنع أرشفتها في robots.txt
 ADMIN_PAGE = 'admin-7k3q9m2x.html'
 # كود تحقق Google Search Console (ميتا تاج). لو فاضي مفيش تاج بيتحط.
-GSC_VERIFY = ''
+GSC_VERIFY = '9f460c06835c62b7'
 # كود AdSense: حط هنا client id بالشكل ca-pub-XXXXXXXXXXXXXXXX لما الحساب يتقبل.
 # وهو اللي بيولّد سكربت الإعلانات في <head> لكل الصفحات + ملف ads.txt تلقائي.
 ADSENSE_CLIENT = 'ca-pub-5746991777980617'
