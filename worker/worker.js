@@ -336,6 +336,7 @@ async function tick(env) {
      (عمليات KV بتتحسب في حد الطلبات، وكانت بتعدّي الـ٥٠) */
   LAST_STAGE = 'map';
   var MAP = (await stGet('m:all')) || {};
+  var MAP_BEFORE = JSON.stringify(MAP);
   for (const m of all) {
     if (SENDS >= MAX_SENDS) break;   /* خلصت ميزانية الطلبات في الدورة دي — الباقي في اللي بعدها */
     if (!m.home || !m.away) continue;
@@ -479,7 +480,14 @@ async function tick(env) {
   var cut = Date.now() - 3 * 86400000;
   Object.keys(MAP).forEach(function (kk) { if (!MAP[kk] || !MAP[kk].at || MAP[kk].at < cut) delete MAP[kk]; });
   LAST_STAGE = 'put';
-  await stPut('m:all', MAP, 172800);
+  /* الكتابة بس لما الحالة تتغير فعلاً — الحصة المجانية ١٠٠٠ كتابة في اليوم،
+     والكتابة كل دقيقة لوحدها بتخلصها قبل آخر اليوم */
+  var MAP_JSON = JSON.stringify(MAP);
+  if (MAP_JSON !== MAP_BEFORE) {
+    var okPut = await stPut('m:all', MAP, 172800);
+    /* لو الكتابة رفضت (حصة خلصت) نقفل الإرسال فورًا من الدورة الجاية */
+    if (!okPut) { KV_OK = false; KV_CHECK_AT = Date.now(); }
+  }
   LAST_STAGE = 'after-put';
   return { matches: all.length, sent, newsSent: null };
 }
@@ -502,7 +510,9 @@ async function stGet(k) {
    عشان كده لو الكتابة مرفوضة بنوقف الدورة كلها من غير أي إرسال. */
 var KV_OK = null, KV_CHECK_AT = 0;
 async function kvWritable(env) {
-  if (KV_OK !== null && (Date.now() - KV_CHECK_AT) < 60000) return KV_OK;
+  /* بنفحص بالقراءة الأول (رخيصة) وبنسجل نتيجة الكتابة آخر مرة اتجربت.
+     الفحص نفسه بيكتب بس لو عدّى ١٠ دقايق من آخر فحص — عشان ما يحرقش حصة الكتابة */
+  if (KV_OK !== null && (Date.now() - KV_CHECK_AT) < 600000) return KV_OK;
   KV_CHECK_AT = Date.now();
   try {
     await env.EZ_STATE.put('kv:probe', String(Date.now()), { expirationTtl: 120 });
@@ -515,7 +525,8 @@ async function kvWritable(env) {
 
 async function stPut(k, obj, ttl) {
   KV_OPS++;
-  try { await ENV.EZ_STATE.put(k, JSON.stringify(obj), { expirationTtl: ttl || 172800 }); } catch (e) {}
+  try { await ENV.EZ_STATE.put(k, JSON.stringify(obj), { expirationTtl: ttl || 172800 }); return true; }
+  catch (e) { return false; }
 }
 
 const SECURE_PUSH = false; /* يتحول true الصبح بعد ما وكيل النشر يبعت x-push-key */
