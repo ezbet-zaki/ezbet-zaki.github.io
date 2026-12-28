@@ -967,13 +967,23 @@ def story(s):
             _av = ''
         listen_btn = ('<button type="button" class="listen" data-audio="%s" data-label="اسمع الخبر" aria-pressed="false">'
                       % e(s['audio'] + _av)) + ic('speaker') + '<span class="listen__dot"></span><span class="listen__txt">اسمع الخبر</span></button>'
+    lead_img = ''
+    if (s.get('cover') or '').strip():
+        lead_img = ('<img class="lead%s" src="%s" alt="%s" fetchpriority="high" decoding="async">'
+                    % (portrait, s['cover'], e(s['title'])))
+    _sec_href = 'sports.html' if s['section'] == 'sports' else 'section-%s.html' % s['section']
+    _crumb = ('<nav class="crumbs" aria-label="مسار التصفح" style="font-size:13px;color:#a8c4de;margin:0 0 10px;line-height:1.9">'
+              '<a href="index.html" style="color:#a8c4de">الرئيسية</a> <span aria-hidden="true">›</span> '
+              '<a href="%s" style="color:#a8c4de">%s</a> <span aria-hidden="true">›</span> '
+              '<span>%s</span></nav>' % (_sec_href, e(SEC_LABEL[s['section']]), e(s['title'])))
     body = f'''<article class="story">
+  {_crumb}
   <div class="story__meta"><span class="story__kicker">{e(s.get('kicker') or SEC_LABEL[s['section']])}</span><span>{e(s['date'])}</span><span>·</span><span>المصدر: {e(s['source'])}</span></div>
   {listen_btn}
   <h1>{e(s['title'])}</h1>
   {upd}
   {ad_slot('article-top')}
-  <img class="lead{portrait}" src="{s['cover']}" alt="{e(s['title'])}" fetchpriority="high" decoding="async">
+  {lead_img}
   {covercap}
   {''.join(parts)}
   {gal}
@@ -1696,6 +1706,8 @@ def _iso_date(txt):
     return None
 
 _BY_ID = {x['id']: x for x in STORIES}
+# الملفات بتتسمى بالسلاج لو موجود، وإلا بالـ id — الخريطة دي بتغطي الحالتين
+_BY_FILE = {(x.get('slug') or x['id']): x for x in STORIES}
 
 def seo_pass():
     import re as _re, json as _json, datetime as _dt
@@ -1718,7 +1730,7 @@ def seo_pass():
                       '<link rel="canonical" href="%s">\n<meta property="og:url" content="%s">' % (url, url))
         ld = None
         if f.startswith('news-'):
-            st = _BY_ID.get(f[5:-5])
+            st = _BY_FILE.get(f[5:-5])
             if st:
                 h = h.replace('<meta property="og:type" content="website">',
                               '<meta property="og:type" content="article">')
@@ -1759,9 +1771,15 @@ def seo_pass():
                                               'name': st['title'], 'item': url})
                 ld = [ld, bc]
         elif f == 'index.html':
-            ld = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'عزبة زكي',
-                  'alternateName': SITE_ALT, 'url': BASE, 'inLanguage': 'ar',
-                  'description': 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.'}
+            ld = [{'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'عزبة زكي',
+                   'alternateName': SITE_ALT, 'url': BASE, 'inLanguage': 'ar',
+                   'description': 'أخبار عزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.'},
+                  {'@context': 'https://schema.org', '@type': 'NewsMediaOrganization', 'name': 'عزبة زكي',
+                   'url': BASE, 'logo': {'@type': 'ImageObject', 'url': BASE + 'logo.png',
+                                         'width': 512, 'height': 512},
+                   'description': 'موقع إخباري محلي لعزبة زكي وكفر الترعة الجديد ومركز شربين ومحافظة الدقهلية.',
+                   'areaServed': {'@type': 'AdministrativeArea', 'name': 'مركز شربين، الدقهلية، مصر'},
+                   'inLanguage': 'ar'}]
         if ld:
             blocks = ld if isinstance(ld, list) else [ld]
             inj = ''.join('<script type="application/ld+json">%s</script>\n' % _json.dumps(b, ensure_ascii=False)
@@ -1808,11 +1826,12 @@ def seo_pass():
     _pub = [p for p in _pub if p]
     newest_full = max(_pub) if _pub else today
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+          ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     for url, f in pages:
         lm = None
         if f.startswith('news-'):
-            st = _BY_ID.get(f[5:-5])
+            st = _BY_FILE.get(f[5:-5])
             if st:
                 lm = _w3c(st.get('published') or st.get('date'))
         if not lm and f in ('index.html', 'sports.html', 'match.html', 'weather.html', 'follow.html'):
@@ -1821,7 +1840,16 @@ def seo_pass():
             lm = newest_full
         if not lm:
             lm = _git_iso(f) or today
-        sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod></url>' % (_loc(url), lm))
+        _img = ''
+        if f.startswith('news-'):
+            _st3 = _BY_FILE.get(f[5:-5])
+            _cf = (_st3 or {}).get('cover') or ''
+            if _cf and os.path.exists(os.path.join(OUT, _cf)):
+                _img = ('\n    <image:image><image:loc>%s</image:loc>'
+                        '<image:title>%s</image:title></image:image>'
+                        % (_loc(BASE + _cf), (str(_st3.get('title') or '').replace('&', '&amp;')
+                                              .replace('<', '&lt;').replace('>', '&gt;'))))
+        sm.append('  <url><loc>%s</loc><lastmod>%s</lastmod>%s</url>' % (_loc(url), lm, _img))
     sm.append('</urlset>')
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
 

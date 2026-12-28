@@ -1,197 +1,381 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ezbet-zaki.github.io/about.html</loc><lastmod>2026-12-13T18:29:23+02:00</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://ezbet-zaki.github.io/about.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/all-news.html</loc><lastmod>2026-12-27T17:23:15+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/archive.html</loc><lastmod>2026-12-15T09:48:35+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/contact.html</loc><lastmod>2026-12-13T18:29:23+02:00</lastmod></url>
+  <url><loc>https://ezbet-zaki.github.io/contact.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/follow.html</loc><lastmod>2026-12-28T08:45:00+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/</loc><lastmod>2026-12-28T08:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-accident-sahragt-16dec.html</loc><lastmod>2026-12-16T21:04:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-accident-sambo-21dec.html</loc><lastmod>2026-12-21T15:22:55+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-aga-bridge-crash-24dec.html</loc><lastmod>2026-12-24T21:06:46+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-aga-detailed-plan-541-2026.html</loc><lastmod>2026-12-20T12:52:47+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-ahly-ceramica-live-24dec.html</loc><lastmod>2026-12-24T21:19:07+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-ahly-super-cup-apology.html</loc><lastmod>2026-12-26T19:35:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-ammar-medical-convoy-1jan.html</loc><lastmod>2026-12-26T17:10:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-ashmoun-mobile-lines.html</loc><lastmod>2026-12-15T13:56:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-azhar-exams-26dec.html</loc><lastmod>2026-12-26T09:07:31+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-bakeries-campaign-dakahlia-22dec.html</loc><lastmod>2026-12-22T12:55:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-basket-super.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-bread-inspection-16dec.html</loc><lastmod>2026-12-16T13:05:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-bread-manoura.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-bread-outlets-16dec.html</loc><lastmod>2026-12-16T11:50:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-bread-price.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-bread-talkha-26dec.html</loc><lastmod>2026-12-26T13:07:50+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-butane-cylinder-price-24dec.html</loc><lastmod>2026-12-24T04:51:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-cold-depression.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-building-reconciliation-24dec.html</loc><lastmod>2026-12-24T15:35:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-churches-christmas-24dec.html</loc><lastmod>2026-12-24T15:20:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-first-term-exams-20dec-2026.html</loc><lastmod>2026-12-20T18:09:08+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-fog-warning-20dec.html</loc><lastmod>2026-12-28T10:47:23+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-food-campaign-25dec.html</loc><lastmod>2026-12-25T21:18:41+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-hewar-platform-25dec.html</loc><lastmod>2026-12-25T21:18:41+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-livestock-vaccination-25dec.html</loc><lastmod>2026-12-25T14:19:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-rain-readiness.html</loc><lastmod>2026-12-15T13:13:10+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-research-session-24dec.html</loc><lastmod>2026-12-24T14:10:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-road-paving-aga.html</loc><lastmod>2026-12-15T18:14:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-school-attendance-24dec.html</loc><lastmod>2026-12-24T13:52:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-transport-mansoura-24dec.html</loc><lastmod>2026-12-24T11:07:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-urban-boundaries-24dec.html</loc><lastmod>2026-12-24T16:50:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-veg-prices.html</loc><lastmod>2026-12-15T13:17:40+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-ahlan-ramadan.html</loc><lastmod>2026-12-15T13:13:10+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-canal-16dec.html</loc><lastmod>2026-12-16T19:05:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-cleanup-water-20dec.html</loc><lastmod>2026-12-28T10:47:23+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-exams-schedule-20dec-2026.html</loc><lastmod>2026-12-20T12:23:03+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-exec-16dec.html</loc><lastmod>2026-12-16T09:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-eye-convoy-kafr-saad-24dec.html</loc><lastmod>2026-12-24T13:24:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-fire-curtains-21dec.html</loc><lastmod>2026-12-21T17:08:32+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-food-16dec.html</loc><lastmod>2026-12-16T09:25:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-food-prices.html</loc><lastmod>2026-12-14T19:07:28+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-investment-43.html</loc><lastmod>2026-12-19T13:12:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-mansoura-trains-25dec.html</loc><lastmod>2026-12-25T21:18:41+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-okazion-2026.html</loc><lastmod>2026-12-19T13:10:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-pregnant-crash-24dec.html</loc><lastmod>2026-12-24T13:08:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-riyadh-unit-head-24dec.html</loc><lastmod>2026-12-24T08:37:31+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-shutters-22dec.html</loc><lastmod>2026-12-22T18:40:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-tamwin.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-damietta-water-cut-zarqa-22dec.html</loc><lastmod>2026-12-22T06:20:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dekernes-youth-16dec.html</loc><lastmod>2026-12-16T14:05:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-dekrnes-blaqas-2007-22dec.html</loc><lastmod>2026-12-22T11:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-east-winter-16dec.html</loc><lastmod>2026-12-16T11:55:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-education-no-general-suspension.html</loc><lastmod>2026-12-15T13:58:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-egypt-prospects.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-ezba-takaful.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-ezba-water.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-faraskour-bridge-crash-22dec.html</loc><lastmod>2026-12-22T19:09:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-faraskour-hospital-26dec.html</loc><lastmod>2026-12-26T12:09:04+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-fish-balqas-16dec.html</loc><lastmod>2026-12-16T13:18:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-fish-mit-ghamr.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-fog-rain-27dec.html</loc><lastmod>2026-12-27T06:10:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-fog-wednesday-dakahlia-damietta-22dec.html</loc><lastmod>2026-12-22T16:33:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-gas-leak-dekernes-26dec.html</loc><lastmod>2026-12-26T14:51:45+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-gesfa-convoy-16dec.html</loc><lastmod>2026-12-16T12:40:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-handball-zamalek.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-kafr-elbatikh-charcoal-kilns-21dec.html</loc><lastmod>2026-12-21T20:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-kafr-ghannam-tricycle.html</loc><lastmod>2026-12-15T10:55:31+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-khabar-23dec26-p96c.html</loc><lastmod>2026-12-23T19:53:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-khabar-23dec26-zmg1.html</loc><lastmod>2026-12-23T22:05:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-khabar-23dec26-zmred.html</loc><lastmod>2026-12-23T22:06:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-kickbox-medals.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-labor-jobs-9355-19dec.html</loc><lastmod>2026-12-19T13:06:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-league-round11.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-league-round12-penalties.html</loc><lastmod>2026-12-26T18:10:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-livestock-vaccination-dakahlia-20dec-2026.html</loc><lastmod>2026-12-20T10:08:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-livestock-vaccine.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-maasara-blaqas-fire-triplets-22dec.html</loc><lastmod>2026-12-22T11:12:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-maasara-blaqas-funeral-22dec.html</loc><lastmod>2026-12-22T16:11:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mahatta-sherbin.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mait-saram-crash-22dec.html</loc><lastmod>2026-12-22T23:15:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-ai-chromosomes-20dec-2026.html</loc><lastmod>2026-12-20T18:53:19+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-ai-chromosomes-21dec.html</loc><lastmod>2026-12-21T18:05:05+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-delta-united-25dec.html</loc><lastmod>2026-12-25T21:18:41+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-gharb-exhibition-25dec.html</loc><lastmod>2026-12-25T12:49:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-lumen-hackathon-22dec.html</loc><lastmod>2026-12-22T07:25:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-moto-truck-24dec.html</loc><lastmod>2026-12-24T09:12:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-swimmer-died.html</loc><lastmod>2026-12-15T18:15:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-taxi-meters-campaign-20dec-2026.html</loc><lastmod>2026-12-20T18:22:33+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-university-aru-ranking-24dec.html</loc><lastmod>2026-12-24T16:25:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-university-mufti-20dec.html</loc><lastmod>2026-12-28T10:47:23+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mansoura-vegetables-outlet-20dec-2026.html</loc><lastmod>2026-12-20T18:53:19+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-manzala-body.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-masraf-marga-17dec.html</loc><lastmod>2026-12-17T10:10:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-meat-fish-prices-24dec.html</loc><lastmod>2026-12-24T10:52:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-menia-nasr-crash.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-menia-nasr-update.html</loc><lastmod>2026-12-14T19:45:48+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-midyear-exams.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-minyat-sandub-crash-22dec.html</loc><lastmod>2026-12-22T08:55:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mit-ghamr-food-seizure-23dec.html</loc><lastmod>2026-12-23T06:20:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mit-ghamr-medical-convoy-20dec.html</loc><lastmod>2026-12-28T10:47:23+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mit-ghamr-prosecution-decision-24dec.html</loc><lastmod>2026-12-24T11:50:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mit-ghamr-tuktuk-stickers-20dec-2026.html</loc><lastmod>2026-12-20T18:09:08+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mounir-condolence-21dec-2026.html</loc><lastmod>2026-12-21T12:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-mounir-street-aswan-22dec.html</loc><lastmod>2026-12-22T13:10:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-ms-units.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-msc-broxy-16dec.html</loc><lastmod>2026-12-16T22:19:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-nabroh-crash-motorcycle-caro-21dec.html</loc><lastmod>2026-12-21T23:25:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-ped-talkha-16dec.html</loc><lastmod>2026-12-16T23:19:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-population-day-wastani-20dec.html</loc><lastmod>2026-12-19T13:09:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-potato-prices.html</loc><lastmod>2026-12-14T18:24:11+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-prep-exams-schedule-dakahlia-20dec-2026.html</loc><lastmod>2026-12-20T10:39:18+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-prices-veg-26dec.html</loc><lastmod>2026-12-26T07:19:13+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-qaderon-mokhtalef-qolengil.html</loc><lastmod>2026-12-19T13:11:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-rail-delta-trains-25dec.html</loc><lastmod>2026-12-22T08:25:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-rain-fog-27-28dec.html</loc><lastmod>2026-12-26T19:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-rakabia-health-day.html</loc><lastmod>2026-12-15T09:03:08+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-rmed-glaucoma-ai-19dec.html</loc><lastmod>2026-12-19T13:07:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sandoub-driver-killed.html</loc><lastmod>2026-12-15T13:13:10+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-school-thursday-17dec.html</loc><lastmod>2026-12-17T06:00:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-science-day-mansoura-19dec.html</loc><lastmod>2026-12-19T13:05:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-senb-wall-17dec.html</loc><lastmod>2026-12-17T07:50:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sewage-mokhtalat-17dec.html</loc><lastmod>2026-12-17T07:18:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sewage-pipes-factory-dakahlia-22dec.html</loc><lastmod>2026-12-22T14:25:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sherbin-54-roads.html</loc><lastmod>2026-12-18T19:58:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sherbin-bakery-burn-24dec.html</loc><lastmod>2026-12-24T11:55:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sherbin-infrastructure-parliament.html</loc><lastmod>2026-12-15T19:07:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sherbin-parks.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sherbin-toktok.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-shop-licenses.html</loc><lastmod>2026-12-14T21:40:55+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-shorouk-missing-student.html</loc><lastmod>2026-12-15T13:57:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-19dec.html</loc><lastmod>2026-12-19T13:12:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-20dec-2026.html</loc><lastmod>2026-12-20T09:41:59+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-21dec.html</loc><lastmod>2026-12-21T09:37:24+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-22dec.html</loc><lastmod>2026-12-22T09:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-23dec.html</loc><lastmod>2026-12-23T09:40:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-24dec.html</loc><lastmod>2026-12-24T09:56:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-25dec.html</loc><lastmod>2026-12-25T09:39:20+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-26dec.html</loc><lastmod>2026-12-26T09:44:06+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-27dec.html</loc><lastmod>2026-12-27T09:35:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-28dec.html</loc><lastmod>2026-12-28T08:40:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-student-crash-death.html</loc><lastmod>2026-12-15T01:48:10+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-supply-minister-prices-20dec.html</loc><lastmod>2026-12-28T10:47:23+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-talkha-bridge-16dec.html</loc><lastmod>2026-12-16T20:07:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-talkha-hospital-dialysis-26dec.html</loc><lastmod>2026-12-26T16:52:02+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-talkha-plumber-fall-22dec.html</loc><lastmod>2026-12-22T06:30:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-talkha-tech.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-talkha-theft-26dec.html</loc><lastmod>2026-12-26T12:24:50+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-talkha-truck-overturn.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-tami-student-death.html</loc><lastmod>2026-12-15T22:50:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-tamween-93-dakahlia.html</loc><lastmod>2026-12-16T09:05:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-tamwin-campaigns.html</loc><lastmod>2026-12-15T07:03:01+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-taxi-meters.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-tayf-mansoura-cleantech-25dec.html</loc><lastmod>2026-12-25T07:05:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-theatre-festival-16dec.html</loc><lastmod>2026-12-16T15:48:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-train-collision-tawila-26dec.html</loc><lastmod>2026-12-26T23:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-train-tawila-statement4-27dec.html</loc><lastmod>2026-12-27T14:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-transport-union-review-20dec.html</loc><lastmod>2026-12-28T10:47:23+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-tricycle-canal.html</loc><lastmod>2026-12-15T00:03:28+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-variety-quran.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-veg-prices-obour-24dec.html</loc><lastmod>2026-12-24T08:05:38+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-voc-training-16dec.html</loc><lastmod>2026-12-16T10:50:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-volley-linked.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-wadi-natrun.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-water-cut-19dec.html</loc><lastmod>2026-12-17T17:55:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-water-kafr-saad-27dec.html</loc><lastmod>2026-12-27T10:55:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-water-pressure-dakahlia-24dec.html</loc><lastmod>2026-12-24T04:49:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-16dec.html</loc><lastmod>2026-12-16T09:20:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-19dec.html</loc><lastmod>2026-12-19T12:58:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-20dec-2026.html</loc><lastmod>2026-12-20T09:41:59+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-21dec.html</loc><lastmod>2026-12-21T09:37:36+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-22dec.html</loc><lastmod>2026-12-22T09:46:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-23dec.html</loc><lastmod>2026-12-23T09:41:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-24dec.html</loc><lastmod>2026-12-24T06:07:38+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-25dec.html</loc><lastmod>2026-12-25T09:39:20+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-26dec.html</loc><lastmod>2026-12-26T09:44:06+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-28dec.html</loc><lastmod>2026-12-28T08:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-weather-tuesday.html</loc><lastmod>2026-12-14T20:24:59+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-west-mansoura-campaign-20dec-2026.html</loc><lastmod>2026-12-20T11:24:06+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-wheat-price.html</loc><lastmod>2026-12-14T21:39:12+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-winter-40days-19dec.html</loc><lastmod>2026-12-19T13:08:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-winter-start-21dec-2026.html</loc><lastmod>2026-12-21T06:45:00+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-women-league.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-zamalek-young-africans-19dec.html</loc><lastmod>2026-12-19T17:59:26+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/news-ziyan-worker-killed.html</loc><lastmod>2026-12-15T14:47:00+02:00</lastmod></url>
+  <url><loc>https://ezbet-zaki.github.io/news-accident-sahragt-16dec.html</loc><lastmod>2026-12-16T21:04:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-accident-sahragt-16dec.jpg</image:loc><image:title>إصابة ١١ شخصًا في تصادم ميكروباص ونصف نقل على الطريق الحر عند مدخل صهرجت بميت غمر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-accident-sambo-21dec.html</loc><lastmod>2026-12-21T15:22:55+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-accident-sambo-21dec.jpg</image:loc><image:title>ميت غمر: وفاة شابين وإصابة ٣ في تصادم دراجات نارية على طريق سمبو-كوم النور</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-aga-bridge-crash-24dec.html</loc><lastmod>2026-12-24T21:06:46+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-aga-bridge-crash-24dec.jpg</image:loc><image:title>إصابتان في اصطدام سيارة ملاكي بالرصيف على كوبري أجا العلوي بالدقهلية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-aga-detailed-plan-541-2026.html</loc><lastmod>2026-12-20T12:52:47+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-aga-detailed-plan-541-2026.jpg</image:loc><image:title>الدقهلية: قرار المحافظ رقم ٥٤١ لسنة ٢٠٢٦ بإدراج شارعين بعرض ١٠ أمتار في المخطط التفصيلي لمدينة أجا</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-ahly-ceramica-live-24dec.html</loc><lastmod>2026-12-24T21:19:07+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-ahly-ceramica-live-24dec.jpg</image:loc><image:title>الأهلي يتعادل ٢-٢ مع سيراميكا في الدوري المصري.. بنشرقي يسجل هدفين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-ahly-super-cup-apology.html</loc><lastmod>2026-12-26T19:35:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-ahly-super-cup-apology.jpg</image:loc><image:title>الأهلي يعتذر رسميًا عن عدم المشاركة في السوبر المصري.. والاتحاد يدرس البديل</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-ammar-medical-convoy-1jan.html</loc><lastmod>2026-12-26T17:10:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-ammar-medical-convoy-1jan.jpg</image:loc><image:title>الدقهلية: قافلة طبية مجانية بـ٦ تخصصات في كفر الترعة الجديد الجمعة ١ يناير</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-ashmoun-mobile-lines.html</loc><lastmod>2026-12-15T13:56:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-ashmoun-mobile-lines.jpg</image:loc><image:title>المنوفية: ضبط شخص في أشمون عرض بيع خطوط محمول من غير بطاقة رقم قومي</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-azhar-exams-26dec.html</loc><lastmod>2026-12-26T09:07:31+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-azhar-exams-26dec.jpg</image:loc><image:title>الأزهر يبدأ امتحانات الترم الأول اليوم السبت ٢٦ ديسمبر - ودمياط تبدأ بالقرآن والدراسات</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-bakeries-campaign-dakahlia-22dec.html</loc><lastmod>2026-12-22T12:55:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-bakeries-campaign-dakahlia-22dec.jpg</image:loc><image:title>حملة مفاجئة على مخابز طلخا والمنصورة تكشف نقص وزن الرغيف وتحرر ٣٥ مخالفة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-basket-super.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-basket-super.jpg</image:loc><image:title>الأهلي والزمالك يلتقيان الليلة في كأس السوبر المصري لكرة السلة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-bread-inspection-16dec.html</loc><lastmod>2026-12-16T13:05:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-bread-inspection-16dec.jpg</image:loc><image:title>حملة مفاجئة على مخابز مركز المنصورة: ٢٣ مخالفة تموينية ونقص في وزن الرغيف وصل إلى ١٩ جرامًا</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-bread-manoura.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-bread-manoura.jpg</image:loc><image:title>محافظ الدقهلية يتفقد منافذ الخبز المدعم بالمنصورة رغم سقوط الأمطار</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-bread-outlets-16dec.html</loc><lastmod>2026-12-16T11:50:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-bread-outlets-16dec.jpg</image:loc><image:title>شرق المنصورة: ٤ منافذ لتوزيع الخبز المدعم.. وجولة ميدانية لمتابعة انتظام البيع</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-bread-price.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-bread-price.jpg</image:loc><image:title>رغيف الخبز المدعوم مستمر بـ٢٠ قرشًا.. ووزير التموين يحدد تكاليف الإنتاج بقرار جديد</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-bread-talkha-26dec.html</loc><lastmod>2026-12-26T13:07:50+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-bread-talkha-26dec.jpg</image:loc><image:title>الدقهلية: زيادة حصص الخبز في منافذ طلخا.. وحد أقصى ٤٠ رغيف للبطاقة يوميًا</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-butane-cylinder-price-24dec.html</loc><lastmod>2026-12-24T04:51:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-butane-cylinder-price-24dec.jpg</image:loc><image:title>رسميًا.. أسطوانة البوتاجاز المنزلية بـ٣٠٠ جنيه والتجارية بـ٦٠٠ بعد قرار تحريك الأسعار</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-cold-depression.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-cold-depression.jpg</image:loc><image:title>منخفض بارد يضرب البلاد من الثلاثاء.. والأربعاء ذروة الأمطار والرياح</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-building-reconciliation-24dec.html</loc><lastmod>2026-12-24T15:35:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-building-reconciliation-24dec.jpg</image:loc><image:title>الدقهلية: مهلة التصالح في مخالفات البناء مستمرة حتى ٥ مايو ٢٠٢٧.. و٩٨٪ نسبة إنجاز ١٩٦ ألف طلب</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-churches-christmas-24dec.html</loc><lastmod>2026-12-24T15:20:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-churches-christmas-24dec.jpg</image:loc><image:title>محافظ الدقهلية يزور ٣ كنائس بالمنصورة للتهنئة بعيد الميلاد المجيد</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-first-term-exams-20dec-2026.html</loc><lastmod>2026-12-20T18:08:44+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-first-term-exams-20dec.jpg</image:loc><image:title>الدقهلية: اعتماد جداول امتحانات الترم الأول.. النقل من ٩ إلى ١٣ يناير والشهادة الإعدادية من ١٤ إلى ٢١ يناير</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-fog-warning-20dec.html</loc><lastmod>2026-12-20T00:30:54+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-%D8%A7%D9%84%D8%A3%D8%B1%D8%B5%D8%A7%D8%AF-%D8%AA%D8%AD%D8%B0%D8%B1-%D8%B4%D8%A8%D9%88%D8%B1%D8%A9-%D9%83%D8%AB%D9%8A%D9%81%D8%A9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AF%D9%82%D9%87%D9%84%D9%8A%D8%A9-%D9%88%D8%AF.jpg</image:loc><image:title>الأرصاد تحذر: شبورة كثيفة على الدقهلية ودمياط من ٣ لـ ٩ صباحًا الأحد</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-food-campaign-25dec.html</loc><lastmod>2026-12-25T21:18:41+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-food-campaign-25dec.jpg</image:loc><image:title>حملة بالدقهلية: ضبط ٢٦٠٠ كجم ملح و١٥٦٠ زجاجة خل وطن مخللات غير صالحة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-hewar-platform-25dec.html</loc><lastmod>2026-12-25T21:18:41+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-hewar-platform-25dec.jpg</image:loc><image:title>منصة «حوار» تبدأ العمل في الدقهلية.. أفكار المواطنين تتحول لمشروعات</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-livestock-vaccination-25dec.html</loc><lastmod>2026-12-25T14:19:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-livestock-vaccination-25dec.jpg</image:loc><image:title>تحصين ٢٤٠ ألف رأس ماشية بالدقهلية ضد الحمى القلاعية وحمى الوادي المتصدع</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-rain-readiness.html</loc><lastmod>2026-12-15T13:13:10+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-rain-readiness.jpg</image:loc><image:title>الدقهلية ترفع درجة الاستعداد لموسم الأمطار: تطهير البالوعات ومراجعة معدات شفط المياه</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-research-session-24dec.html</loc><lastmod>2026-12-24T14:10:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-research-session-24dec.jpg</image:loc><image:title>تعليم الدقهلية: الجلسة الثالثة للمشروعات البحثية للبكالوريا يوم ٥ يناير بدلًا من ١١ يناير</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-road-paving-aga.html</loc><lastmod>2026-12-15T18:14:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-road-paving-aga.jpg</image:loc><image:title>رصف طريق برج النور وميت العامل بأجا بتكلفة تقارب ٦٥ مليون جنيه.. والمحافظ: التمويل من حصيلة التصالح في مخالفات البناء</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-school-attendance-24dec.html</loc><lastmod>2026-12-24T13:52:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-school-attendance-24dec.jpg</image:loc><image:title>تعليم الدقهلية يؤكد استمرار الدراسة حتى آخر يوم في الفصل الأول</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-transport-mansoura-24dec.html</loc><lastmod>2026-12-24T11:07:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-transport-mansoura-24dec.jpg</image:loc><image:title>محافظ الدقهلية يتابع حركة النقل الجماعي في المنصورة ويشدد على منع تقسيم خطوط السير</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-urban-boundaries-24dec.html</loc><lastmod>2026-12-24T16:50:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-urban-boundaries-24dec.jpg</image:loc><image:title>محافظ الدقهلية يعلن تحديث الأحوزة العمرانية لـ١٦ عزبة في ٤ مراكز</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dakahlia-veg-prices.html</loc><lastmod>2026-12-15T13:17:40+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dakahlia-veg-prices.jpg</image:loc><image:title>الدقهلية تنشر الأسعار الاسترشادية للخضروات بمنافذ التموين - ٢١ صنفًا بسعر الكيلو</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-ahlan-ramadan.html</loc><lastmod>2026-12-15T13:13:10+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-ahlan-ramadan.jpg</image:loc><image:title>دمياط تطلق مبادرات لخفض الأسعار ومعارض «أهلًا رمضان» من الآن حتى نهاية رمضان</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-canal-16dec.html</loc><lastmod>2026-12-16T19:05:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-canal-16dec.jpg</image:loc><image:title>محافظ دمياط يتفقد تطهير ترعة الساحل السفلي: مخلفات وتعديات صرف صحي على امتداد المسار</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-cleanup-water-20dec.html</loc><lastmod>2026-12-20T00:30:39+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-%D8%AF%D9%85%D9%8A%D8%A7%D8%B7-%D8%AD%D9%85%D9%84%D8%A7%D8%AA-%D9%86%D8%B8%D8%A7%D9%81%D8%A9-%D9%88%D8%A5%D8%B5%D9%84%D8%A7%D8%AD-%D9%83%D8%B3%D9%88%D8%B1-%D9%85%D9%8A%D8%A7%D9%87-%D9%88%D8%A5%D8%B6%D8%A7%D8%A1.jpg</image:loc><image:title>دمياط: حملات نظافة وإصلاح كسور مياه وإضاءة في كفر سعد والسرو والزرقا والسوالم</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-exams-schedule-20dec-2026.html</loc><lastmod>2026-12-20T12:22:51+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-exams-schedule-20dec.jpg</image:loc><image:title>دمياط: اعتماد جداول امتحانات الترم الأول.. المواد الأساسية تبدأ ٩ يناير</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-exec-16dec.html</loc><lastmod>2026-12-16T09:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-exec-16dec.jpg</image:loc><image:title>دمياط: موقف ميكروباص منظم بمدخل السرو و٦ منافذ سلعية ونقطة إطفاء بمحطة العدلية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-eye-convoy-kafr-saad-24dec.html</loc><lastmod>2026-12-24T13:24:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-eye-convoy-kafr-saad-24dec.jpg</image:loc><image:title>قافلة طبية مجانية للعيون في كفر سعد بدمياط ضمن مبادرة «مصر في عيونا»</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-fire-curtains-21dec.html</loc><lastmod>2026-12-21T17:08:32+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-fire-curtains-21dec.jpg</image:loc><image:title>دمياط: حريق في محل ستائر وإسفنج بسوق الخضار.. إصابة رجل إطفاء بصعق كهربي ومفيش وفيات</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-food-16dec.html</loc><lastmod>2026-12-16T09:25:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-food-16dec.jpg</image:loc><image:title>دمياط: ١٦ طن أغذية غير صالحة وتوصية بغلق ٢٣١ منشأة غذائية خلال ١٥ يومًا</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-food-prices.html</loc><lastmod>2026-12-14T19:07:28+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-food-prices.jpg</image:loc><image:title>دمياط.. لقاء موسع غدًا بين المحافظ والغرفة التجارية لبحث خفض أسعار المواد الغذائية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-investment-43.html</loc><lastmod>2026-12-19T13:12:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-investment-43.jpg</image:loc><image:title>دمياط: ٤٣ مشروعًا في الخطة الاستثمارية ونسبة تنفيذ ٧٨٪.. وتطوير كورونيش النيل ورأس البر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-mansoura-trains-25dec.html</loc><lastmod>2026-12-25T21:18:41+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-mansoura-trains-25dec.jpg</image:loc><image:title>من دمياط للمنصورة: ١٣ قطرًا عبر رأس الخليج وشربين.. وإلغاء قطاري ٤٣ و٦٨</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-okazion-2026.html</loc><lastmod>2026-12-19T13:10:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-okazion-2026.jpg</image:loc><image:title>«أوكازيون دمياط ٢٠٢٦» يفتح أسواقًا جديدة أمام صناع الأثاث وسيدات الحرف اليدوية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-pregnant-crash-24dec.html</loc><lastmod>2026-12-24T13:08:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-pregnant-crash-24dec.jpg</image:loc><image:title>مصرع سيدة حامل صدمتها دراجة نارية على طريق عزبة البرج بدمياط</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-riyadh-unit-head-24dec.html</loc><lastmod>2026-12-24T08:37:31+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-riyadh-unit-head-24dec.jpg</image:loc><image:title>محافظ دمياط يستبعد رئيسة وحدة قرية الرياض من مهام عملها</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-shutters-22dec.html</loc><lastmod>2026-12-22T18:40:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-shutters-22dec.jpg</image:loc><image:title>دمياط الجديدة.. ٦٥ قرار غلق وتشميع لمحلات وعيادات مخالفة في الحي الثاني والمنطقة المركزية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-tamwin.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-tamwin.jpg</image:loc><image:title>غلق محطة وقود و٧٧ محضرًا خلال حملات تموين في دمياط</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-damietta-water-cut-zarqa-22dec.html</loc><lastmod>2026-12-22T06:20:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-damietta-water-cut-zarqa-22dec.jpg</image:loc><image:title>مياه دمياط تعلن قطع المياه ١١ ساعة عن الزرقا والسرو وقرى تابعة لإصلاح خط ٥٠٠ مم</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dekernes-youth-16dec.html</loc><lastmod>2026-12-16T14:05:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dekernes-youth-16dec.jpg</image:loc><image:title>دكرنس مواليد ٢٠١١ يهزم بلقاس بهدف نظيف ويواصل انتصاراته في دوري الناشئين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-dekrnes-blaqas-2007-22dec.html</loc><lastmod>2026-12-22T11:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-dekrnes-blaqas-2007-22dec.jpg</image:loc><image:title>دكرنس مواليد ٢٠٠٧ يهزم بلقاس بثلاثة أهداف مقابل هدف ويعتلي صدارة الترتيب</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-east-winter-16dec.html</loc><lastmod>2026-12-16T11:55:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-east-winter-16dec.jpg</image:loc><image:title>شرق المنصورة ترفع درجة الاستعداد لشتاء ٢٠٢٦.. تطهير بالوعات الأمطار وتجهيز معدات الكسح</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-education-no-general-suspension.html</loc><lastmod>2026-12-15T13:58:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-education-no-general-suspension.jpg</image:loc><image:title>التعليم: مفيش قرار عام بتعطيل الدراسة من الثلاثاء للخميس - والقرار بيختلف من محافظة لمحافظة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-egypt-prospects.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-egypt-prospects.jpg</image:loc><image:title>منتخب مصر يتابع ٤ محترفين ومزدوجي جنسية لتكرار تجربة هيثم حسن</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-ezba-takaful.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-ezba-takaful.jpg</image:loc><image:title>تنويه لأصحاب «تكافل وكرامة»: استكمال أوراق الفيزا الجديدة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-ezba-water.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-ezba-water.jpg</image:loc><image:title>استجابة سريعة لكسر خط مياه أمام مسجد عزبة ذكي.. ومكتب النائب في الموقع</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-faraskour-bridge-crash-22dec.html</loc><lastmod>2026-12-22T19:09:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-faraskour-bridge-crash-22dec.jpg</image:loc><image:title>إصابة ٦ أشخاص في تصادم سيارة ملاكي وميكروباص أعلى كوبري فارسكور بدمياط</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-faraskour-hospital-26dec.html</loc><lastmod>2026-12-26T12:09:04+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-faraskour-hospital-26dec.jpg</image:loc><image:title>حميات فارسكور تقترب من التشغيل التجريبي.. مرور ميداني لوكيل صحة دمياط على التجهيزات النهائية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-fish-balqas-16dec.html</loc><lastmod>2026-12-16T13:18:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-fish-balqas-16dec.jpg</image:loc><image:title>نائب محافظ الدقهلية يتابع ملف المزارع السمكية ببلقاس: لجنة لمراجعة الوضع القانوني وحصر شامل ومعاينة ميدانية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-fish-mit-ghamr.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-fish-mit-ghamr.jpg</image:loc><image:title>ضبط طن و٣٤٠ كجم أسماك غير صالحة داخل منشأة غذائية بقرية دماص في ميت غمر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-fog-rain-27dec.html</loc><lastmod>2026-12-27T06:10:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-fog-rain-27dec.jpg</image:loc><image:title>شبورة كثيفة الصبح وأمطار متقطعة ورياح مغبرة على الدقهلية ودمياط</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-fog-wednesday-dakahlia-damietta-22dec.html</loc><lastmod>2026-12-22T16:33:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-fog-wednesday-dakahlia-damietta-22dec.jpg</image:loc><image:title>شبورة كثيفة بكرة الصبح على الدقهلية ودمياط.. والأرصاد تحذر من انخفاض الرؤية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-gas-leak-dekernes-26dec.html</loc><lastmod>2026-12-26T14:51:45+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-gas-leak-dekernes-26dec.jpg</image:loc><image:title>الدقهلية: ٤ إصابات باختناق من تسرب غاز في منزل بمركز دكرنس.. بينهم طفلان ومفيش وفيات</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-gesfa-convoy-16dec.html</loc><lastmod>2026-12-16T12:40:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-gesfa-convoy-16dec.jpg</image:loc><image:title>قافلة طبية مجانية بقرية جصفا في ميت غمر: ٣٧٧٤ خدمة لصالح ١٢٧٥ مواطنًا في يومين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-handball-zamalek.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-handball-zamalek.jpg</image:loc><image:title>الزمالك يفوز على سيتي كلوب ٤٦-٢٢ ويصعد لدور الـ١٦ بكأس مصر لكرة اليد</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-kafr-elbatikh-charcoal-kilns-21dec.html</loc><lastmod>2026-12-21T20:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-kafr-elbatikh-charcoal-kilns-21dec.jpg</image:loc><image:title>إزالة مكمورتي فحم بلدي عشوائيتين بكفر البطيخ في دمياط ضمن حملة على بؤر التلوث</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-kafr-ghannam-tricycle.html</loc><lastmod>2026-12-15T10:55:31+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-kafr-ghannam-tricycle.jpg</image:loc><image:title>إصابة ٤ شباب في انقلاب تروسيكل محمّل بالعمال أمام مزلقان كفر غنام بالسنبلاوين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-khabar-23dec26-p96c.html</loc><lastmod>2026-12-23T19:53:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-khabar-23dec26-p96c.jpg</image:loc><image:title>أسعار الذهب النهاردة الاربعاء</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-khabar-23dec26-zmg1.html</loc><lastmod>2026-12-23T22:05:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-khabar-23dec26-zmg1.jpg</image:loc><image:title>الزمالك يفوز على طلائع الجيش ١-٠ بهدف الدباغ من ركلة جزاء</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-khabar-23dec26-zmred.html</loc><lastmod>2026-12-23T22:06:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-khabar-23dec26-zmred.jpg</image:loc><image:title>طرد أحمد شريف وطرد المدير الفني.. الزمالك ينهي المباراة بعشرة لاعبين ويفوز ١-٠</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-kickbox-medals.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-kickbox-medals.jpg</image:loc><image:title>٤ ميداليات أفريقية لطلاب جامعة المنصورة الأهلية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-labor-jobs-9355-19dec.html</loc><lastmod>2026-12-19T13:06:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-labor-jobs-9355-19dec.jpg</image:loc><image:title>وزارة العمل: ٩٣٥٥ فرصة عمل في ٦٥ شركة قطاع خاص.. والتقديم مستمر حتى نهاية ديسمبر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-league-round11.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-league-round11.jpg</image:loc><image:title>مواعيد مباريات اليوم في الدوري المصري.. الأهلي والزمالك وبيراميدز في الجولة ١١</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-league-round12-penalties.html</loc><lastmod>2026-12-26T18:10:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-league-round12-penalties.jpg</image:loc><image:title>الدوري المصري: عقوبات الجولة ١٢.. إيقافات وغرامات وحرمان جماهيري للأهلي والزمالك</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-livestock-vaccination-dakahlia-20dec-2026.html</loc><lastmod>2026-12-20T10:07:50+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-livestock-vaccination-dakahlia-20dec.jpg</image:loc><image:title>الدقهلية: تحصين ١٦٢ ألفًا و٢٣٧ رأس ماشية ضد الحمى القلاعية وحمى الوادي المتصدع</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-livestock-vaccine.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-livestock-vaccine.jpg</image:loc><image:title>تحصين ١٠٨ آلاف و٦٧٢ رأس ماشية بالدقهلية ضد الحمى القلاعية وحمى الوادي المتصدع</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-maasara-blaqas-fire-triplets-22dec.html</loc><lastmod>2026-12-22T11:12:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-maasara-blaqas-fire-triplets-22dec.jpg</image:loc><image:title>مصرع ٣ أطفال توائم في حريق منزل بقرية المعصرة ببلقاس والنيابة تحقق</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-maasara-blaqas-funeral-22dec.html</loc><lastmod>2026-12-22T16:11:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-maasara-blaqas-funeral-22dec.jpg</image:loc><image:title>المعصرة تودّع أطفالها الثلاثة.. جنازة في مسجد أبو لبده ببلقاس</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mahatta-sherbin.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mahatta-sherbin.jpg</image:loc><image:title>النائب باسم بهاء يتابع أعمال شارع المحطة بمدينة شربين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mait-saram-crash-22dec.html</loc><lastmod>2026-12-22T23:15:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mait-saram-crash-22dec.jpg</image:loc><image:title>حادث طريق ميت الصارم بالدقهلية.. الأعداد محل تباين بين المصادر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-ai-chromosomes-20dec-2026.html</loc><lastmod>2026-12-20T18:52:59+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-ai-chromosomes-20dec.jpg</image:loc><image:title>لأول مرة في مصر.. جامعة المنصورة تشغّل نظامًا متكاملًا لتحليل الكروموسومات بالذكاء الاصطناعي بمستشفى الأطفال الجامعي</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-ai-chromosomes-21dec.html</loc><lastmod>2026-12-21T18:05:05+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-ai-chromosomes-21dec.jpg</image:loc><image:title>وزارة التعليم العالي تعلن تفاصيل نظام تحليل الكروموسومات بالذكاء الاصطناعي بمستشفى المنصورة الجامعي</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-delta-united-25dec.html</loc><lastmod>2026-12-25T21:18:41+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-delta-united-25dec.jpg</image:loc><image:title>المنصورة يهزم دلتا يونايتد ٢-٠ في ديربي الدقهلية بدوري المحترفين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-gharb-exhibition-25dec.html</loc><lastmod>2026-12-25T12:49:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-gharb-exhibition-25dec.jpg</image:loc><image:title>معرض دائم للسلع الغذائية بأسعار مخفضة في حي غرب المنصورة.. وخبز مدعم من ٩ صباحًا لـ٧ مساءً</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-lumen-hackathon-22dec.html</loc><lastmod>2026-12-22T07:25:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-lumen-hackathon-22dec.jpg</image:loc><image:title>فريق من هندسة المنصورة يحصد المركز الخامس في هاكاثون «مدن مصر» ويفوز بمنحة تمويلية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-moto-truck-24dec.html</loc><lastmod>2026-12-24T09:12:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-moto-truck-24dec.jpg</image:loc><image:title>إصابات في تصادم موتوسيكل بسيارة نقل بالطريق الشرقي بالمنصورة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-swimmer-died.html</loc><lastmod>2026-12-15T18:15:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-swimmer-died.jpg</image:loc><image:title>وفاة سباح من أبناء المنصورة متأثرًا بإصابته بعد أسبوع من وفاة صديقه في حادث على الطريق السريع</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-taxi-meters-campaign-20dec-2026.html</loc><lastmod>2026-12-20T18:22:27+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-taxi-meters-20dec.jpg</image:loc><image:title>المنصورة: حملات مفاجئة على عدادات التاكسي لمتابعة الالتزام بالتعريفة الجديدة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-university-aru-ranking-24dec.html</loc><lastmod>2026-12-24T16:25:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-university-aru-ranking-24dec.jpg</image:loc><image:title>جامعة المنصورة الخامسة محليًا و٢٣ عربيًا في التصنيف العربي للجامعات ٢٠٢٦ بـ٧٢١.٧٧ نقطة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-university-mufti-20dec.html</loc><lastmod>2026-12-20T07:07:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-%D8%AC%D8%A7%D9%85%D8%B9%D8%A9-%D8%AF%D9%85%D9%8A%D8%A7%D8%B7-%D8%AA%D8%B3%D8%AA%D8%B6%D9%8A%D9%81-%D9%85%D9%81%D8%AA%D9%8A-%D8%A7%D9%84%D8%AC%D9%85%D9%87%D9%88%D8%B1%D9%8A%D8%A9-%D9%81%D9%8A-%D9%84%D9%82%D8%A7.jpg</image:loc><image:title>جامعة دمياط تستضيف مفتي الجمهورية في لقاء حواري عن بناء الإنسان والانتماء الوطني</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mansoura-vegetables-outlet-20dec-2026.html</loc><lastmod>2026-12-20T18:52:59+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mansoura-vegetables-outlet-20dec.jpg</image:loc><image:title>المنصورة: محافظ الدقهلية يتفقد منفذ خضار وفاكهة بمدينة مبارك ويوجه بالتوسع في المنافذ بأسعار مخفضة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-manzala-body.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-manzala-body.jpg</image:loc><image:title>جثة شاب داخل بحيرة المنزلة بالمطرية.. وبها آثار طلق ناري</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-masraf-marga-17dec.html</loc><lastmod>2026-12-17T10:10:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-masraf-marga-17dec.jpg</image:loc><image:title>توجيه بسرعة معاينة وتطهير وصيانة مصرف مرجا بالدقهلية ومصرف السنانية بدمياط</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-meat-fish-prices-24dec.html</loc><lastmod>2026-12-24T10:52:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-meat-fish-prices-24dec.jpg</image:loc><image:title>أسعار اللحوم والأسماك اليوم الخميس ٢٤ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-menia-nasr-crash.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-menia-nasr-crash.jpg</image:loc><image:title>تصادم سيارة عمال وأتوبيس على طريق منية النصر وإصابة ٩ عاملات</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-menia-nasr-update.html</loc><lastmod>2026-12-14T19:45:48+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-menia-nasr-update.jpg</image:loc><image:title>تحسن حالة ٥ من مصابي حادث منية النصر.. واحتجاز ٥ سيدات لاستكمال العلاج</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-midyear-exams.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-midyear-exams.jpg</image:loc><image:title>امتحانات نصف العام تبدأ ٩ يناير لصفوف النقل و١٤ يناير للشهادة الإعدادية.. وجدول موحد للشهادة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-minyat-sandub-crash-22dec.html</loc><lastmod>2026-12-22T08:55:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-minyat-sandub-crash-22dec.jpg</image:loc><image:title>إصابة ٥ أشخاص في تصادم سيارة ملاكي ودراجة نارية أمام منية سندوب بالدقهلية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mit-ghamr-food-seizure-23dec.html</loc><lastmod>2026-12-23T06:20:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mit-ghamr-food-seizure-23dec.jpg</image:loc><image:title>ضبط ٤ أطنان و٨٠ كيلو دواجن وجبن فاسد داخل منشأة غذائية بمركز ميت غمر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mit-ghamr-medical-convoy-20dec.html</loc><lastmod>2026-12-20T00:30:35+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-%D9%82%D8%A7%D9%81%D9%84%D8%A9-%D8%B7%D8%A8%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D9%8A%D8%AA-%D8%BA%D9%85%D8%B1-%D8%AA%D9%82%D8%AF%D9%85-1052-%D8%AE%D8%AF%D9%85%D8%A9-%D8%B9%D9%84%D8%A7.jpg</image:loc><image:title>قافلة طبية في ميت غمر تقدم ١٠٥٢ خدمة علاجية بينها ١٦٢ عملية جراحية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mit-ghamr-prosecution-decision-24dec.html</loc><lastmod>2026-12-24T11:50:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mit-ghamr-prosecution-decision-24dec.jpg</image:loc><image:title>قرار بتعديل اختصاص نيابة ميت غمر الإدارية وتوزيعه بين قسمين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mit-ghamr-tuktuk-stickers-20dec-2026.html</loc><lastmod>2026-12-20T18:08:44+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mit-ghamr-tuktuk-20dec.jpg</image:loc><image:title>ميت غمر: ترقيم التوكتوك وملصقات تعريفية بالتعريفة الرسمية ١٠ جنيهات وخط السير</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mounir-condolence-21dec-2026.html</loc><lastmod>2026-12-21T12:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mounir-condolence-21dec-2026.jpg</image:loc><image:title>رحيل محمد منير «الكينج» عن ٧٢ عامًا.. وزارة الثقافة تنعيه: صوت لكل المصريين بمختلف الأجيال</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-mounir-street-aswan-22dec.html</loc><lastmod>2026-12-22T13:10:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-mounir-street-aswan-22dec.jpg</image:loc><image:title>إطلاق اسم الفنان محمد منير على شارع الفنادق بأسوان تنفيذًا لتوجيه رئاسي</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-ms-units.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-ms-units.jpg</image:loc><image:title>وحدتان لعلاج «التصلب المتعدد» في السنبلاوين وأجا.. أدوية ومتابعة قريبة من البيت</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-msc-broxy-16dec.html</loc><lastmod>2026-12-16T22:19:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-msc-broxy-16dec.jpg</image:loc><image:title>المنصورة يواصل استعداداته لمواجهة بروكسي الجمعة على استاد المنصورة في دوري المحترفين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-nabroh-crash-motorcycle-caro-21dec.html</loc><lastmod>2026-12-21T23:25:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-nabroh-crash-motorcycle-caro-21dec.jpg</image:loc><image:title>إصابة أربعة أشخاص في تصادم دراجة نارية بعربة كارو على طريق نبروه بالدقهلية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-ped-talkha-16dec.html</loc><lastmod>2026-12-16T23:19:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-ped-talkha-16dec.jpg</image:loc><image:title>محافظ الدقهلية يوجه ببدء صيانة كوبري المشاة على ترعة الساحل بطلخا صباح الخميس.. والكوبري مغلق مؤقتًا</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-population-day-wastani-20dec.html</loc><lastmod>2026-12-19T13:09:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-population-day-wastani-20dec.jpg</image:loc><image:title>اليوم السكاني «علشان ولادنا» بقرية الوسطاني في دمياط غدًا الأحد.. خدمات طبية مجانية ومحو أمية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-potato-prices.html</loc><lastmod>2026-12-14T18:24:11+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-potato-prices.jpg</image:loc><image:title>البطاطس تقفز إلى ٤٠ جنيهًا في أسواق الدقهلية.. والغرفة التجارية تبحث تثبيت الأسعار</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-prep-exams-schedule-dakahlia-20dec-2026.html</loc><lastmod>2026-12-20T10:39:06+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-prep-exams-schedule-dakahlia-20dec.jpg</image:loc><image:title>الدقهلية: جدول امتحانات الشهادة الإعدادية الترم الأول من ١٤ إلى ٢١ يناير ٢٠٢٧</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-prices-veg-26dec.html</loc><lastmod>2026-12-26T07:19:13+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-prices-veg-26dec.jpg</image:loc><image:title>أسعار الخضار والفاكهة اليوم السبت ٢٦ ديسمبر في سوق العبور</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-qaderon-mokhtalef-qolengil.html</loc><lastmod>2026-12-19T13:11:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-qaderon-mokhtalef-qolengil.jpg</image:loc><image:title>«قادرون باختلاف.. مبدعون بلا حدود».. احتفالية لذوي الهمم بمركز شباب قولنجيل</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-rail-delta-trains-25dec.html</loc><lastmod>2026-12-22T08:25:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-rail-delta-trains-25dec.jpg</image:loc><image:title>السكة الحديد توقف ١٠ قطارات وتعدل مواعيد رحلات على خطوط وسط الدلتا من ٢٥ ديسمبر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-rain-fog-27-28dec.html</loc><lastmod>2026-12-26T19:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-rain-fog-27-28dec.jpg</image:loc><image:title>أمطار الأحد والاثنين على الدقهلية.. وشبورة كثيفة الصبح من ٣ لـ ٩</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-rakabia-health-day.html</loc><lastmod>2026-12-15T09:03:08+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-rakabia-health-day.jpg</image:loc><image:title>يوم طبي وسكاني مجاني بقرية الركابية في كفر البطيخ اليوم من ١٠ صباحًا</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-rmed-glaucoma-ai-19dec.html</loc><lastmod>2026-12-19T13:07:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-rmed-glaucoma-ai-19dec.jpg</image:loc><image:title>رمد المنصورة أول مستشفى في الجمهورية يستخدم الذكاء الاصطناعي للكشف المبكر عن الجلوكوما</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sandoub-driver-killed.html</loc><lastmod>2026-12-15T13:13:10+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sandoub-driver-killed.jpg</image:loc><image:title>واقعة مصرع سائق داخل موقف سندوب بالمنصورة.. والنيابة تباشر التحقيق</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-school-thursday-17dec.html</loc><lastmod>2026-12-17T06:00:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-school-thursday-17dec.jpg</image:loc><image:title>الدراسة منتظمة اليوم الخميس في الدقهلية ودمياط.. ٨ محافظات بلا تعطيل رغم الأمطار والشبورة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-science-day-mansoura-19dec.html</loc><lastmod>2026-12-19T13:05:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-science-day-mansoura-19dec.jpg</image:loc><image:title>عيد العلم السابع عشر بجامعة المنصورة.. تكريم الفائزين بجوائز الجامعة والباحثين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-senb-wall-17dec.html</loc><lastmod>2026-12-17T07:50:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-senb-wall-17dec.jpg</image:loc><image:title>انهيار جزء من سور عقار بعزبة صقر في السنبلاوين.. تلفيات بتوك توك ومن غير إصابات</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sewage-mokhtalat-17dec.html</loc><lastmod>2026-12-17T07:18:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sewage-mokhtalat-17dec.jpg</image:loc><image:title>كسر بخط طرد الصرف يوقف محطة المختلط بالمنصورة مؤقتًا.. وتجمعات مياه بشارع المديرية القديمة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sewage-pipes-factory-dakahlia-22dec.html</loc><lastmod>2026-12-22T14:25:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sewage-pipes-factory-dakahlia-22dec.jpg</image:loc><image:title>ضبط مصنع مواسير صرف صحي بدون ترخيص بالدقهلية.. ١٢.٥ طن خامات مجهولة وعلامات تجارية مقلدة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sherbin-54-roads.html</loc><lastmod>2026-12-18T19:58:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sherbin-54-roads.jpg</image:loc><image:title>٥٤ طريقًا وشارعًا في ١٦ قرية بشربين انتهت فيها طبقة السن استعدادًا للأسفلت.. القائمة الكاملة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sherbin-bakery-burn-24dec.html</loc><lastmod>2026-12-24T11:55:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sherbin-bakery-burn-24dec.jpg</image:loc><image:title>إصابة عامل بحروق بالوجه واليد داخل مخبز بقرية أبو جلال في شربين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sherbin-infrastructure-parliament.html</loc><lastmod>2026-12-15T19:07:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sherbin-infrastructure-parliament.jpg</image:loc><image:title>النواب يناقش طلبَي إحاطة عن القصور في البنية التحتية بمركز شربين.. والصرف الصحي على رأس الملفات</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sherbin-parks.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sherbin-parks.jpg</image:loc><image:title>تطوير حدائق شربين بينها الكورنيش.. والدخول ١٠ جنيهات للفرد و٢٥ جنيهًا للأسرة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sherbin-toktok.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sherbin-toktok.jpg</image:loc><image:title>انقلاب توك توك بطريق قرية العيادية في شربين وإصابة ٣ أشخاص</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-shop-licenses.html</loc><lastmod>2026-12-14T21:40:55+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-shop-licenses.jpg</image:loc><image:title>خصم ٥٠ في المئة على رسوم تراخيص المحال العامة.. ٥٨٠ نشاطًا يستفيد والمهلة مُدت ٦ أشهر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-shorouk-missing-student.html</loc><lastmod>2026-12-15T13:57:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-shorouk-missing-student.jpg</image:loc><image:title>الداخلية تعثر على طالب متغيب في الشروق وتسلّمه لأسرته بعد تعهد بحسن رعايته</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-19dec.html</loc><lastmod>2026-12-19T13:12:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-19dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، السبت ١٩ ديسمبر ٢٠٢٦: مفيش مباريات النهاردة.. وبيراميدز في الصدارة بـ٣٣ نقطة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-20dec-2026.html</loc><lastmod>2026-12-20T09:41:13+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-20dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، الأحد ٢٠ ديسمبر ٢٠٢٦: مفيش مباريات للدوري النهاردة.. والأهلي في الكونفدرالية ٦ مساءً</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-21dec.html</loc><lastmod>2026-12-21T09:37:24+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-21dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، الاثنين ٢١ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-22dec.html</loc><lastmod>2026-12-22T09:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-22dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، الثلاثاء ٢٢ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-23dec.html</loc><lastmod>2026-12-23T09:40:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-23dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، الأربعاء ٢٣ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-24dec.html</loc><lastmod>2026-12-24T09:56:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-24dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، الخميس ٢٤ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-25dec.html</loc><lastmod>2026-12-25T09:39:20+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-25dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، الجمعة ٢٥ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-26dec.html</loc><lastmod>2026-12-26T09:44:06+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-26dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، السبت ٢٦ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-27dec.html</loc><lastmod>2026-12-27T09:35:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-27dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، الأحد ٢٧ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-sports-bulletin-28dec.html</loc><lastmod>2026-12-28T08:40:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-sports-bulletin-28dec.jpg</image:loc><image:title>نشرة عزبة زكي الرياضية ، الاثنين ٢٨ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-student-crash-death.html</loc><lastmod>2026-12-15T01:48:10+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-student-crash-death.jpg</image:loc><image:title>وفاة طالب بالمنصورة متأثرًا بإصابته في حادث تصادم على الطريق السريع بعد أسبوع من الحادث</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-supply-minister-prices-20dec.html</loc><lastmod>2026-12-20T06:51:05+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%AA%D9%85%D9%88%D9%8A%D9%86-%D9%84%D8%A7-%D8%B2%D9%8A%D8%A7%D8%AF%D8%A7%D8%AA-%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9-%D9%81%D9%8A-%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84.jpg</image:loc><image:title>وزير التموين: لا زيادات جديدة في أسعار السلع بعد تحريك البنزين.. ومبادرة خفض الأسعار مستمرة ٦ شهور</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-talkha-bridge-16dec.html</loc><lastmod>2026-12-16T20:07:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-talkha-bridge-16dec.jpg</image:loc><image:title>محافظ الدقهلية يوجه بمعاينة كوبري طلخا بكره الخميس.. ولجنة فنية لفحص الفواصل المعدنية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-talkha-hospital-dialysis-26dec.html</loc><lastmod>2026-12-26T16:52:02+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-talkha-hospital-dialysis-26dec.jpg</image:loc><image:title>الدقهلية: توجيهات بسرعة تشغيل الغسيل الكلوي والاستقبال بمستشفى طلخا المركزي</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-talkha-plumber-fall-22dec.html</loc><lastmod>2026-12-22T06:30:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-talkha-plumber-fall-22dec.jpg</image:loc><image:title>مصرع عامل سباكة إثر سقوطه من الطابق التاسع بعقار في طلخا بالدقهلية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-talkha-tech.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-talkha-tech.jpg</image:loc><image:title>محافظ الدقهلية في زيارة مفاجئة للمركز التكنولوجي بطلخا.. وتوجيهات بتسريع تراخيص البناء والتصالح</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-talkha-theft-26dec.html</loc><lastmod>2026-12-26T12:24:50+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-talkha-theft-26dec.jpg</image:loc><image:title>الداخلية تكشف ملابسات هبوط كوبري طلخا: ضبط ٨ عناصر سرقوا أجزاء من أجهزة الرفع على مدار عامين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-talkha-truck-overturn.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-talkha-truck-overturn.jpg</image:loc><image:title>انقلاب سيارة نقل بمقطورة محملة بالسن على طريق المنصورة - دمياط الغربي بطلخا</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-tami-student-death.html</loc><lastmod>2026-12-15T22:50:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-tami-student-death.jpg</image:loc><image:title>مصرع طالب في تصادم دراجة نارية وعربة كارو بطريق قرية ظفر بمركز تمي الأمديد</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-tamween-93-dakahlia.html</loc><lastmod>2026-12-16T09:05:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-tamween-93-dakahlia.jpg</image:loc><image:title>٩٣ مخالفة تموينية بالدقهلية.. ضبط أسطوانات بوتاجاز وسولار وسلع مجهولة المصدر في أجا والسنبلاوين وميت غمر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-tamwin-campaigns.html</loc><lastmod>2026-12-15T07:03:01+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-tamwin-campaigns.jpg</image:loc><image:title>حملات تموينية مكثفة بالدقهلية: ١١٧ مخالفة وضبط طن سكر و٢٠٠٠ لتر مواد بترولية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-taxi-meters.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-taxi-meters.jpg</image:loc><image:title>مهلة أسبوع لمعايرة عدادات التاكسي في الدقهلية.. وإجراءات قانونية ضد المخالفين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-tayf-mansoura-cleantech-25dec.html</loc><lastmod>2026-12-25T07:05:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-tayf-mansoura-cleantech-25dec.jpg</image:loc><image:title>فريق «طيف» من حاسبات ومعلومات المنصورة في أفضل ٥ مشروعات بالابتكار الأفريقي للطاقة النظيفة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-theatre-festival-16dec.html</loc><lastmod>2026-12-16T15:48:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-theatre-festival-16dec.jpg</image:loc><image:title>جامعة المنصورة تعلن الفائزين في المهرجان المسرحي الطلابي: كلية العلوم الأولى بعرض «فرانكنشتاين»</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-train-collision-tawila-26dec.html</loc><lastmod>2026-12-26T23:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-train-collision-tawila-26dec.jpg</image:loc><image:title>عاجل: وفاة وإصابة في تصادم قطارين بمحطة الطويلة بطلخا</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-train-tawila-statement4-27dec.html</loc><lastmod>2026-12-27T14:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-train-tawila-statement4-27dec.jpg</image:loc><image:title>الدقهلية تعلن عودة حركة القطارات على خط المنصورة-دمياط بعد رفع آثار حادث الطويلة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-transport-union-review-20dec.html</loc><lastmod>2026-12-20T09:05:45+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-%D9%86%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A%D9%86-%D8%A8%D8%A7%D9%84%D9%86%D9%82%D9%84-%D8%AA%D8%B7%D8%A7%D9%84%D8%A8-%D8%A8%D9%85%D8%B1%D8%A7%D8%AC%D8%B9%D8%A9-%D8%A3%D9%88%D8%B2%D8%A7.jpg</image:loc><image:title>نقابة العاملين بالنقل تطالب بمراجعة أوزان وارتفاعات سيارات الربع نقل والجامبو بعد شكاوى سائقي الأثاث الدمياطي</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-tricycle-canal.html</loc><lastmod>2026-12-15T00:03:28+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-tricycle-canal.jpg</image:loc><image:title>إصابة شخصين بكسور في انقلاب تروسيكل داخل ترعة على طريق برقين بالسنبلاوين</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-variety-quran.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-variety-quran.jpg</image:loc><image:title>طالبة أزهرية من الدقهلية تحصد المركز الأول في المسابقة العالمية للقرآن</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-veg-prices-obour-24dec.html</loc><lastmod>2026-12-24T08:05:38+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-veg-prices-obour-24dec.jpg</image:loc><image:title>أسعار الخضار والفاكهة اليوم الخميس ٢٤ ديسمبر في سوق العبور</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-voc-training-16dec.html</loc><lastmod>2026-12-16T10:50:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-voc-training-16dec.jpg</image:loc><image:title>الدقهلية تطلق ورش تأهيل طلاب وخريجي التعليم الفني.. ٢١٩ مشاركًا في أولى الورش</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-volley-linked.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-volley-linked.jpg</image:loc><image:title>انطلاق ذهاب دور الترقي لنهائيات دوري المرتبط للكرة الطائرة اليوم</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-wadi-natrun.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-wadi-natrun.jpg</image:loc><image:title>جثمان داخل كيس أبيض بطريق الواحات.. وضبط ٣ من أصدقائه</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-water-cut-19dec.html</loc><lastmod>2026-12-17T17:55:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-water-cut-19dec.jpg</image:loc><image:title>انقطاع وضعف مياه الشرب في الدقهلية ١٢ ساعة السبت ١٩ ديسمبر.. دي المناطق والمواعيد</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-water-kafr-saad-27dec.html</loc><lastmod>2026-12-27T10:55:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-water-kafr-saad-27dec.jpg</image:loc><image:title>مياه كفر سعد تنقطع غدًا الاثنين من ٤ لـ ٨ مساءً</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-water-pressure-dakahlia-24dec.html</loc><lastmod>2026-12-24T04:49:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-water-pressure-dakahlia-24dec.jpg</image:loc><image:title>الدقهلية: ضعف ضغط المياه ٦ ساعات اليوم في بلقاس وطلخا ونبروه</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-16dec.html</loc><lastmod>2026-12-16T09:20:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-16dec.jpg</image:loc><image:title>الأرصاد: فرص أمطار متفرقة على الدقهلية ودمياط الأربعاء</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-19dec.html</loc><lastmod>2026-12-19T12:58:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-19dec.jpg</image:loc><image:title>طقس السبت ١٩ ديسمبر في شربين: ٢٠ درجة نهارًا و١٠ ليلًا.. و٤ أيام بلا أمطار</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-20dec-2026.html</loc><lastmod>2026-12-20T09:41:13+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-20dec.jpg</image:loc><image:title>طقس الأحد ٢٠ ديسمبر في شربين: ١٦ درجة صباحًا والعظمى ٢٠.٥.. وسماء غائمة بلا أمطار لأربعة أيام</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-21dec.html</loc><lastmod>2026-12-21T09:37:36+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-21dec.jpg</image:loc><image:title>طقس عزبة زكي النهاردة الاثنين ٢١ ديسمبر: صافي والعظمى ٢١°</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-22dec.html</loc><lastmod>2026-12-22T09:46:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-22dec.jpg</image:loc><image:title>طقس عزبة زكي النهاردة الثلاثاء ٢٢ ديسمبر: صافي والعظمى ٢٢°</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-23dec.html</loc><lastmod>2026-12-23T09:41:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-23dec.jpg</image:loc><image:title>طقس عزبة زكي النهاردة الأربعاء ٢٣ ديسمبر: غائم والعظمى ٢٠°</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-24dec.html</loc><lastmod>2026-12-24T06:07:38+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-24dec.jpg</image:loc><image:title>طقس الخميس ٢٤ ديسمبر: أتربة عالقة وشبورة.. والمنصورة ٢٨ ودمياط ٢٧</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-25dec.html</loc><lastmod>2026-12-25T09:39:20+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-25dec.jpg</image:loc><image:title>طقس عزبة زكي النهاردة الجمعة ٢٥ ديسمبر: عظمى ٢٢ درجة وسماء غائمة جزئيًا</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-26dec.html</loc><lastmod>2026-12-26T09:44:06+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-26dec.jpg</image:loc><image:title>طقس عزبة زكي النهاردة السبت ٢٦ ديسمبر: عظمى ٢٠.٥ درجة وشبورة الصبح</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-28dec.html</loc><lastmod>2026-12-28T08:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-28dec.jpg</image:loc><image:title>طقس الاثنين ٢٨ ديسمبر في عزبة زكي: غائم جزئيًا و١٩/١١ ورياح نشطة بهبات قوية</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-weather-tuesday.html</loc><lastmod>2026-12-14T20:24:59+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-weather-tuesday.jpg</image:loc><image:title>غدًا الثلاثاء.. شبورة كثيفة صباحًا ورياح حتى ٤٥ كم/س وأمطار على الوجه البحري</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-west-mansoura-campaign-20dec-2026.html</loc><lastmod>2026-12-20T11:23:54+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-west-mansoura-campaign-20dec.jpg</image:loc><image:title>المنصورة: ٢٩٠ من المضبوطات و٢٨ محضر إشغال طريق في حملة حي غرب المنصورة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-wheat-price.html</loc><lastmod>2026-12-14T21:39:12+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-wheat-price.jpg</image:loc><image:title>الحكومة ترفع سعر توريد أردب القمح إلى ٢٨٥٠ جنيهًا للموسم الجديد.. وزيادة تقارب ١٥ في المئة</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-winter-40days-19dec.html</loc><lastmod>2026-12-19T13:08:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-winter-40days-19dec.jpg</image:loc><image:title>الشتاء يبدأ رسميًا الاثنين ٢١ ديسمبر.. والأربعينية ٢٥ ديسمبر وتحذير من فرق ١٠ درجات</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-winter-start-21dec-2026.html</loc><lastmod>2026-12-21T06:45:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-winter-start-21dec-2026.jpg</image:loc><image:title>الشتاء يبدأ رسميًا النهاردة.. ذروة الانقلاب الشتوي ١٠:٥٠ مساءً والأربعينية الجمعة ٢٥ ديسمبر</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-women-league.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-women-league.jpg</image:loc><image:title>قمة صراع الصدارة في دوري الكرة النسائية.. الأهلي مع المصري ومسار ضيفًا على الزمالك</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-zamalek-young-africans-19dec.html</loc><lastmod>2026-12-19T17:59:26+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-zamalek-young-africans-19dec.jpg</image:loc><image:title>الزمالك × يانج أفريكانز ، دوري أبطال إفريقيا - السبت ١٩ ديسمبر ٢٠٢٦</image:title></image:image></url>
+  <url><loc>https://ezbet-zaki.github.io/news-ziyan-worker-killed.html</loc><lastmod>2026-12-15T14:47:00+02:00</lastmod>
+    <image:image><image:loc>https://ezbet-zaki.github.io/poster-ziyan-worker-killed.jpg</image:loc><image:title>مقتل عامل داخل منزله بقرية زيان بالستاموني.. والأجهزة الأمنية تضبط متهمين وتولي النيابة التحقيق</image:title></image:image></url>
   <url><loc>https://ezbet-zaki.github.io/notifications.html</loc><lastmod>2026-12-20T20:20:11+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/privacy.html</loc><lastmod>2026-12-13T18:29:23+02:00</lastmod></url>
+  <url><loc>https://ezbet-zaki.github.io/privacy.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/section-accidents.html</loc><lastmod>2026-12-28T08:45:00+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/section-dakahlia.html</loc><lastmod>2026-12-28T08:45:00+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/section-damietta.html</loc><lastmod>2026-12-28T08:45:00+02:00</lastmod></url>
@@ -202,6 +386,6 @@
   <url><loc>https://ezbet-zaki.github.io/sports-news.html</loc><lastmod>2026-12-19T16:01:16+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/sports.html</loc><lastmod>2026-12-28T08:45:00+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/team.html</loc><lastmod>2026-12-19T15:27:37+02:00</lastmod></url>
-  <url><loc>https://ezbet-zaki.github.io/terms.html</loc><lastmod>2026-12-13T18:29:23+02:00</lastmod></url>
+  <url><loc>https://ezbet-zaki.github.io/terms.html</loc><lastmod>2026-12-14T15:26:53+02:00</lastmod></url>
   <url><loc>https://ezbet-zaki.github.io/weather.html</loc><lastmod>2026-12-28T08:45:00+02:00</lastmod></url>
 </urlset>
