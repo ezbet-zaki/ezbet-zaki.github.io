@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-28T19:18:26+02:00",
+ "updated_iso": "2026-12-28T19:28:27+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -220,10 +220,10 @@
    "away": "غزل المحلة",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/617.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/7.png",
-   "status": "in",
+   "status": "post",
    "hs": 0,
    "as": 1,
-   "minute": 115,
+   "minute": null,
    "venue": "استاد خــالد بشارة",
    "round": ""
   },
