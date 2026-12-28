@@ -681,8 +681,10 @@ async function newsTick(env) {
   if (!stories.length) return { skipped: 'no news' };
   /* كل الأخبار اللي اتبعتت في مفتاح واحد — قبل كده كان لكل خبر مفتاح لوحده،
      وده كان بيستهلك ٦٠ عملية KV في الدورة ويعدّي حد Cloudflare (٥٠) فالدورة تقع */
+  /* stGet بيرجّع JSON متحلّل أصلًا (get(k,'json')) — فممنوع JSON.parse تاني،
+     وده كان بيخلي القائمة ترجع فاضية كل مرة والنفس الأخبار تتبعت تاني */
   let seen = [];
-  try { seen = JSON.parse((await stGet('news:seen')) || '[]'); } catch (e) { seen = []; }
+  try { seen = (await stGet('news:seen')) || []; } catch (e) { seen = []; }
   if (!Array.isArray(seen)) seen = [];
   /* أول تشغيل بعد النشر: نعلّم الأخبار القديمة كمرسلة من غير ما نبعت حاجة */
   if (!(await stGet(NEWS_SEED_KEY))) {
@@ -717,7 +719,8 @@ async function newsTick(env) {
   if (fresh.length > 4) {
     const res = await sendNewsDigest(env, fresh.length);
     for (const st of fresh) seen.push(String(st.id));
-    await stPut('news:seen', seen.slice(-120), 60 * 86400);
+    var okD = await stPut('news:seen', seen.slice(-120), 60 * 86400);
+    if (!okD) { KV_OK = false; KV_CHECK_AT = Date.now(); }
     return { digest: fresh.length, res: res };
   }
   const out = [];
@@ -727,7 +730,8 @@ async function newsTick(env) {
     seen.push(String(st.id));
     await new Promise(function (r) { setTimeout(r, 1200); });
   }
-  await stPut('news:seen', seen.slice(-120), 60 * 86400);
+  var okSeen = await stPut('news:seen', seen.slice(-120), 60 * 86400);
+  if (!okSeen) { KV_OK = false; KV_CHECK_AT = Date.now(); }
   return { sent: out };
 }
 
@@ -742,16 +746,13 @@ function fgMinute(m) {
   if (!isFinite(mins) || mins < 0 || mins > 130) return '';
   return String(mins);
 }
+/* كاش الفيد اللحظي في الذاكرة مش في KV: صفحة الموقع بتسأل كل ١٠ ثواني،
+   والكتابة في KV كل ٥ ثواني لوحدها بتخلص حصة الكتابة اليومية (١٠٠٠) في ساعات */
+let LIVE_MEM = null;
 async function liveFeed() {
   const key = 'live:' + cairoDate(new Date());
-  let last = null;
-  try {
-    const raw = await stGet(key);
-    if (raw) {
-      last = JSON.parse(raw);
-      if (last && last.at && (Date.now() - last.at) < 5000) return last;
-    }
-  } catch (e) {}
+  let last = LIVE_MEM;
+  if (last && last.at && (Date.now() - last.at) < 8000) return last;
   /* لو فيل جول حجبنا (429/403) بنستنى ٣٠ ثانية قبل ما نحاول تاني، وبنسلّم آخر نسخة */
   try {
     const cool = await stGet('live:cool');
@@ -812,7 +813,7 @@ async function liveFeed() {
     if (isFinite(pa) && isFinite(na) && pa > na) m.as = String(pa);
   });
   const o = { at: Date.now(), ts: new Date().toISOString(), matches: out };
-  await stPut(key, o, 600);
+  LIVE_MEM = o;               /* ذاكرة الـ isolate — من غير أي كتابة KV */
   return o;
 }
 
