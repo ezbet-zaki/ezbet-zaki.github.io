@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-28T20:03:41+02:00",
+ "updated_iso": "2026-12-28T20:16:27+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -238,8 +238,8 @@
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/653.png",
    "status": "in",
    "hs": 0,
-   "as": 0,
-   "minute": 2,
+   "as": 1,
+   "minute": 15,
    "venue": "استاد هيئة قناة السويس بالإسماعيلية",
    "round": ""
   },
@@ -255,7 +255,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 2,
+   "minute": 14,
    "venue": "استاد السلام",
    "round": ""
   },
