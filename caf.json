@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-28T19:49:26+02:00",
+ "updated_iso": "2026-12-28T20:03:41+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -236,10 +236,10 @@
    "away": "م.السـويس بتروجت",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/12.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/653.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 2,
    "venue": "استاد هيئة قناة السويس بالإسماعيلية",
    "round": ""
   },
@@ -252,10 +252,10 @@
    "away": "الاتحاد السكندري",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/13.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 2,
    "venue": "استاد السلام",
    "round": ""
   },
