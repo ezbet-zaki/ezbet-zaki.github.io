@@ -892,6 +892,21 @@ def story(s):
             parts.append(f'<p>{e(b["text"])}</p>')
         elif b['kind'] == 'h':
             parts.append(f'<h3>{e(b["text"])}</h3>')
+        elif b['kind'] == 'links':
+            # صندوق روابط داخلية: بيدعم [{label, url}] أو [[label, url]]
+            _ls = []
+            for it in (b.get('items') or []):
+                if isinstance(it, dict):
+                    _lab, _u = it.get('label') or it.get('title') or '', it.get('url') or it.get('href') or ''
+                else:
+                    _lab, _u = (it + ['', ''])[:2]
+                if _lab and _u:
+                    _ls.append('<li><a href="%s" style="color:#ffd166">%s</a></li>' % (e(_u), e(_lab)))
+            if _ls:
+                parts.append('<div class="ilinks" style="background:rgba(13,42,74,.55);border:1px solid #1e4a7a;'
+                             'border-radius:12px;padding:12px 14px;margin:0 0 16px;line-height:2">'
+                             '<b style="display:block;margin-bottom:6px;color:#ffd166">اقرأ كمان على الموقع</b>'
+                             '<ul style="margin:0;padding-inline-start:18px">' + ''.join(_ls) + '</ul></div>')
         elif b['kind'] == 'note':
             parts.append('<div style="background:#fff8e1;border-right:5px solid #d19a12;border-radius:10px;'
                          'padding:12px 14px;margin:0 0 16px;font-weight:700;color:#5a4300;line-height:1.9">'
