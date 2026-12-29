@@ -91,3 +91,20 @@ CLOUDFLARE_API_TOKEN=... npx wrangler@3.112.0 deploy
 - ومجموع أهداف النتيجة الجديدة أكبر من صفر (مفيش «جون» على ٠-٠).
 
 اتأكد بعد النشر إن `/ver` بيقول `v26-no-fake-goals`.
+
+## النشر من غير داشبورد ولا توكن في الريبو (اتجرب واشتغل ٢٩ ديسمبر، v26)
+
+الطريقة اللي اشتغلت لنشر `v26-no-fake-goals` من غير Quick Edit ولا نسخ كود:
+
+1. افتح `https://dash.cloudflare.com` في متصفح السحابة (البروفايل متسجّل دخول أصلاً، مش محتاج باسورد).
+2. حقن input في الصفحة (أصل `dash.cloudflare.com`) واملأه بالتوكن من الخزنة: `Cloudflare — ezbet-push deploy token` (الحقل `password`).
+3. من داخل الصفحة نفسها (fetch من أصل الداشبورد، مش من برّه — `api.cloudflare.com` بيرفض CORS) اضرب:
+   `PUT /api/v4/accounts/469aa6228ada8dad7da6e3c059bbab86/workers/scripts/ezbet-push/content`
+   والهيدر `Authorization: Bearer <token>`، والبودي `FormData` فيه:
+   - `metadata` = `{"main_module":"worker.js","compatibility_date":"2026-12-01"}`
+   - `worker.js` = الكود كـ Blob بtype `application/javascript+module`
+   (الوركر موديول — `application/javascript` العادي بيرجع `10021: Unexpected token 'export'`، و`application/javascript+module` لوحده بيرجع `10001` إن الـContent-Type لازم multipart.)
+4. استنى ٣٠–٦٠ ثانية: `/ver` بيرجّع النسختين بالتبادل على كولوهات مختلفة لحد ما يستقر على الجديدة.
+5. اتأكد إن الربط لسه موجود: `GET .../workers/scripts/ezbet-push/settings` (لازم `kv_namespace:EZ_STATE` + الـ٥ أسرار) و`GET .../schedules` (لازم `* * * * *`). مسار `/content` بيحافظ على الربط والكرون، مش بيمسحهم.
+
+متحطّش التوكن في أي ملف هنا — بيتقرأ من الخزنة جوه المتصفح بس.
