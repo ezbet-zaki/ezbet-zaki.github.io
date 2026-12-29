@@ -29,10 +29,6 @@
     + '@keyframes ezny27-in{from{opacity:0}to{opacity:1}}'
     + '@keyframes ezny27-out{to{opacity:0;visibility:hidden}}'
     /* أشعة ضوء دوّارة */
-    + '.ezny27__rays{position:absolute;inset:-30%;pointer-events:none;opacity:.13;'
-    + 'background:conic-gradient(from 0deg,transparent 0 6deg,#f4d06f 6deg 8deg,transparent 8deg 20deg);'
-    + 'animation:ezny27-spin 42s linear infinite}'
-    + '@keyframes ezny27-spin{to{transform:rotate(360deg)}}'
     /* هالة ذهبية في النص */
     + '.ezny27__glow{position:absolute;width:min(120vw,900px);height:min(120vw,900px);border-radius:50%;pointer-events:none;'
     + 'background:radial-gradient(circle,rgba(244,208,111,.22),rgba(244,208,111,.06) 42%,transparent 66%);'
@@ -55,8 +51,8 @@
     + '100%{transform:translateY(-150px) rotate(-14deg) scale(.82);opacity:0}}'
     + '@keyframes ezny27-hi{0%{transform:scale(.45);opacity:0}55%{transform:scale(1.12);opacity:1}'
     + '78%{transform:scale(.97)}100%{transform:scale(1);opacity:1}}'
-    + '.ezny27.go .ezny27__yr--old{animation:ezny27-bye 1s cubic-bezier(.4,0,.6,1) forwards}'
-    + '.ezny27.go .ezny27__yr--new{animation:ezny27-hi .95s cubic-bezier(.2,1.5,.35,1) .95s forwards}'
+    + '#ezny27.go .ezny27__yr--old{animation:ezny27-bye 1s cubic-bezier(.4,0,.6,1) forwards}'
+    + '#ezny27.go .ezny27__yr--new{animation:ezny27-hi .95s cubic-bezier(.2,1.5,.35,1) .95s forwards}'
     /* قصاصات الاحتفال */
     + '.ezny27__cf{position:absolute;top:-14vh;width:9px;height:14px;border-radius:2px;opacity:0;pointer-events:none;'
     + 'animation-name:ezny27-fall;animation-timing-function:linear;animation-iteration-count:infinite}'
@@ -71,7 +67,7 @@
     + '.ezny27__star{position:absolute;color:#f4d06f;font-size:18px;opacity:0;pointer-events:none}'
     + '@keyframes ezny27-pop{0%{transform:scale(.2) translate(0,0);opacity:0}35%{opacity:1}'
     + '100%{transform:scale(1.5) translate(var(--dx),var(--dy));opacity:0}}'
-    + '.ezny27.go .ezny27__star{animation:ezny27-pop 1.2s ease-out 1.25s forwards}'
+    + '#ezny27.go .ezny27__star{animation:ezny27-pop 1.2s ease-out 1.25s forwards}'
     /* أزرار */
     + '.ezny27__skip{position:absolute;inset-inline-end:16px;top:16px;z-index:6;border:1px solid rgba(255,255,255,.34);'
     + 'background:rgba(255,255,255,.1);color:#eef3fa;font-family:inherit;font-weight:700;font-size:13.5px;line-height:1;'
@@ -92,11 +88,11 @@
     + '@media(max-width:520px){.ezny27__brand{width:60px;height:60px;top:-38px}'
     + '.ezny27__stage{height:min(56vh,340px)}.ezny27__skip{top:12px;inset-inline-end:12px;font-size:12.5px;padding:9px 14px}}'
     + '@media(prefers-reduced-motion:reduce){'
-    + '.ezny27__rays,.ezny27__glow,.ezny27__cf,.ezny27__fw,.ezny27__play--idle{animation:none !important}'
+    + '.ezny27__glow,.ezny27__cf,.ezny27__fw,.ezny27__play--idle{animation:none !important}'
     + '.ezny27__cf,.ezny27__fw{display:none}'
-    + '.ezny27__yr--old .ezny27__hand,.ezny27.go .ezny27__yr--old,.ezny27.go .ezny27__yr--new,'
-    + '.ezny27.go .ezny27__star{animation:none !important}'
-    + '.ezny27.go .ezny27__yr--old{opacity:0}.ezny27.go .ezny27__yr--new{opacity:1}}';
+    + '.ezny27__yr--old .ezny27__hand,#ezny27.go .ezny27__yr--old,#ezny27.go .ezny27__yr--new,'
+    + '#ezny27.go .ezny27__star{animation:none !important}'
+    + '#ezny27.go .ezny27__yr--old{opacity:0}#ezny27.go .ezny27__yr--new{opacity:1}}';
 
   var HAND = '<svg class="ezny27__hand" viewBox="0 0 64 64" aria-hidden="true">'
     + '<path d="M22 30V14a5 5 0 0 1 10 0v14" fill="#f7d9a8" stroke="#c99a4a" stroke-width="2.5" stroke-linejoin="round"/>'
@@ -167,8 +163,7 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-label', 'وداع ٢٠٢٦ — أهلًا ٢٠٢٧');
-    box.innerHTML = '<div class="ezny27__rays"></div>'
-      + '<div class="ezny27__glow"></div>'
+    box.innerHTML = '<div class="ezny27__glow"></div>'
       + (reduce ? '' : confetti(wide ? 46 : 30))
       + (reduce ? '' : fireworks())
       + '<button class="ezny27__skip" type="button">تخطي' + CLOSE_IC + '</button>'
