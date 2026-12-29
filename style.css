@@ -45,7 +45,7 @@ p,li{text-align:start}
 .header{position:relative;background:#0b2a52}
 .header__img{
   display:block;width:100%;height:auto;
-  aspect-ratio:1280 / 181;object-fit:cover;object-position:center;
+  aspect-ratio:1600 / 595;object-fit:contain;object-position:center;
 }
 .header__logo{
   display:none;position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);
