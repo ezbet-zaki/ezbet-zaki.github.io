@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v24-batch-alert';
+const VER = 'v25-no-night-weather';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1008,6 +1008,8 @@ async function sendArea(env, tag, head, body, topic) {
   return r.status + ' ' + (await r.text()).slice(0, 120);
 }
 async function weatherDigest(env, kind) {
+  /* حماية إضافية: مفيش إشعار طقس بين ١٢ بالليل و٦ الصبح (قرار ٢٩ ديسمبر) */
+  if (kind !== 'test' && cairoHour() < 6) return { skipped: 'night-quiet' };
   const date = cairoDate(new Date());
   /* من غير KV خالص: بنشوف إشعارات OneSignal نفسها لو اتبعت طقس النهاردة */
   if (kind !== 'test') {
@@ -1053,7 +1055,10 @@ export default {
       const n = cairoNow();
       /* طقس الأول: 12 بالليل و7 الصبح — قبل أي حاجة تقيلة عشان ميتلغيش */
       try {
-        if (n.h === 0 && n.m < 6) await weatherDigest(env, 'night');
+        /* قرار ٢٩ ديسمبر: ممنوع أي إشعار طقس بين ١٢ بالليل و٦ الصبح.
+           كان بيتبعت digest الساعة ١٢ بالليل — اتشال. اليومي بقى ٧ الصبح بس،
+           وإشعار الطقس اللي زياد طلبه ١٠ الصبح بيتبعت من برّه الوركر.
+           الاستثناء: تنبيهات الطوارئ (مطر/رياح) من alertOnce مش متأثرة بالقرار ده. */
         if (n.h === 7 && n.m < 6) await weatherDigest(env, 'morning');
       } catch (e) {}
       /* الأخبار لوحدها كل دقيقة: خفيفة (طلب واحد) وبكده حد الطلبات مبيخلصش قبلها */
