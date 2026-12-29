@@ -1679,3 +1679,18 @@ body[data-pg="weather"][data-wx="cloud"]{background-image:linear-gradient(rgba(4
 @media(max-width:520px){.ezpin{top:70px;padding:2px 6px;gap:4px}.ezpin__lg{width:14px;height:14px}.ezpin__sc{font-size:12px}.ezpin__min{font-size:8px}}
 
 .sb-note2{display:inline-block;margin-top:4px;font-size:11.5px;color:#9fb2c8 !important}
+
+/* ===== الماتش القادم في كارت المتابعة ===== */
+.myf__next{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  border:1px solid rgba(246,209,101,.35);border-radius:12px;padding:9px 10px}
+.myf__next--none{color:#b9c8da;font-size:12.5px;font-weight:700;text-align:center;border-style:dashed;border-color:rgba(255,255,255,.22)}
+.myf__nt{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
+.myf__ntm{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 0}
+.myf__ntm:last-child{flex-direction:row-reverse}
+.myf__nlg{width:28px;height:28px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;flex:0 0 auto}
+.myf__nlg--ph{display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;color:#f3c94f;background:#0a1e2c}
+.myf__nnm{font-size:12.5px;font-weight:800;color:#eef3ff;line-height:1.2;overflow-wrap:anywhere}
+.myf__nvs{flex:0 0 auto;font-size:11px;font-weight:900;color:#0b2340;background:#f6d165;border-radius:999px;padding:2px 8px}
+.myf__nmeta{display:flex;align-items:center;gap:6px;font-size:12px;color:#cfdceb;font-weight:700;margin-top:3px;line-height:1.5}
+.myf__nmeta svg{flex:0 0 auto;color:#f6d165;opacity:.9}
+@media(max-width:520px){.myf__nnm{font-size:12px}.myf__nmeta{font-size:11.5px}}

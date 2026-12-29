@@ -89,6 +89,42 @@
       '</div>';
   }
 
+  var IC_CAL = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/>'
+    + '<path d="M8 3v4M16 3v4M3 11h18"/></svg>';
+  var IC_PIN = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/>'
+    + '<circle cx="12" cy="10" r="2.6"/></svg>';
+  var IC_CUP = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/>'
+    + '<path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M10 19h4M9 21h6"/></svg>';
+
+  function teamChip(name, logo) {
+    var lg = logo || logoFor(name);
+    return '<span class="myf__ntm">' +
+      (lg ? '<img class="myf__nlg" src="' + esc(lg) + '" alt="" width="28" height="28" loading="lazy">'
+          : '<span class="myf__nlg myf__nlg--ph">' + esc(initials(name)) + '</span>') +
+      '<span class="myf__nnm">' + esc(name) + '</span></span>';
+  }
+
+  /* بلوك «الماتش القادم»: البطولة + التاريخ والساعة + الاستاد + الفريق المنافس وشعاراته */
+  function nextBlock(m, team) {
+    var homeIsMine = same(m.home, team);
+    var opp = homeIsMine ? m.away : m.home;
+    var myLogo = logoFor(team) || (homeIsMine ? m.homeLogo : m.awayLogo);
+    var oppLogo = (homeIsMine ? m.awayLogo : m.homeLogo) || logoFor(opp);
+    var when = dateAr(m.kickoff), clock = timeAr(m.kickoff);
+    var comp = (m.comp || '').trim();
+    var venue = (m.venue || '').trim();
+    var rows = '';
+    rows += '<div class="myf__nmeta">' + IC_CUP + '<span>' + (comp ? esc(comp) : 'البطولة لسه ماتحددتش') + '</span></div>';
+    rows += '<div class="myf__nmeta">' + IC_CAL + '<span>' + esc(when) + (clock ? ' — ' + esc(clock) : '') + '</span></div>';
+    rows += '<div class="myf__nmeta">' + IC_PIN + '<span>' + (venue ? esc(venue) : 'المكان لسه ماتحددش') + '</span></div>';
+    return '<div class="myf__next">' +
+      '<div class="myf__nt">' + teamChip(team, myLogo) +
+      '<span class="myf__nvs">ضد</span>' + teamChip(opp, oppLogo) + '</div>' + rows + '</div>';
+  }
+
   function render() {
     var teams = teamsList();
     var tabOn = document.querySelector('.sb-tab.is-on[data-v="follows"]');
@@ -119,6 +155,8 @@
         if (!m || !m.date) return;
         var t = new Date(m.date).getTime();
         all.push({ home: m.home, away: m.away, kickoff: m.date, comp: m.comp,
+          venue: m.venue || '', homeLogo: m.homeLogo || '', awayLogo: m.awayLogo || '',
+          round: m.round || '',
           state: t > Date.now() ? 'pre' : 'post', hs: m.hs, as: m.as });
       });
       var items = nw.stories || nw.items || nw.news || (Array.isArray(nw) ? nw : []);
@@ -141,7 +179,8 @@
         });
         var h = '';
         if (live) h += '<div class="myf__lbl">مباشر دلوقتي</div>' + matchRow(live, 'in');
-        if (next) h += '<div class="myf__lbl">الماتش الجاي</div>' + matchRow(next, 'pre');
+        h += '<div class="myf__lbl">الماتش القادم</div>' +
+          (next ? nextBlock(next, t) : '<div class="myf__next myf__next--none">لسه ماتحددش</div>');
         if (done) h += '<div class="myf__lbl">آخر ماتش</div>' + matchRow(done, 'post');
         if (row) h += '<div class="myf__lbl">ترتيبه في الدوري</div><div class="myf__st">المركز ' + row.rank +
           ' — ' + row.points + ' نقطة من ' + row.played + ' ماتش</div>';
