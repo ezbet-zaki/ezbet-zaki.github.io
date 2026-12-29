@@ -167,7 +167,7 @@ def main():
     clubs = egypt_clubs()
     today = cairo_today()
     quick = '--quick' in sys.argv
-    lo, hi = (-1, 4) if quick else (-6, 5)
+    lo, hi = (-1, 7) if quick else (-6, 21)
     days = [(today + datetime.timedelta(days=d)).isoformat() for d in range(lo, hi + 1)]
     out, seen = [], set()
     for d in days:
