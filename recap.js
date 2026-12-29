@@ -12,7 +12,11 @@
   if (b) {
     b.addEventListener('click', function () {
       v.muted = !v.muted;
-      if (!v.muted) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {
+        /* لو المتصفح رفض يشغّل بصوت (مش لمسة مستخدم)، نرجّعه مكتوم عشان الفيديو مايقفش */
+        v.muted = true; var q = v.play(); if (q && q.catch) q.catch(function () {}); paint();
+      });
       paint();
     });
   }
