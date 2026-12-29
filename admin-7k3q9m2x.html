@@ -353,7 +353,7 @@ function cardInner() {
       (curExcerpt() ? '<p class="kcard__sub">' + esc(curExcerpt()) + '</p>' : '') +
       '<div class="kcard__div"></div>' +
       '<div class="kcard__tags" style="color:' + S.accent + '">' + esc(tagsText()) + '</div>' +
-      '<div class="kcard__foot">صفحة عزبة زكي - ' + esc(si[3]) + '</div>' +
+      '<div class="kcard__foot">موقع عزبة زكي - ' + esc(si[3]) + '</div>' +
     '</div>';
 }
 function renderCard() { $('kcard').innerHTML = cardInner(); }
@@ -381,7 +381,7 @@ function renderStory() {
   S.imgs.slice(1).forEach(function (im) { html += '<img class="lead" src="' + im.data + '" alt="">'; });
   var q = ($('question').value || '').trim();
   if (q) html += '<div class="q">' + esc(q) + '</div>';
-  html += '<div class="src">النص والصور منشورة على صفحة عزبة زكي — ' + esc(arDate()) + '.</div>';
+  html += '<div class="src">النص والصور منشورة على موقع عزبة زكي — ' + esc(arDate()) + '.</div>';
   $('storyPrev').innerHTML = html;
 }
 

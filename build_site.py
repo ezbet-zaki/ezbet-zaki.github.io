@@ -639,8 +639,8 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 </div>
 <header class="header">
   <h1 class="sr">عزبة زكي — أخبار كفر الترعة الجديد ومركز شربين ومحافظة الدقهلية</h1>
-  <img class="header__img" src="header-29dec-1600.jpg" alt="عزبة زكي — الموقع الإخباري الرسمي — كفر الترعة الجديد، مركز شربين، دقهلية">
-  <img class="header__logo" src="logo.png" alt="شعار صفحة عزبة زكي">
+  <img class="header__img" src="header-29dec-1600.jpg?v=2" alt="عزبة زكي — الموقع الإخباري الرسمي — كفر الترعة الجديد، مركز شربين، دقهلية">
+  <img class="header__logo" src="logo.png" alt="شعار موقع عزبة زكي">
 </header>
 <nav class="nav" aria-label="أقسام الموقع">
   <div class="wrap nav__in">
@@ -881,7 +881,7 @@ def section_page(slug, label):
   {inner}
 </section>'''
     open(os.path.join(OUT, f'section-{slug}.html'), 'w', encoding='utf-8').write(
-        shell(f'{label} — عزبة زكي', f'{label} من صفحة عزبة زكي.', slug, body)
+        shell(f'{label} — عزبة زكي', f'{label} من موقع عزبة زكي.', slug, body)
         .replace('</body>', '<script src="follow.js?v=%s" defer></script>\n</body>' % FJSV))
 
 
@@ -1010,7 +1010,7 @@ def story(s):
   {rel_html}
   {_nav}
   {ad_slot('article-end')}
-  <div class="src">النص والصور منشورة على صفحة عزبة زكي — {e(s['date'])}.</div>
+  <div class="src">النص والصور منشورة على موقع عزبة زكي — {e(s['date'])}.</div>
 </article>'''
     _og, _ogw, _ogh = OG_BRAND, 1200, 630
     if s['cover'].startswith('poster-'):
@@ -1547,7 +1547,7 @@ page('contact.html', 'اتصل بنا — عزبة زكي', 'طرق التواص
 <p>الأسعار والمساحات الإعلانية على الصفحة والموقع بتتفق من خلال ماسنجر الصفحة. النشر التحريري مجاني — مفيش مقابل مادي مقابل نشر خبر.</p>
 <p>صفحة فيسبوك: <a href="{FB}" target="_blank" rel="noopener">صفحة عزبة زكي</a></p>""")
 
-page('about.html', 'من نحن — عزبة زكي', 'مين بيقف ورا موقع وصفحة عزبة زكي، وإيه اللي بننشره وإزاي بنتحقق منه.', 'about', f"""<h1>من نحن</h1>
+page('about.html', 'من نحن — عزبة زكي', 'مين بيقف ورا موقع عزبة زكي، وإيه اللي بننشره وإزاي بنتحقق منه.', 'about', f"""<h1>من نحن</h1>
 <p>«عزبة زكي» صفحة إخبارية مجتمعية لأهل عزبة زكي، التابعة لقرية كفر الترعة الجديد، مركز شربين، محافظة الدقهلية. شعارنا «صوت أهل العزبة»، والموقع ده هو النسخة الإلكترونية اللي بتجمع كل اللي بيتنشر على الصفحة في مكان واحد مرتب بالأقسام.</p>
 <h3>بننشر إيه؟</h3>
 <ul>
