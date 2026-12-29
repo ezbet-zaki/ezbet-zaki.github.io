@@ -2115,7 +2115,11 @@ def recap_banner():
              '</div>'
              '<div class="recap__cap">ملخص سنة ٢٠٢٦ — هوية عزبة زكي ٢٠٢٧</div>'
              '</section>')
-    tag = '<script src="recap.js?v=1" defer></script>'
+    try:
+        _rh = hashlib.md5(open(os.path.join(ROOT, 'recap.js'), 'rb').read()).hexdigest()[:8]
+    except Exception:
+        _rh = '1'
+    tag = '<script src="recap.js?v=%s" defer></script>' % _rh
     active = _dt.date.today() <= _dt.date.fromisoformat(RECAP_UNTIL)
     if active:
         if 'id="recapVideo"' not in h:
