@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-29T18:15:50+02:00",
+ "updated_iso": "2026-12-29T18:24:24+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -207,7 +207,7 @@
    "status": "in",
    "hs": 1,
    "as": 1,
-   "minute": 53,
+   "minute": 62,
    "venue": "استاد السلام",
    "round": ""
   },
@@ -222,8 +222,8 @@
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/12723.png",
    "status": "in",
    "hs": 1,
-   "as": 0,
-   "minute": 52,
+   "as": 1,
+   "minute": 61,
    "venue": "استاد جهاز الرياضة العسكري",
    "round": ""
   },
