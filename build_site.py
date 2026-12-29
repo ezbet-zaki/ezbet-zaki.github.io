@@ -2011,7 +2011,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'score_render.js', 'listen.js', 'pwa.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'open.html', 'OneSignalSDKWorker.js', 'ny2027.js', 'ny-farewell.mp3', 'ny-whoosh.mp3', 'logo-2027.png', 'caf.json', 'egypt.json'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'score_render.js', 'listen.js', 'pwa.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'open.html', 'OneSignalSDKWorker.js', 'ny2027.js', 'ny-farewell.mp3', 'ny-whoosh.mp3', 'logo-2027.png', 'caf.json', 'egypt.json', 'recap.js', 'recap-2026-web.mp4', 'recap-2026-poster.jpg'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))
@@ -2097,6 +2097,38 @@ def ny_home_only():
             n += 1
     print('ny2027 home-only: %d pages cleaned' % n)
 
+
+RECAP_UNTIL = '2027-01-10'   # آخر يوم يظهر فيه فيلم الريكاب في الرئيسية
+
+
+def recap_banner():
+    """بانر فيلم الريكاب أعلى الرئيسية — بيتشال لوحده بعد RECAP_UNTIL"""
+    import datetime as _dt
+    p = os.path.join(OUT, 'index.html')
+    if not os.path.exists(p):
+        return
+    h = open(p, encoding='utf-8').read()
+    block = ('<section class="recap" aria-label="ملخص سنة ٢٠٢٦">'
+             '<div class="recap__box">'
+             '<video id="recapVideo" src="recap-2026-web.mp4" poster="recap-2026-poster.jpg" autoplay muted loop playsinline preload="metadata"></video>'
+             '<button id="recapMute" class="recap__mute" type="button" aria-label="اكتم الصوت">\U0001F50A</button>'
+             '</div>'
+             '<div class="recap__cap">ملخص سنة ٢٠٢٦ — هوية عزبة زكي ٢٠٢٧</div>'
+             '</section>')
+    tag = '<script src="recap.js?v=1" defer></script>'
+    active = _dt.date.today() <= _dt.date.fromisoformat(RECAP_UNTIL)
+    if active:
+        if 'id="recapVideo"' not in h:
+            h = h.replace('<main class="wrap main">', block + '\n<main class="wrap main">', 1)
+        if 'recap.js' not in h:
+            h = h.replace('</body>', tag + '\n</body>', 1)
+    else:
+        h = re.sub(r'<section class="recap".*?</section>\s*', '', h, flags=re.S)
+        h = re.sub(r'\n?<script src="recap\.js\?v=[^"]*" defer></script>', '', h)
+    open(p, 'w', encoding='utf-8').write(h)
+    print('recap banner: %s' % ('on' if active else 'off'))
+
 bust_assets()
 no_cache_meta()
 ny_home_only()
+recap_banner()
