@@ -245,7 +245,7 @@ for _s in STORIES:
     if _c:
         _s['cover'] = _c
 
-PHOTO_FILES = sorted({s['cover'] for s in STORIES} | {g for s in STORIES for g in s.get('gallery', [])})
+PHOTO_FILES = sorted({s['cover'] for s in STORIES} | {g for s in STORIES for g in s.get('gallery', [])} | {b['src'] for s in STORIES for b in s.get('blocks', []) if b.get('kind') == 'img' and b.get('src')})
 
 I = {
     'speaker': '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/>',
@@ -907,6 +907,9 @@ def story(s):
                              'border-radius:12px;padding:12px 14px;margin:0 0 16px;line-height:2">'
                              '<b style="display:block;margin-bottom:6px;color:#ffd166">اقرأ كمان على الموقع</b>'
                              '<ul style="margin:0;padding-inline-start:18px">' + ''.join(_ls) + '</ul></div>')
+        elif b['kind'] == 'img':
+            parts.append('<figure class="artfig"><img src="%s" alt="%s" loading="lazy"></figure>'
+                         % (e(b['src']), e(b.get('alt') or s['title'])))
         elif b['kind'] == 'note':
             parts.append('<div style="background:#fff8e1;border-right:5px solid #d19a12;border-radius:10px;'
                          'padding:12px 14px;margin:0 0 16px;font-weight:700;color:#5a4300;line-height:1.9">'
