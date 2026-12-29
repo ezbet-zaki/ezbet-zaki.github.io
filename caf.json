@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-29T18:24:24+02:00",
+ "updated_iso": "2026-12-29T18:25:20+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -207,7 +207,7 @@
    "status": "in",
    "hs": 1,
    "as": 1,
-   "minute": 62,
+   "minute": 63,
    "venue": "استاد السلام",
    "round": ""
   },
@@ -223,7 +223,7 @@
    "status": "in",
    "hs": 1,
    "as": 1,
-   "minute": 61,
+   "minute": 62,
    "venue": "استاد جهاز الرياضة العسكري",
    "round": ""
   },
