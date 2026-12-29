@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v25-no-night-weather';
+const VER = 'v26-no-fake-goals';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -411,14 +411,18 @@ async function tick(env) {
        في الدورة اللي بعدها قبل ما نبعت — عشان مفيش «جووول» وهمي. */
     const scoreKey = (m.hs !== '' && m.as !== '') ? (m.hs + '-' + m.as) : '';
     const prevScore = prev ? (String(prev.hs) + '-' + String(prev.as)) : '';
-    if (!oldMatch && m.state === 'in' && scoreKey && prev && prev.pending === scoreKey) {
+    /* لازم النتيجة القديمة تكون أرقام حقيقية، ومجموع الأهداف أكبر من صفر —
+       عشان مفيش «جون» وهمي لما النتيجة القديمة تكون ضايعة أو الماتش ٠-٠ */
+    const prevHasScore = /^\d+-\d+$/.test(prevScore);
+    const hasGoal = /^\d+-\d+$/.test(scoreKey) && (parseInt(scoreKey.split('-')[0], 10) + parseInt(scoreKey.split('-')[1], 10)) > 0;
+    if (!oldMatch && m.state === 'in' && scoreKey && hasGoal && prev && prevHasScore && prev.pending === scoreKey) {
       /* النتيجة الجديدة ثبتت دورتين ورا بعض — دلوقتي بس بنبعت الجول */
       if (cur.goalSent !== scoreKey) {
         cur.goalSent = scoreKey;
         sent.push({ m: m.id, kind: 'goal', res: await send(env, m, 'goal') });
       }
       cur.pending = '';
-    } else if (m.state === 'in' && scoreKey && prev && prev.state === 'in' && prevScore !== scoreKey) {
+    } else if (m.state === 'in' && scoreKey && prev && prev.state === 'in' && prevHasScore && prevScore !== scoreKey) {
       /* تغيّر جديد: بنسجله ونستنى تأكيد الدورة الجاية (عشان مفيش جول وهمي) */
       cur.pending = scoreKey;
     } else if (prev && prev.pending && prev.pending !== scoreKey) {
