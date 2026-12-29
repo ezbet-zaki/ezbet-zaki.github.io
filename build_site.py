@@ -707,7 +707,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
   }});
 }})();
 </script>
-<script src="ny2027.js?v=1" defer></script>
+<script src="ny2027.js?v=2" defer></script>
 </body>
 </html>
 ''')
