@@ -2082,5 +2082,21 @@ def no_cache_meta():
             n += 1
     print('no-cache meta: %d pages' % n)
 
+
+def ny_home_only():
+    """عنصر ٢٠٢٧ (الأوفرلاي) في الصفحة الرئيسية بس — ممنوع يظهر في أي صفحة داخلية"""
+    import glob as _g4
+    n = 0
+    for _p in _g4.glob(os.path.join(OUT, '*.html')):
+        if os.path.basename(_p) == 'index.html':
+            continue
+        h = open(_p, encoding='utf-8').read()
+        h2 = re.sub(r'\n?<script src="ny2027\.js\?v=[^"]*" defer></script>', '', h)
+        if h2 != h:
+            open(_p, 'w', encoding='utf-8').write(h2)
+            n += 1
+    print('ny2027 home-only: %d pages cleaned' % n)
+
 bust_assets()
 no_cache_meta()
+ny_home_only()
