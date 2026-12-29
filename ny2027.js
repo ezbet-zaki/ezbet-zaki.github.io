@@ -1,10 +1,9 @@
-/* لوحة رأس السنة ٢٠٢٦ → ٢٠٢٧ — takeover احتفالي كامل الشاشة (SVG/CSS + صوت من تأليفنا).
-   بتظهر مع كل فتح للموقع، وبتقفل لوحدها أو بزرار «تخطي»، وبتتشال من الصفحة بعد ما تقفل.
-   الأرقام عربية-هندية، ومفيش أي صورة أو خط خارجي. */
+/* لوحة رأس السنة ٢٠٢٦ → ٢٠٢٧ — takeover احتفالي كامل الشاشة.
+   الشعار القديم يطلع ويختفي، والشعار الجديد ييجي مكانه مع ٢٠٢٧، ومعاها ملحوظة تغيير الشعار.
+   بتظهر مع كل فتح للموقع، وبتقفل لوحدها أو بزرار «تخطي»، وبتتشال من الصفحة بعد ما تقفل. */
 (function () {
   'use strict';
 
-  /* ---------- الفترة المسموح بيها ---------- */
   function cairoDay() {
     try {
       return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
@@ -19,84 +18,106 @@
   var reduce = false;
   try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  /* ---------- الستايل ---------- */
+  /* ألوان: برقوقي غامق + دهبي + نبيتي — مفيش أزرق */
   var css = ''
-    + '#ezny27{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;'
-    + 'direction:rtl;font-family:inherit;background:'
-    + 'radial-gradient(circle at 50% 38%,rgba(26,58,98,.94),rgba(8,22,44,.965) 55%,rgba(2,7,18,.985) 100%);'
-    + '-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:ezny27-in .3s ease-out both}'
-    + '#ezny27.ez-out{animation:ezny27-out .5s ease-in both}'
+    + '#ezny27{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;direction:rtl;'
+    + 'font-family:inherit;background:'
+    + 'radial-gradient(ellipse at 50% 32%,#5d1730 0%,#431024 38%,#2a0916 68%,#17040d 100%);'
+    + '-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:ezny27-in .32s ease-out both}'
+    + '#ezny27.ez-out{animation:ezny27-out .55s ease-in both}'
     + '@keyframes ezny27-in{from{opacity:0}to{opacity:1}}'
     + '@keyframes ezny27-out{to{opacity:0;visibility:hidden}}'
-    /* أشعة ضوء دوّارة */
-    /* هالة ذهبية في النص */
-    + '.ezny27__glow{position:absolute;width:min(120vw,900px);height:min(120vw,900px);border-radius:50%;pointer-events:none;'
-    + 'background:radial-gradient(circle,rgba(244,208,111,.22),rgba(244,208,111,.06) 42%,transparent 66%);'
-    + 'animation:ezny27-breathe 3.4s ease-in-out infinite}'
-    + '@keyframes ezny27-breathe{0%,100%{transform:scale(.94);opacity:.85}50%{transform:scale(1.06);opacity:1}}'
+    /* هالة دهبية + وهج */
+    + '.ezny27__glow{position:absolute;width:min(130vw,1000px);height:min(130vw,1000px);border-radius:50%;pointer-events:none;'
+    + 'background:radial-gradient(circle,rgba(246,201,100,.26),rgba(246,201,100,.08) 40%,transparent 64%);'
+    + 'animation:ezny27-breathe 4s ease-in-out infinite}'
+    + '@keyframes ezny27-breathe{0%,100%{transform:scale(.93);opacity:.8}50%{transform:scale(1.07);opacity:1}}'
+    + '.ezny27__halo{position:absolute;width:min(56vw,420px);height:min(56vw,420px);border-radius:50%;pointer-events:none;'
+    + 'border:1px solid rgba(246,201,100,.28);box-shadow:0 0 60px rgba(246,201,100,.22) inset}'
     /* المسرح */
-    + '.ezny27__stage{position:relative;width:min(94vw,860px);height:min(62vh,430px);display:grid;place-items:center}'
-    + '.ezny27__brand{position:absolute;top:-46px;left:50%;transform:translateX(-50%);width:74px;height:74px;'
-    + 'border-radius:50%;box-shadow:0 8px 26px rgba(0,0,0,.5);opacity:.96}'
-    + '.ezny27__yr{position:absolute;display:flex;align-items:center;justify-content:center;gap:.06em;'
-    + 'font-weight:900;font-size:clamp(104px,27vw,208px);line-height:1;letter-spacing:.02em;white-space:nowrap}'
-    + '.ezny27__yr--old{color:#f4d06f;text-shadow:0 10px 30px rgba(0,0,0,.5)}'
-    + '.ezny27__yr--new{color:#fff;opacity:0;'
-    + 'text-shadow:0 0 40px rgba(244,208,111,.75),0 0 90px rgba(244,208,111,.35),0 10px 30px rgba(0,0,0,.5)}'
-    + '.ezny27__brandline{position:absolute;bottom:14%;left:0;right:0;text-align:center;opacity:0;'
-    + 'font-size:15px;font-weight:800;letter-spacing:.22em;color:#f4d06f;text-shadow:0 2px 10px rgba(0,0,0,.6)}'
-    + '#ezny27.go .ezny27__brandline{animation:ezny27-fadein .7s ease-out 1.7s forwards}'
-    + '@keyframes ezny27-fadein{to{opacity:.95}}'
-    + '.ezny27__hand{width:.58em;height:.58em;flex:0 0 auto;transform-origin:70% 88%}'
+    + '.ezny27__stage{position:relative;width:min(94vw,900px);height:min(74vh,560px);display:flex;flex-direction:column;'
+    + 'align-items:center;justify-content:center;gap:10px}'
+    + '.ezny27__logos{position:relative;width:132px;height:132px;flex:0 0 auto}'
+    + '.ezny27__logos img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;'
+    + 'filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}'
+    + '.ezny27__logo-old{animation:ezny27-oldlogo 2.6s ease-in-out forwards}'
+    + '@keyframes ezny27-oldlogo{0%{opacity:0;transform:scale(.72)}14%{opacity:1;transform:scale(1)}'
+    + '46%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.66) rotate(-6deg)}}'
+    + '.ezny27__logo-new{opacity:0}'
+    + '#ezny27.go .ezny27__logo-new{animation:ezny27-newlogo 1s cubic-bezier(.2,1.5,.35,1) 1.55s forwards}'
+    + '@keyframes ezny27-newlogo{0%{opacity:0;transform:scale(.4) rotate(-10deg)}60%{opacity:1;transform:scale(1.1) rotate(2deg)}'
+    + '100%{opacity:1;transform:scale(1) rotate(0)}}'
+    + '.ezny27__ring{position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(246,201,100,.55);opacity:0}'
+    + '#ezny27.go .ezny27__ring{animation:ezny27-ring 1.4s ease-out 1.75s forwards}'
+    + '@keyframes ezny27-ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}'
+    /* الأرقام */
+    + '.ezny27__yearwrap{position:relative;height:clamp(120px,26vw,210px);width:100%;display:grid;place-items:center}'
+    + '.ezny27__yr{position:absolute;display:flex;align-items:center;justify-content:center;gap:.05em;font-weight:900;'
+    + 'font-size:clamp(96px,25vw,196px);line-height:1;letter-spacing:.01em;white-space:nowrap}'
+    + '.ezny27__yr--old{color:#f6c964;text-shadow:0 12px 34px rgba(0,0,0,.55)}'
+    + '.ezny27__yr--new{color:#fff5e2;opacity:0;text-shadow:0 0 46px rgba(246,201,100,.8),0 0 110px rgba(246,201,100,.4),0 12px 34px rgba(0,0,0,.55)}'
+    + '.ezny27__hand{width:.56em;height:.56em;flex:0 0 auto;transform-origin:70% 88%}'
     + '.ezny27__yr--old .ezny27__hand{animation:ezny27-wave .5s ease-in-out infinite}'
     + '@keyframes ezny27-wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(18deg)}}'
     + '@keyframes ezny27-bye{0%{transform:translateY(0) rotate(0) scale(1);opacity:1}'
-    + '45%{transform:translateY(-26px) rotate(-5deg) scale(1.04);opacity:1}'
-    + '100%{transform:translateY(-150px) rotate(-14deg) scale(.82);opacity:0}}'
-    + '@keyframes ezny27-hi{0%{transform:scale(.45);opacity:0}55%{transform:scale(1.12);opacity:1}'
+    + '45%{transform:translateY(-24px) rotate(-5deg) scale(1.05);opacity:1}'
+    + '100%{transform:translateY(-160px) rotate(-14deg) scale(.8);opacity:0}}'
+    + '@keyframes ezny27-hi{0%{transform:scale(.4);opacity:0}55%{transform:scale(1.12);opacity:1}'
     + '78%{transform:scale(.97)}100%{transform:scale(1);opacity:1}}'
     + '#ezny27.go .ezny27__yr--old{animation:ezny27-bye 1s cubic-bezier(.4,0,.6,1) forwards}'
-    + '#ezny27.go .ezny27__yr--new{animation:ezny27-hi .95s cubic-bezier(.2,1.5,.35,1) .95s forwards}'
-    /* قصاصات الاحتفال */
-    + '.ezny27__cf{position:absolute;top:-14vh;width:9px;height:14px;border-radius:2px;opacity:0;pointer-events:none;'
+    + '#ezny27.go .ezny27__yr--new{animation:ezny27-hi 1s cubic-bezier(.2,1.5,.35,1) 1.1s forwards}'
+    /* الملحوظة */
+    + '.ezny27__note{opacity:0;max-width:min(92vw,620px);text-align:center;line-height:1.75;'
+    + 'font-size:clamp(13.5px,3.6vw,17px);font-weight:800;color:#ffe9bd;'
+    + 'background:linear-gradient(180deg,rgba(246,201,100,.16),rgba(246,201,100,.07));'
+    + 'border:1.5px solid rgba(246,201,100,.55);border-radius:16px;padding:11px 18px;'
+    + 'box-shadow:0 8px 26px rgba(0,0,0,.35)}'
+    + '#ezny27.go .ezny27__note{animation:ezny27-fade .8s ease-out 2.5s forwards}'
+    + '@keyframes ezny27-fade{to{opacity:1}}'
+    + '.ezny27__note b{color:#fff6e6;font-weight:900}'
+    /* كونفيتي وألعاب نارية */
+    + '.ezny27__cf{position:absolute;top:-14vh;border-radius:2px;opacity:0;pointer-events:none;'
     + 'animation-name:ezny27-fall;animation-timing-function:linear;animation-iteration-count:infinite}'
     + '@keyframes ezny27-fall{0%{transform:translate3d(0,-14vh,0) rotate(0);opacity:0}'
     + '8%{opacity:.95}92%{opacity:.95}100%{transform:translate3d(var(--dx),118vh,0) rotate(var(--rot));opacity:0}}'
-    /* ألعاب نارية */
     + '.ezny27__fw{position:absolute;width:6px;height:6px;border-radius:50%;opacity:0;pointer-events:none;'
-    + 'background:#fff6d8;animation:ezny27-burst 1.5s ease-out forwards}'
-    + '@keyframes ezny27-burst{0%{box-shadow:0 0 0 0 rgba(244,208,111,.9),0 0 14px 6px rgba(244,208,111,.55);opacity:1}'
-    + '65%{box-shadow:0 0 0 90px rgba(244,208,111,0),0 0 22px 10px rgba(244,208,111,.18);opacity:.5}'
-    + '100%{box-shadow:0 0 0 150px rgba(244,208,111,0),0 0 0 0 rgba(244,208,111,0);opacity:0}}'
-    + '.ezny27__star{position:absolute;color:#f4d06f;font-size:18px;opacity:0;pointer-events:none}'
-    + '@keyframes ezny27-pop{0%{transform:scale(.2) translate(0,0);opacity:0}35%{opacity:1}'
-    + '100%{transform:scale(1.5) translate(var(--dx),var(--dy));opacity:0}}'
-    + '#ezny27.go .ezny27__star{animation:ezny27-pop 1.2s ease-out 1.25s forwards}'
+    + 'background:#fff3d0;animation:ezny27-burst 1.6s ease-out forwards}'
+    + '@keyframes ezny27-burst{0%{box-shadow:0 0 0 0 rgba(246,201,100,.9),0 0 14px 6px rgba(246,201,100,.55);opacity:1}'
+    + '65%{box-shadow:0 0 0 95px rgba(246,201,100,0),0 0 24px 10px rgba(246,201,100,.2);opacity:.5}'
+    + '100%{box-shadow:0 0 0 160px rgba(246,201,100,0);opacity:0}}'
+    + '.ezny27__star{position:absolute;color:#f6c964;font-size:18px;opacity:0;pointer-events:none}'
+    + '@keyframes ezny27-pop{0%{transform:scale(.2);opacity:0}35%{opacity:1}'
+    + '100%{transform:scale(1.6) translate(var(--dx),var(--dy));opacity:0}}'
+    + '#ezny27.go .ezny27__star{animation:ezny27-pop 1.3s ease-out 1.5s forwards}'
     /* أزرار */
-    + '.ezny27__skip{position:absolute;inset-inline-end:16px;top:16px;z-index:6;border:1px solid rgba(255,255,255,.34);'
-    + 'background:rgba(255,255,255,.1);color:#eef3fa;font-family:inherit;font-weight:700;font-size:13.5px;line-height:1;'
+    + '.ezny27__skip{position:absolute;inset-inline-end:16px;top:16px;z-index:6;border:1px solid rgba(255,255,255,.36);'
+    + 'background:rgba(255,255,255,.1);color:#ffeede;font-family:inherit;font-weight:700;font-size:13.5px;line-height:1;'
     + 'padding:10px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}'
     + '.ezny27__skip:hover{background:rgba(255,255,255,.2)}'
     + '.ezny27__skip svg{width:12px;height:12px}'
-    + '.ezny27__bottom{position:absolute;inset-inline:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;'
+    + '.ezny27__bottom{position:absolute;inset-inline:0;bottom:max(24px,env(safe-area-inset-bottom));display:flex;'
     + 'justify-content:center;z-index:6}'
     + '.ezny27__play{display:inline-flex;align-items:center;gap:9px;border:0;cursor:pointer;font-family:inherit;'
     + 'font-weight:800;font-size:16px;line-height:1;padding:14px 26px;border-radius:999px;'
-    + 'background:linear-gradient(180deg,#f7d97e,#d19a12);color:#0b2340;box-shadow:0 10px 26px rgba(0,0,0,.45)}'
+    + 'background:linear-gradient(180deg,#ffe6a6,#e0a52a);color:#3a0f1d;box-shadow:0 10px 26px rgba(0,0,0,.45)}'
     + '.ezny27__play:hover{filter:brightness(1.07)}'
     + '.ezny27__play svg{width:19px;height:19px;display:block}'
     + '.ezny27__play--idle{animation:ezny27-pulse 1.5s ease-in-out infinite}'
     + '@keyframes ezny27-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}'
-    + '.ezny27__play--on{background:rgba(255,255,255,.13);color:#e6edf7;border:1px solid rgba(255,255,255,.32);'
+    + '.ezny27__play--on{background:rgba(255,255,255,.14);color:#ffeede;border:1px solid rgba(255,255,255,.34);'
     + 'box-shadow:none;font-weight:700;font-size:13.5px;padding:10px 18px}'
-    + '@media(max-width:520px){.ezny27__brand{width:60px;height:60px;top:-38px}'
-    + '.ezny27__stage{height:min(56vh,340px)}.ezny27__skip{top:12px;inset-inline-end:12px;font-size:12.5px;padding:9px 14px}}'
+    + '@media(max-width:520px){.ezny27__logos{width:104px;height:104px}'
+    + '.ezny27__stage{height:min(76vh,600px);gap:6px}'
+    + '.ezny27__skip{top:12px;inset-inline-end:12px;font-size:12.5px;padding:9px 14px}'
+    + '.ezny27__note{font-size:13px;padding:9px 13px;line-height:1.7}}'
     + '@media(prefers-reduced-motion:reduce){'
-    + '.ezny27__glow,.ezny27__cf,.ezny27__fw,.ezny27__play--idle{animation:none !important}'
+    + '.ezny27__glow,.ezny27__cf,.ezny27__fw,.ezny27__play--idle,.ezny27__ring{animation:none !important}'
     + '.ezny27__cf,.ezny27__fw{display:none}'
+    + '.ezny27__logo-old{animation:none;opacity:0}'
     + '.ezny27__yr--old .ezny27__hand,#ezny27.go .ezny27__yr--old,#ezny27.go .ezny27__yr--new,'
-    + '#ezny27.go .ezny27__star{animation:none !important}'
-    + '#ezny27.go .ezny27__yr--old{opacity:0}#ezny27.go .ezny27__yr--new{opacity:1}}';
+    + '#ezny27.go .ezny27__star,#ezny27.go .ezny27__logo-new,#ezny27.go .ezny27__note{animation:none !important}'
+    + '#ezny27.go .ezny27__yr--old{opacity:0}#ezny27.go .ezny27__yr--new{opacity:1}'
+    + '#ezny27.go .ezny27__logo-new{opacity:1}#ezny27.go .ezny27__note{opacity:1}}';
 
   var HAND = '<svg class="ezny27__hand" viewBox="0 0 64 64" aria-hidden="true">'
     + '<path d="M22 30V14a5 5 0 0 1 10 0v14" fill="#f7d9a8" stroke="#c99a4a" stroke-width="2.5" stroke-linejoin="round"/>'
@@ -106,7 +127,6 @@
     + 'fill="#f7d9a8" stroke="#c99a4a" stroke-width="2.5" stroke-linejoin="round"/>'
     + '<path d="M26 26c4 2 9 2 13 0" stroke="#c99a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
     + '</svg>';
-
   var SPK_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
     + 'stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18V6L7.2 9.5H4z"/>'
     + '<path d="M16.2 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M18.8 6.2a8 8 0 0 1 0 11.6"/></svg>';
@@ -116,15 +136,15 @@
   var CLOSE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" '
     + 'aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 
-  var COLORS = ['#f4d06f', '#d19a12', '#ffffff', '#8fc0ff', '#ffd76a', '#ff9f68'];
+  var COLORS = ['#f6c964', '#ffe6a6', '#b3123c', '#ffb3c1', '#ffffff', '#e0a52a'];
 
   function confetti(n) {
     var out = '';
     for (var i = 0; i < n; i++) {
       var left = (Math.random() * 100).toFixed(2);
-      var dur = (3.6 + Math.random() * 3.2).toFixed(2);
-      var delay = (Math.random() * 2.4).toFixed(2);
-      var dx = (Math.random() * 160 - 80).toFixed(0);
+      var dur = (3.8 + Math.random() * 3.2).toFixed(2);
+      var delay = (Math.random() * 2.6).toFixed(2);
+      var dx = (Math.random() * 170 - 85).toFixed(0);
       var rot = (Math.random() * 900 - 450).toFixed(0);
       var c = COLORS[i % COLORS.length];
       var h = (10 + Math.random() * 10).toFixed(0);
@@ -134,9 +154,8 @@
     }
     return out;
   }
-
   function fireworks() {
-    var pos = [[22, 26, 0], [78, 22, 0.25], [50, 14, 0.5], [14, 62, 0.7], [86, 60, 0.85]];
+    var pos = [[20, 24, 0], [80, 20, 0.22], [50, 12, 0.45], [13, 60, 0.65], [87, 58, 0.85]];
     var out = '';
     for (var i = 0; i < pos.length; i++) {
       out += '<span class="ezny27__fw" style="left:' + pos[i][0] + '%;top:' + pos[i][1] + '%;'
@@ -144,14 +163,13 @@
     }
     return out;
   }
-
   function stars() {
-    var pos = [[16, 22], [84, 26], [10, 68], [90, 72], [50, 8], [28, 84], [72, 86], [36, 12], [64, 16]];
+    var pos = [[16, 24], [84, 28], [10, 66], [90, 70], [50, 8], [28, 82], [72, 84], [36, 14], [64, 18]];
     var out = '';
     for (var i = 0; i < pos.length; i++) {
       var dx = (i % 2 ? 1 : -1) * (16 + (i * 9) % 34);
       out += '<span class="ezny27__star" style="left:' + pos[i][0] + '%;top:' + pos[i][1] + '%;'
-        + '--dx:' + dx + 'px;--dy:-' + (20 + (i * 7) % 30) + 'px;animation-delay:' + (1.25 + i * 0.05) + 's">✦</span>';
+        + '--dx:' + dx + 'px;--dy:-' + (20 + (i * 7) % 30) + 'px;animation-delay:' + (1.5 + i * 0.05) + 's">✦</span>';
     }
     return out;
   }
@@ -168,14 +186,20 @@
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-label', 'وداع ٢٠٢٦ — أهلًا ٢٠٢٧');
     box.innerHTML = '<div class="ezny27__glow"></div>'
-      + (reduce ? '' : confetti(wide ? 46 : 30))
+      + (reduce ? '' : confetti(wide ? 48 : 32))
       + (reduce ? '' : fireworks())
       + '<button class="ezny27__skip" type="button">تخطي' + CLOSE_IC + '</button>'
       + '<div class="ezny27__stage">'
-      + '<img class="ezny27__brand" src="logo.png" alt="" aria-hidden="true">'
+      + '<div class="ezny27__logos">'
+      + '<span class="ezny27__ring"></span>'
+      + '<img class="ezny27__logo-old" src="logo.png" alt="">'
+      + '<img class="ezny27__logo-new" src="logo-2027.png" alt="">'
+      + '</div>'
+      + '<div class="ezny27__yearwrap">'
       + '<div class="ezny27__yr ezny27__yr--old"><span>٢٠٢٦</span>' + HAND + '</div>'
       + '<div class="ezny27__yr ezny27__yr--new"><span>٢٠٢٧</span></div>'
-      + '<div class="ezny27__brandline">موقع عزبة زكي</div>'
+      + '</div>'
+      + '<div class="ezny27__note">سيتم تغيير شعار الموقع ابتداءً من <b>١/١/٢٠٢٧</b></div>'
       + (reduce ? '' : stars())
       + '</div>'
       + '<div class="ezny27__bottom">'
@@ -215,7 +239,6 @@
         if (v >= 0.42) { clearInterval(fadeTimer); fadeTimer = null; }
       }, 90);
     }
-
     function fadeOutMusic(thenPause) {
       if (!music) return;
       if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
@@ -226,7 +249,6 @@
         if (v <= 0) { clearInterval(t); if (thenPause) { try { music.pause(); } catch (e) {} } }
       }, 60);
     }
-
     function paintSnd() {
       if (!sndBtn) return;
       var playing = !sndOff && unlocked;
@@ -236,7 +258,6 @@
       sndBtn.className = 'ezny27__play' + (playing ? ' ezny27__play--on' : (sndOff ? '' : ' ezny27__play--idle'));
       if (sndOff) box.dataset.snd = 'off';
     }
-
     function startMusic() {
       if (!music || sndOff || closed) return;
       try {
@@ -247,13 +268,10 @@
         } else { unlocked = true; box.dataset.snd = 'playing'; fadeInMusic(); paintSnd(); }
       } catch (e) { box.dataset.snd = 'blocked'; arm(); paintSnd(); }
     }
-
     function fireWhoosh() {
       if (!whoosh || sndOff || closed) return;
       try { whoosh.currentTime = 0; whoosh.volume = 0.55; whoosh.play().catch(function () {}); } catch (e) {}
     }
-
-    /* المتصفح منع التشغيل التلقائي؟ نشغّل مع أول لمسة أو تمرير، واللوحة مكمّلة عادي */
     function arm() {
       if (armed || unlocked || closed) return;
       armed = true;
@@ -298,10 +316,7 @@
       if (closeTimer) clearTimeout(closeTimer);
       closeTimer = setTimeout(close, ms);
     }
-    function extend() {
-      if (closed) return;
-      scheduleClose(3400);
-    }
+    function extend() { if (!closed) scheduleClose(3600); }
 
     function close() {
       if (closed) return;
@@ -310,7 +325,7 @@
       try { whoosh && whoosh.pause(); } catch (e) {}
       try { document.documentElement.style.overflow = prevOverflow; } catch (e) {}
       box.classList.add('ez-out');
-      setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 520);
+      setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 560);
     }
 
     box.querySelector('.ezny27__skip').addEventListener('click', close);
@@ -324,9 +339,9 @@
       goAt = Date.now();
       if (sndOff) return;
       if (unlocked) { setTimeout(fireWhoosh, 0); } else { pendingWhoosh = true; }
-    }, reduce ? 0 : 700);
+    }, reduce ? 0 : 620);
 
-    scheduleClose(reduce ? 3600 : 7200);
+    scheduleClose(reduce ? 4200 : 7600);
   }
 
   if (document.readyState === 'loading') {
