@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-29T20:06:28+02:00",
+ "updated_iso": "2026-12-29T20:23:15+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -239,7 +239,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 3,
+   "minute": 20,
    "venue": "استاد السويس",
    "round": ""
   },
@@ -252,10 +252,10 @@
    "away": "سموحة",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1683.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/860.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 19,
    "venue": "استاد المقاولون العرب",
    "round": ""
   },
