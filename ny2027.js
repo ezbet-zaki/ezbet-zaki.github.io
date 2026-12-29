@@ -39,10 +39,14 @@
     + '.ezny27__brand{position:absolute;top:-46px;left:50%;transform:translateX(-50%);width:74px;height:74px;'
     + 'border-radius:50%;box-shadow:0 8px 26px rgba(0,0,0,.5);opacity:.96}'
     + '.ezny27__yr{position:absolute;display:flex;align-items:center;justify-content:center;gap:.06em;'
-    + 'font-weight:900;font-size:clamp(96px,24vw,208px);line-height:1;letter-spacing:.02em;white-space:nowrap}'
+    + 'font-weight:900;font-size:clamp(104px,27vw,208px);line-height:1;letter-spacing:.02em;white-space:nowrap}'
     + '.ezny27__yr--old{color:#f4d06f;text-shadow:0 10px 30px rgba(0,0,0,.5)}'
     + '.ezny27__yr--new{color:#fff;opacity:0;'
     + 'text-shadow:0 0 40px rgba(244,208,111,.75),0 0 90px rgba(244,208,111,.35),0 10px 30px rgba(0,0,0,.5)}'
+    + '.ezny27__brandline{position:absolute;bottom:14%;left:0;right:0;text-align:center;opacity:0;'
+    + 'font-size:15px;font-weight:800;letter-spacing:.22em;color:#f4d06f;text-shadow:0 2px 10px rgba(0,0,0,.6)}'
+    + '#ezny27.go .ezny27__brandline{animation:ezny27-fadein .7s ease-out 1.7s forwards}'
+    + '@keyframes ezny27-fadein{to{opacity:.95}}'
     + '.ezny27__hand{width:.58em;height:.58em;flex:0 0 auto;transform-origin:70% 88%}'
     + '.ezny27__yr--old .ezny27__hand{animation:ezny27-wave .5s ease-in-out infinite}'
     + '@keyframes ezny27-wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(18deg)}}'
@@ -171,6 +175,7 @@
       + '<img class="ezny27__brand" src="logo.png" alt="" aria-hidden="true">'
       + '<div class="ezny27__yr ezny27__yr--old"><span>٢٠٢٦</span>' + HAND + '</div>'
       + '<div class="ezny27__yr ezny27__yr--new"><span>٢٠٢٧</span></div>'
+      + '<div class="ezny27__brandline">موقع عزبة زكي</div>'
       + (reduce ? '' : stars())
       + '</div>'
       + '<div class="ezny27__bottom">'
@@ -179,6 +184,8 @@
     document.body.appendChild(box);
 
     var closed = false;
+    var prevOverflow = '';
+    try { prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; } catch (e) {}
     var sndBtn = box.querySelector('.ezny27__play');
     var closeTimer = null;
 
@@ -301,6 +308,7 @@
       closed = true;
       fadeOutMusic(true);
       try { whoosh && whoosh.pause(); } catch (e) {}
+      try { document.documentElement.style.overflow = prevOverflow; } catch (e) {}
       box.classList.add('ez-out');
       setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 520);
     }
