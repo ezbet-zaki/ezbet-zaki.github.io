@@ -27,15 +27,12 @@
   }
 
   /* ١) نحاول نشغّل بالصوت من الأول */
-  window.__recap = { wantsSound: wantsSound, saved: saved, armed: false, reason: null };
   v.muted = !wantsSound;
   paint();
   var p = play();
-  if (p && p.then) p.then(function () { window.__recap.reason = 'played-sound'; }, function (e) { window.__recap.reason = String(e && e.name || e).slice(0, 40); }) .catch(function () {});
   if (p && p.catch) p.catch(function () {
     /* ٢) المتصفح رفض الصوت: نشغّل مكتوم ونفتح الصوت على أول تفاعل من الزائر */
     v.muted = true; paint(); play();
-    window.__recap.armed = true;
     if (wantsSound) EV.forEach(function (ev) { window.addEventListener(ev, unlock, true); });
   });
 
