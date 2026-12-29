@@ -210,7 +210,7 @@ def _watermark(im, icon=None, alpha=0.13, size=430, top=0.30):
 
 
 def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#c8102e',
-              photo=None, region=0.5, zoom=1.0, footer='صفحة عزبة زكي - أخبار الدقهلية',
+              photo=None, region=0.5, zoom=1.0, footer='موقع عزبة زكي - أخبار الدقهلية',
               bg_color=None, accent=None, icon=None):
     """bg_color: خلفية لون بدل الصورة | accent: لون الإطار والبادج والهاشتاجات | icon: أيقونة بدل اللوجو."""
     if isinstance(tags, str):
@@ -246,10 +246,128 @@ def make_card(path, headline, sub='', date='', tags=(), badge='', badge_color='#
                 continue
     if bg is None:
         bg = Image.new('RGB', (W, H), '#001a3f')
-    im = _overlay(_cover_crop(bg, W, H, region, zoom).filter(ImageFilter.GaussianBlur(1.6)))
+    # التصميم المختار: الصورة في وسط الكارت جوه إطار واضح، والعنوان والنص والتفاصيل تحتها
+    im = _color_bg(_hex(bg_color, '#0d2a4a') if bg_color else '#0d2a4a').convert('RGBA')
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W - 1, H - 1], outline=acc, width=5)
-    return _draw_text(im, headline, sub, date, tags, badge, badge_color, acc, acc_tag, footer, icon, path)
+    return _draw_text_photo(im, headline, sub, date, tags, badge, badge_color, acc, acc_tag,
+                            footer, icon, path, bg, region, zoom)
+
+
+def _rounded(im, radius):
+    mask = Image.new('L', im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.size[0] - 1, im.size[1] - 1],
+                                           radius=radius, fill=255)
+    out = im.convert('RGBA')
+    out.putalpha(mask)
+    return out
+
+
+def _photo_frame(im, photo, box, radius=20, border=6, acc=GOLD, region=0.5, zoom=1.0):
+    """صورة حقيقية في وسط إطار دهبي واضح — من غير أي كلام فوقها."""
+    x0, y0, x1, y1 = box
+    pad = 12
+    pw, ph = (x1 - x0) - pad * 2, (y1 - y0) - pad * 2
+    # ظل خفيف تحت الإطار
+    sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([x0 + 6, y0 + 12, x1 + 6, y1 + 12], radius=radius + 4,
+                                         fill=(0, 0, 0, 120))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    # خلفية الإطار (كحلي غامق) عشان الإطار يبان حتى لو الصورة فاتحة
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=radius + 4, fill=(6, 20, 40, 255))
+    pic = _rounded(_cover_crop(photo, pw, ph, region, zoom), radius)
+    im.alpha_composite(pic, (x0 + pad, y0 + pad))
+    d.rounded_rectangle([x0, y0, x1, y1], radius=radius + 4, outline=acc, width=border)
+    return im
+
+
+def _draw_text_photo(im, headline, sub, date, tags, badge, badge_color, acc, acc_tag,
+                     footer, icon, path, photo, region=0.5, zoom=1.0):
+    """الصورة فوق في النص في إطار، وتحتها العنوان ثم النص ثم الهاشتاجات والفوتر."""
+    d = ImageDraw.Draw(im)
+
+    # الشعار + التاريخ (زي ما هما)
+    mark = icon if (icon and os.path.exists(icon)) else (LOGO if os.path.exists(LOGO) else None)
+    if mark:
+        try:
+            lg = Image.open(mark).convert('RGBA')
+            box = 168 if not icon else 132
+            sc = box / max(lg.size)
+            lg = lg.resize((max(1, int(lg.size[0] * sc)), max(1, int(lg.size[1] * sc))), Image.LANCZOS)
+            im.paste(lg, (40, 36), lg)
+        except Exception:
+            pass
+    if date:
+        d.text((W - 44, 96), date, font=F(40), fill='#ffffff', anchor='ra', direction='rtl', language='ar')
+
+    # النصوص من تحت لفوق
+    fs, ft, fb = F(34), F(28), F(30)
+    foot_y, tag_y, div_y = H - 62, H - 132, H - 186
+    if len(sub) > 108:
+        cut = sub[:106]
+        if ' ' in cut:
+            cut = cut[:cut.rfind(' ')]
+        sub = cut.rstrip(' .،-') + ' ..'
+    sl = wrap(d, sub, fs, W - 150, maxlines=2) if sub else []
+    sub_bottom = div_y - 26
+    sub_top = sub_bottom - len(sl) * 46
+    head_bottom_max = (sub_top - GAP) if sl else (div_y - GAP)
+
+    # مقاس الصورة + العنوان: نجرّب إطار أقصر لحد ما العنوان يدخل بمسافة مضمونة
+    FRAME_TOP = 232
+    FRAME_X0, FRAME_X1 = 62, W - 62
+    pick = None
+    for ph in (520, 480, 440, 400):
+        frame_bot = FRAME_TOP + ph
+        badge_y = frame_bot + 30
+        head_min = badge_y + (58 + 30 if badge else 0)
+        for size in (72, 66, 60, 54, 48, 44):
+            f = F(size)
+            lh = int(size * 1.28)
+            lines = wrap(d, headline, f, W - 140, maxlines=4)
+            if head_bottom_max - len(lines) * lh >= head_min:
+                pick = (ph, frame_bot, badge_y, f, lh, lines)
+                break
+        if pick:
+            break
+    if not pick:
+        ph = 380
+        f = F(42)
+        pick = (ph, FRAME_TOP + ph, FRAME_TOP + ph + 30, f, int(42 * 1.28),
+                wrap(d, headline, f, W - 140, maxlines=4))
+    ph, frame_bot, badge_y, fh, line_h, hl = pick
+
+    im = _photo_frame(im, photo, (FRAME_X0, FRAME_TOP, FRAME_X1, frame_bot), acc=acc,
+                      region=region, zoom=zoom)
+    d = ImageDraw.Draw(im)
+
+    if badge:
+        bw = int(_len(d, badge, F(36))) + 72
+        d.rounded_rectangle([W - 62 - bw, badge_y, W - 62, badge_y + 58], radius=10,
+                            fill=badge_color or acc)
+        d.text((W - 62 - bw // 2, badge_y + 29), badge, font=F(36), fill='#ffffff', anchor='mm',
+               direction='rtl', language='ar')
+
+    head_bottom = head_bottom_max
+    y = head_bottom - len(hl) * line_h
+    head_top = y
+    for ln in hl:
+        d.text((W - 62, y + line_h // 2), ln, font=fh, fill='#ffffff', anchor='rm',
+               direction='rtl', language='ar')
+        y += line_h
+    y = sub_top
+    for ln in sl:
+        d.text((W - 66, y + 20), ln, font=fs, fill='#dbe4f0', anchor='rm',
+               direction='rtl', language='ar')
+        y += 46
+    d.line([(62, div_y), (W - 62, div_y)], fill='#4a6a96', width=2)
+    if tags:
+        draw_tags(d, W - 62, tag_y, tags, 30, acc_tag)
+    d.text((62, foot_y), footer, font=fb, fill='#b9c8dd',
+           anchor='lm', direction='rtl', language='ar')
+    im.convert('RGB').save(path, quality=88, optimize=True)
+    return path
 
 
 def _draw_text(im, headline, sub, date, tags, badge, badge_color, acc, acc_tag, footer, icon, path):

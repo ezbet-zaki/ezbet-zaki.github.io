@@ -13,10 +13,10 @@ COLOR = {'ezba': '#0d2a4a', 'sherbin': '#0d2a4a', 'dakahlia': '#0d2a4a', 'damiet
          'accidents': '#c8102e', 'sports': '#1f7a4d', 'variety': '#d19a12'}
 
 
-FOOT = {'ezba': 'صفحة عزبة زكي - أخبار العزبة', 'sherbin': 'صفحة عزبة زكي - أخبار شربين',
-        'dakahlia': 'صفحة عزبة زكي - أخبار الدقهلية', 'damietta': 'صفحة عزبة زكي - أخبار دمياط',
-        'sports': 'صفحة عزبة زكي - الرياضة', 'accidents': 'صفحة عزبة زكي - الحوادث',
-        'variety': 'صفحة عزبة زكي - المنوعات'}
+FOOT = {'ezba': 'موقع عزبة زكي - أخبار العزبة', 'sherbin': 'موقع عزبة زكي - أخبار شربين',
+        'dakahlia': 'موقع عزبة زكي - أخبار الدقهلية', 'damietta': 'موقع عزبة زكي - أخبار دمياط',
+        'sports': 'موقع عزبة زكي - الرياضة', 'accidents': 'موقع عزبة زكي - الحوادث',
+        'variety': 'موقع عزبة زكي - المنوعات'}
 
 
 def card_for(s):
@@ -48,7 +48,7 @@ def card_for(s):
     make_card(os.path.join(ROOT, out), s['title'], s.get('excerpt', ''), s.get('date', ''),
               tags, badge, COLOR.get(s['section'], '#0d2a4a'),
               photo=photo, region=region, zoom=zoom,
-              footer=FOOT.get(s['section'], 'صفحة عزبة زكي'))
+              footer=FOOT.get(s['section'], 'موقع عزبة زكي'))
     return out
 
 

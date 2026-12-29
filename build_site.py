@@ -233,7 +233,7 @@ def ensure_card(s):
               CARD_LABEL.get(s['section'], 'عزبة زكي'), CARD_COLOR.get(s['section'], '#0d2a4a'),
               photo=photo, region=(0.5 if photo else 0.42 + (h % 17) / 100.0),
               zoom=(1.0 if photo else 1.15 + (h % 5) * 0.05),
-              footer='صفحة عزبة زكي - %s' % CARD_LABEL.get(s['section'], 'أخبار الدقهلية'),
+              footer='موقع عزبة زكي - %s' % CARD_LABEL.get(s['section'], 'أخبار الدقهلية'),
               bg_color=bg_color, accent=accent, icon=(os.path.join(ROOT, icon) if icon else None))
     return fn
 
