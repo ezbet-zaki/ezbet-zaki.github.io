@@ -1,5 +1,5 @@
 {
- "updated_iso": "2026-12-29T17:02:31+02:00",
+ "updated_iso": "2026-12-29T17:09:29+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -204,10 +204,10 @@
    "away": "بترول أسيوط",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/1016.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/610.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 7,
    "venue": "استاد السلام",
    "round": ""
   },
@@ -220,10 +220,10 @@
    "away": "سيراميكا كليوباترا",
    "homeLogo": "https://semedia.filgoal.com/Photos/Team/Medium/304.png",
    "awayLogo": "https://semedia.filgoal.com/Photos/Team/Medium/12723.png",
-   "status": "pre",
-   "hs": null,
-   "as": null,
-   "minute": null,
+   "status": "in",
+   "hs": 0,
+   "as": 0,
+   "minute": 9,
    "venue": "استاد جهاز الرياضة العسكري",
    "round": ""
   },
