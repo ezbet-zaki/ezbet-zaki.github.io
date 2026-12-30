@@ -389,6 +389,7 @@
         var vis = (o.j.orders || []).filter(function (x) { return x.cancelledBy !== 'customer'; });
         if (!vis.length) { out.appendChild(el('div', 'msg', 'مفيش طلبات ظاهرة على الرقم ده.')); return; }
         LAST_ORDERS = vis.slice();
+        try { printInvoice(vis[0], true); } catch (e) {}
         vis.forEach(function (ord) {
           var b = el('div', 'order');
           var hd = el('div', 'hd');
