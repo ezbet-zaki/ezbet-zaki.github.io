@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v39-cancel-auth';
+const VER = 'v40-owner-cancel';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1553,8 +1553,8 @@ async function ownerAct(env, body) {
     if (!o) throw new Error('مفيش طلب بالرقم ده.');
     if (st === 'ملغي') {
       const reason = String(body.reason || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-      if (reason.length < 3) throw new Error('سبب الإلغاء إلزامي — اكتب سبب الإلغاء.');
-      o.cancelReason = reason;
+      if (reason.length >= 3) o.cancelReason = reason;
+      else o.cancelReason = 'إلغاء من إدارة الموقع.';
       o.cancelledAt = new Date().toISOString();
     }
     o.status = st; o.statusAt = new Date().toISOString();

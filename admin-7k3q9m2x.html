@@ -1182,9 +1182,9 @@ checkServer();
       act(slug, 'product-delete', { id: row.getAttribute('data-id') }, 'المنتج اتمسح ✓');
     } else if (a === 'order-cancel') {
       var no = row.getAttribute('data-no');
-      var reason = (window.prompt('سبب إلغاء الطلب (إلزامي) — مثال: المنتج خلص') || '').trim();
-      if (reason.length < 3) { msg('الإلغاء محتاج سبب — مفيش حاجة اتغيرت.'); return; }
-      act(SLUG, 'order-status', { no: no, status: 'ملغي', reason: reason }, 'الطلب اتلغى ✓');
+      if (!no) { msg('مش لاقي رقم الطلب — حدّث القائمة وجرب تاني.'); return; }
+      if (!confirm('تلغي الطلب رقم ' + ar(no) + '؟')) return;
+      act(slug, 'order-status', { no: no, status: 'ملغي' }, 'الطلب اتلغى ✓');
     } else if (a === 'order-status') {
       act(slug, 'order-status', { no: row.getAttribute('data-no'), status: row.querySelector('[data-o="status"]').value }, 'حالة الطلب اتغيرت ✓');
     } else if (a === 'order-delete') {
