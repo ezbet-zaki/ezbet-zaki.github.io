@@ -1510,7 +1510,14 @@ checkServer();
     if (bar) bar.style.display = (shops || vis || msgs) ? 'none' : 'block';
     if (shops) loadShops();
     if (vis) loadVisitors();
-    if (msgs) loadMsgs();
+    if (msgs) {
+      try {
+        var mp2 = $('msgsPane'), ref2 = $('shopsPane');
+        if (mp2 && ref2 && ref2.parentElement && mp2.parentElement !== ref2.parentElement) ref2.parentElement.appendChild(mp2);
+        mp2.style.display = 'block';
+      } catch (e) {}
+      loadMsgs();
+    }
   }
   (function () {
     try {
