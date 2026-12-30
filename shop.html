@@ -91,6 +91,7 @@
   #printArea{display:none}
   @media (max-width:560px){
     .trk-link{padding:7px 12px;font-size:12px}
+    .cmpbtn{padding:5px 9px;font-size:11px}
     .wrap{padding:0 10px 140px}
     .hero{padding:14px;gap:12px;border-radius:14px}
     .hero .logo{width:60px;height:60px;border-radius:14px}
@@ -106,8 +107,12 @@
     .cartbar button{padding:10px 14px;font-size:13px}
   }
   @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;inset:0;background:#fff;color:#000;padding:18px}}
-  .shoprate{display:inline-block;margin:2px 0 4px;background:#fff8e6;border:1px solid #f0dca8;color:#7a5a00;border-radius:9px;padding:3px 9px;font-weight:800;font-size:12.5px}
-  .cmpbtn{margin:4px 0 0;border:1px solid #f3c1c1;background:#fff7f7;color:#b42318;border-radius:9px;padding:6px 11px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer}
+  .shoprate{display:inline-flex;align-items:center;gap:5px;margin:0 0 6px;color:#4b5563;font-weight:600;font-size:12.5px;line-height:1.6}
+  .shoprate .st{color:#e0a800;font-size:13px;line-height:1}
+  .shoprate.empty{color:#9aa3af;font-weight:600}
+  .cmpbtn{display:inline-flex;align-items:center;gap:5px;margin:0;border:1px solid #d6dbe3;background:#fff;color:#4b5563;border-radius:999px;padding:5px 10px;font:inherit;font-weight:700;font-size:11.5px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .cmpbtn:hover{border-color:#b9c0cb;color:#374151}
+  .cmpbtn svg{width:12px;height:12px;flex:0 0 auto;opacity:.8}
   #cmpBox{margin-top:10px;padding:12px;border:1px solid #f3c1c1;border-radius:12px;background:#fff7f7}
 </style>
 </head>
@@ -118,6 +123,7 @@
     <b>عزبة زكي</b>
     <span class="demo">نموذج تجريبي</span>
     <a class="trk-link" id="trkLink" href="shop-track.html?shop=demo">استعلم عن طلبك</a>
+    <button type="button" id="cmpBtn" class="cmpbtn" aria-label="شكوى على المحل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg><span>شكوى على المحل</span></button>
   </div>
 
   <div class="hero">
@@ -126,7 +132,6 @@
     <div style="flex:1 1 auto;min-width:0">
       <h1 id="shopName">بنجهّز المحل…</h1>
       <div id="shopRate" class="shoprate" hidden></div>
-      <button type="button" id="cmpBtn" class="cmpbtn">شكوى على المحل</button>
       <p id="shopTag">صفحة عرض تجريبية لمحل وهمي — الأسعار والمنتجات للعرض بس.</p>
       <div class="stamp" id="stamp"></div>
     </div>
@@ -366,9 +371,10 @@
       (function () {
         var r = d.ratings || { avg: 0, count: 0 };
         var box = $('shopRate');
-        if (!r.count) { box.hidden = true; return; }
         box.hidden = false;
-        box.textContent = '★ ' + ar(r.avg) + ' من ٥ — ' + ar(r.count) + (r.count === 1 ? ' تقييم' : ' تقييمات');
+        if (!r.count) { box.className = 'shoprate empty'; box.textContent = 'لسه مفيش تقييمات'; return; }
+        box.className = 'shoprate';
+        box.innerHTML = '<span class="st">★</span><span>' + ar(r.avg) + ' من ٥ — ' + (r.count === 1 ? 'تقييم واحد' : ar(r.count) + ' تقييم') + '</span>';
       })();
       if (d.shop.logo) { $('shopLogo').src = d.shop.logo; $('shopLogo').hidden = false; $('shopLogoPh').style.display = 'none'; }
       var up = d.shop.updated ? new Date(d.shop.updated) : null;
@@ -381,7 +387,8 @@
     .catch(function (e) { var m = $('msg'); m.hidden = false; m.className = 'msg bad'; m.textContent = 'مقدرناش نجيب بيانات المحل دلوقتي. (' + e.message + ')'; });
 })();
 </script>
-<script src="stats.js?v=cd8c0b9e" defer>
+<script src="stats.js?v=cd8c0b9e" defer></script>
+<script>
   (function () {
     var btn = document.getElementById('cmpBtn');
     if (!btn) return;
@@ -395,8 +402,8 @@
         '<select id="cmpType" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d8dee7;font:inherit;font-size:13.5px;margin-bottom:8px"><option value="">اختار نوع الشكوى</option>' + opts + '</select>' +
         '<textarea id="cmpText" rows="3" placeholder="اكتب تفاصيل الشكوى…" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #d8dee7;font:inherit;font-size:13px;margin-bottom:8px"></textarea>' +
         '<input id="cmpPhone" inputmode="tel" placeholder="رقم موبايلك (عشان الرد)" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #d8dee7;font:inherit;font-size:13px;margin-bottom:8px">' +
-        '<button type="button" id="cmpSend" class="cmpbtn">ابعت الشكوى</button><div id="cmpMsg" style="font-weight:800;margin-top:8px"></div>';
-      document.querySelector('.hero').appendChild(box);
+        '<button type="button" id="cmpSend" style="border:0;border-radius:10px;background:#111827;color:#fff;padding:9px 16px;font:inherit;font-weight:800;font-size:13px;cursor:pointer">ابعت الشكوى</button><div id="cmpMsg" style="font-weight:800;margin-top:8px"></div>';
+      var top = document.querySelector('.top'); top.parentNode.insertBefore(box, top.nextSibling);
       document.getElementById('cmpSend').onclick = function () {
         var t = document.getElementById('cmpType').value;
         var x = (document.getElementById('cmpText').value || '').trim();
