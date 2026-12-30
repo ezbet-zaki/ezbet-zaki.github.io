@@ -1192,7 +1192,7 @@ checkServer();
   }
   function loadVisitors() {
     var msg = $('visMsg'); if (msg) msg.textContent = 'بيجيب الأرقام…';
-    fetch(VIS_BASE + '/stats/summary', { cache: 'no-store', headers: { 'x-admin-pass': getPass() } })
+    fetch(VIS_BASE + '/stats/summary', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ p: getPass() }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) throw new Error((j && j.error) || 'مش عارف أجيب الأرقام.');

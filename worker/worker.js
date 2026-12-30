@@ -1728,7 +1728,10 @@ async function statsHandle(req, env, u) {
   const part = u.pathname.split('/').filter(Boolean)[1] || '';
   if (part === 'hit' && req.method === 'POST') return await statsHit(req, env);
   if (part === 'summary') {
-    const given = req.headers.get('x-admin-pass') || '';
+    let given = req.headers.get('x-admin-pass') || '';
+    if (!given && req.method === 'POST') {
+      try { const b = await req.json(); given = String((b && b.p) || ''); } catch (e) {}
+    }
     if (!env.ADMIN_PASS || !safeEq(given, env.ADMIN_PASS)) return ownerJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
     try { await statsFlush(env); } catch (e) {}
     const doc = await statsLoad(env);
