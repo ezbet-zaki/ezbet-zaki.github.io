@@ -989,7 +989,7 @@ checkServer();
         h += '<td><b>' + ar(o.no) + '</b></td>';
         h += '<td style="white-space:nowrap"><b style="display:inline-block;margin-inline-end:6px;background:#eef4ff;border:1px solid #d6e3f7;color:#0d2a4a;border-radius:8px;padding:3px 8px;font-weight:900">' + esc(o.status || STATUSES[0]) + '</b><select data-o="status">' + STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select></td>';
         h += '<td>' + ar(o.total) + ' ج.م</td><td>' + esc(o.name || '') + '</td><td>' + ar(o.phone || '') + '</td><td>' + when(o.at) + '</td>';
-        h += '<td style="white-space:nowrap"><button class="btn pri mini" data-a="open-order">فتح الطلب</button> <button class="btn mini" data-a="order-status">حفظ</button> <button class="btn ghost mini" data-a="order-inv">فاتورة</button> <button class="btn dan mini" data-a="order-delete">مسح</button></td></tr>';
+        h += '<td style="white-space:nowrap"><button class="btn pri mini" data-a="open-order">فتح الطلب</button> <button class="btn mini" data-a="order-status">حفظ</button> <button class="btn ghost mini" data-a="order-inv">فاتورة</button> <button class="btn dan mini" data-a="order-cancel">إلغاء الطلب</button></td></tr>';
       });
       h += '</tbody></table>';
     }
@@ -1014,6 +1014,9 @@ checkServer();
     h += '<div style="flex:1 1 260px"><b>الاستلام:</b> ' + (o.mode === 'delivery' ? ('توصيل — ' + esc(o.address || '')) : 'استلام من المحل') + '<br><b>الدفع:</b> ' + esc(o.pay || '') + '</div>';
     h += '<div style="flex:1 1 200px"><b>الوقت:</b> ' + when(o.at) + '<br><b>الإجمالي:</b> ' + ar(o.total) + ' ج.م</div>';
     h += '</div>';
+    if (o.status === 'ملغي') {
+      h += '<div class="hint" style="color:#a3112a;font-weight:800">الطلب ملغي' + (o.cancelReason ? (' — السبب: ' + esc(o.cancelReason)) : '') + (o.cancelledAt ? (' — ' + when(o.cancelledAt)) : '') + '</div>';
+    }
     h += '<div class="row" style="margin-top:10px"><select data-o="status2">' + STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>';
     h += '<button class="btn pri" data-a="order-status2">حفظ الحالة</button>';
     h += '<button class="btn ghost" data-a="order-inv2">فاتورة / طباعة</button>';
@@ -1147,6 +1150,11 @@ checkServer();
     } else if (a === 'product-delete') {
       if (!confirm('تمسح المنتج ده من المحل؟')) return;
       act(slug, 'product-delete', { id: row.getAttribute('data-id') }, 'المنتج اتمسح ✓');
+    } else if (a === 'order-cancel') {
+      var no = row.getAttribute('data-no');
+      var reason = (window.prompt('سبب إلغاء الطلب (إلزامي) — مثال: المنتج خلص') || '').trim();
+      if (reason.length < 3) { msg('الإلغاء محتاج سبب — مفيش حاجة اتغيرت.'); return; }
+      act(SLUG, 'order-status', { no: no, status: 'ملغي', reason: reason }, 'الطلب اتلغى ✓');
     } else if (a === 'order-status') {
       act(slug, 'order-status', { no: row.getAttribute('data-no'), status: row.querySelector('[data-o="status"]').value }, 'حالة الطلب اتغيرت ✓');
     } else if (a === 'order-delete') {

@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v37-shop-kinds';
+const VER = 'v38-cancel-reason';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1551,9 +1551,15 @@ async function ownerAct(env, body) {
     const key = shopDigits(body.no);
     const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
     if (!o) throw new Error('مفيش طلب بالرقم ده.');
+    if (st === 'ملغي') {
+      const reason = String(body.reason || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (reason.length < 3) throw new Error('سبب الإلغاء إلزامي — اكتب سبب الإلغاء.');
+      o.cancelReason = reason;
+      o.cancelledAt = new Date().toISOString();
+    }
     o.status = st; o.statusAt = new Date().toISOString();
     await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: طلب ' + key + ' → ' + st);
-    await shopLogAppend(env, slug, 'owner', 'تغيير حالة طلب', 'طلب ' + key + ' → ' + st);
+    await shopLogAppend(env, slug, 'owner', 'تغيير حالة طلب', 'طلب ' + key + ' → ' + st + (o.cancelReason ? ' — السبب: ' + o.cancelReason : ''));
     return { order: o };
   }
   if (act === 'order-delete') {
@@ -1790,6 +1796,8 @@ async function shopHandle(req, env, u) {
     if (['جديد', 'تمت الموافقة'].indexOf(o.status) < 0) return shopJson({ ok: false, error: 'الطلب خلاص بدأ يتجهّز — الإلغاء مبقاش متاح. كلم المحل.' }, 409);
     o.status = 'ملغي';
     o.statusAt = new Date().toISOString();
+    o.cancelReason = 'الزبون لغى الطلب بنفسه من صفحة الاستعلام.';
+    o.cancelledAt = o.statusAt;
     await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: إلغاء طلب ' + key);
     await shopLogAppend(env, slug, 'customer', 'العميل لغى طلبه', 'طلب ' + key);
     return shopJson({ ok: true, order: o });

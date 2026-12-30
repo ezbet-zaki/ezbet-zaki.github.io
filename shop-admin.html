@@ -409,11 +409,11 @@
     var box = $('ordList');
     box.innerHTML = '';
     var q = deAr($('ordSearch').value || '').trim();
-    var list = orders;
+    var list = orders.filter(function (o) { return o.status !== 'ملغي'; });
+    var cancelled = orders.filter(function (o) { return o.status === 'ملغي'; });
     if (q) {
-      list = orders.filter(function (o) {
-        return deAr(o.no).indexOf(q) > -1 || deAr(o.phone).indexOf(q) > -1;
-      });
+      var byQ = function (o) { return deAr(o.no).indexOf(q) > -1 || deAr(o.phone).indexOf(q) > -1; };
+      list = list.filter(byQ); cancelled = cancelled.filter(byQ);
     }
     if (!list.length) { box.appendChild(el2('div', 'msg', q ? 'مفيش طلب بالرقم ده.' : 'مفيش طلبات لحد دلوقتي.')); return; }
     list.forEach(function (o) {
@@ -455,23 +455,53 @@
       th.appendChild(rowm);
       d.appendChild(th);
 
+      if (o.status === 'ملغي') {
+        var cx = el2('div', 'meta', 'الطلب ملغي' + (o.cancelReason ? (' — السبب: ' + o.cancelReason) : '') + (o.cancelledAt ? (' — ' + when(o.cancelledAt)) : ''));
+        cx.style.color = '#ffc9c2';
+        d.appendChild(cx);
+      }
       var acts = el2('div', 'acts');
       var prt = document.createElement('button');
       prt.type = 'button'; prt.className = 'prt'; prt.textContent = 'فاتورة / طباعة';
       prt.onclick = function () { printOrder(o); };
       acts.appendChild(prt);
       STATUSES.forEach(function (st) {
+        if (st === 'ملغي') return;
         var b = document.createElement('button');
         b.type = 'button';
         b.textContent = st;
         if (st === o.status) b.className = 'on';
-        if (st === 'ملغي') b.className = 'cancel' + (st === o.status ? ' on' : '');
         b.onclick = function () { setOrderStatus(o, st); };
         acts.appendChild(b);
       });
+      if (o.status !== 'ملغي') {
+        var cb = document.createElement('button');
+        cb.type = 'button'; cb.className = 'cancel'; cb.textContent = 'إلغاء الطلب';
+        cb.onclick = function () { showCancelBox(o, d, acts, cb); };
+        acts.appendChild(cb);
+      }
       d.appendChild(acts);
       box.appendChild(d);
     });
+    if (cancelled.length) {
+      var hd2 = el2('div', 'hint2', 'طلبات ملغية (' + ar(cancelled.length) + ')');
+      hd2.style.marginTop = '14px';
+      box.appendChild(hd2);
+      cancelled.forEach(function (o) {
+        var d2 = el2('div', 'ord');
+        var h2 = el2('div', 'hd');
+        h2.appendChild(el2('span', 'no', 'طلب ' + ar(o.no)));
+        h2.appendChild(el2('span', 'st', 'ملغي'));
+        h2.appendChild(el2('span', '', ar(o.total) + ' ج.م'));
+        d2.appendChild(h2);
+        var mm = el2('div', 'meta', (o.name || '') + ' — ' + ar(o.phone || ''));
+        d2.appendChild(mm);
+        var rr = el2('div', 'meta', 'سبب الإلغاء: ' + (o.cancelReason || 'مش مسجل') + (o.cancelledAt ? (' — ' + when(o.cancelledAt)) : ''));
+        rr.style.color = '#ffc9c2';
+        d2.appendChild(rr);
+        box.appendChild(d2);
+      });
+    }
   }
 
   function el2(tag, cls, txt) {
@@ -514,6 +544,45 @@
     }).catch(function () { alert('مش قادر أوصل للسيرفر.'); });
   }
 
+
+  function showCancelBox(o, card, acts, btn) {
+    if (card.querySelector('.cnlbox')) return;
+    btn.style.display = 'none';
+    var box = el2('div', 'cnlbox');
+    box.style.cssText = 'margin-top:8px;padding:10px;border:1px solid rgba(212,0,0,.45);border-radius:12px;background:rgba(212,0,0,.10)';
+    box.appendChild(el2('div', 'hint2', 'سبب الإلغاء إلزامي — اكتبه عشان يتم الإلغاء:'));
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'مثال: المنتج خلص من عندنا';
+    inp.style.cssText = 'width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0d1b2a;color:#fff;font:700 14px Cairo;margin-top:6px';
+    box.appendChild(inp);
+    var row = el2('div', 'acts');
+    row.style.marginTop = '8px';
+    var okb = document.createElement('button');
+    okb.type = 'button'; okb.className = 'cancel'; okb.textContent = 'تأكيد الإلغاء';
+    var no = document.createElement('button');
+    no.type = 'button'; no.textContent = 'رجوع';
+    no.onclick = function () { box.remove(); btn.style.display = ''; };
+    okb.onclick = function () {
+      var reason = (inp.value || '').trim();
+      if (reason.length < 3) { inp.focus(); inp.style.borderColor = '#ff6b6b'; return; }
+      okb.disabled = true;
+      fetch(WORKER + '/shop/order-status', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: pw, slug: slug, no: o.no, status: 'ملغي', reason: reason })
+      }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+        .then(function (res) {
+          okb.disabled = false;
+          if (res.s === 200 && res.j.ok) { setStatus($('ordStatus'), 'اتلغى الطلب ✓', true); loadOrders(); }
+          else setStatus($('ordStatus'), (res.j && res.j.error) || 'الإلغاء ماحصلش.', false);
+        })
+        .catch(function () { okb.disabled = false; setStatus($('ordStatus'), 'مش قادر أوصل للسيرفر.', false); });
+    };
+    row.appendChild(okb); row.appendChild(no);
+    box.appendChild(row);
+    card.appendChild(box);
+    inp.focus();
+  }
   function setOrderStatus(o, st) {
     setStatus($('ordStatus'), 'بنحدّث الحالة…', true);
     fetch(WORKER + '/shop/order-status', {

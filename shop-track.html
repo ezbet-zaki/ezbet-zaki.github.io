@@ -255,7 +255,11 @@
           var tl = el('div', 'timeline');
           var idx = STATUSES.indexOf(ord.status);
           STATUSES.slice(0, 5).forEach(function (s, i) { tl.appendChild(el('span', (idx >= 0 && i <= idx) ? 'done' : '', s)); });
-          if (ord.status === 'ملغي') tl.appendChild(el('span', 'done', 'ملغي'));
+          if (ord.status === 'ملغي') {
+            tl.appendChild(el('span', 'done', 'ملغي'));
+            var cx = el('div', 'msg bad', 'تم إلغاء الطلب' + (ord.cancelReason ? (' — السبب: ' + ord.cancelReason) : '') + (ord.cancelledAt ? (' — ' + when2(ord.cancelledAt)) : ''));
+            b.appendChild(cx);
+          }
           b.appendChild(tl);
           var acts = el('div', 'ordacts');
           var prt = el('button', 'prt', 'فاتورة / طباعة'); prt.type = 'button';
