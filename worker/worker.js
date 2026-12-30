@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v29-shop-plus';
+const VER = 'v30-owner-panel';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1303,6 +1303,170 @@ async function shopWrite(env, slug, doc) {
   if (!r.ok) throw new Error('github ' + r.status + ' ' + (await r.text()).slice(0, 120));
   return true;
 }
+
+/* ===== سجل النشاط: مين عمل إيه وامتى ===== */
+function shopLogPath(slug) { return 'data/shop-' + slug + '-log.json'; }
+async function shopLogAppend(env, slug, who, act, detail) {
+  try {
+    let doc = await ghGetJson(env, shopLogPath(slug));
+    if (!doc || !Array.isArray(doc.entries)) doc = { entries: [] };
+    doc.entries.unshift({ at: new Date().toISOString(), who: String(who || ''), act: String(act || ''), detail: String(detail || '').slice(0, 180) });
+    doc.entries = doc.entries.slice(0, 300);
+    await ghPutJson(env, shopLogPath(slug), doc, 'متجر: سجل ' + slug);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ===== لوحة المالك: كل المحلات والمنتجات والطلبات والسجل ===== */
+function ownerCors(extra) {
+  return Object.assign({
+    'access-control-allow-origin': SHOP_ORIGIN,
+    'access-control-allow-methods': 'GET,POST,OPTIONS',
+    'access-control-allow-headers': 'content-type,x-admin-pass',
+    'access-control-max-age': '86400',
+    'cache-control': 'no-store'
+  }, extra || {});
+}
+function ownerJson(obj, status) {
+  return new Response(JSON.stringify(obj), { status: status || 200, headers: ownerCors({ 'content-type': 'application/json; charset=utf-8' }) });
+}
+async function ownerShopsList(env) {
+  const token = String(env.GH_TOKEN || '');
+  if (!token) throw new Error('GH_TOKEN ناقص');
+  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/data?ref=main&t=' + Date.now(), {
+    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json' }
+  });
+  if (!r.ok) throw new Error('github ' + r.status);
+  const items = await r.json();
+  const slugs = [];
+  (items || []).forEach(function (it) {
+    const m = /^shop-([a-z0-9][a-z0-9-]{1,30})\.json$/.exec(String(it.name || ''));
+    if (m && slugs.indexOf(m[1]) < 0) slugs.push(m[1]);
+  });
+  const out = [];
+  for (const slug of slugs) {
+    const shop = await shopRead(slug).catch(function () { return null; });
+    let ord = { orders: [], next: 1001 };
+    try { ord = await shopOrdersRead(env, slug); } catch (e) {}
+    let log = null;
+    try { log = await ghGetJson(env, shopLogPath(slug)); } catch (e) {}
+    out.push({
+      slug: slug,
+      name: (shop && shop.name) || slug,
+      tagline: (shop && shop.tagline) || '',
+      logo: (shop && shop.logo) || '',
+      updated: (shop && shop.updated) || '',
+      products: (shop && shop.products) || [],
+      orders: (ord && ord.orders) || [],
+      next: (ord && ord.next) || 1001,
+      log: (log && log.entries) || []
+    });
+  }
+  out.sort(function (a, b) { return String(b.updated).localeCompare(String(a.updated)); });
+  return out;
+}
+async function ownerAct(env, body) {
+  const slug = String(body.slug || '');
+  const act = String(body.act || '');
+  if (!SHOP_SLUG_OK.test(slug)) throw new Error('معرّف المحل غلط.');
+  if (act === 'shop-create') {
+    const cur = await shopRead(slug);
+    if (cur) throw new Error('فيه محل بالمعرّف ده بالفعل.');
+    const doc = {
+      name: String(body.name || slug).slice(0, 60),
+      tagline: String(body.tagline || '').slice(0, 90),
+      logo: '', currency: 'ج.م', updated: new Date().toISOString(),
+      products: shopCleanList(body.products || [])
+    };
+    await shopWrite(env, slug, doc);
+    await ghPutJson(env, shopOrdersPath(slug), { next: 1001, orders: [] }, 'متجر: طلبات محل جديد ' + slug);
+    await shopLogAppend(env, slug, 'owner', 'إنشاء محل', doc.name);
+    return { created: slug };
+  }
+  const shop = await shopRead(slug);
+  if (!shop) throw new Error('المحل مش موجود.');
+  shop.products = shopCleanList(shop.products || []);
+
+  if (act === 'shop-save') {
+    if (body.name != null) shop.name = String(body.name).slice(0, 60);
+    if (body.tagline != null) shop.tagline = String(body.tagline).slice(0, 90);
+    if (body.logo != null) shop.logo = String(body.logo).slice(0, 300);
+    shop.currency = shop.currency || 'ج.م';
+    shop.updated = new Date().toISOString();
+    await shopWrite(env, slug, shop);
+    await shopLogAppend(env, slug, 'owner', 'تعديل بيانات المحل', shop.name);
+    return { shop: { name: shop.name, tagline: shop.tagline, logo: shop.logo } };
+  }
+  if (act === 'product-save') {
+    const raw = body.product || {};
+    const clean = shopCleanList([raw])[0];
+    if (!clean) throw new Error('بيانات المنتج ناقصة.');
+    const id = String(raw.id || '');
+    const i = shop.products.findIndex(function (p) { return String(p.id) === id; });
+    if (i >= 0) { clean.id = shop.products[i].id; shop.products[i] = clean; }
+    else { clean.id = 'p' + Date.now().toString(36); shop.products.unshift(clean); }
+    shop.updated = new Date().toISOString();
+    await shopWrite(env, slug, shop);
+    await shopLogAppend(env, slug, 'owner', (i >= 0 ? 'تعديل منتج' : 'إضافة منتج'), clean.name + ' — ' + clean.price + ' ج.م');
+    return { product: clean, edited: i >= 0 };
+  }
+  if (act === 'product-delete') {
+    const id = String(body.id || '');
+    const before = shop.products.length;
+    const gone = shop.products.filter(function (p) { return String(p.id) === id; })[0];
+    shop.products = shop.products.filter(function (p) { return String(p.id) !== id; });
+    if (shop.products.length === before) throw new Error('المنتج مش موجود.');
+    shop.updated = new Date().toISOString();
+    await shopWrite(env, slug, shop);
+    await shopLogAppend(env, slug, 'owner', 'مسح منتج', (gone && gone.name) || id);
+    return { deleted: id };
+  }
+  if (act === 'order-status') {
+    const st = String(body.status || '');
+    if (SHOP_STATUSES.indexOf(st) < 0) throw new Error('حالة غير معروفة.');
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    if (!o) throw new Error('مفيش طلب بالرقم ده.');
+    o.status = st; o.statusAt = new Date().toISOString();
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: طلب ' + key + ' → ' + st);
+    await shopLogAppend(env, slug, 'owner', 'تغيير حالة طلب', 'طلب ' + key + ' → ' + st);
+    return { order: o };
+  }
+  if (act === 'order-delete') {
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const before = doc.orders.length;
+    const o = doc.orders.filter(function (x) { return shopDigits(x.no) === key; })[0];
+    doc.orders = doc.orders.filter(function (x) { return shopDigits(x.no) !== key; });
+    if (doc.orders.length === before) throw new Error('مفيش طلب بالرقم ده.');
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: مسح طلب ' + key);
+    await shopLogAppend(env, slug, 'owner', 'مسح طلب', 'طلب ' + key + ' — ' + ((o && o.name) || ''));
+    return { deleted: key };
+  }
+  throw new Error('إجراء مش معروف.');
+}
+async function ownerHandle(req, env, u) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: ownerCors() });
+  const given = req.headers.get('x-admin-pass') || '';
+  if (!env.ADMIN_PASS) return ownerJson({ ok: false, error: 'السيرفر مش متظبط.' }, 503);
+  if (!safeEq(given, env.ADMIN_PASS)) return ownerJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+  const part = u.pathname.split('/').filter(Boolean)[1] || '';
+  try {
+    if (part === 'shops') return ownerJson({ ok: true, shops: await ownerShopsList(env), statuses: SHOP_STATUSES });
+    if (part === 'act' && req.method === 'POST') {
+      let body = null;
+      try { body = await req.json(); } catch (e) { body = null; }
+      if (!body) return ownerJson({ ok: false, error: 'الطلب مش JSON سليم.' }, 400);
+      const out = await ownerAct(env, body);
+      return ownerJson(Object.assign({ ok: true }, out));
+    }
+    return ownerJson({ ok: false, error: 'مسار مش معروف.' }, 404);
+  } catch (e) {
+    return ownerJson({ ok: false, error: String(e.message || e) }, 400);
+  }
+}
+
 async function shopHandle(req, env, u) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: shopCors() });
   const part = u.pathname.split('/').filter(Boolean)[1] || '';
@@ -1336,6 +1500,7 @@ async function shopHandle(req, env, u) {
     o.status = 'ملغي';
     o.statusAt = new Date().toISOString();
     await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: إلغاء طلب ' + key);
+    await shopLogAppend(env, slug, 'customer', 'العميل لغى طلبه', 'طلب ' + key);
     return shopJson({ ok: true, order: o });
   }
   if (part === 'order') {
@@ -1343,13 +1508,17 @@ async function shopHandle(req, env, u) {
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
     try {
       const o = await shopOrderCreate(env, slug, body);
+      await shopLogAppend(env, slug, 'customer', 'طلب جديد', 'طلب ' + o.no + ' — ' + o.total + ' ج.م — ' + (o.name || ''));
       return shopJson({ ok: true, order: o });
     } catch (e) {
       return shopJson({ ok: false, error: String(e.message || e) }, 400);
     }
   }
   if (!(await shopAuthed(body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
-  if (part === 'login') return shopJson({ ok: true });
+  if (part === 'login') {
+    await shopLogAppend(env, String(body.slug || 'demo'), 'shop', 'دخول لوحة المحل', '');
+    return shopJson({ ok: true });
+  }
   if (part === 'upload') {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
@@ -1363,6 +1532,7 @@ async function shopHandle(req, env, u) {
     const path = 'data/shop-' + slug + '-' + id + '.' + ext;
     try { await ghPutBinary(env, path, b64, 'متجر: صورة ' + id); }
     catch (e) { return shopJson({ ok: false, error: 'مقدرناش نرفع الصورة: ' + String(e.message || e) }, 502); }
+    await shopLogAppend(env, slug, 'shop', 'صاحب المحل رفع صورة', path);
     return shopJson({ ok: true, url: 'https://ezbet-zaki.github.io/' + path });
   }
   if (part === 'orders') {
@@ -1383,6 +1553,7 @@ async function shopHandle(req, env, u) {
     o.status = st;
     o.statusAt = new Date().toISOString();
     await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: طلب ' + key + ' → ' + st);
+    await shopLogAppend(env, slug, 'shop', 'صاحب المحل غيّر حالة طلب', 'طلب ' + key + ' → ' + st);
     return shopJson({ ok: true, order: o });
   }
   if (part === 'save') {
@@ -1401,6 +1572,7 @@ async function shopHandle(req, env, u) {
     };
     try { await shopWrite(env, slug, doc); }
     catch (e) { return shopJson({ ok: false, error: 'مقدرناش نحفظ دلوقتي: ' + String(e.message || e) }, 502); }
+    await shopLogAppend(env, slug, 'shop', 'صاحب المحل حفظ المنتجات', products.length + ' منتج');
     return shopJson({ ok: true, count: products.length, updated: doc.updated });
   }
   return shopJson({ ok: false, error: 'مسار مش معروف.' }, 404);
@@ -1434,6 +1606,7 @@ export default {
     ENV = env;
     const u = new URL(req.url);
     if (u.pathname.startsWith('/shop/')) return await shopHandle(req, env, u);
+    if (u.pathname.startsWith('/owner/')) return await ownerHandle(req, env, u);
     if (u.pathname.startsWith('/admin/publish/')) return await adminPublish(req, env, u);
     if (u.pathname === '/notif') {
       const key = env.ONESIGNAL_REST_KEY;
