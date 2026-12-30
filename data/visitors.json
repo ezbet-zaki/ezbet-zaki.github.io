@@ -27,8 +27,8 @@
    "first": "2026-12-30T19:19:04.566Z",
    "hits": 25,
    "pages": {
-    "/shop.html": 17,
-    "/shop-track.html": 6,
+    "/shop.html": 16,
+    "/shop-track.html": 7,
     "/contact.html": 1,
     "/follow.html": 1
    },
@@ -40,9 +40,9 @@
    "country": "EG",
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
-   "ref": "مباشر",
-   "last": "2026-12-30T20:41:11.198Z",
-   "lastPage": "/shop.html",
+   "ref": "داخل الموقع",
+   "last": "2026-12-30T20:41:12.779Z",
+   "lastPage": "/shop-track.html",
    "bound": "2026-12-30T19:34:07.922Z"
   },
   "vhobuv7d3l": {
@@ -93,5 +93,5 @@
    }
   }
  },
- "updated": "2026-12-30T20:41:11.198Z"
+ "updated": "2026-12-30T20:41:12.779Z"
 }
