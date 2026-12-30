@@ -1712,7 +1712,8 @@ checkServer();
           btn.disabled = false;
           if (!j || !j.ok) { msg.textContent = (j && j.error) || 'الإشعار مبعتش.'; return; }
           var n = Number(j.recipients || 0);
-          msg.textContent = n ? ('اتبعت ✓ — وصل لـ ' + ar(n) + ' مشترك.') : 'اتبعت ✓ — مفيش مشتركين متسجلين دلوقتي.';
+          if (j.empty || !n) { msg.textContent = 'مفيش مشتركين متسجلين دلوقتي — الإشعار مخرجش.'; }
+          else { msg.textContent = 'اتبعت ✓ — وصل لـ ' + ar(n) + ' مشترك.'; }
           $('ntTitle').value = ''; $('ntText').value = '';
           loadNotices();
         })
