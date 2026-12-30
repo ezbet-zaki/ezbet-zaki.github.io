@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v60-notices-audience';
+const VER = 'v61-notice-empty';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1600,7 +1600,9 @@ async function ownerAct(env, body) {
     const txt = await r.text();
     let j = {};
     try { j = JSON.parse(txt); } catch (e) { j = {}; }
-    if (!r.ok || (j.errors && j.errors.length)) throw new Error('الإرسال فشل: ' + String(txt).slice(0, 140));
+    const errTxt = String(txt || '');
+    if (/not subscribed/i.test(errTxt)) return { id: '', recipients: 0, empty: true };
+    if (!r.ok || (j.errors && j.errors.length)) throw new Error('الإرسال فشل: ' + errTxt.slice(0, 140));
     const recipients = Number(j.recipients || 0);
     const item = { id: nid, at: new Date().toISOString(), title: title, text: text, recipients: recipients, oid: j.id || '' };
     await appendVerified(env, 'data/notices.json', 'items', item, 'إشعار: ' + title.slice(0, 30));
