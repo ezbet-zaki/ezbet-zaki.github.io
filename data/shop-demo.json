@@ -1,9 +1,9 @@
 {
  "name": "سوبر ماركت النور",
  "tagline": "كل احتياجات البيت في مكان واحد — توصيل لعزبة زكي وشربين",
- "logo": "data/shop-demo-logo.jpg?v=1798667691995",
+ "logo": "data/shop-demo-logo.jpg",
  "currency": "ج.م",
- "updated": "2026-12-30T22:00:07.410Z",
+ "updated": "2026-12-30T22:00:41.389Z",
  "products": [
   {
    "id": "paoceju80",
