@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v57-api-reads';
+const VER = 'v58-append-fixed';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1188,6 +1188,24 @@ async function ghGetJson(env, path) {
     }
   } catch (e) {}
   return { doc: null, sha: '' };
+}
+
+/* إضافة عنصر لقائمة مع تأكيد إنه اتسجل فعلًا (بيمنع ضياع الرسايل) */
+async function appendVerified(env, path, listKey, item, message) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const g = await ghGetJson(env, path);
+    const doc = (g && g.doc && Array.isArray(g.doc[listKey])) ? g.doc : {};
+    if (!Array.isArray(doc[listKey])) doc[listKey] = [];
+    if (doc[listKey].some(function (x) { return x && x.id === item.id; })) return doc;
+    doc[listKey].push(item);
+    try { await ghPutJson(env, path, doc, message); } catch (e) {}
+    await new Promise(function (res) { setTimeout(res, 150); });
+    const chk = await ghGetJson(env, path);
+    const now = (chk && chk.doc && Array.isArray(chk.doc[listKey])) ? chk.doc[listKey] : [];
+    if (now.some(function (x) { return x && x.id === item.id; })) return chk.doc;
+  }
+  const fin = await ghGetJson(env, path);
+  return (fin && fin.doc) || { msgs: [] };
 }
 async function ghPutJson(env, path, doc, message) {
   const token = String(env.GH_TOKEN || '');
