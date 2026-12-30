@@ -140,11 +140,29 @@
    "ref": "مباشر",
    "last": "2026-12-30T22:12:25.609Z",
    "lastPage": "/shop-track.html"
+  },
+  "vvya2q12nl": {
+   "first": "2026-12-30T22:15:12.020Z",
+   "hits": 1,
+   "pages": {
+    "/shop-track.html": 1
+   },
+   "days": {
+    "2026-12-30": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "US",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "مباشر",
+   "last": "2026-12-30T22:15:12.020Z",
+   "lastPage": "/shop-track.html"
   }
  },
  "days": {
   "2026-12-30": {
-   "hits": 100,
+   "hits": 101,
    "vids": {
     "v0e6nc6cm0": 34,
     "vm1p7zqk2m": 50,
@@ -152,9 +170,10 @@
     "vn435c7fxp": 1,
     "vy1edotbqi": 12,
     "v3zdh3g1r1": 1,
-    "v4uuzpxi88": 1
+    "v4uuzpxi88": 1,
+    "vvya2q12nl": 1
    }
   }
  },
- "updated": "2026-12-30T22:12:25.609Z"
+ "updated": "2026-12-30T22:15:12.020Z"
 }
