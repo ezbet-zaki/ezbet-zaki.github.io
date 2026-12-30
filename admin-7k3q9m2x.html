@@ -1250,7 +1250,7 @@ checkServer();
     act(slug, 'shop-create', { name: name, tagline: '' }, 'المحل اتعمل ✓');
   };
 
-  var wrapEl = document.querySelector('.wrap');
+  var wrapEl = (document.getElementById('shopsPane') || {}).parentElement || document.querySelector('.wrap');
   var newsPane = document.createElement('div');
   newsPane.id = 'newsPane';
   Array.prototype.slice.call(wrapEl.children).forEach(function (ch) {

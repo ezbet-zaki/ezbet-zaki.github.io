@@ -1724,7 +1724,7 @@ function statsSummary(doc) {
   };
 }
 async function statsHandle(req, env, u) {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: shopCors() });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: ownerCors() });
   const part = u.pathname.split('/').filter(Boolean)[1] || '';
   if (part === 'hit' && req.method === 'POST') return await statsHit(req, env);
   if (part === 'summary') {
