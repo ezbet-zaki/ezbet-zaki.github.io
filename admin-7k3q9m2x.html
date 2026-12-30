@@ -1051,21 +1051,21 @@ checkServer();
 
     var actOrders = (sh.orders || []).filter(function (o) { return o.status !== 'ملغي'; });
     var cxlOrders = (sh.orders || []).filter(function (o) { return o.status === 'ملغي'; });
-    h += '<div class="sec2"><h4>المنتجات (' + ar((sh.products || []).length) + ')</h4>';
+    h += '<div class="sec2"><h4 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">المنتجات (' + ar((sh.products || []).length) + ')<button class="btn pri mini" data-a="product-new" type="button">إضافة منتج</button></h4>';
     if (!(sh.products || []).length) h += '<div class="hint">مفيش منتجات.</div>';
     else {
       h += '<table class="tbl"><thead><tr><th>الصورة</th><th>الاسم</th><th>السعر</th><th>قبل الخصم</th><th>الكمية</th><th>الوحدة</th><th>القسم</th><th>متاح</th><th></th></tr></thead><tbody>';
       (sh.products || []).forEach(function (pr) {
         h += '<tr data-id="' + esc(pr.id) + '">';
         h += '<td>' + (pr.img ? '<img src="' + esc(pr.img) + '" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #e6e8ec">' : '<span class="hint">—</span>') + '</td>';
-        h += '<td><input type="text" data-p="name" value="' + esc(pr.name) + '"></td>';
-        h += '<td><input type="text" data-p="price" value="' + esc(pr.price) + '" style="max-width:70px"></td>';
-        h += '<td><input type="text" data-p="was" value="' + esc(pr.was || '') + '" style="max-width:70px"></td>';
-        h += '<td><input type="text" data-p="qty" value="' + esc(pr.qty == null ? '' : pr.qty) + '" style="max-width:60px"></td>';
-        h += '<td><input type="text" data-p="unit" value="' + esc(pr.unit || '') + '" style="max-width:80px"></td>';
-        h += '<td><input type="text" data-p="cat" value="' + esc(pr.cat || '') + '" style="max-width:90px"></td>';
-        h += '<td><select data-p="avail"><option value="1"' + (pr.avail !== false ? ' selected' : '') + '>متاح</option><option value="0"' + (pr.avail === false ? ' selected' : '') + '>خلص</option></select></td>';
-        h += '<td style="white-space:nowrap"><button class="btn mini" data-a="product-save">حفظ</button> <button class="btn dan mini" data-a="product-delete">مسح</button></td></tr>';
+        h += '<td>' + esc(pr.name) + '</td>';
+        h += '<td>' + ar(pr.price) + '</td>';
+        h += '<td>' + (pr.was ? ar(pr.was) : '—') + '</td>';
+        h += '<td>' + (pr.qty == null ? '—' : ar(pr.qty)) + '</td>';
+        h += '<td>' + esc(pr.unit || '—') + '</td>';
+        h += '<td>' + esc(pr.cat || '—') + '</td>';
+        h += '<td>' + (pr.avail === false ? 'خلص' : 'متاح') + '</td>';
+        h += '<td style="white-space:nowrap"><button class="btn pri mini" data-a="product-edit">تعديل</button> <button class="btn dan mini" data-a="product-delete">مسح</button></td></tr>';
       });
       h += '</tbody></table>';
     }
@@ -1838,6 +1838,100 @@ checkServer();
   wrapEl.appendChild(newsPane);
   if (document.getElementById('passGate')) wrapEl.appendChild(document.getElementById('passGate'));
   wrapEl.appendChild(document.getElementById('visitorsPane'));
+
+  /* ===== محرّر المنتج (تعديل / إضافة) ===== */
+  var PM_ID = '';
+  function pmEl(id) { return document.getElementById(id); }
+  function ensureProdModal() {
+    if (pmEl('prodModal')) return;
+    var m = document.createElement('div');
+    m.id = 'prodModal';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(9,20,35,.55);display:none;align-items:center;justify-content:center;z-index:99999;padding:14px';
+    m.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
+      '<h3 id="pmTitle" style="margin:0 0 12px;font-size:17px;color:#0d2a4a">تعديل المنتج</h3>' +
+      '<label>الاسم</label><input id="pmName" type="text">' +
+      '<div style="display:flex;gap:8px"><div style="flex:1"><label>السعر (ج.م)</label><input id="pmPrice" inputmode="decimal"></div>' +
+      '<div style="flex:1"><label>السعر قبل الخصم</label><input id="pmWas" inputmode="decimal"></div></div>' +
+      '<div style="display:flex;gap:8px"><div style="flex:1"><label>الكمية</label><input id="pmQty" inputmode="numeric"></div>' +
+      '<div style="flex:1"><label>الوحدة</label><input id="pmUnit" type="text"></div></div>' +
+      '<div style="display:flex;gap:8px"><div style="flex:1"><label>القسم</label><input id="pmCat" type="text"></div>' +
+      '<div style="flex:1"><label>متاح</label><select id="pmAvail"><option value="1">متاح</option><option value="0">خلص</option></select></div></div>' +
+      '<label>رابط الصورة</label><input id="pmImg" type="text" dir="ltr" style="direction:ltr;text-align:left">' +
+      '<div style="margin-top:8px"><img id="pmThumb" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #e6e8ec;display:none"><span id="pmThumbPh" class="hint">مفيش صورة</span></div>' +
+      '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="pmSave" type="button">حفظ التعديل</button>' +
+      '<button class="btn ghost" id="pmCancel" type="button">إلغاء</button></div>' +
+      '<div id="pmMsg" style="font-size:12.5px;font-weight:800;margin-top:10px"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (ev) { if (ev.target === m) closeProdModal(); });
+    pmEl('pmCancel').onclick = closeProdModal;
+    pmEl('pmImg').addEventListener('input', pmThumb);
+    pmEl('pmSave').onclick = function () {
+      var name = (pmEl('pmName').value || '').trim();
+      var price = Number(String(pmEl('pmPrice').value || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^0-9.]/g, ''));
+      if (!name) { pmMsg('اكتب اسم المنتج.', false); return; }
+      if (!price || price <= 0) { pmMsg('اكتب سعر صحيح.', false); return; }
+      var p = {
+        id: PM_ID,
+        name: name,
+        price: price,
+        was: Number(String(pmEl('pmWas').value || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^0-9.]/g, '')) || 0,
+        qty: Math.max(0, Math.floor(Number(String(pmEl('pmQty').value || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^0-9]/g, '')) || 0)),
+        unit: (pmEl('pmUnit').value || '').trim(),
+        cat: (pmEl('pmCat').value || '').trim(),
+        img: (pmEl('pmImg').value || '').trim(),
+        avail: pmEl('pmAvail').value === '1'
+      };
+      pmMsg('بنحفظ…', true);
+      act(SLUG, 'product-save', { product: p }, 'المنتج اتحفظ ✓').then(function () {
+        closeProdModal();
+        msg('المنتج اتحفظ ✓ — افتح صفحة العرض تشوفه (لو لسه القديم، استنى دقيقة وحدّث).');
+      }).catch(function (e) { pmMsg(e.message || 'الحفظ فشل.', false); });
+    };
+  }
+  function pmMsg(t, ok) {
+    var el = pmEl('pmMsg');
+    if (!el) return;
+    el.textContent = t || '';
+    el.style.color = ok ? '#067647' : '#b42318';
+  }
+  function pmThumb() {
+    var u = (pmEl('pmImg').value || '').trim();
+    var im = pmEl('pmThumb'), ph = pmEl('pmThumbPh');
+    if (!u) { im.style.display = 'none'; if (ph) ph.style.display = ''; return; }
+    im.onload = function () { im.style.display = ''; if (ph) ph.style.display = 'none'; };
+    im.onerror = function () { im.style.display = 'none'; if (ph) ph.style.display = ''; };
+    im.src = u;
+  }
+  function closeProdModal() { var m = pmEl('prodModal'); if (m) m.style.display = 'none'; }
+  function openProdModal(pr) {
+    ensureProdModal();
+    PM_ID = pr ? String(pr.id || '') : '';
+    pmEl('pmTitle').textContent = pr ? 'تعديل المنتج' : 'إضافة منتج جديد';
+    pmEl('pmName').value = pr ? (pr.name || '') : '';
+    pmEl('pmPrice').value = pr ? (pr.price == null ? '' : pr.price) : '';
+    pmEl('pmWas').value = pr && pr.was ? pr.was : '';
+    pmEl('pmQty').value = pr && pr.qty != null ? pr.qty : '';
+    pmEl('pmUnit').value = pr ? (pr.unit || '') : '';
+    pmEl('pmCat').value = pr ? (pr.cat || '') : '';
+    pmEl('pmAvail').value = pr && pr.avail === false ? '0' : '1';
+    pmEl('pmImg').value = pr ? (pr.img || '') : '';
+    pmThumb();
+    pmMsg('');
+    pmEl('prodModal').style.display = 'flex';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-a="product-edit"],[data-a="product-new"]') : null;
+    if (!b) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var sh = (SHOPS || []).filter(function (x) { return x.slug === SLUG; })[0];
+    if (b.getAttribute('data-a') === 'product-new') { openProdModal(null); return; }
+    var tr = b.closest('tr');
+    var id = tr ? tr.getAttribute('data-id') : '';
+    var pr = ((sh && sh.products) || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!pr) { msg('مش لاقي المنتج — حدّث القائمة وجرب تاني.'); return; }
+    openProdModal(pr);
+  }, true);
 
   var startTab = 'news';
   try { startTab = localStorage.getItem('ezbet_admin_tab') || 'news'; } catch (e) {}
