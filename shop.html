@@ -315,6 +315,10 @@
           box.appendChild(b2);
           box.appendChild(el('div', '', 'الإجمالي: ' + money(ord.total) + ' ج.م — ' + ord.pay));
           box.appendChild(el('div', '', 'تقدر تتابع الطلب وتطبع الفاتورة من صفحة «استعلم عن طلبك».'));
+          var trkBtn = el('a', 'trk-go', 'استعلم عن الطلب');
+          trkBtn.href = 'shop-track.html?shop=' + encodeURIComponent(slug) + '&order=' + encodeURIComponent(ord.no);
+          trkBtn.style.cssText = 'display:inline-block;margin-top:9px;background:#0d2a4a;color:#fff;text-decoration:none;border-radius:11px;padding:11px 18px;font-weight:900;font-size:14px';
+          box.appendChild(trkBtn);
           done.appendChild(box);
           state.cart = {}; saveCart(); renderCart();
           $('orderForm').reset();

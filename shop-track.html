@@ -431,7 +431,7 @@
   $('trkBtn').onclick = track;
   $('trk').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); track(); } });
 
-  var pre = qs0.get('no') || qs0.get('phone');
+  var pre = qs0.get('order') || qs0.get('no') || qs0.get('phone');
   $('trk').addEventListener('input', function (e) {
     var v = e.target.value;
     var conv = v.replace(/[0-9]/g, function (d) { return AR.charAt(+d); });
