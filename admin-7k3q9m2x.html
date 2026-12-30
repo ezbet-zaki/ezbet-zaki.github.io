@@ -1190,9 +1190,47 @@ checkServer();
     h += '</tbody></table></div>';
     return h;
   }
+
+  var PAGE_NAMES = {
+    '/': 'الصفحة الرئيسية', '/index.html': 'الصفحة الرئيسية',
+    '/shop.html': 'المتجر', '/shop-track.html': 'الاستعلام عن طلب',
+    '/all-news.html': 'كل الأخبار', '/archive.html': 'الأرشيف',
+    '/about.html': 'عن الموقع', '/contact.html': 'اتصل بنا', '/follow.html': 'تابعنا',
+    '/caf.html': 'الكافيه', '/weather.html': 'الطقس'
+  };
+  var NEWS_MAP = null;
+  function newsTitle(p) {
+    if (!NEWS_MAP) return '';
+    var k = String(p || '').replace(/\/+$/, '') + '/';
+    var k2 = k.replace(/^\//, '');
+    return NEWS_MAP[k] || NEWS_MAP[k2] || '';
+  }
+  function pageLabel(p) {
+    var path = String(p || '/');
+    if (PAGE_NAMES[path]) return PAGE_NAMES[path];
+    var t = newsTitle(path);
+    if (t) return 'خبر: ' + t;
+    if (/shop\.html/.test(path)) return 'المتجر';
+    if (/admin/.test(path)) return 'لوحة الإدارة';
+    return 'صفحة تانية';
+  }
+  function ensureNewsMap() {
+    if (NEWS_MAP) return Promise.resolve(NEWS_MAP);
+    return fetch('news.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var m = {};
+        (d.stories || []).forEach(function (st) {
+          if (st && st.slug) m['/' + st.slug + '/'] = st.title || '';
+        });
+        NEWS_MAP = m;
+        return m;
+      })
+      .catch(function () { NEWS_MAP = {}; return NEWS_MAP; });
+  }
   function loadVisitors() {
     var msg = $('visMsg'); if (msg) msg.textContent = 'بيجيب الأرقام…';
-    fetch(VIS_BASE + '/stats/summary', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ p: getPass() }) })
+    ensureNewsMap().then(function () { return fetch(VIS_BASE + '/stats/summary', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ p: getPass() }) }); })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) throw new Error((j && j.error) || 'مش عارف أجيب الأرقام.');
@@ -1206,15 +1244,15 @@ checkServer();
           visCard('زوار آخر ٣٠ يوم', visNum(st.month.uniq), 'زيارات: ' + visNum(st.month.hits)) +
           visCard('إجمالي الزوار', visNum(st.total.visitors), 'إجمالي الزيارات: ' + visNum(st.total.hits));
         var h = '';
-        h += visList('أكتر الصفحات زيارة', (st.pages || []).map(function (r) { return { k: r.k, n: r.n }; }));
+        h += visList('أكتر الصفحات زيارة', (st.pages || []).map(function (r) { return { k: pageLabel(r.k), n: r.n }; }));
         h += visList('مصدر الزيارة', st.refs);
         h += visList('نوع الجهاز', st.devices);
         h += visList('المتصفح', st.browsers);
         h += visList('الدولة', st.countries);
         if (st.repeat && st.repeat.length) {
-          h += '<div class="card"><div class="card__h"><i>★</i>أكتر ٢٠ زائر رجعوا للموقع</div><table class="tbl"><thead><tr><th>الزائر</th><th>الاسم</th><th>زيارات</th><th>أول زيارة</th><th>آخر زيارة</th><th>الجهاز</th></tr></thead><tbody>';
+          h += '<div class="card"><div class="card__h"><i>★</i>أكتر ٢٠ زائر رجعوا للموقع</div><table class="tbl"><thead><tr><th>الزائر</th><th>الاسم</th><th>زيارات</th><th>أول زيارة</th><th>آخر زيارة</th><th>الجهاز</th><th>آخر صفحة</th></tr></thead><tbody>';
           st.repeat.forEach(function (v) {
-            h += '<tr><td>' + esc(v.vid) + '</td><td>' + esc(v.name || 'مجهول') + '</td><td>' + esc(visNum(v.hits)) + '</td><td>' + esc(visWhen(v.first)) + '</td><td>' + esc(visWhen(v.last)) + '</td><td>' + esc(v.device || '') + '</td></tr>';
+            h += '<tr><td>' + esc(v.vid) + '</td><td>' + esc(v.name || 'مجهول') + '</td><td>' + esc(visNum(v.hits)) + '</td><td>' + esc(visWhen(v.first)) + '</td><td>' + esc(visWhen(v.last)) + '</td><td>' + esc(v.device || '') + '</td><td>' + esc(pageLabel(v.lastPage)) + '</td></tr>';
           });
           h += '</tbody></table><p class="ownnote">الرقم المجهول ده بيتخزن في متصفح الزائر وبيتصفّر لو مسح بيانات المتصفح. مفيش أي بيانات شخصية غير اللي بيكتبها بنفسه في الطلب.</p></div>';
         }
