@@ -17,15 +17,34 @@
    "ref": "فيسبوك",
    "last": "2026-12-30T19:02:58.706Z",
    "lastPage": "/index.html"
+  },
+  "vtest2xyz": {
+   "first": "2026-12-30T19:02:59.989Z",
+   "hits": 1,
+   "pages": {
+    "/shop.html": 1
+   },
+   "days": {
+    "2026-12-30": 1
+   },
+   "name": "محمد",
+   "phone": "",
+   "country": "US",
+   "device": "كمبيوتر — غير معروف",
+   "browser": "غير معروف",
+   "ref": "جوجل",
+   "last": "2026-12-30T19:02:59.989Z",
+   "lastPage": "/shop.html"
   }
  },
  "days": {
   "2026-12-30": {
-   "hits": 1,
+   "hits": 2,
    "vids": {
-    "vtest1abc": 1
+    "vtest1abc": 1,
+    "vtest2xyz": 1
    }
   }
  },
- "updated": "2026-12-30T19:02:58.706Z"
+ "updated": "2026-12-30T19:02:59.989Z"
 }
