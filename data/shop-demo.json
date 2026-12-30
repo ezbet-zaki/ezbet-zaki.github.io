@@ -4,19 +4,8 @@
  "logo": "data/shop-demo-logo-e42215b9.jpg?v=1798668457547",
  "phone": "",
  "currency": "ج.م",
- "updated": "2026-12-30T22:28:53.057Z",
+ "updated": "2026-12-30T22:29:19.159Z",
  "products": [
-  {
-   "id": "pmyapioch",
-   "name": "منتج من لوحة الإدارة",
-   "price": 9,
-   "was": 0,
-   "qty": 3,
-   "unit": "",
-   "cat": "بقالة",
-   "img": "",
-   "avail": true
-  },
   {
    "id": "pagjw95",
    "name": "شيبسي بالجبنة",
