@@ -107,6 +107,8 @@
   }
   @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;inset:0;background:#fff;color:#000;padding:18px}}
   .shoprate{display:inline-block;margin:2px 0 4px;background:#fff8e6;border:1px solid #f0dca8;color:#7a5a00;border-radius:9px;padding:3px 9px;font-weight:800;font-size:12.5px}
+  .cmpbtn{margin:4px 0 0;border:1px solid #f3c1c1;background:#fff7f7;color:#b42318;border-radius:9px;padding:6px 11px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer}
+  #cmpBox{margin-top:10px;padding:12px;border:1px solid #f3c1c1;border-radius:12px;background:#fff7f7}
 </style>
 </head>
 <body>
@@ -124,6 +126,7 @@
     <div style="flex:1 1 auto;min-width:0">
       <h1 id="shopName">بنجهّز المحل…</h1>
       <div id="shopRate" class="shoprate" hidden></div>
+      <button type="button" id="cmpBtn" class="cmpbtn">شكوى على المحل</button>
       <p id="shopTag">صفحة عرض تجريبية لمحل وهمي — الأسعار والمنتجات للعرض بس.</p>
       <div class="stamp" id="stamp"></div>
     </div>
@@ -378,6 +381,40 @@
     .catch(function (e) { var m = $('msg'); m.hidden = false; m.className = 'msg bad'; m.textContent = 'مقدرناش نجيب بيانات المحل دلوقتي. (' + e.message + ')'; });
 })();
 </script>
-<script src="stats.js?v=cd8c0b9e" defer></script>
+<script src="stats.js?v=cd8c0b9e" defer>
+  (function () {
+    var btn = document.getElementById('cmpBtn');
+    if (!btn) return;
+    var TYPES = ['منتج ناقص', 'غالي عن المعلن', 'مش مطابق', 'تأخير', 'معاملة سيئة', 'سبب آخر'];
+    btn.onclick = function () {
+      if (document.getElementById('cmpBox')) { document.getElementById('cmpBox').remove(); return; }
+      var box = document.createElement('div');
+      box.id = 'cmpBox';
+      var opts = TYPES.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+      box.innerHTML = '<div style="font-weight:800;margin-bottom:8px">شكوى على المحل — بتروح لإدارة الموقع بس</div>' +
+        '<select id="cmpType" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d8dee7;font:inherit;font-size:13.5px;margin-bottom:8px"><option value="">اختار نوع الشكوى</option>' + opts + '</select>' +
+        '<textarea id="cmpText" rows="3" placeholder="اكتب تفاصيل الشكوى…" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #d8dee7;font:inherit;font-size:13px;margin-bottom:8px"></textarea>' +
+        '<input id="cmpPhone" inputmode="tel" placeholder="رقم موبايلك (عشان الرد)" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #d8dee7;font:inherit;font-size:13px;margin-bottom:8px">' +
+        '<button type="button" id="cmpSend" class="cmpbtn">ابعت الشكوى</button><div id="cmpMsg" style="font-weight:800;margin-top:8px"></div>';
+      document.querySelector('.hero').appendChild(box);
+      document.getElementById('cmpSend').onclick = function () {
+        var t = document.getElementById('cmpType').value;
+        var x = (document.getElementById('cmpText').value || '').trim();
+        var ph = (document.getElementById('cmpPhone').value || '').replace(/[^0-9]/g, '');
+        var m = document.getElementById('cmpMsg');
+        if (!t) { m.style.color = '#b42318'; m.textContent = 'اختار نوع الشكوى.'; return; }
+        if (x.length < 3) { m.style.color = '#b42318'; m.textContent = 'اكتب تفاصيل الشكوى.'; return; }
+        fetch(WORKER + '/complaint/send', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ slug: slug, type: t, text: x, phone: ph })
+        }).then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j && j.ok) { m.style.color = '#0f7b3f'; m.textContent = 'شكوتك وصلت للإدارة ✓'; document.getElementById('cmpText').value = ''; }
+            else { m.style.color = '#b42318'; m.textContent = (j && j.error) || 'الشكوى مبعتتش.'; }
+          }).catch(function () { m.style.color = '#b42318'; m.textContent = 'مش قادر أوصل للسيرفر.'; });
+      };
+    };
+  })();
+</script>
 </body>
 </html>

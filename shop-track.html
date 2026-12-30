@@ -164,6 +164,7 @@
       <button class="addbtn" id="trkBtn" type="button" style="margin:0">اعرض الطلب</button>
     </div>
     <div id="trkOut"></div>
+    <div id="myCmps"></div>
   </div>
 
   <div class="foot">
@@ -370,6 +371,83 @@
     return box;
   }
 
+  var CMP_TYPES = ['منتج ناقص', 'غالي عن المعلن', 'مش مطابق', 'تأخير', 'معاملة سيئة', 'سبب آخر'];
+  function complaintForm(ord, card, btn) {
+    if (card.querySelector('.cmpbox')) return;
+    var box = el('div', 'cmpbox');
+    box.style.cssText = 'margin-top:9px;padding:11px;border:1px solid #f3c1c1;border-radius:12px;background:#fff7f7';
+    box.appendChild(el('div', '', 'شكوى على المحل — بتروح لإدارة الموقع بس، مش لصاحب المحل:'));
+    var sel = document.createElement('select');
+    sel.style.cssText = 'width:100%;margin:8px 0;padding:10px;border-radius:10px;border:1px solid #d8dee7;font:inherit;font-size:13.5px';
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'اختار نوع الشكوى'; sel.appendChild(o0);
+    CMP_TYPES.forEach(function (t) { var o2 = document.createElement('option'); o2.value = t; o2.textContent = t; sel.appendChild(o2); });
+    box.appendChild(sel);
+    var ta = document.createElement('textarea');
+    ta.rows = 3; ta.placeholder = 'اكتب تفاصيل الشكوى…';
+    ta.style.cssText = 'width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid #d8dee7;font:inherit;font-size:13px;margin-bottom:8px';
+    box.appendChild(ta);
+    var msg = el('div', ''); msg.style.cssText = 'font-weight:800;margin-bottom:8px';
+    box.appendChild(msg);
+    var row = el('div'); row.style.cssText = 'display:flex;gap:8px';
+    var send = el('button', 'addbtn', 'ابعت الشكوى'); send.type = 'button';
+    var back = el('button', '', 'رجوع'); back.type = 'button';
+    back.style.cssText = 'padding:9px 14px;border-radius:10px;border:1px solid #d8dee7;background:#fff;font:inherit;font-weight:800;cursor:pointer';
+    back.onclick = function () { box.remove(); btn.style.display = ''; };
+    send.onclick = function () {
+      if (!sel.value) { msg.textContent = 'اختار نوع الشكوى الأول.'; msg.style.color = '#b42318'; return; }
+      if ((ta.value || '').trim().length < 3) { msg.textContent = 'اكتب تفاصيل الشكوى.'; msg.style.color = '#b42318'; return; }
+      var ph = deAr($('trk').value || '');
+      send.disabled = true;
+      fetch(WORKER + '/complaint/send', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ slug: slug, type: sel.value, text: ta.value, order: ord.no, phone: ph, name: (ord.name || '') })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          send.disabled = false;
+          if (j && j.ok) {
+            var ids = [];
+            try { ids = JSON.parse(localStorage.getItem('ez_cmps') || '[]'); } catch (e) { ids = []; }
+            ids.push(j.id);
+            try { localStorage.setItem('ez_cmps', JSON.stringify(ids.slice(-20))); } catch (e) {}
+            msg.style.color = '#0f7b3f';
+            msg.textContent = 'شكوتك وصلت للإدارة ✓ — هيردوا عليك هنا.';
+            ta.value = ''; sel.value = '';
+            send.disabled = true;
+            loadMyComplaints();
+          } else { msg.style.color = '#b42318'; msg.textContent = (j && j.error) || 'الشكوى مبعتتش.'; }
+        })
+        .catch(function () { send.disabled = false; msg.style.color = '#b42318'; msg.textContent = 'مش قادر أوصل للسيرفر.'; });
+    };
+    row.appendChild(send); row.appendChild(back);
+    box.appendChild(row);
+    card.appendChild(box);
+    btn.style.display = 'none';
+    box.scrollIntoView({ block: 'center' });
+  }
+  function loadMyComplaints() {
+    var ids = [];
+    try { ids = JSON.parse(localStorage.getItem('ez_cmps') || '[]'); } catch (e) { ids = []; }
+    var box = document.getElementById('myCmps');
+    if (!box) return;
+    if (!ids.length) { box.innerHTML = ''; return; }
+    fetch(WORKER + '/complaint/mine', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids: ids }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.items || !j.items.length) { box.innerHTML = ''; return; }
+        var h = '<div style="font-weight:900;margin:10px 0 6px">شكاويك وردود الإدارة</div>';
+        j.items.slice().reverse().forEach(function (c) {
+          h += '<div style="border:1px solid #f3c1c1;background:#fff7f7;border-radius:11px;padding:9px 11px;margin-bottom:8px">' +
+            '<div style="font-weight:800;font-size:13px">' + c.type + (c.order ? (' — طلب ' + ar(c.order)) : '') + '</div>' +
+            '<div style="font-size:13px;margin:3px 0">' + String(c.text).replace(/[<>]/g, '') + '</div>';
+          (c.replies || []).forEach(function (rp) {
+            h += '<div style="background:#eef4ff;border:1px solid #d6e3f7;border-radius:9px;padding:7px 9px;margin-top:6px;font-size:13px"><b>رد الإدارة:</b> ' + String(rp.text).replace(/[<>]/g, '') + '</div>';
+          });
+          h += '</div>';
+        });
+        box.innerHTML = h;
+      }).catch(function () {});
+  }
+
   function editOrder(ord, card, btn) {
     if (card.querySelector('.editbox')) return;
     var box = el('div', 'editbox');
@@ -502,6 +580,10 @@
           var prt = el('button', 'prt', 'فاتورة / طباعة'); prt.type = 'button';
           prt.onclick = function () { printInvoice(ord); };
           acts.appendChild(prt);
+          var cbtn = el('button', 'cnl', 'شكوى على المحل'); cbtn.type = 'button';
+          cbtn.style.cssText = 'border:0;background:#fdecec;color:#b42318;border-radius:9px;padding:7px 11px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer';
+          cbtn.onclick = function () { complaintForm(ord, b, cbtn); };
+          acts.appendChild(cbtn);
           if (ord.status === 'جديد') {
             var ed = el('button', 'prt', 'تعديل الطلب'); ed.type = 'button';
             ed.onclick = function () { editOrder(ord, b, ed); };
@@ -551,6 +633,7 @@
     if (conv !== v) { var pos = e.target.selectionStart; e.target.value = conv; try { e.target.setSelectionRange(pos, pos); } catch (err) {} }
   });
   if (pre) { $('trk').value = ar(pre); track(); }
+  loadMyComplaints();
 })();
 </script>
 <script src="stats.js?v=cd8c0b9e" defer></script>

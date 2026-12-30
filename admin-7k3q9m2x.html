@@ -231,6 +231,7 @@ body.locked #passGate{display:flex!important}
     <button type="button" class="tab" data-tab="shops" id="tabShops">إدارة المتاجر والطلبات</button>
     <button type="button" class="tab" data-tab="visitors" id="tabVisitors">الزوار</button>
     <button type="button" class="tab" data-tab="msgs" id="tabMsgs">الرسائل <span id="msgsBadge" style="display:none;background:#d92d20;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-inline-start:4px"></span></button>
+    <button type="button" class="tab" data-tab="cmps" id="tabCmps">الشكاوى</button>
   </div>
 
   <div id="visitorsPane" style="display:none">
@@ -242,6 +243,14 @@ body.locked #passGate{display:flex!important}
       <div id="visCards" class="row" style="flex-wrap:wrap;gap:10px;margin:10px 0"></div>
     </div>
     <div id="visBody"></div>
+  </div>
+  <div id="cmpsPane" style="display:none">
+    <div class="card">
+      <div class="card__h"><i>★</i>شكاوى الزباين<span style="margin-inline-start:auto;font-weight:700;font-size:12px;color:var(--mut)">مش بتوصل لصاحب المحل</span></div>
+      <div class="row"><button class="btn pri" id="cmpsRefresh" type="button">تحديث</button></div>
+      <p class="ownnote">شكاوى جاية من صفحة استعلام الطلب وصفحة العرض. الرد هنا بيظهر للزبون في صفحة الطلب.</p>
+      <div id="cmpsList"></div>
+    </div>
   </div>
   <div id="msgsPane" style="display:none">
     <div class="card">
@@ -1271,6 +1280,22 @@ checkServer();
       return;
     }
     if (a === 'msgs-back') { loadMsgs(); return; }
+    if (a === 'cmp-reply') {
+      var cid = btn.getAttribute('data-id') || '';
+      var cin = $('cr_' + cid);
+      var ctxt = (cin && cin.value || '').trim();
+      if (ctxt.length < 2) { alert('اكتب الرد الأول.'); return; }
+      btn.disabled = true;
+      api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: 'demo', act: 'complaint-reply', id: cid, text: ctxt }) })
+        .then(function (j) {
+          btn.disabled = false;
+          if (!j || !j.ok) { alert((j && j.error) || 'الرد مبعتش.'); return; }
+          if (cin) cin.value = '';
+          loadCmps();
+        })
+        .catch(function (e) { btn.disabled = false; alert('مش قادر أبعت: ' + (e.message || '')); });
+      return;
+    }
     if (a === 'vmsg-reply') {
       var vid = btn.getAttribute('data-id') || '';
       var vin = $('vr_' + vid);
@@ -1542,6 +1567,30 @@ checkServer();
       loadVMsgs();
     }).catch(function (e) { box.innerHTML = '<div class="hint">مش عارف أجيب الرسائل: ' + esc(e.message || '') + '</div>'; });
   }
+  function loadCmps() {
+    if (!getPass()) { showGate(true); return; }
+    var box = $('cmpsList');
+    if (!box) return;
+    box.innerHTML = '<div class="hint">بنحمّل الشكاوى…</div>';
+    api('/complaints').then(function (j) {
+      var items = (j && j.items) || [];
+      if (!items.length) { box.innerHTML = '<div class="hint">مفيش شكاوى لسه.</div>'; return; }
+      var h = '';
+      items.forEach(function (c) {
+        h += '<div class="mcard">' +
+          '<div class="mcard__h"><b>' + esc(c.type || 'شكوى') + '</b>' +
+          (c.order ? '<span class="mtag done">طلب ' + ar(c.order) + '</span>' : '') +
+          '<span class="mtag need">' + when(c.at) + '</span></div>' +
+          '<div class="mcard__last">' + esc(c.text || '') + '</div>' +
+          '<div class="mcard__meta">' + esc(c.name || 'زبون') + (c.phone ? ' — ' + ar(c.phone) : '') + (c.slug ? (' — محل: ' + esc(c.slug)) : '') + '</div>';
+        (c.replies || []).forEach(function (rp) {
+          h += '<div style="background:#eef4ff;border:1px solid #d6e3f7;border-radius:10px;padding:7px 9px;font-size:13px;margin-bottom:6px"><b>ردك — ' + when(rp.at) + ':</b> ' + esc(rp.text) + '</div>';
+        });
+        h += '<div class="mcard__acts"><input type="text" id="cr_' + esc(c.id) + '" placeholder="اكتب ردك للزبون…" style="flex:1 1 200px;padding:9px;border:1px solid #cfdbe8;border-radius:10px;font:inherit;font-size:13px"><button type="button" class="btn pri mini" data-a="cmp-reply" data-id="' + esc(c.id) + '">إرسال الرد</button></div></div>';
+      });
+      box.innerHTML = h;
+    }).catch(function (e) { box.innerHTML = '<div class="hint">مش عارف أجيب الشكاوى: ' + esc(e.message || '') + '</div>'; });
+  }
   function loadVMsgs() {
     var box = $('msgsList');
     var holder = document.createElement('div');
@@ -1648,20 +1697,29 @@ checkServer();
     th.scrollTop = th.scrollHeight;
   }
   function switchTab(which) {
-    var shops = which === 'shops', vis = which === 'visitors', msgs = which === 'msgs';
+    var shops = which === 'shops', vis = which === 'visitors', msgs = which === 'msgs', cmps = which === 'cmps';
+    if ($('cmpsPane')) {
+      try {
+        var cp = $('cmpsPane'), rf = $('msgsPane');
+        if (cp && rf && rf.parentElement && cp.parentElement !== rf.parentElement) rf.parentElement.appendChild(cp);
+        cp.style.display = cmps ? 'block' : 'none';
+      } catch (e) {}
+    }
+    if ($('tabCmps')) $('tabCmps').className = 'tab' + (cmps ? ' on' : '');
+    if (cmps) loadCmps();
     $('shopsPane').style.display = shops ? 'block' : 'none';
     $('visitorsPane').style.display = vis ? 'block' : 'none';
     if ($('msgsPane')) $('msgsPane').style.display = msgs ? 'block' : 'none';
-    $('newsPane').style.display = (shops || vis || msgs) ? 'none' : 'block';
+    $('newsPane').style.display = (shops || vis || msgs || cmps) ? 'none' : 'block';
     $('tabShops').className = 'tab' + (shops ? ' on' : '');
     $('tabVisitors').className = 'tab' + (vis ? ' on' : '');
     if ($('tabMsgs')) $('tabMsgs').className = 'tab' + (msgs ? ' on' : '');
-    $('tabNews').className = 'tab' + ((shops || vis || msgs) ? '' : ' on');
+    $('tabNews').className = 'tab' + ((shops || vis || msgs || cmps) ? '' : ' on');
     try { localStorage.setItem('ezbet_admin_tab', which); } catch (e) {}
     var bar = document.querySelector('.pub');
-    if (bar) bar.style.display = (shops || vis || msgs) ? 'none' : 'block';
+    if (bar) bar.style.display = (shops || vis || msgs || cmps) ? 'none' : 'block';
     if (shops) loadShops();
-    if (!shops && !vis && !msgs) loadNotices();
+    if (!shops && !vis && !msgs && !cmps) loadNotices();
     if (vis) loadVisitors();
     if (msgs) {
       try {
@@ -1724,6 +1782,8 @@ checkServer();
   $('tabShops').onclick = function () { switchTab('shops'); };
   $('tabVisitors').onclick = function () { switchTab('visitors'); };
   if ($('tabMsgs')) $('tabMsgs').onclick = function () { switchTab('msgs'); };
+  if ($('tabCmps')) $('tabCmps').onclick = function () { switchTab('cmps'); };
+  if ($('cmpsRefresh')) $('cmpsRefresh').onclick = function () { loadCmps(); };
   if ($('msgsRefresh')) $('msgsRefresh').onclick = function () { loadMsgs(); };
   $('visRefresh').onclick = function () { loadVisitors(); };
   $('shopsRefresh').onclick = function () { loadShops(); };

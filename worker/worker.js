@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v66-order-edit';
+const VER = 'v67-complaints';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1329,6 +1329,12 @@ async function shopStateRead(env, slug) {
   try { const g = await ghGetJson(env, shopStatePath(slug)); return (g && g.doc) || {}; } catch (e) { return {}; }
 }
 async function shopStateWrite(env, slug, st) { return ghPutJson(env, shopStatePath(slug), st, 'متجر: حالة المحل ' + slug); }
+/* ===== الشكاوى (للإدارة بس — مش لصاحب المحل) ===== */
+function cmpPath() { return 'data/complaints.json'; }
+async function cmpRead(env) {
+  try { const g = await ghGetJson(env, cmpPath()); if (g && g.doc && Array.isArray(g.doc.items)) return g.doc; } catch (e) {}
+  return { items: [] };
+}
 /* ===== رسائل الزوار (صفحة تواصل) ===== */
 function vmsgPath() { return 'data/visitor-msgs.json'; }
 async function vmsgRead(env) {
@@ -1568,6 +1574,18 @@ async function ownerAct(env, body) {
     await shopLogAppend(env, slug, 'owner', on ? 'إيقاف المحل' : 'تشغيل المحل', (shop && shop.name) || slug);
     return { paused: on };
   }
+  if (act === 'complaint-reply') {
+    const id = String(body.id || '');
+    const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 800);
+    if (text.length < 2) throw new Error('اكتب الرد الأول.');
+    const doc = await cmpRead(env);
+    const it = doc.items.filter(function (x) { return x.id === id; })[0];
+    if (!it) throw new Error('مفيش شكوى بالرقم ده.');
+    it.replies = it.replies || [];
+    it.replies.push({ at: new Date().toISOString(), text: text });
+    await ghPutJson(env, cmpPath(), doc, 'شكوى: رد الإدارة');
+    return { item: it };
+  }
   if (act === 'send-notice') {
     const title = String(body.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -1775,6 +1793,10 @@ async function ownerHandle(req, env, u) {
         return ownerJson({ ok: false, error: 'مش قادر أجيب العدد.' });
       }
     }
+    if (part === 'complaints') {
+      const doc = await cmpRead(env);
+      return ownerJson({ ok: true, items: doc.items.slice().reverse() });
+    }
     if (part === 'notices') {
       const g = await ghGetJson(env, 'data/notices.json').catch(function () { return null; });
       const items = (g && g.doc && Array.isArray(g.doc.items)) ? g.doc.items.slice().reverse() : [];
@@ -1944,6 +1966,41 @@ function statsSummary(doc) {
     repeat: repeat,
     updated: doc.updated || ''
   };
+}
+async function complaintHandle(req, env, u) {
+  const part = u.pathname.split('/').filter(Boolean)[1] || '';
+  const cors = { 'access-control-allow-origin': SHOP_ORIGIN, 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' };
+  const js = function (o, st) { return new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, cors) }); };
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'POST') return js({ ok: false, error: 'POST بس.' }, 405);
+  let body = null;
+  try { body = await req.json(); } catch (e) { body = null; }
+  if (!body) return js({ ok: false, error: 'الطلب مش سليم.' }, 400);
+  if (part === 'send') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return js({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const type = String(body.type || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 1000);
+    const name = String(body.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const phone = String(body.phone || '').replace(/[^0-9]/g, '').slice(0, 15);
+    const order = String(body.order || '').replace(/[^0-9٠-٩]/g, '').slice(0, 12);
+    if (!type) return js({ ok: false, error: 'اختار نوع الشكوى.' }, 400);
+    if (text.length < 3) return js({ ok: false, error: 'اكتب تفاصيل الشكوى.' }, 400);
+    const item = { id: 'cm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), slug: slug, type: type, text: text, name: name, phone: phone, order: order, replies: [] };
+    await appendVerified(env, cmpPath(), 'items', item, 'شكوى جديدة — ' + slug);
+    try { await shopLogAppend(env, slug, 'customer', 'شكوى للإدارة', type + ' — ' + text.slice(0, 40)); } catch (e) {}
+    return js({ ok: true, id: item.id });
+  }
+  if (part === 'mine') {
+    const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 30);
+    if (!ids.length) return js({ ok: true, items: [] });
+    const doc = await cmpRead(env);
+    const mine = doc.items.filter(function (x) { return ids.indexOf(x.id) > -1; }).map(function (x) {
+      return { id: x.id, at: x.at, type: x.type, text: x.text, order: x.order, replies: x.replies || [] };
+    });
+    return js({ ok: true, items: mine });
+  }
+  return js({ ok: false, error: 'مسار مش معروف.' }, 404);
 }
 async function contactHandle(req, env, u) {
   const part = u.pathname.split('/').filter(Boolean)[1] || '';
@@ -2276,6 +2333,7 @@ export default {
     if (u.pathname.startsWith('/shop/')) return await shopHandle(req, env, u);
     if (u.pathname.startsWith('/owner/')) return await ownerHandle(req, env, u);
     if (u.pathname.startsWith('/contact/')) return await contactHandle(req, env, u);
+    if (u.pathname.startsWith('/complaint/')) return await complaintHandle(req, env, u);
     if (u.pathname.startsWith('/stats/')) return await statsHandle(req, env, u);
     if (u.pathname.startsWith('/admin/publish/')) return await adminPublish(req, env, u);
     if (u.pathname === '/notif') {
