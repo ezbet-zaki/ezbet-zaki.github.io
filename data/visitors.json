@@ -25,24 +25,24 @@
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
-   "hits": 23,
+   "hits": 24,
    "pages": {
-    "/shop.html": 15,
+    "/shop.html": 16,
     "/shop-track.html": 6,
     "/contact.html": 1,
     "/follow.html": 1
    },
    "days": {
-    "2026-12-30": 23
+    "2026-12-30": 24
    },
    "name": "عمر هاني عبدالسلام عبدالحميد",
    "phone": "01034716973",
    "country": "EG",
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
-   "ref": "داخل الموقع",
-   "last": "2026-12-30T20:21:03.872Z",
-   "lastPage": "/follow.html",
+   "ref": "مباشر",
+   "last": "2026-12-30T20:26:26.405Z",
+   "lastPage": "/shop.html",
    "bound": "2026-12-30T19:34:07.922Z"
   },
   "vhobuv7d3l": {
@@ -84,14 +84,14 @@
  },
  "days": {
   "2026-12-30": {
-   "hits": 41,
+   "hits": 42,
    "vids": {
     "v0e6nc6cm0": 16,
-    "vm1p7zqk2m": 23,
+    "vm1p7zqk2m": 24,
     "vhobuv7d3l": 1,
     "vn435c7fxp": 1
    }
   }
  },
- "updated": "2026-12-30T20:21:03.872Z"
+ "updated": "2026-12-30T20:26:26.405Z"
 }
