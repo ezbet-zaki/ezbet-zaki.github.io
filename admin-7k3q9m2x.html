@@ -1487,6 +1487,13 @@ checkServer();
     if (vis) loadVisitors();
     if (msgs) loadMsgs();
   }
+  (function () {
+    var mp = $('msgsPane');
+    if (mp && mp.parentElement && mp.parentElement.id === 'newsPane') {
+      var w = document.querySelector('.wrap');
+      if (w) w.insertBefore(mp, $('shopsPane'));
+    }
+  })();
   $('tabNews').onclick = function () { switchTab('news'); };
   $('tabShops').onclick = function () { switchTab('shops'); };
   $('tabVisitors').onclick = function () { switchTab('visitors'); };
