@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v28-orders';
+const VER = 'v29-shop-plus';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1187,6 +1187,24 @@ async function ghPutJson(env, path, doc, message) {
   if (!r.ok) throw new Error('github ' + r.status);
   return true;
 }
+async function ghPutBinary(env, path, b64, message) {
+  const token = String(env.GH_TOKEN || '');
+  if (!token) throw new Error('GH_TOKEN ناقص');
+  const g = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main', {
+    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json' }
+  });
+  let sha = '';
+  if (g.ok) { const gj = await g.json(); sha = gj.sha || ''; }
+  const body = { message: message, content: b64, branch: 'main' };
+  if (sha) body.sha = sha;
+  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path, {
+    method: 'PUT',
+    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json', 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error('github ' + r.status);
+  return true;
+}
 async function shopOrdersRead(env, slug) {
   const p = shopOrdersPath(slug);
   const g = await ghGetJson(env, p);
@@ -1306,6 +1324,20 @@ async function shopHandle(req, env, u) {
   let body = null;
   try { body = await req.json(); } catch (e) { body = null; }
   if (!body) return shopJson({ ok: false, error: 'الطلب مش JSON سليم.' }, 400);
+  if (part === 'order-cancel') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    if (!o) return shopJson({ ok: false, error: 'مفيش طلب بالرقم ده.' }, 404);
+    if (shopPhoneKey(o.phone) !== shopPhoneKey(body.phone)) return shopJson({ ok: false, error: 'رقم التليفون مش مطابق للطلب.' }, 403);
+    if (['جديد', 'تمت الموافقة'].indexOf(o.status) < 0) return shopJson({ ok: false, error: 'الطلب خلاص بدأ يتجهّز — الإلغاء مبقاش متاح. كلم المحل.' }, 409);
+    o.status = 'ملغي';
+    o.statusAt = new Date().toISOString();
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: إلغاء طلب ' + key);
+    return shopJson({ ok: true, order: o });
+  }
   if (part === 'order') {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
@@ -1318,6 +1350,21 @@ async function shopHandle(req, env, u) {
   }
   if (!(await shopAuthed(body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
   if (part === 'login') return shopJson({ ok: true });
+  if (part === 'upload') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const b64 = String(body.b64 || '').replace(/^data:[^,]+,/, '');
+    if (b64.length < 100) return shopJson({ ok: false, error: 'الصورة فاضية.' }, 400);
+    let bytes;
+    try { bytes = b64ToBytes(b64); } catch (e) { return shopJson({ ok: false, error: 'الصورة مش سليمة.' }, 400); }
+    if (bytes.length > 1200 * 1024) return shopJson({ ok: false, error: 'الصورة كبيرة — خليها أقل من ١ ميجا.' }, 413);
+    const ext = /^image\/png/i.test(String(body.type || '')) ? 'png' : 'jpg';
+    const id = String(body.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 24) || ('img' + Date.now().toString(36));
+    const path = 'data/shop-' + slug + '-' + id + '.' + ext;
+    try { await ghPutBinary(env, path, b64, 'متجر: صورة ' + id); }
+    catch (e) { return shopJson({ ok: false, error: 'مقدرناش نرفع الصورة: ' + String(e.message || e) }, 502); }
+    return shopJson({ ok: true, url: 'https://ezbet-zaki.github.io/' + path });
+  }
   if (part === 'orders') {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
@@ -1347,6 +1394,7 @@ async function shopHandle(req, env, u) {
     const doc = {
       name: String(body.name || (cur && cur.name) || '').slice(0, 60),
       tagline: String(body.tagline || (cur && cur.tagline) || '').slice(0, 90),
+      logo: String(body.logo != null ? body.logo : ((cur && cur.logo) || '')).slice(0, 300),
       currency: 'ج.م',
       updated: new Date().toISOString(),
       products: products

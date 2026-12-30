@@ -18,8 +18,10 @@
   .top img{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold)}
   .top b{font-size:17px;font-weight:900;color:#fff}
   .top .demo{margin-inline-start:auto;background:rgba(212,0,0,.16);border:1px solid rgba(212,0,0,.5);color:var(--bad);font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}
-  .hero{background:linear-gradient(180deg,rgba(212,175,55,.12),rgba(212,175,55,0));border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0 14px}
-  .hero h1{margin:0 0 6px;font-size:22px;color:#fff}
+  .hero{background:linear-gradient(160deg,rgba(212,175,55,.16),rgba(212,175,55,.03) 45%,rgba(0,32,80,.4));border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0 16px;display:flex;gap:16px;align-items:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .hero .logo{width:86px;height:86px;border-radius:20px;object-fit:cover;border:2px solid var(--gold);background:#08131f;flex:0 0 auto}
+  .hero .logo.ph{display:flex;align-items:center;justify-content:center;color:#7c8fa6;font-size:11px;text-align:center}
+  .hero h1{margin:0 0 6px;font-size:24px;color:#fff;letter-spacing:.2px}
   .hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.9}
   .hero .stamp{margin-top:10px;font-size:12px;color:#8fa3ba}
   .tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
@@ -29,8 +31,9 @@
   .cats button{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .cats button.on{background:linear-gradient(180deg,var(--gold-a),var(--gold-b));color:#0b1c33;border-color:transparent}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
-  .card{background:linear-gradient(180deg,#08213d,#061a30);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-  .card .ph{height:104px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0b2c50,#08203a);color:#7c8fa6;font-size:12px}
+  .card{background:linear-gradient(180deg,#0a2544,#061a30);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 24px rgba(0,0,0,.28);transition:transform .15s ease,border-color .15s ease}
+  .card:hover{transform:translateY(-2px);border-color:rgba(248,200,64,.55)}
+  .card .ph{height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0d3357,#08203a);color:#7c8fa6;font-size:12px}
   .card .ph img{width:100%;height:100%;object-fit:cover}
   .card .body{padding:10px 11px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
   .card h3{margin:0;font-size:14px;font-weight:800;color:#fff;line-height:1.5}
@@ -75,6 +78,12 @@
   .timeline{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
   .timeline span{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:#8fa3ba}
   .timeline span.done{background:rgba(126,224,161,.15);border-color:rgba(126,224,161,.45);color:#d8ffe8}
+  .ordacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .ordacts button{font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);cursor:pointer}
+  .ordacts button.prt{background:rgba(126,224,161,.14);border-color:rgba(126,224,161,.4);color:#d8ffe8}
+  .ordacts button.cnl{background:rgba(212,0,0,.18);border-color:rgba(212,0,0,.45);color:#ffc9c2}
+  #printArea{display:none}
+  @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;inset:0;background:#fff;color:#000;padding:18px}}
 </style>
 </head>
 <body>
@@ -86,9 +95,13 @@
   </div>
 
   <div class="hero">
-    <h1 id="shopName">بنجهّز المحل…</h1>
-    <p id="shopTag">صفحة عرض تجريبية لمحل وهمي — الأسعار والمنتجات للعرض بس.</p>
-    <div class="stamp" id="stamp"></div>
+    <img id="shopLogo" class="logo" alt="شعار المحل" hidden>
+    <div id="shopLogoPh" class="logo ph">شعار<br>المحل</div>
+    <div style="flex:1 1 auto;min-width:0">
+      <h1 id="shopName">بنجهّز المحل…</h1>
+      <p id="shopTag">صفحة عرض تجريبية لمحل وهمي — الأسعار والمنتجات للعرض بس.</p>
+      <div class="stamp" id="stamp"></div>
+    </div>
   </div>
 
   <div class="tools">
@@ -134,6 +147,7 @@
     <span>الأسعار بالجنيه المصري — العرض تجريبي ومش بيع حقيقي.</span>
     <a href="index.html">الرجوع للموقع</a>
   </div>
+  <div id="printArea"></div>
 </div>
 
 <div class="cartbar" id="cartbar">
@@ -295,6 +309,42 @@
       .catch(function () { done.innerHTML = ''; done.appendChild(el('div', 'msg bad', 'مش قادر أوصل للسيرفر. جرّب تاني.')); });
   }
 
+  function printInvoice(ord) {
+    var area = $('printArea');
+    var rows = (ord.items || []).map(function (it) {
+      return '<tr><td>' + it.name + '</td><td>' + ar(it.qty) + '</td><td>' + ar(it.price) + '</td><td>' + ar(it.line) + '</td></tr>';
+    }).join('');
+    area.innerHTML = '<div style="font-family:Cairo,Tahoma,sans-serif;color:#000">' +
+      '<h2 style="margin:0 0 6px">فاتورة طلب — ' + (state.shop && state.shop.name ? state.shop.name : 'المحل') + '</h2>' +
+      '<div>طلب رقم ' + ar(ord.no) + ' — ' + (ord.at ? new Date(ord.at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }).replace(/\u200f/g, '') : '') + '</div>' +
+      '<div>العميل: ' + ord.name + ' — ' + ar(ord.phone) + '</div>' +
+      '<div>' + (ord.mode === 'delivery' ? ('توصيل: ' + (ord.address || '')) : 'استلام من المحل') + '</div>' +
+      '<div>الحالة: ' + ord.status + ' — الدفع: ' + ord.pay + '</div>' +
+      '<table style="width:100%;border-collapse:collapse;margin-top:10px" border="1" cellpadding="6"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<h3>الإجمالي: ' + ar(ord.total) + ' ج.م</h3></div>';
+    window.print();
+  }
+
+  function cancelOrder(ord) {
+    var ph = deAr($('trk').value || '');
+    if (ph.length < 9) {
+      var typed = window.prompt('اكتب رقم التليفون اللي عملت بيه الطلب عشان نأكد الإلغاء', '');
+      if (typed == null) return;
+      ph = deAr(typed);
+    }
+    if (ph.length < 9) { alert('رقم التليفون مش صحيح.'); return; }
+    if (!confirm('تأكد إلغاء الطلب رقم ' + ar(ord.no) + '؟')) return;
+    fetch(WORKER + '/shop/order-cancel', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ slug: slug, no: ord.no, phone: ph })
+    }).then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.ok) { track(); }
+        else alert(j.error || 'الإلغاء ماحصلش.');
+      })
+      .catch(function () { alert('مش قادر أوصل للسيرفر.'); });
+  }
+
   function track() {
     var v = $('trk').value.trim();
     var out = $('trkOut'); out.innerHTML = '';
@@ -325,6 +375,18 @@
           });
           if (ord.status === 'ملغي') tl.appendChild(el('span', 'done', 'ملغي'));
           b.appendChild(tl);
+          var acts = el('div', 'ordacts');
+          var prt = el('button', 'prt', 'فاتورة / طباعة');
+          prt.type = 'button';
+          prt.onclick = function () { printInvoice(ord); };
+          acts.appendChild(prt);
+          if (ord.status === 'جديد' || ord.status === 'تمت الموافقة') {
+            var cn = el('button', 'cnl', 'إلغاء الطلب');
+            cn.type = 'button';
+            cn.onclick = function () { cancelOrder(ord); };
+            acts.appendChild(cn);
+          }
+          b.appendChild(acts);
           out.appendChild(b);
         });
       })
@@ -348,6 +410,7 @@
       state.shop = d.shop;
       $('shopName').textContent = d.shop.name || 'محل تجريبي';
       $('shopTag').textContent = d.shop.tagline || '';
+      if (d.shop.logo) { $('shopLogo').src = d.shop.logo; $('shopLogo').hidden = false; $('shopLogoPh').style.display = 'none'; }
       var up = d.shop.updated ? new Date(d.shop.updated) : null;
       if (up && !isNaN(up)) {
         var s = up.toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'long' });
