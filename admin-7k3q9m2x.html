@@ -1007,13 +1007,22 @@ checkServer();
       });
       h += '</tbody></table>';
     }
+    if (cxlOrders.length) {
+      h += '<div class="hint" style="margin-top:10px">طلبات ملغية (' + ar(cxlOrders.length) + ')</div><table class="tbl"><thead><tr><th>رقم</th><th>العميل</th><th>السبب</th><th>الوقت</th></tr></thead><tbody>';
+      cxlOrders.forEach(function (o) {
+        h += '<tr><td><b>' + ar(o.no) + '</b></td><td>' + esc(o.name || '') + '</td><td>' + esc(o.cancelReason || '—') + '</td><td>' + (o.cancelledAt ? when(o.cancelledAt) : '') + '</td></tr>';
+      });
+      h += '</tbody></table>';
+    }
     h += '</div>';
 
-    h += '<div class="sec2"><h4>الطلبات (' + ar((sh.orders || []).length) + ')</h4>';
-    if (!(sh.orders || []).length) h += '<div class="hint">مفيش طلبات.</div>';
+    var actOrders = (sh.orders || []).filter(function (o) { return o.status !== 'ملغي'; });
+    var cxlOrders = (sh.orders || []).filter(function (o) { return o.status === 'ملغي'; });
+    h += '<div class="sec2"><h4>الطلبات النشطة (' + ar(actOrders.length) + ')</h4>';
+    if (!actOrders.length) h += '<div class="hint">مفيش طلبات نشطة.</div>';
     else {
       h += '<table class="tbl"><thead><tr><th>رقم</th><th>الحالة</th><th>الإجمالي</th><th>العميل</th><th>التليفون</th><th>الوقت</th><th></th></tr></thead><tbody>';
-      (sh.orders || []).slice().sort(function (a, b) { return String(b.no).localeCompare(String(a.no)); }).forEach(function (o) {
+      actOrders.slice().sort(function (a, b) { return String(b.no).localeCompare(String(a.no)); }).forEach(function (o) {
         h += '<tr data-no="' + esc(o.no) + '">';
         h += '<td><b>' + ar(o.no) + '</b></td>';
         h += '<td style="white-space:nowrap"><b style="display:inline-block;margin-inline-end:6px;background:#eef4ff;border:1px solid #d6e3f7;color:#0d2a4a;border-radius:8px;padding:3px 8px;font-weight:900">' + esc(o.status || STATUSES[0]) + '</b><select data-o="status">' + STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select></td>';
@@ -1183,7 +1192,7 @@ checkServer();
     } else if (a === 'order-cancel') {
       var no = row.getAttribute('data-no');
       if (!no) { msg('مش لاقي رقم الطلب — حدّث القائمة وجرب تاني.'); return; }
-      act(slug, 'order-status', { no: no, status: 'ملغي' }, 'الطلب اتلغى ✓');
+      act(SLUG, 'order-status', { no: no, status: 'ملغي' }, 'الطلب اتلغى ✓');
     } else if (a === 'order-status') {
       act(slug, 'order-status', { no: row.getAttribute('data-no'), status: row.querySelector('[data-o="status"]').value }, 'حالة الطلب اتغيرت ✓');
     } else if (a === 'order-delete') {
