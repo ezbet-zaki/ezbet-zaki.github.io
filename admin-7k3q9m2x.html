@@ -1232,6 +1232,8 @@ checkServer();
     $('tabVisitors').className = 'tab' + (vis ? ' on' : '');
     $('tabNews').className = 'tab' + ((shops || vis) ? '' : ' on');
     try { localStorage.setItem('ezbet_admin_tab', which); } catch (e) {}
+    var bar = document.querySelector('.pub');
+    if (bar) bar.style.display = (shops || vis) ? 'none' : 'block';
     if (shops) loadShops();
     if (vis) loadVisitors();
   }
