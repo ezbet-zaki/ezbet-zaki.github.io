@@ -17,7 +17,10 @@
   .top{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
   .top img{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff}
   .top b{font-size:16px;font-weight:900;color:var(--ink)}
-  .top .demo{margin-inline-start:auto;background:var(--badbg);border:1px solid #fda29b;color:var(--bad);font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}
+  .top{flex-wrap:wrap}
+  .trk-link{margin-inline-start:auto;background:linear-gradient(180deg,var(--gold-a),var(--gold-b));color:#241a00;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:900;box-shadow:var(--shadow);white-space:nowrap}
+  .trk-link:hover{filter:brightness(1.03)}
+  .top .demo{margin-inline-start:0;background:var(--badbg);border:1px solid #fda29b;color:var(--bad);font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px}
   .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 14px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow)}
   .hero .logo{width:78px;height:78px;border-radius:16px;object-fit:cover;border:1px solid var(--line);background:#f3f4f6;flex:0 0 auto}
   .hero .logo.ph{display:flex;align-items:center;justify-content:center;color:#9aa3af;font-size:11px;text-align:center;line-height:1.5;background:#f3f4f6;border:1px dashed #d3d7de}
@@ -87,6 +90,7 @@
   .ordacts button.cnl{background:var(--badbg);border-color:#fda29b;color:var(--bad)}
   #printArea{display:none}
   @media (max-width:560px){
+    .trk-link{padding:7px 12px;font-size:12px}
     .wrap{padding:0 10px 140px}
     .hero{padding:14px;gap:12px;border-radius:14px}
     .hero .logo{width:60px;height:60px;border-radius:14px}
@@ -110,6 +114,7 @@
     <img src="logo.png" alt="شعار موقع عزبة زكي">
     <b>عزبة زكي</b>
     <span class="demo">نموذج تجريبي</span>
+    <a class="trk-link" id="trkLink" href="shop-track.html?shop=demo">استعلم عن طلبك</a>
   </div>
 
   <div class="hero">
@@ -152,20 +157,10 @@
     <div id="orderDone"></div>
   </div>
 
-  <h2 class="sec">متابعة طلب</h2>
-  <div class="panel">
-    <div class="tools" style="margin:0 0 8px">
-      <input id="trk" placeholder="رقم الطلب أو رقم التليفون" inputmode="numeric">
-      <button class="addbtn" id="trkBtn" type="button" style="margin:0">اعرض الطلب</button>
-    </div>
-    <div id="trkOut"></div>
-  </div>
-
   <div class="foot">
     <span>الأسعار بالجنيه المصري — العرض تجريبي ومش بيع حقيقي.</span>
     <a href="index.html">الرجوع للموقع</a>
   </div>
-  <div id="printArea"></div>
 </div>
 
 <div class="cartbar" id="cartbar">
@@ -315,100 +310,15 @@
           b2.appendChild(no);
           box.appendChild(b2);
           box.appendChild(el('div', '', 'الإجمالي: ' + money(ord.total) + ' ج.م — ' + ord.pay));
-          box.appendChild(el('div', '', 'تابع الطلب في قسم «متابعة طلب» بنفس الرقم.'));
+          box.appendChild(el('div', '', 'تقدر تتابع الطلب وتطبع الفاتورة من صفحة «استعلم عن طلبك».'));
           done.appendChild(box);
           state.cart = {}; saveCart(); renderCart();
           $('orderForm').reset();
-          $('trk').value = ar(ord.no);
         } else {
           done.appendChild(el('div', 'msg bad', (o.j && o.j.error) || 'الطلب مافيش قبلناه.'));
         }
       })
       .catch(function () { done.innerHTML = ''; done.appendChild(el('div', 'msg bad', 'مش قادر أوصل للسيرفر. جرّب تاني.')); });
-  }
-
-  function printInvoice(ord) {
-    var area = $('printArea');
-    var rows = (ord.items || []).map(function (it) {
-      return '<tr><td>' + it.name + '</td><td>' + ar(it.qty) + '</td><td>' + ar(it.price) + '</td><td>' + ar(it.line) + '</td></tr>';
-    }).join('');
-    area.innerHTML = '<div style="font-family:Cairo,Tahoma,sans-serif;color:#000">' +
-      '<h2 style="margin:0 0 6px">فاتورة طلب — ' + (state.shop && state.shop.name ? state.shop.name : 'المحل') + '</h2>' +
-      '<div>طلب رقم ' + ar(ord.no) + ' — ' + (ord.at ? new Date(ord.at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }).replace(/\u200f/g, '') : '') + '</div>' +
-      '<div>العميل: ' + ord.name + ' — ' + ar(ord.phone) + '</div>' +
-      '<div>' + (ord.mode === 'delivery' ? ('توصيل: ' + (ord.address || '')) : 'استلام من المحل') + '</div>' +
-      '<div>الحالة: ' + ord.status + ' — الدفع: ' + ord.pay + '</div>' +
-      '<table style="width:100%;border-collapse:collapse;margin-top:10px" border="1" cellpadding="6"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<h3>الإجمالي: ' + ar(ord.total) + ' ج.م</h3></div>';
-    window.print();
-  }
-
-  function cancelOrder(ord) {
-    var ph = deAr($('trk').value || '');
-    if (ph.length < 9) {
-      var typed = window.prompt('اكتب رقم التليفون اللي عملت بيه الطلب عشان نأكد الإلغاء', '');
-      if (typed == null) return;
-      ph = deAr(typed);
-    }
-    if (ph.length < 9) { alert('رقم التليفون مش صحيح.'); return; }
-    if (!confirm('تأكد إلغاء الطلب رقم ' + ar(ord.no) + '؟')) return;
-    fetch(WORKER + '/shop/order-cancel', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ slug: slug, no: ord.no, phone: ph })
-    }).then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j.ok) { track(); }
-        else alert(j.error || 'الإلغاء ماحصلش.');
-      })
-      .catch(function () { alert('مش قادر أوصل للسيرفر.'); });
-  }
-
-  function track() {
-    var v = $('trk').value.trim();
-    var out = $('trkOut'); out.innerHTML = '';
-    if (!v) { out.appendChild(el('div', 'msg bad', 'اكتب رقم الطلب أو رقم التليفون.')); return; }
-    var digits = deAr(v);
-    var qs = digits.length > 6 ? ('phone=' + encodeURIComponent(v)) : ('no=' + encodeURIComponent(digits));
-    fetch(WORKER + '/shop/order?slug=' + encodeURIComponent(slug) + '&' + qs + '&t=' + Date.now())
-      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
-      .then(function (o) {
-        out.innerHTML = '';
-        if (!(o.s === 200 && o.j.ok)) { out.appendChild(el('div', 'msg bad', (o.j && o.j.error) || 'مفيش طلب بالرقم ده.')); return; }
-        (o.j.orders || []).forEach(function (ord) {
-          var b = el('div', 'order');
-          var hd = el('div', 'hd');
-          hd.appendChild(el('span', 'no', 'طلب رقم ' + ar(ord.no)));
-          hd.appendChild(el('span', 'st', ord.status));
-          hd.appendChild(el('span', '', '— ' + money(ord.total) + ' ج.م'));
-          b.appendChild(hd);
-          var ul = el('ul');
-          (ord.items || []).forEach(function (it) { ul.appendChild(el('li', '', it.name + ' × ' + ar(it.qty) + ' = ' + money(it.line) + ' ج.م')); });
-          b.appendChild(ul);
-          b.appendChild(el('div', '', (ord.mode === 'delivery' ? 'توصيل: ' + (ord.address || '') : 'استلام من المحل') + ' — ' + ord.pay));
-          var tl = el('div', 'timeline');
-          var idx = STATUSES.indexOf(ord.status);
-          STATUSES.slice(0, 5).forEach(function (s, i) {
-            var sp = el('span', (idx >= 0 && i <= idx) ? 'done' : '', s);
-            tl.appendChild(sp);
-          });
-          if (ord.status === 'ملغي') tl.appendChild(el('span', 'done', 'ملغي'));
-          b.appendChild(tl);
-          var acts = el('div', 'ordacts');
-          var prt = el('button', 'prt', 'فاتورة / طباعة');
-          prt.type = 'button';
-          prt.onclick = function () { printInvoice(ord); };
-          acts.appendChild(prt);
-          if (ord.status === 'جديد' || ord.status === 'تمت الموافقة') {
-            var cn = el('button', 'cnl', 'إلغاء الطلب');
-            cn.type = 'button';
-            cn.onclick = function () { cancelOrder(ord); };
-            acts.appendChild(cn);
-          }
-          b.appendChild(acts);
-          out.appendChild(b);
-        });
-      })
-      .catch(function () { out.innerHTML = ''; out.appendChild(el('div', 'msg bad', 'مش قادر أوصل للسيرفر.')); });
   }
 
   $('q').addEventListener('input', function (e) { state.q = e.target.value; render(); });
@@ -418,8 +328,9 @@
       $('addrWrap').style.display = (document.querySelector('input[name=mode]:checked').value === 'delivery') ? 'block' : 'none';
     });
   });
-  $('trkBtn').onclick = track;
   $('goCart').onclick = function () { $('cartPanel').scrollIntoView({ behavior: 'smooth' }); };
+
+  var tl = document.getElementById('trkLink'); if (tl) tl.href = 'shop-track.html?shop=' + encodeURIComponent(slug);
 
   fetch(WORKER + '/shop/data?slug=' + encodeURIComponent(slug) + '&t=' + Date.now())
     .then(function (r) { return r.json(); })
