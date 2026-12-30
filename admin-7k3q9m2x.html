@@ -1193,6 +1193,15 @@ checkServer();
       return;
     }
     if (a === 'msgs-back') { loadMsgs(); return; }
+    if (a === 'vmsg-reply') {
+      var vid = btn.getAttribute('data-id') || '';
+      var vin = $('vr_' + vid);
+      var vtxt = (vin && vin.value || '').trim();
+      if (vtxt.length < 2) { alert('اكتب الرد الأول.'); return; }
+      act('demo', 'vmsg-reply', { id: vid, text: vtxt }, 'الرد اتبعت ✓');
+      setTimeout(loadMsgs, 1200);
+      return;
+    }
     if (a === 'chat-reply') {
       var inp = $('chatReply');
       var txt = (inp && inp.value || '').trim();
@@ -1408,7 +1417,36 @@ checkServer();
       });
       h += '</tbody></table>';
       box.innerHTML = h;
+      loadVMsgs();
     }).catch(function (e) { box.innerHTML = '<div class="hint">مش عارف أجيب الرسائل: ' + esc(e.message || '') + '</div>'; });
+  }
+  function loadVMsgs() {
+    var box = $('msgsList');
+    var holder = document.createElement('div');
+    holder.id = 'vmsgsBox';
+    box.appendChild(holder);
+    api('/msgs').then(function (j) {
+      var msgs = (j && j.msgs) || [];
+      var unread = Number((j && j.unread) || 0);
+      var h = '<div class="card" style="margin-top:12px"><div class="card__h"><i>★</i>رسائل الزوار' + (unread ? ' <span style="background:#d92d20;color:#fff;border-radius:9px;padding:0 7px;font-size:11.5px;margin-inline-start:6px">' + ar(unread) + ' جديد</span>' : '') + '</div>';
+      h += '<p class="ownnote">رسائل جاية من صفحة «تواصل». الرد هنا بيظهر للزائر لما يرجع لنفس الصفحة بنفس المتصفح، ولو كتب رقمه تقدر تكلمه عليه.</p>';
+      if (!msgs.length) { h += '<div class="hint">مفيش رسائل زوار لسه.</div></div>'; holder.innerHTML = h; return; }
+      msgs.forEach(function (m) {
+        h += '<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px;background:#fff">' +
+          '<div style="font-weight:800;color:#0d2a4a;font-size:13.5px">' + esc(m.name || '') + (m.phone ? ' — ' + ar(m.phone) : '') + ' <span class="hint">' + when(m.at) + '</span></div>' +
+          (m.subject ? '<div class="hint" style="margin:2px 0">الموضوع: ' + esc(m.subject) + '</div>' : '') +
+          '<div style="font-size:13.5px;margin:4px 0">' + esc(m.text) + '</div>';
+        (m.replies || []).forEach(function (rp) {
+          h += '<div style="margin-top:6px;background:#eef4ff;border:1px solid #d6e3f7;border-radius:10px;padding:7px 9px;font-size:13px"><b>ردك — ' + when(rp.at) + ':</b> ' + esc(rp.text) + '</div>';
+        });
+        h += '<div class="row" style="margin-top:8px"><input type="text" id="vr_' + esc(m.id) + '" placeholder="اكتب الرد للزائر…" style="flex:1 1 220px"><button class="btn pri mini" data-a="vmsg-reply" data-id="' + esc(m.id) + '">إرسال الرد</button></div></div>';
+      });
+      h += '</div>';
+      holder.innerHTML = h;
+      api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: 'demo', act: 'vmsg-seen' }) }).catch(function () {});
+    }).catch(function (e) {
+      holder.innerHTML = '<div class="hint">مش عارف أجيب رسائل الزوار: ' + esc(e.message || '') + '</div>';
+    });
   }
   function openChat(slug, name) {
     MSG_SLUG = slug;
