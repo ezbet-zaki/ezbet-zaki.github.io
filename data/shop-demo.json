@@ -3,19 +3,8 @@
  "tagline": "كل احتياجات البيت في مكان واحد — توصيل لعزبة زكي وشربين",
  "logo": "data/shop-demo-logo-e42215b9.jpg?v=1798668182239",
  "currency": "ج.م",
- "updated": "2026-12-30T22:03:46.078Z",
+ "updated": "2026-12-30T22:04:49.401Z",
  "products": [
-  {
-   "id": "paoceju80",
-   "name": "محل",
-   "price": 12,
-   "was": 20,
-   "qty": 25,
-   "unit": "علبة",
-   "cat": "فاكهة",
-   "img": "data/shop-demo-paoceju80.jpg",
-   "avail": true
-  },
   {
    "id": "pagjw95",
    "name": "شيبسي بالجبنة",
