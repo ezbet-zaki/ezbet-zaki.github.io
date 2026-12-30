@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v53-order-lookup';
+const VER = 'v54-write-retry';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1190,20 +1190,30 @@ async function ghGetJson(env, path) {
 async function ghPutJson(env, path, doc, message) {
   const token = String(env.GH_TOKEN || '');
   if (!token) throw new Error('GH_TOKEN ناقص');
-  const g = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main', {
-    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json' }
-  });
-  let sha = '';
-  if (g.ok) { const gj = await g.json(); sha = gj.sha || ''; }
   const body = { message: message, content: b64utf8(JSON.stringify(doc, null, 1)), branch: 'main' };
-  if (sha) body.sha = sha;
-  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path, {
-    method: 'PUT',
-    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json', 'content-type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  if (!r.ok) throw new Error('github ' + r.status);
-  return true;
+  /* الكتابة بتعيد المحاولة لو حصل تعارض (409): بنقرا الـsha من جديد ونكتب تاني */
+  let lastErr = '';
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let sha = '';
+    try {
+      const g = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main&_=' + Date.now(), {
+        headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json', 'cache-control': 'no-cache' }
+      });
+      if (g.ok) { const gj = await g.json(); sha = gj.sha || ''; }
+    } catch (e) {}
+    const b = Object.assign({}, body);
+    if (sha) b.sha = sha;
+    const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path, {
+      method: 'PUT',
+      headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json', 'content-type': 'application/json' },
+      body: JSON.stringify(b)
+    });
+    if (r.ok) return true;
+    lastErr = 'github ' + r.status;
+    if (r.status !== 409 && r.status !== 422) break;
+    await new Promise(function (res) { setTimeout(res, 250 + attempt * 350); });
+  }
+  throw new Error(lastErr || 'github error');
 }
 async function ghPutBinary(env, path, b64, message) {
   const token = String(env.GH_TOKEN || '');
