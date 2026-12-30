@@ -1883,7 +1883,6 @@ async function shopHandle(req, env, u) {
       return shopJson({ ok: false, error: String(e.message || e) }, 400);
     }
   }
-  if (!(await shopAuthedSlug(env, String(body.slug || 'demo'), body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
   if (part === 'rate') {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
@@ -1905,6 +1904,7 @@ async function shopHandle(req, env, u) {
     await shopLogAppend(env, slug, 'customer', 'تقييم طلب', 'طلب ' + key + ' — ' + stars + '/5');
     return shopJson({ ok: true, rating: stars, ratings: shopRatingSummary(doc.orders) });
   }
+  if (!(await shopAuthedSlug(env, String(body.slug || 'demo'), body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
   if (part === 'login') {
     await shopLogAppend(env, String(body.slug || 'demo'), 'shop', 'دخول لوحة المحل', '');
     return shopJson({ ok: true });
