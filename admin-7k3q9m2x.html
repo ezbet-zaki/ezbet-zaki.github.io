@@ -185,6 +185,16 @@ textarea#body{min-height:230px}
     <button type="button" class="tab" data-tab="visitors" id="tabVisitors">الزوار</button>
   </div>
 
+  <div id="visitorsPane" style="display:none">
+    <div class="card">
+      <div class="card__h"><i>★</i>الزوار<span style="margin-inline-start:auto;font-weight:700;font-size:12px;color:var(--mut)" id="visStamp"></span></div>
+      <div class="row"><button class="btn pri" id="visRefresh" type="button">تحديث الأرقام</button></div>
+      <p class="ownnote">الرقم الرئيسي = عدد الزوار (أجهزة فريدة)، وجنبه عدد الزيارات. كل زائر ليه رقم مجهول بيتخزن في المتصفح، ومفيش أي اسم أو رقم موبايل غير اللي الزبون بيكتبه بنفسه في فورم الطلب.</p>
+      <div class="hint" id="visMsg"></div>
+      <div id="visCards" class="row" style="flex-wrap:wrap;gap:10px;margin:10px 0"></div>
+    </div>
+    <div id="visBody"></div>
+  </div>
   <div id="shopsPane" style="display:none">
     <div class="card">
       <div class="card__h"><i>★</i>إدارة المتاجر والطلبات<span style="margin-inline-start:auto;font-weight:700;font-size:12px;color:var(--mut)" id="shopsStamp"></span></div>
@@ -196,16 +206,6 @@ textarea#body{min-height:230px}
       <p class="ownnote">باسورد صفحة الأخبار دي (باسوردك انت) متسجل في الخزنة، ومش بيتعرض هنا.</p>
       <div class="hint" id="shopsMsg"></div>
     </div>
-  <div id="visitorsPane" style="display:none">
-    <div class="card">
-      <div class="card__h"><i>★</i>الزوار<span style="margin-inline-start:auto;font-weight:700;font-size:12px;color:var(--mut)" id="visStamp"></span></div>
-      <div class="row"><button class="btn pri" id="visRefresh" type="button">تحديث الأرقام</button></div>
-      <p class="ownnote">الرقم الرئيسي = عدد الزوار (أجهزة فريدة)، وجنبه عدد الزيارات. كل زائر ليه رقم مجهول بيتخزن في المتصفح، ومفيش أي اسم أو رقم موبايل غير اللي الزبون بيكتبه بنفسه في فورم الطلب.</p>
-      <div class="hint" id="visMsg"></div>
-      <div id="visCards" class="row" style="flex-wrap:wrap;gap:10px;margin:10px 0"></div>
-    </div>
-    <div id="visBody"></div>
-  </div>
     <div id="shopsList"></div>
     <div id="printArea"></div>
   </div>
@@ -1196,6 +1196,7 @@ checkServer();
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) throw new Error((j && j.error) || 'مش عارف أجيب الأرقام.');
+        if (!j.stats) throw new Error('لسه مفيش أرقام.');
         var st = j.stats || {};
         if (msg) msg.textContent = '';
         if ($('visStamp')) $('visStamp').textContent = st.updated ? 'آخر تحديث: ' + visWhen(st.updated) : '';
