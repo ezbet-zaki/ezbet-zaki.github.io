@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v43-shop-pause';
+const VER = 'v44-shop-state';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1276,6 +1276,11 @@ function b64utf8(s) {
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   return btoa(bin);
 }
+function shopStatePath(slug) { return 'data/shop-' + slug + '-state.json'; }
+async function shopStateRead(env, slug) {
+  try { const g = await ghGetJson(env, shopStatePath(slug)); return (g && g.doc) || {}; } catch (e) { return {}; }
+}
+async function shopStateWrite(env, slug, st) { return ghPutJson(env, shopStatePath(slug), st, 'متجر: حالة المحل ' + slug); }
 async function shopRead(env, slug) {
   const token = String((env && env.GH_TOKEN) || '');
   if (token) {
@@ -1285,7 +1290,7 @@ async function shopRead(env, slug) {
       });
       if (r.ok) {
         const j = await r.json();
-        if (j && Array.isArray(j.products)) return j;
+        if (j && Array.isArray(j.products)) { const st = await shopStateRead(env, slug); if (st && typeof st.paused === 'boolean') j.paused = st.paused; return j; }
       }
     } catch (e) {}
   }
@@ -1293,7 +1298,7 @@ async function shopRead(env, slug) {
     const r2 = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + shopPath(slug) + '?t=' + Date.now(), { headers: { 'user-agent': 'ezbet-shop/1.0' } });
     if (r2.ok) {
       const j2 = await r2.json();
-      if (j2 && Array.isArray(j2.products)) return j2;
+      if (j2 && Array.isArray(j2.products)) { const st2 = await shopStateRead(env, slug); if (st2 && typeof st2.paused === 'boolean') j2.paused = st2.paused; return j2; }
     }
   } catch (e) {}
   return slug === 'demo' ? SHOP_SEED : null;
@@ -1409,7 +1414,7 @@ async function ownerShopsList(env) {
   const slugs = [];
   (items || []).forEach(function (it) {
     const nm = String(it.name || '');
-    if (/(orders|log|auth)\.json$/.test(nm)) return;
+    if (/(orders|log|auth|state)\.json$/.test(nm)) return;
     const m = /^shop-([a-z0-9][a-z0-9-]{1,30})\.json$/.exec(nm);
     if (m && slugs.indexOf(m[1]) < 0) slugs.push(m[1]);
   });
@@ -1481,10 +1486,8 @@ async function ownerAct(env, body) {
   }
   if (act === 'shop-pause') {
     const on = !!body.paused;
-    shop.paused = on;
-    shop.updated = new Date().toISOString();
-    await shopWrite(env, slug, shop);
-    await shopLogAppend(env, slug, 'owner', on ? 'إيقاف المحل' : 'تشغيل المحل', shop.name);
+    await shopStateWrite(env, slug, { paused: on, at: new Date().toISOString() });
+    await shopLogAppend(env, slug, 'owner', on ? 'إيقاف المحل' : 'تشغيل المحل', (shop && shop.name) || slug);
     return { paused: on };
   }
   if (act === 'type-add') {
