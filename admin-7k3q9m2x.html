@@ -214,7 +214,7 @@ body.locked #passGate{display:flex!important}
   .mcard__last{font-size:13.5px;line-height:1.6;color:#243b53;margin-bottom:4px}
   .mcard__meta{font-size:11.5px;color:#6b7a8d;margin-bottom:7px}
   .mcard__acts{display:flex;gap:8px;flex-wrap:wrap}
-  #newsPane,#shopsPane,#visitorsPane,#msgsPane{flex:1 1 100%;width:100%;min-width:0}
+  #newsPane,#shopsPane,#visitorsPane,#msgsPane,#cmpsPane{flex:1 1 100%;width:100%;min-width:0}
   #msgsList{min-width:0}
 </style>
 </head>
@@ -1698,13 +1698,17 @@ checkServer();
   }
   function switchTab(which) {
     var shops = which === 'shops', vis = which === 'visitors', msgs = which === 'msgs', cmps = which === 'cmps';
-    if ($('cmpsPane')) {
-      try {
-        var cp = $('cmpsPane'), rf = $('msgsPane');
-        if (cp && rf && rf.parentElement && cp.parentElement !== rf.parentElement) rf.parentElement.appendChild(cp);
-        cp.style.display = cmps ? 'block' : 'none';
-      } catch (e) {}
-    }
+    try {
+      var ref3 = $('shopsPane');
+      var mp3 = $('msgsPane');
+      var cp3 = $('cmpsPane');
+      if (ref3 && ref3.parentElement) {
+        if (mp3 && mp3.parentElement !== ref3.parentElement) ref3.parentElement.appendChild(mp3);
+        if (cp3 && cp3.parentElement !== ref3.parentElement) ref3.parentElement.appendChild(cp3);
+      }
+      if (cp3) cp3.style.display = cmps ? 'block' : 'none';
+      if (mp3 && !msgs) mp3.style.display = 'none';
+    } catch (e) {}
     if ($('tabCmps')) $('tabCmps').className = 'tab' + (cmps ? ' on' : '');
     if (cmps) loadCmps();
     $('shopsPane').style.display = shops ? 'block' : 'none';
