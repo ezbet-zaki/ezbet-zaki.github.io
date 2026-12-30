@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v47-contact';
+const VER = 'v48-no-reply-paused';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1545,6 +1545,9 @@ async function ownerAct(env, body) {
     return { msgs: chat.msgs };
   }
   if (act === 'chat-send') {
+    /* قاعدة ٣٠ ديسمبر: مفيش أي رد على محل موقوف — القرار لزياد لوحده */
+    const shopNow = await shopRead(env, slug).catch(function () { return null; });
+    if (shopNow && shopNow.paused) throw new Error('المحل موقوف — مفيش رد عليه (القرار لزياد).');
     const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 800);
     if (text.length < 2) throw new Error('اكتب رسالتك الأول.');
     const chat = await shopChatRead(env, slug);
