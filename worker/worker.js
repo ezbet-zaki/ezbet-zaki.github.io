@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v50-fresh-reads';
+const VER = 'v51-dbg';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1678,6 +1678,11 @@ async function ownerHandle(req, env, u) {
       let types = ['سوبر ماركت','محل تجاري','صيدلية','مهنة حرة (عيادة، مكتب، خدمة)','ورشة','أدوات صحية','كهربائيات','أي محل تاني'];
       try { const g = await ghGetJson(env, 'data/kinds.json'); if (g && g.doc && Array.isArray(g.doc.types) && g.doc.types.length) types = g.doc.types; } catch (e) {}
       return ownerJson({ ok: true, shops: await ownerShopsList(env), statuses: SHOP_STATUSES, types: types });
+    }
+    if (part === 'dbg') {
+      const st = await shopStateRead(env, 'demo');
+      const sh = await shopRead(env, 'demo').catch(function () { return null; });
+      return ownerJson({ ok: true, ver: VER, state: st, shopPaused: !!(sh && sh.paused), updated: sh && sh.updated, prods: sh && sh.products ? sh.products.length : 0 });
     }
     if (part === 'msgs') {
       const doc = await vmsgRead(env);

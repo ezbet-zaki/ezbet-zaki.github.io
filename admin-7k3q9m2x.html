@@ -204,6 +204,16 @@ body.locked #passGate{display:flex!important}
     #printRoot > div{padding-top:0!important;margin-top:0!important}
     #printRoot h2{margin-top:0!important}
   }
+  .mcard{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;margin-bottom:9px}
+  .mcard__h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:5px}
+  .mcard__h b{font-size:14px;color:#0d2a4a}
+  .mtag{font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;border:1px solid}
+  .mtag.paused{background:#fde7e7;color:#b42318;border-color:#f3c1c1}
+  .mtag.need{background:#fff3d6;color:#8a5a00;border-color:#f0dca8}
+  .mtag.done{background:#e7f6ec;color:#0f7b3f;border-color:#bfe6cd}
+  .mcard__last{font-size:13.5px;line-height:1.6;color:#243b53;margin-bottom:4px}
+  .mcard__meta{font-size:11.5px;color:#6b7a8d;margin-bottom:7px}
+  .mcard__acts{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body class="locked">
@@ -1408,16 +1418,21 @@ checkServer();
       if (badge) { badge.style.display = unread ? 'inline-block' : 'none'; badge.textContent = unread ? ar(unread) : ''; }
       if ($('msgsStamp')) $('msgsStamp').textContent = 'آخر تحديث: ' + when(new Date().toISOString());
       if (!withChat.length) { box.innerHTML = '<div class="hint">مفيش رسائل من أصحاب المحلات لسه.</div>'; return; }
-      var h = '<table class="tbl"><thead><tr><th>المحل</th><th>آخر رسالة</th><th>غير مقروء</th><th></th></tr></thead><tbody>';
+      var h = '';
       withChat.forEach(function (sh) {
         var msgs = sh.chat.slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
         var last = msgs[msgs.length - 1] || {};
-        h += '<tr><td><b>' + esc(sh.name || sh.slug) + '</b>' + (sh.paused ? ' <span style="background:#fde7e7;color:#b42318;border:1px solid #f3c1c1;border-radius:8px;padding:1px 6px;font-weight:800;font-size:11px">المحل موقوف</span>' : '') + '</td>' +
-          '<td>' + esc(String(last.text || '').slice(0, 60)) + ' <span class="hint">' + when(last.at) + '</span></td>' +
-          '<td>' + (sh.chatUnread ? '<b style="color:#d92d20">محتاجة ردك (' + ar(sh.chatUnread) + ')</b>' : '<span style="color:#0f7b3f;font-weight:800">اترد عليها</span>') + '</td>' +
-          '<td><button class="btn pri mini" data-a="open-chat" data-slug="' + esc(sh.slug) + '">افتح المحادثة</button></td></tr>';
+        var need = Number(sh.chatUnread || 0);
+        h += '<div class="mcard">' +
+          '<div class="mcard__h"><b>' + esc(sh.name || sh.slug) + '</b>' +
+          (sh.paused ? '<span class="mtag paused">المحل موقوف</span>' : '') +
+          (need ? '<span class="mtag need">محتاجة ردك (' + ar(need) + ')</span>' : '<span class="mtag done">اترد عليها</span>') +
+          '</div>' +
+          '<div class="mcard__last">' + esc(String(last.text || '').slice(0, 90)) + '</div>' +
+          '<div class="mcard__meta">آخر رسالة: ' + when(last.at) + ' — عدد الرسائل: ' + ar(msgs.length) + '</div>' +
+          '<div class="mcard__acts"><button class="btn pri mini" data-a="open-chat" data-slug="' + esc(sh.slug) + '">افتح المحادثة</button></div>' +
+          '</div>';
       });
-      h += '</tbody></table>';
       box.innerHTML = h;
       loadVMsgs();
     }).catch(function (e) { box.innerHTML = '<div class="hint">مش عارف أجيب الرسائل: ' + esc(e.message || '') + '</div>'; });
