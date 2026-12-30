@@ -83,13 +83,14 @@
   },
   "vy1edotbqi": {
    "first": "2026-12-30T21:13:13.459Z",
-   "hits": 2,
+   "hits": 3,
    "pages": {
     "/": 1,
-    "/section-ezba.html": 1
+    "/section-ezba.html": 1,
+    "/section-sherbin.html": 1
    },
    "days": {
-    "2026-12-30": 2
+    "2026-12-30": 3
    },
    "name": "",
    "phone": "",
@@ -97,21 +98,21 @@
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
    "ref": "داخل الموقع",
-   "last": "2026-12-30T21:13:25.290Z",
-   "lastPage": "/section-ezba.html"
+   "last": "2026-12-30T21:13:29.540Z",
+   "lastPage": "/section-sherbin.html"
   }
  },
  "days": {
   "2026-12-30": {
-   "hits": 51,
+   "hits": 52,
    "vids": {
     "v0e6nc6cm0": 19,
     "vm1p7zqk2m": 28,
     "vhobuv7d3l": 1,
     "vn435c7fxp": 1,
-    "vy1edotbqi": 2
+    "vy1edotbqi": 3
    }
   }
  },
- "updated": "2026-12-30T21:13:25.290Z"
+ "updated": "2026-12-30T21:13:29.540Z"
 }
