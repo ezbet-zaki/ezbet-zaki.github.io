@@ -218,6 +218,7 @@ body.locked #passGate{display:flex!important}
     <button type="button" class="tab on" data-tab="news" id="tabNews">إضافة الأخبار</button>
     <button type="button" class="tab" data-tab="shops" id="tabShops">إدارة المتاجر والطلبات</button>
     <button type="button" class="tab" data-tab="visitors" id="tabVisitors">الزوار</button>
+    <button type="button" class="tab" data-tab="msgs" id="tabMsgs">الرسائل <span id="msgsBadge" style="display:none;background:#d92d20;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-inline-start:4px"></span></button>
   </div>
 
   <div id="visitorsPane" style="display:none">
@@ -229,6 +230,14 @@ body.locked #passGate{display:flex!important}
       <div id="visCards" class="row" style="flex-wrap:wrap;gap:10px;margin:10px 0"></div>
     </div>
     <div id="visBody"></div>
+  </div>
+  <div id="msgsPane" style="display:none">
+    <div class="card">
+      <div class="card__h"><i>★</i>رسائل المحلات<span style="margin-inline-start:auto;font-weight:700;font-size:12px;color:var(--mut)" id="msgsStamp"></span></div>
+      <div class="row"><button class="btn pri" id="msgsRefresh" type="button">تحديث</button></div>
+      <p class="ownnote">رسائل أصحاب المحلات للإدارة. افتح المحادثة ورد — الرد بيظهر لصاحب المحل في صفحة إدارته.</p>
+      <div id="msgsList"></div>
+    </div>
   </div>
   <div id="shopsPane" style="display:none">
     <div class="card">
@@ -1176,6 +1185,22 @@ checkServer();
     var row = btn.closest('tr');
     var shopEl = btn.closest('.sec2');
 
+    if (a === 'open-chat') {
+      var slugC = btn.getAttribute('data-slug') || '';
+      var rowC = btn.closest('tr');
+      var nameC = rowC ? (rowC.querySelector('b') || {}).textContent : slugC;
+      openChat(slugC, nameC);
+      return;
+    }
+    if (a === 'msgs-back') { loadMsgs(); return; }
+    if (a === 'chat-reply') {
+      var inp = $('chatReply');
+      var txt = (inp && inp.value || '').trim();
+      if (txt.length < 2) { alert('اكتب الرد الأول.'); return; }
+      act(MSG_SLUG, 'chat-send', { text: txt }, 'الرد اتبعت ✓');
+      setTimeout(function () { openChat(MSG_SLUG); }, 1200);
+      return;
+    }
     if (a === 'shop-pause') {
       var on = btn.getAttribute('data-on') === '1';
       act(rowEl.getAttribute('data-slug'), 'shop-pause', { paused: on }, on ? 'المحل اتوقف ✓' : 'المحل رجع شغال ✓');
@@ -1358,23 +1383,77 @@ checkServer();
         if (msg) msg.textContent = 'مش عارف أجيب الأرقام دلوقتي: ' + (e.message || '');
       });
   }
+  var MSG_SLUG = '';
+  function loadMsgs() {
+    if (!getPass()) { showGate(true); return; }
+    var box = $('msgsList');
+    box.innerHTML = '<div class="hint">بنحمّل الرسائل…</div>';
+    api('/shops').then(function (j) {
+      var list = (j && j.shops) || [];
+      var withChat = list.filter(function (sh) { return (sh.chat || []).length; });
+      var unread = 0;
+      list.forEach(function (sh) { unread += Number(sh.chatUnread || 0); });
+      var badge = $('msgsBadge');
+      if (badge) { badge.style.display = unread ? 'inline-block' : 'none'; badge.textContent = unread ? ar(unread) : ''; }
+      if ($('msgsStamp')) $('msgsStamp').textContent = 'آخر تحديث: ' + when(new Date().toISOString());
+      if (!withChat.length) { box.innerHTML = '<div class="hint">مفيش رسائل من أصحاب المحلات لسه.</div>'; return; }
+      var h = '<table class="tbl"><thead><tr><th>المحل</th><th>آخر رسالة</th><th>غير مقروء</th><th></th></tr></thead><tbody>';
+      withChat.forEach(function (sh) {
+        var msgs = sh.chat.slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+        var last = msgs[msgs.length - 1] || {};
+        h += '<tr><td><b>' + esc(sh.name || sh.slug) + '</b>' + (sh.paused ? ' <span style="color:#b42318;font-weight:800;font-size:11.5px">موقوف</span>' : '') + '</td>' +
+          '<td>' + esc(String(last.text || '').slice(0, 60)) + ' <span class="hint">' + when(last.at) + '</span></td>' +
+          '<td>' + (sh.chatUnread ? '<b style="color:#d92d20">' + ar(sh.chatUnread) + '</b>' : '—') + '</td>' +
+          '<td><button class="btn pri mini" data-a="open-chat" data-slug="' + esc(sh.slug) + '">افتح المحادثة</button></td></tr>';
+      });
+      h += '</tbody></table>';
+      box.innerHTML = h;
+    }).catch(function (e) { box.innerHTML = '<div class="hint">مش عارف أجيب الرسائل: ' + esc(e.message || '') + '</div>'; });
+  }
+  function openChat(slug, name) {
+    MSG_SLUG = slug;
+    var box = $('msgsList');
+    box.innerHTML = '<div class="hint">بنفتح المحادثة…</div>';
+    api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, act: 'chat-read' }) })
+      .then(function (j) {
+        var msgs = (j && j.msgs) || [];
+        var h = '<div class="card"><div class="card__h"><i>★</i>محادثة ' + esc(name || slug) + '<button class="btn ghost mini" data-a="msgs-back" style="margin-inline-start:auto">رجوع للقائمة</button></div>';
+        h += '<div style="max-height:320px;overflow:auto;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px" id="chatThread">';
+        if (!msgs.length) h += '<div class="hint">مفيش رسائل.</div>';
+        msgs.slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }).forEach(function (m) {
+          var me = m.who === 'admin';
+          h += '<div style="align-self:' + (me ? 'flex-start' : 'flex-end') + ';max-width:82%;background:' + (me ? '#e8f0fb' : '#fff3d6') + ';border:1px solid ' + (me ? '#cfe0f6' : '#f0dca8') + ';border-radius:12px;padding:8px 11px">' +
+            '<div style="font-size:11px;color:#6b7a8d;font-weight:800;margin-bottom:2px">' + (me ? 'الإدارة' : 'صاحب المحل') + ' — ' + when(m.at) + '</div>' +
+            '<div style="font-size:13.5px">' + esc(m.text) + '</div></div>';
+        });
+        h += '</div><div class="row" style="margin-top:9px"><input id="chatReply" type="text" placeholder="اكتب ردك لصاحب المحل…" style="flex:1 1 220px"><button class="btn pri" data-a="chat-reply">إرسال</button></div></div>';
+        box.innerHTML = h;
+        var th = $('chatThread'); if (th) th.scrollTop = th.scrollHeight;
+      })
+      .catch(function (e) { box.innerHTML = '<div class="hint">مش عارف أفتح المحادثة: ' + esc(e.message || '') + '</div>'; });
+  }
   function switchTab(which) {
-    var shops = which === 'shops', vis = which === 'visitors';
+    var shops = which === 'shops', vis = which === 'visitors', msgs = which === 'msgs';
     $('shopsPane').style.display = shops ? 'block' : 'none';
     $('visitorsPane').style.display = vis ? 'block' : 'none';
-    $('newsPane').style.display = (shops || vis) ? 'none' : 'block';
+    if ($('msgsPane')) $('msgsPane').style.display = msgs ? 'block' : 'none';
+    $('newsPane').style.display = (shops || vis || msgs) ? 'none' : 'block';
     $('tabShops').className = 'tab' + (shops ? ' on' : '');
     $('tabVisitors').className = 'tab' + (vis ? ' on' : '');
-    $('tabNews').className = 'tab' + ((shops || vis) ? '' : ' on');
+    if ($('tabMsgs')) $('tabMsgs').className = 'tab' + (msgs ? ' on' : '');
+    $('tabNews').className = 'tab' + ((shops || vis || msgs) ? '' : ' on');
     try { localStorage.setItem('ezbet_admin_tab', which); } catch (e) {}
     var bar = document.querySelector('.pub');
-    if (bar) bar.style.display = (shops || vis) ? 'none' : 'block';
+    if (bar) bar.style.display = (shops || vis || msgs) ? 'none' : 'block';
     if (shops) loadShops();
     if (vis) loadVisitors();
+    if (msgs) loadMsgs();
   }
   $('tabNews').onclick = function () { switchTab('news'); };
   $('tabShops').onclick = function () { switchTab('shops'); };
   $('tabVisitors').onclick = function () { switchTab('visitors'); };
+  if ($('tabMsgs')) $('tabMsgs').onclick = function () { switchTab('msgs'); };
+  if ($('msgsRefresh')) $('msgsRefresh').onclick = function () { loadMsgs(); };
   $('visRefresh').onclick = function () { loadVisitors(); };
   $('shopsRefresh').onclick = function () { loadShops(); };
   function newShopForm() {
