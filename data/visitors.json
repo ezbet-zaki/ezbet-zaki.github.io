@@ -2,9 +2,9 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 35,
+   "hits": 36,
    "pages": {
-    "/shop.html": 26,
+    "/shop.html": 27,
     "/news-damietta-port-30dec.html": 1,
     "/index.html": 1,
     "/section-damietta.html": 1,
@@ -12,7 +12,7 @@
     "/contact.html": 1
    },
    "days": {
-    "2026-12-30": 35
+    "2026-12-30": 36
    },
    "name": "",
    "phone": "",
@@ -20,7 +20,7 @@
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
    "ref": "مباشر",
-   "last": "2026-12-30T22:22:41.558Z",
+   "last": "2026-12-30T22:29:12.500Z",
    "lastPage": "/shop.html"
   },
   "vm1p7zqk2m": {
@@ -162,9 +162,9 @@
  },
  "days": {
   "2026-12-30": {
-   "hits": 102,
+   "hits": 103,
    "vids": {
-    "v0e6nc6cm0": 35,
+    "v0e6nc6cm0": 36,
     "vm1p7zqk2m": 50,
     "vhobuv7d3l": 1,
     "vn435c7fxp": 1,
@@ -175,5 +175,5 @@
    }
   }
  },
- "updated": "2026-12-30T22:22:41.558Z"
+ "updated": "2026-12-30T22:29:12.500Z"
 }
