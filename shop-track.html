@@ -109,7 +109,17 @@
     .cartbar .in{font-size:12.5px}
     .cartbar button{padding:10px 14px;font-size:13px}
   }
-  @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;inset:0;background:#fff;color:#000;padding:18px}}
+  @page{size:A4;margin:12mm}
+  @media print{
+    html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}
+    body > *:not(#printArea){display:none!important}
+    #printArea{display:block!important;position:static!important;inset:auto!important;width:auto!important;background:#fff;color:#000;padding:0!important;margin:0!important}
+    #printArea *{visibility:visible!important}
+    #printArea table{page-break-inside:auto}
+    #printArea tr{page-break-inside:avoid}
+    #printArea h3{margin:8px 0 0}
+    #printArea > div{margin:0!important;padding:0!important}
+  }
 
   .top{flex-wrap:wrap}
   .top .demo{margin-inline-start:0}
@@ -160,7 +170,6 @@
     <span>الأسعار بالجنيه المصري — العرض تجريبي ومش بيع حقيقي.</span>
     <a href="shop.html?shop=demo" id="backShop2">صفحة العرض</a>
   </div>
-  <div id="printArea"></div>
 </div>
 
 <script>
@@ -216,7 +225,15 @@
     }).catch(function () { alert('مش قادر أوصل للسيرفر.'); });
   }
 
-  function printInvoice(ord) {
+  var LAST_ORDERS = [];
+  window.addEventListener('beforeprint', function () {
+    try {
+      if (!LAST_ORDERS.length) return;
+      var area = $('printArea');
+      if (area && !area.textContent.trim()) printInvoice(LAST_ORDERS[0], true);
+    } catch (e) {}
+  });
+  function printInvoice(ord, silent) {
     var area = $('printArea');
     var rows = (ord.items || []).map(function (it) {
       return '<tr><td>' + it.name + '</td><td>' + ar(it.qty) + '</td><td>' + ar(it.price) + '</td><td>' + ar(it.line) + '</td></tr>';
@@ -228,8 +245,9 @@
       '<div>' + (ord.mode === 'delivery' ? ('توصيل: ' + (ord.address || '')) : 'استلام من المحل') + '</div>' +
       '<div>الحالة: ' + ord.status + ' — الدفع: ' + ord.pay + '</div>' +
       '<table style="width:100%;border-collapse:collapse;margin-top:10px" border="1" cellpadding="6"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<h3>الإجمالي: ' + ar(ord.total) + ' ج.م</h3></div>';
-    window.print();
+      '<h3>الإجمالي: ' + ar(ord.total) + ' ج.م</h3>';
+    LAST_ORDERS = [ord];
+    if (!silent) window.print();
   }
 
   var CANCEL_REASONS = ['المنتج خلص', 'المنتج غير متوفر حاليًا', 'العميل طلب الإلغاء', 'العميل مش بيرد', 'العنوان غلط / خارج نطاق التوصيل', 'طلب مكرر', 'مشكلة في السعر', 'سبب آخر'];
@@ -370,6 +388,7 @@
         }
         var vis = (o.j.orders || []).filter(function (x) { return x.cancelledBy !== 'customer'; });
         if (!vis.length) { out.appendChild(el('div', 'msg', 'مفيش طلبات ظاهرة على الرقم ده.')); return; }
+        LAST_ORDERS = vis.slice();
         vis.forEach(function (ord) {
           var b = el('div', 'order');
           var hd = el('div', 'hd');
@@ -441,5 +460,6 @@
 })();
 </script>
 <script src="stats.js?v=cd8c0b9e" defer></script>
+<div id="printArea"></div>
 </body>
 </html>
