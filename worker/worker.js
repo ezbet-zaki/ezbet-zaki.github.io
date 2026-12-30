@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v62-notice-all';
+const VER = 'v63-img-keep';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1130,7 +1130,7 @@ function shopCleanList(list) {
     const price = shopNum(raw.price);
     if (!isFinite(price) || price < 0 || price > 100000) continue;
     let img = String(raw.img || '').trim().slice(0, 300);
-    if (img && !/^(https:\/\/|\/)/.test(img)) img = '';
+    if (img && !/^(https:\/\/|\/|data\/)/.test(img)) img = '';
     let was = shopNum(raw.was);
     if (!isFinite(was) || was <= price || was > 100000) was = 0;
     let qty = shopNum(raw.qty);

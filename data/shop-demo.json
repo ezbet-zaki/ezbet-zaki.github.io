@@ -1,7 +1,7 @@
 {
  "name": "سوبر ماركت النور",
  "tagline": "كل احتياجات البيت في مكان واحد — توصيل لعزبة زكي وشربين",
- "logo": "https://ezbet-zaki.github.io/data/shop-demo-logoa6qc.jpg",
+ "logo": "",
  "currency": "ج.م",
  "updated": "2026-12-30T20:58:21.892Z",
  "products": [
@@ -13,7 +13,7 @@
    "qty": 24,
    "unit": "كيس",
    "cat": "بقالة",
-   "img": "",
+   "img": "data/shop-demo-img2-pagjw95.jpg",
    "avail": true
   },
   {
@@ -24,7 +24,7 @@
    "qty": 41,
    "unit": "كجم",
    "cat": "بقالة",
-   "img": "",
+   "img": "data/shop-demo-img2-p01.jpg",
    "avail": true
   },
   {
@@ -35,7 +35,7 @@
    "qty": 60,
    "unit": "كجم",
    "cat": "بقالة",
-   "img": "",
+   "img": "data/shop-demo-img2-p02.jpg",
    "avail": true
   },
   {
@@ -46,7 +46,7 @@
    "qty": 85,
    "unit": "٤٠٠ جم",
    "cat": "بقالة",
-   "img": "",
+   "img": "data/shop-demo-img2-p03.jpg",
    "avail": true
   },
   {
@@ -57,7 +57,7 @@
    "qty": 25,
    "unit": "لتر",
    "cat": "بقالة",
-   "img": "",
+   "img": "data/shop-demo-img2-p04.jpg",
    "avail": true
   },
   {
@@ -68,7 +68,7 @@
    "qty": 30,
    "unit": "٢٥٠ جم",
    "cat": "بقالة",
-   "img": "",
+   "img": "data/shop-demo-img2-p05.jpg",
    "avail": true
   },
   {
@@ -79,7 +79,7 @@
    "qty": 22,
    "unit": "٥٠٠ جم",
    "cat": "بقالة",
-   "img": "",
+   "img": "data/shop-demo-img2-p06.jpg",
    "avail": true
   },
   {
@@ -90,7 +90,7 @@
    "qty": 35,
    "unit": "٥٠٠ جم",
    "cat": "بقالة",
-   "img": "",
+   "img": "data/shop-demo-img2-p07.jpg",
    "avail": true
   },
   {
@@ -101,7 +101,7 @@
    "qty": 18,
    "unit": "كجم",
    "cat": "بقالة",
-   "img": "",
+   "img": "data/shop-demo-img2-p08.jpg",
    "avail": false
   },
   {
@@ -112,7 +112,7 @@
    "qty": 12,
    "unit": "٤٠٠ جم",
    "cat": "منظفات",
-   "img": "",
+   "img": "data/shop-demo-img2-p09.jpg",
    "avail": true
   },
   {
@@ -123,7 +123,7 @@
    "qty": 90,
    "unit": "قطعة",
    "cat": "منظفات",
-   "img": "",
+   "img": "data/shop-demo-img2-p10.jpg",
    "avail": true
   },
   {
@@ -134,7 +134,7 @@
    "qty": 28,
    "unit": "لتر",
    "cat": "منظفات",
-   "img": "",
+   "img": "data/shop-demo-img2-p11.jpg",
    "avail": true
   },
   {
@@ -145,7 +145,7 @@
    "qty": 20,
    "unit": "لتر",
    "cat": "منظفات",
-   "img": "",
+   "img": "data/shop-demo-img2-p12.jpg",
    "avail": true
   },
   {
@@ -156,7 +156,7 @@
    "qty": 120,
    "unit": "١.٥ لتر",
    "cat": "مشروبات",
-   "img": "",
+   "img": "data/shop-demo-img2-p13.jpg",
    "avail": true
   },
   {
@@ -167,7 +167,7 @@
    "qty": 40,
    "unit": "لتر",
    "cat": "مشروبات",
-   "img": "",
+   "img": "data/shop-demo-img2-p14.jpg",
    "avail": true
   },
   {
@@ -178,7 +178,7 @@
    "qty": 15,
    "unit": "لتر",
    "cat": "مشروبات",
-   "img": "",
+   "img": "data/shop-demo-img2-p15.jpg",
    "avail": true
   },
   {
@@ -189,7 +189,7 @@
    "qty": 50,
    "unit": "كيس",
    "cat": "مشروبات",
-   "img": "",
+   "img": "data/shop-demo-img2-p16.jpg",
    "avail": true
   },
   {
@@ -200,7 +200,7 @@
    "qty": 18,
    "unit": "١٤٠ جم",
    "cat": "معلبات",
-   "img": "",
+   "img": "data/shop-demo-img2-p17.jpg",
    "avail": true
   },
   {
@@ -211,7 +211,7 @@
    "qty": 44,
    "unit": "٣٢٠ جم",
    "cat": "معلبات",
-   "img": "",
+   "img": "data/shop-demo-img2-p18.jpg",
    "avail": true
   },
   {
@@ -222,7 +222,7 @@
    "qty": 26,
    "unit": "٤٠٠ جم",
    "cat": "معلبات",
-   "img": "",
+   "img": "data/shop-demo-img2-p19.jpg",
    "avail": true
   },
   {
@@ -233,7 +233,7 @@
    "qty": 14,
    "unit": "٥٠٠ جم",
    "cat": "ألبان",
-   "img": "",
+   "img": "data/shop-demo-img2-p20.jpg",
    "avail": true
   },
   {
@@ -244,7 +244,7 @@
    "qty": 30,
    "unit": "لتر",
    "cat": "ألبان",
-   "img": "",
+   "img": "data/shop-demo-img2-p21.jpg",
    "avail": true
   },
   {
@@ -255,7 +255,7 @@
    "qty": 24,
    "unit": "٤٠٠ جم",
    "cat": "ألبان",
-   "img": "",
+   "img": "data/shop-demo-img2-p22.jpg",
    "avail": false
   },
   {
@@ -266,7 +266,7 @@
    "qty": 9,
    "unit": "٣٠ بيضة",
    "cat": "ألبان",
-   "img": "",
+   "img": "data/shop-demo-img2-p23.jpg",
    "avail": true
   },
   {
@@ -277,7 +277,7 @@
    "qty": 35,
    "unit": "كجم",
    "cat": "خضار",
-   "img": "",
+   "img": "data/shop-demo-img2-p24.jpg",
    "avail": true
   },
   {
@@ -288,7 +288,7 @@
    "qty": 50,
    "unit": "كجم",
    "cat": "خضار",
-   "img": "",
+   "img": "data/shop-demo-img2-p25.jpg",
    "avail": true
   },
   {
@@ -299,7 +299,7 @@
    "qty": 45,
    "unit": "كجم",
    "cat": "خضار",
-   "img": "",
+   "img": "data/shop-demo-img2-p26.jpg",
    "avail": true
   },
   {
@@ -310,7 +310,7 @@
    "qty": 20,
    "unit": "كجم",
    "cat": "خضار",
-   "img": "",
+   "img": "data/shop-demo-img2-p27.jpg",
    "avail": true
   },
   {
@@ -321,7 +321,7 @@
    "qty": 8,
    "unit": "كجم",
    "cat": "خضار",
-   "img": "",
+   "img": "data/shop-demo-img2-p28.jpg",
    "avail": false
   }
  ]
