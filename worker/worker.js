@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v49-paused-source';
+const VER = 'v50-fresh-reads';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1157,11 +1157,23 @@ function shopOrdersPath(slug) { return 'data/shop-' + slug + '-orders.json'; }
 function shopDigits(v) { return String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^0-9]/g, ''); }
 function shopPhoneKey(v) { const d = shopDigits(v); return d.length > 9 ? d.slice(-9) : d; }
 async function ghGetJson(env, path) {
+  /* القراءة من raw مع باراميتر عشوائي: بيخلي كل طلب مفتاح كاش جديد،
+     فبناخد آخر نسخة من الريبو على طول (كان الكاش بيرجّع نسخ قديمة). */
+  const bust = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  try {
+    const r0 = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + path + '?_=' + bust, {
+      headers: { 'user-agent': 'ezbet-shop', 'cache-control': 'no-cache' }
+    });
+    if (r0.ok) {
+      const t0 = await r0.text();
+      try { return { doc: JSON.parse(t0), sha: '' }; } catch (e) {}
+    }
+  } catch (e) {}
   const token = String(env.GH_TOKEN || '');
-  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main&t=' + Date.now(), {
+  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main&t=' + bust, {
     headers: token
-      ? { authorization: 'Bearer ' + token, accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop' }
-      : { accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop' }
+      ? { authorization: 'Bearer ' + token, accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop', 'cache-control': 'no-cache' }
+      : { accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop', 'cache-control': 'no-cache' }
   });
   if (!r.ok) return { doc: null, sha: '' };
   const txt = await r.text();
