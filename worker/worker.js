@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v58-append-fixed';
+const VER = 'v59-notices';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1568,6 +1568,43 @@ async function ownerAct(env, body) {
     await shopLogAppend(env, slug, 'owner', on ? 'إيقاف المحل' : 'تشغيل المحل', (shop && shop.name) || slug);
     return { paused: on };
   }
+  if (act === 'send-notice') {
+    const title = String(body.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (title.length < 3) throw new Error('اكتب عنوان الإشعار.');
+    if (text.length < 3) throw new Error('اكتب نص الإشعار.');
+    const key = env.ONESIGNAL_REST_KEY;
+    if (!key) throw new Error('مفتاح الإشعارات مش متظبط.');
+    const prev = await ghGetJson(env, 'data/notices.json').catch(function () { return null; });
+    const items = (prev && prev.doc && Array.isArray(prev.doc.items)) ? prev.doc.items : [];
+    const dup = items.filter(function (x) {
+      return x && x.title === title && (Date.now() - new Date(x.at).getTime()) < 120000;
+    })[0];
+    if (dup) throw new Error('الإشعار ده اتبعت حالًا — مش هيتبعت مرتين.');
+    const nid = 'nt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const payload = {
+      app_id: APP_ID,
+      headings: { ar: title, en: title },
+      contents: { ar: text, en: text },
+      chrome_web_icon: iconFor('news'),
+      web_push_topic: 'notice-' + nid,
+      url: SITE,
+      ttl: 86400
+    };
+    const r = await fetch('https://api.onesignal.com/notifications?c=web', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Key ' + key },
+      body: JSON.stringify(payload)
+    });
+    const txt = await r.text();
+    let j = {};
+    try { j = JSON.parse(txt); } catch (e) { j = {}; }
+    if (!r.ok || (j.errors && j.errors.length)) throw new Error('الإرسال فشل: ' + String(txt).slice(0, 140));
+    const recipients = Number(j.recipients || 0);
+    const item = { id: nid, at: new Date().toISOString(), title: title, text: text, recipients: recipients, oid: j.id || '' };
+    await appendVerified(env, 'data/notices.json', 'items', item, 'إشعار: ' + title.slice(0, 30));
+    return { id: nid, recipients: recipients };
+  }
   if (act === 'vmsg-seen') {
     const doc = await vmsgRead(env);
     doc.adminSeenAt = new Date().toISOString();
@@ -1716,6 +1753,11 @@ async function ownerHandle(req, env, u) {
       const st = await shopStateRead(env, 'demo');
       const sh = await shopRead(env, 'demo').catch(function () { return null; });
       return ownerJson({ ok: true, ver: VER, state: st, shopPaused: !!(sh && sh.paused), updated: sh && sh.updated, prods: sh && sh.products ? sh.products.length : 0 });
+    }
+    if (part === 'notices') {
+      const g = await ghGetJson(env, 'data/notices.json').catch(function () { return null; });
+      const items = (g && g.doc && Array.isArray(g.doc.items)) ? g.doc.items.slice().reverse() : [];
+      return ownerJson({ ok: true, items: items });
     }
     if (part === 'msgs') {
       const doc = await vmsgRead(env);
