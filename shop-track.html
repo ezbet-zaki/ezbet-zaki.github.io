@@ -252,7 +252,12 @@
   $('trk').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); track(); } });
 
   var pre = qs0.get('no') || qs0.get('phone');
-  if (pre) { $('trk').value = pre; track(); }
+  $('trk').addEventListener('input', function (e) {
+    var v = e.target.value;
+    var conv = v.replace(/[0-9]/g, function (d) { return AR.charAt(+d); });
+    if (conv !== v) { var pos = e.target.selectionStart; e.target.value = conv; try { e.target.setSelectionRange(pos, pos); } catch (err) {} }
+  });
+  if (pre) { $('trk').value = ar(pre); track(); }
 })();
 </script>
 </body>
