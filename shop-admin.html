@@ -839,25 +839,64 @@
 
   function uploadImage(file, id) {
     return new Promise(function (resolve, reject) {
-      var img = new Image();
-      var url = URL.createObjectURL(file);
-      img.onload = function () {
-        var max = 800;
-        var w = img.width, h = img.height;
-        if (w > max || h > max) { var s = Math.min(max / w, max / h); w = Math.round(w * s); h = Math.round(h * s); }
-        var c = document.createElement('canvas'); c.width = w; c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
-        var data = c.toDataURL('image/jpeg', 0.82);
-        URL.revokeObjectURL(url);
-        fetch(WORKER + '/shop/upload', {
-          method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ password: pw, slug: slug, id: id, type: 'image/jpeg', b64: data })
-        }).then(function (r) { return r.json(); })
-          .then(function (j) { if (j.ok) resolve(j.url); else reject(new Error(j.error || 'فشل الرفع')); })
-          .catch(reject);
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('الملف مش صورة')); };
-      img.src = url;
+      if (!file) { reject(new Error('مفيش ملف.')); return; }
+      var name = String(file.name || '');
+      var heic = /\.(heic|heif)$/i.test(name) || /heic|heif/i.test(String(file.type || ''));
+      function fail(msg) { reject(new Error(msg)); }
+      function drawAndSend(src, revoke) {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var max = 700;
+            var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            if (!w || !h) { if (revoke) URL.revokeObjectURL(src); fail('الصورة مش مقروءة — جرّب صورة تانية.'); return; }
+            if (w > max || h > max) { var sc = Math.min(max / w, max / h); w = Math.round(w * sc); h = Math.round(h * sc); }
+            var c = document.createElement('canvas'); c.width = w; c.height = h;
+            var ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            var data = c.toDataURL('image/jpeg', 0.82);
+            if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
+            if (revoke) URL.revokeObjectURL(src);
+            /* معاينة فورية قبل الرفع */
+            try { $('slogothumb').src = data; $('slogothumb').hidden = false; } catch (e) {}
+            fetch(WORKER + '/shop/upload', {
+              method: 'POST', headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ password: pw, slug: slug, id: id, type: 'image/jpeg', b64: data })
+            }).then(function (r) { return r.json(); })
+              .then(function (j) { if (j && j.ok) resolve(j.url); else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+              .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
+          } catch (e) { if (revoke) URL.revokeObjectURL(src); fail('الصورة مش قابلة للقراءة.'); }
+        };
+        img.onerror = function () {
+          if (revoke) URL.revokeObjectURL(src);
+          fail(heic ? 'صورة الآيفون (HEIC) مش بتتقرا على المتصفح — حوّلها JPG أو اختار صورة من الكاميرا بصيغة JPG.' : 'الملف مش صورة مدعومة — جرّب JPG أو PNG.');
+        };
+        img.src = src;
+      }
+      /* الطريقة الأحدث: بتحافظ على اتجاه الصورة وتقرا صيغ أكتر */
+      if (window.createImageBitmap) {
+        createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+          var max = 700;
+          var w = bmp.width, h = bmp.height;
+          if (w > max || h > max) { var sc = Math.min(max / w, max / h); w = Math.round(w * sc); h = Math.round(h * sc); }
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(bmp, 0, 0, w, h);
+          var data = c.toDataURL('image/jpeg', 0.82);
+          if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
+          try { $('slogothumb').src = data; $('slogothumb').hidden = false; } catch (e) {}
+          fetch(WORKER + '/shop/upload', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ password: pw, slug: slug, id: id, type: 'image/jpeg', b64: data })
+          }).then(function (r) { return r.json(); })
+            .then(function (j) { if (j && j.ok) resolve(j.url); else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+            .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
+        }).catch(function () { drawAndSend(URL.createObjectURL(file), true); });
+      } else {
+        drawAndSend(URL.createObjectURL(file), true);
+      }
     });
   }
 
@@ -901,10 +940,11 @@
   $('slogofile').addEventListener('change', function () {
     var f = $('slogofile').files && $('slogofile').files[0];
     if (!f) return;
-    setStatus($('status'), 'بنرفع الشعار…', true);
-    uploadImage(f, 'logo').then(function (u) {
+    setStatus($('status'), 'بنجهّز الشعار…', true);
+    uploadImage(f, 'logo' + Date.now().toString(36).slice(-4)).then(function (u) {
       $('slogo').value = u; $('slogothumb').src = u; $('slogothumb').hidden = false;
-      setStatus($('status'), 'الشعار اترفع ✓ — دوس «حفظ بيانات المحل».', true);
+      setStatus($('status'), 'الشعار اترفع ✓ — بنحفظه…', true);
+      try { saveShopInfo(); } catch (e) {}
     }).catch(function (e) { setStatus($('status'), 'الشعار مشترفع: ' + e.message, false); });
   });
 
