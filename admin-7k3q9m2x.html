@@ -1575,8 +1575,55 @@ checkServer();
         }
         box.innerHTML = h;
         var th = $('chatThread'); if (th) th.scrollTop = th.scrollHeight;
+        /* ربط مباشر: الزرار والخانة اللي اتولدوا دلوقتي بالظبط */
+        var rInp = $('chatReply');
+        var rBtn = box.querySelector('[data-a=chat-reply]');
+        var sendReply = function () {
+          var txt = (rInp && rInp.value || '').trim();
+          var errBox = $('chatErr');
+          if (errBox) errBox.textContent = '';
+          if (txt.length < 2) { if (errBox) errBox.textContent = 'اكتب الرد الأول.'; return; }
+          if (rBtn) rBtn.disabled = true;
+          fetch(OWNER + '/act', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-admin-pass': pass() },
+            body: JSON.stringify({ slug: MSG_SLUG, act: 'chat-send', text: txt })
+          }).then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (rBtn) rBtn.disabled = false;
+              if (!j || !j.ok) { if (errBox) errBox.textContent = (j && j.error) || 'الرد مبعتش، جرّب تاني.'; return; }
+              if (rInp) rInp.value = '';
+              if (j.msgs) renderThread(j.msgs);
+            })
+            .catch(function (e) {
+              if (rBtn) rBtn.disabled = false;
+              if (errBox) errBox.textContent = 'مش قادر أبعت الرد: ' + (e.message || '');
+            });
+        };
+        if (rBtn) rBtn.onclick = function (ev) { ev.preventDefault(); sendReply(); };
+        if (rInp) rInp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); sendReply(); } });
       })
       .catch(function (e) { box.innerHTML = '<div class="hint">مش عارف أفتح المحادثة: ' + esc(e.message || '') + '</div>'; });
+  }
+  function renderThread(msgs) {
+    var th = $('chatThread');
+    if (!th) return;
+    th.innerHTML = '';
+    if (!msgs || !msgs.length) { th.appendChild(Object.assign(document.createElement('div'), { className: 'hint', textContent: 'مفيش رسائل.' })); return; }
+    msgs.slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }).forEach(function (m) {
+      var me = m.who === 'admin';
+      var w = document.createElement('div');
+      w.style.cssText = 'align-self:' + (me ? 'flex-start' : 'flex-end') + ';max-width:82%;background:' + (me ? '#e8f0fb' : '#fff3d6') + ';border:1px solid ' + (me ? '#cfe0f6' : '#f0dca8') + ';border-radius:12px;padding:8px 11px';
+      var hd = document.createElement('div');
+      hd.style.cssText = 'font-size:11px;color:#6b7a8d;font-weight:800;margin-bottom:2px';
+      hd.textContent = (me ? 'الإدارة' : 'صاحب المحل') + ' — ' + when(m.at);
+      var bd = document.createElement('div');
+      bd.style.cssText = 'font-size:13.5px';
+      bd.textContent = m.text;
+      w.appendChild(hd); w.appendChild(bd);
+      th.appendChild(w);
+    });
+    th.scrollTop = th.scrollHeight;
   }
   function switchTab(which) {
     var shops = which === 'shops', vis = which === 'visitors', msgs = which === 'msgs';
