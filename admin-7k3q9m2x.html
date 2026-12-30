@@ -1412,7 +1412,7 @@ checkServer();
         var last = msgs[msgs.length - 1] || {};
         h += '<tr><td><b>' + esc(sh.name || sh.slug) + '</b>' + (sh.paused ? ' <span style="color:#b42318;font-weight:800;font-size:11.5px">موقوف</span>' : '') + '</td>' +
           '<td>' + esc(String(last.text || '').slice(0, 60)) + ' <span class="hint">' + when(last.at) + '</span></td>' +
-          '<td>' + (sh.chatUnread ? '<b style="color:#d92d20">' + ar(sh.chatUnread) + '</b>' : '—') + '</td>' +
+          '<td>' + (sh.chatUnread ? '<b style="color:#d92d20">محتاجة ردك (' + ar(sh.chatUnread) + ')</b>' : '<span style="color:#0f7b3f;font-weight:800">اترد عليها</span>') + '</td>' +
           '<td><button class="btn pri mini" data-a="open-chat" data-slug="' + esc(sh.slug) + '">افتح المحادثة</button></td></tr>';
       });
       h += '</tbody></table>';

@@ -224,31 +224,74 @@
     window.print();
   }
 
-  function cancelOrder(ord) {
-    var ph = deAr($('trk').value || '');
-    if (ph.length < 9) {
-      var typed = window.prompt('اكتب رقم التليفون اللي عملت بيه الطلب عشان نأكد الإلغاء', '');
-      if (typed == null) return;
-      ph = deAr(typed);
-    }
-    if (ph.length < 9) { alert('رقم التليفون مش صحيح.'); return; }
-    var why = window.prompt('اكتب سبب إلغاء الطلب رقم ' + ar(ord.no) + ' (إلزامي)', '');
-    if (why == null) return;
-    why = String(why).trim();
-    if (why.length < 3) { alert('لازم تكتب سبب الإلغاء عشان يتم.'); return; }
-    fetch(WORKER + '/shop/order-cancel', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ slug: slug, no: ord.no, phone: ph, reason: why })
-    }).then(function (r) { return r.json(); })
-      .then(function (j) { if (j.ok) { track(); } else { alert(j.error || 'الإلغاء ماحصلش.'); } })
-      .catch(function () { alert('مش قادر أوصل للسيرفر.'); });
+  var CANCEL_REASONS = ['المنتج خلص', 'المنتج غير متوفر حاليًا', 'العميل طلب الإلغاء', 'العميل مش بيرد', 'العنوان غلط / خارج نطاق التوصيل', 'طلب مكرر', 'مشكلة في السعر', 'سبب آخر'];
+  function cancelOrder(ord, card) {
+    if (card.querySelector('.cnlbox')) return;
+    var box = el('div', 'cnlbox');
+    box.style.cssText = 'margin-top:9px;padding:10px;border:1px solid #f0c4c4;border-radius:12px;background:#fff5f5';
+    box.appendChild(el('div', '', 'اختار سبب الإلغاء (إلزامي):'));
+    var chosen = '';
+    var wrapB = el('div');
+    wrapB.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:7px 0';
+    var ta = document.createElement('textarea');
+    ta.rows = 2; ta.placeholder = 'اكتب سبب الإلغاء';
+    ta.style.cssText = 'display:none;width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:13px';
+    CANCEL_REASONS.forEach(function (r) {
+      var b = el('button', '', r);
+      b.type = 'button';
+      b.style.cssText = 'padding:8px 12px;border-radius:10px;border:1px solid #d8dee7;background:#fff;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer';
+      b.onclick = function () {
+        chosen = r;
+        Array.prototype.forEach.call(wrapB.children, function (x) { x.style.background = '#fff'; x.style.borderColor = '#d8dee7'; x.style.color = ''; });
+        b.style.background = '#d92d20'; b.style.borderColor = '#d92d20'; b.style.color = '#fff';
+        ta.style.display = (r === 'سبب آخر') ? 'block' : 'none';
+        if (r === 'سبب آخر') ta.focus();
+      };
+      wrapB.appendChild(b);
+    });
+    box.appendChild(wrapB);
+    box.appendChild(ta);
+    var row = el('div');
+    row.style.cssText = 'display:flex;gap:8px;margin-top:8px';
+    var okb = el('button', 'addbtn', 'تأكيد الإلغاء'); okb.type = 'button';
+    var nob = el('button', '', 'رجوع'); nob.type = 'button';
+    nob.style.cssText = 'padding:9px 14px;border-radius:10px;border:1px solid #d8dee7;background:#fff;font:inherit;font-weight:800;cursor:pointer';
+    nob.onclick = function () { box.remove(); };
+    okb.onclick = function () {
+      if (!chosen) { alert('اختار سبب الإلغاء الأول.'); return; }
+      var reason = (chosen === 'سبب آخر') ? (ta.value || '').trim() : chosen;
+      if (chosen === 'سبب آخر' && reason.length < 3) { ta.focus(); return; }
+      var ph = deAr($('trk').value || '');
+      if (ph.length < 9) {
+        var typed = window.prompt('اكتب رقم التليفون اللي عملت بيه الطلب عشان نأكد الإلغاء', '');
+        if (typed == null) return;
+        ph = deAr(typed);
+      }
+      if (ph.length < 9) { alert('رقم التليفون مش صحيح.'); return; }
+      okb.disabled = true;
+      fetch(WORKER + '/shop/order-cancel', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ slug: slug, no: ord.no, phone: ph, reason: reason })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          okb.disabled = false;
+          if (j && j.ok) {
+            ord.status = 'ملغي';
+            ord.cancelReason = reason;
+            ord.cancelledBy = 'customer';
+            ord.cancelledAt = new Date().toISOString();
+            box.remove();
+            track();
+          } else alert((j && j.error) || 'الإلغاء ماحصلش.');
+        })
+        .catch(function () { okb.disabled = false; alert('مش قادر أوصل للسيرفر.'); });
+    };
+    row.appendChild(okb); row.appendChild(nob);
+    box.appendChild(row);
+    card.appendChild(box);
+    box.scrollIntoView({ block: 'center' });
   }
 
-  function starLine(n) {
-    var w = el('span', 'starrow');
-    for (var i = 1; i <= 5; i++) w.appendChild(el('span', i <= n ? 'on' : 'off', '★'));
-    return w;
-  }
   function ratingBlock(ord) {
     var box = el('div', 'ratebox');
     if (Number(ord.rating) >= 1) {
@@ -340,7 +383,7 @@
           acts.appendChild(prt);
           if (ord.status === 'جديد' || ord.status === 'تمت الموافقة') {
             var cn = el('button', 'cnl', 'إلغاء الطلب'); cn.type = 'button';
-            cn.onclick = function () { cancelOrder(ord); };
+            cn.onclick = function () { cancelOrder(ord, b); };
             acts.appendChild(cn);
           }
           b.appendChild(acts);

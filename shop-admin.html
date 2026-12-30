@@ -731,17 +731,34 @@
   }
 
 
+  var CANCEL_REASONS = ['المنتج خلص', 'المنتج غير متوفر حاليًا', 'العميل طلب الإلغاء', 'العميل مش بيرد', 'العنوان غلط / خارج نطاق التوصيل', 'طلب مكرر', 'مشكلة في السعر', 'سبب آخر'];
   function showCancelBox(o, card, acts, btn) {
     if (card.querySelector('.cnlbox')) return;
     btn.style.display = 'none';
     var box = el2('div', 'cnlbox');
     box.style.cssText = 'margin-top:8px;padding:10px;border:1px solid rgba(212,0,0,.45);border-radius:12px;background:rgba(212,0,0,.10)';
-    box.appendChild(el2('div', 'hint2', 'سبب الإلغاء إلزامي — اكتبه عشان يتم الإلغاء:'));
-    var inp = document.createElement('input');
-    inp.type = 'text';
-    inp.placeholder = 'مثال: المنتج خلص من عندنا';
-    inp.style.cssText = 'width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0d1b2a;color:#fff;font:700 14px Cairo;margin-top:6px';
-    box.appendChild(inp);
+    box.appendChild(el2('div', 'hint2', 'اختار سبب الإلغاء (إلزامي):'));
+    var chosen = '';
+    var wrapB = document.createElement('div');
+    wrapB.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:7px';
+    var ta = document.createElement('textarea');
+    ta.rows = 2; ta.placeholder = 'اكتب سبب الإلغاء';
+    ta.style.cssText = 'display:none;width:100%;margin-top:7px;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0d1b2a;color:#fff;font:700 13.5px Cairo';
+    CANCEL_REASONS.forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn-ghost'; b.textContent = r;
+      b.style.cssText = 'padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:700 13px Cairo;cursor:pointer';
+      b.onclick = function () {
+        chosen = r;
+        Array.prototype.forEach.call(wrapB.children, function (x) { x.style.background = 'transparent'; x.style.borderColor = 'rgba(255,255,255,.3)'; });
+        b.style.background = '#d92d20'; b.style.borderColor = '#d92d20';
+        ta.style.display = (r === 'سبب آخر') ? 'block' : 'none';
+        if (r === 'سبب آخر') ta.focus();
+      };
+      wrapB.appendChild(b);
+    });
+    box.appendChild(wrapB);
+    box.appendChild(ta);
     var row = el2('div', 'acts');
     row.style.marginTop = '8px';
     var okb = document.createElement('button');
@@ -750,8 +767,9 @@
     no.type = 'button'; no.textContent = 'رجوع';
     no.onclick = function () { box.remove(); btn.style.display = ''; };
     okb.onclick = function () {
-      var reason = (inp.value || '').trim();
-      if (reason.length < 3) { inp.focus(); inp.style.borderColor = '#ff6b6b'; return; }
+      if (!chosen) { setStatus($('ordStatus'), 'اختار سبب الإلغاء الأول.', false); return; }
+      var reason = (chosen === 'سبب آخر') ? (ta.value || '').trim() : chosen;
+      if (chosen === 'سبب آخر' && reason.length < 3) { ta.focus(); ta.style.borderColor = '#ff6b6b'; return; }
       okb.disabled = true;
       fetch(WORKER + '/shop/order-status', {
         method: 'POST', headers: { 'content-type': 'application/json' },
@@ -759,15 +777,25 @@
       }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
         .then(function (res) {
           okb.disabled = false;
-          if (res.s === 200 && res.j.ok) { setStatus($('ordStatus'), 'اتلغى الطلب ✓', true); loadOrders(); }
-          else setStatus($('ordStatus'), (res.j && res.j.error) || 'الإلغاء ماحصلش.', false);
+          if (res.s === 200 && res.j.ok) {
+            /* يتلغي على الشاشة فورًا: يتشال من الشغال وينزل في الملغية */
+            for (var i = 0; i < orders.length; i++) {
+              if (String(orders[i].no) === String(o.no)) {
+                orders[i].status = 'ملغي';
+                orders[i].cancelReason = reason;
+                orders[i].cancelledBy = 'shop';
+                orders[i].cancelledAt = new Date().toISOString();
+              }
+            }
+            setStatus($('ordStatus'), 'اتلغى الطلب ✓', true);
+            renderOrders();
+          } else setStatus($('ordStatus'), (res.j && res.j.error) || 'الإلغاء ماحصلش.', false);
         })
         .catch(function () { okb.disabled = false; setStatus($('ordStatus'), 'مش قادر أوصل للسيرفر.', false); });
     };
     row.appendChild(okb); row.appendChild(no);
     box.appendChild(row);
     card.appendChild(box);
-    inp.focus();
   }
   function setOrderStatus(o, st) {
     setStatus($('ordStatus'), 'بنحدّث الحالة…', true);
