@@ -179,7 +179,8 @@ textarea#body{min-height:230px}
         <button class="btn pri" id="shopsRefresh" type="button">تحديث القائمة</button>
         <button class="btn ghost" id="shopNewBtn" type="button">محل جديد</button>
       </div>
-      <p class="ownnote">كل المحلات اللي على الموقع، بمنتجاتها وطلباتها وسجل النشاط. أي محل جديد بيظهر هنا لوحده.</p>
+      <p class="ownnote">كل المحلات اللي على الموقع، بمنتجاتها وطلباتها وباسورد إدارة كل محل وسجل النشاط. أي محل جديد بيظهر هنا لوحده، وبياخد باسورد تلقائي.</p>
+      <p class="ownnote">باسورد صفحة الأخبار دي (باسوردك انت) متسجل في الخزنة، ومش بيتعرض هنا.</p>
       <div class="hint" id="shopsMsg"></div>
     </div>
     <div id="shopsList"></div>
@@ -907,6 +908,19 @@ checkServer();
       html += '<input type="text" data-f="logo" value="' + esc(sh.logo) + '" placeholder="رابط الشعار (اختياري)" style="max-width:260px">';
       html += '<button class="btn pri mini" data-a="shop-save">حفظ البيانات</button></div>';
 
+      var pw = sh.password || '';
+      html += '<h4>باسورد إدارة المحل</h4><div class="row" style="align-items:center">';
+      if (pw) {
+        html += '<code class="pwbox" data-pw="' + esc(pw) + '" style="background:#f2f6fb;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:700 13px Cairo;letter-spacing:1px">••••••••</code>';
+        html += '<button class="btn mini" data-a="pw-show">إظهار</button>';
+        html += '<button class="btn ghost mini" data-a="pw-copy">نسخ</button>';
+      } else {
+        html += '<span class="hint" style="margin:0">الباسورد مش متسجل هنا لسه — اضغط «تعيين باسورد».</span>';
+      }
+      html += '<button class="btn gold mini" data-a="pw-change">' + (pw ? 'تغيير الباسورد' : 'تعيين باسورد') + '</button>';
+      if (sh.passwordAt) html += '<span class="hint" style="margin:0">آخر تغيير: ' + when(sh.passwordAt) + '</span>';
+      html += '</div>';
+
       html += '<h4>المنتجات (' + ar(pcount) + ')</h4><table class="tbl"><thead><tr><th>الاسم</th><th>السعر</th><th>قبل الخصم</th><th>الكمية</th><th>الوحدة</th><th>القسم</th><th>متاح</th><th></th></tr></thead><tbody>';
       (sh.products || []).forEach(function (pr) {
         html += '<tr data-id="' + esc(pr.id) + '">';
@@ -1017,6 +1031,20 @@ checkServer();
     } else if (a === 'order-delete') {
       if (!confirm('تمسح الطلب رقم ' + ar(row.getAttribute('data-no')) + ' نهائيًا؟')) return;
       act(slug, 'order-delete', { no: row.getAttribute('data-no') }, 'الطلب اتمسح ✓');
+    } else if (a === 'pw-show') {
+      var box = shopEl.querySelector('.pwbox');
+      if (box) box.textContent = (box.textContent === '••••••••') ? box.getAttribute('data-pw') : '••••••••';
+    } else if (a === 'pw-copy') {
+      var box2 = shopEl.querySelector('.pwbox');
+      var pwv = box2 ? box2.getAttribute('data-pw') : '';
+      if (pwv && navigator.clipboard) navigator.clipboard.writeText(pwv).then(function () { $('shopsMsg').textContent = 'الباسورد اتنسخ ✓'; });
+    } else if (a === 'pw-change') {
+      var np = window.prompt('اكتب باسورد إدارة المحل الجديد (٦ حروف على الأقل). سيبه فاضي وهو يعمل واحد عشوائي.', '');
+      if (np === null) return;
+      np = np.trim();
+      if (!np) { np = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 4); }
+      if (np.length < 6) { $('shopsMsg').textContent = 'الباسورد قصير — ٦ حروف على الأقل.'; return; }
+      act(slug, 'shop-pass', { password: np }, 'الباسورد اتغير ✓ — اضغط «إظهار» تشوفه.');
     } else if (a === 'order-inv') {
       var sh = SHOPS.filter(function (x) { return x.slug === slug; })[0] || {};
       var ord = (sh.orders || []).filter(function (x) { return String(x.no) === String(row.getAttribute('data-no')); })[0];
