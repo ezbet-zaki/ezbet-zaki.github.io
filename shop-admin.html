@@ -144,6 +144,19 @@
   #rateBox .rname{font-weight:800;font-size:12.5px;color:#0d2a4a}
   #rateBox .rtext{font-size:13px;margin:3px 0}
   #rateBox .rdate{font-size:11.5px;color:#6b7a8d}
+  #chatWrap{position:fixed;inset:auto 0 0 0;z-index:9000;background:#fff;border-top:2px solid var(--gold);box-shadow:0 -8px 30px rgba(0,0,0,.18);border-radius:16px 16px 0 0;max-height:72vh;display:flex;flex-direction:column}
+  #chatWrap.hide{display:none}
+  .chathead{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-weight:800;color:#0d2a4a}
+  .chathead button{background:#eef2f7;border:1px solid var(--line);border-radius:9px;padding:6px 11px;font:inherit;font-weight:800;cursor:pointer}
+  .chatmsgs{flex:1 1 auto;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:#f7f9fc}
+  .chatbub{max-width:82%;padding:8px 11px;border-radius:12px;font-size:13.5px;line-height:1.6}
+  .chatbub.me{align-self:flex-start;background:#fff3d6;border:1px solid #f0dca8}
+  .chatbub.them{align-self:flex-end;background:#e8f0fb;border:1px solid #cfe0f6}
+  .chatbub .who{font-size:11px;color:#6b7a8d;font-weight:800;margin-bottom:2px}
+  .chatrow{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+  .chatrow input{flex:1 1 auto;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+  .chatrow button{background:var(--gold);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:900;cursor:pointer}
+  .chatbtn{display:inline-flex;align-items:center;gap:6px;background:#0d2a4a;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -233,6 +246,7 @@
     <div class="pubbar">
       <span class="status" id="pubStatus" style="margin:0"></span>
       <span class="sp"></span>
+      <button class="chatbtn" id="chatOpen" type="button" style="margin-inline-end:8px">تواصل مع الإدارة</button>
       <button class="btn-pub" id="publishBtn" type="button" disabled>انشر</button>
     </div>
 
@@ -313,7 +327,7 @@
         var box = document.createElement('div');
         box.className = 'box';
         box.style.cssText = 'max-width:520px;margin:24px auto;text-align:center';
-        box.innerHTML = '<h2 style="margin:0 0 8px;color:#b42318">المحل بتاعك موقوف من الإدارة</h2><p style="margin:0;color:#3c5570;font-weight:700">الرجاء التواصل مع فريق الدعم.</p>';
+        box.innerHTML = '<h2 style="margin:0 0 8px;color:#b42318">المحل بتاعك موقوف من الإدارة</h2><p style="margin:0 0 12px;color:#3c5570;font-weight:700">الرجاء التواصل مع فريق الدعم.</p><button id="chatOpen2" class="chatbtn" type="button">تواصل مع الإدارة</button>';
         document.querySelector('.wrap').appendChild(box);
         return;
       }
@@ -857,6 +871,65 @@
   $('saveShopBtn').onclick = saveShopInfo;
 
 
+  /* ===== دردشة الدعم مع إدارة الموقع ===== */
+  function whenChat(iso) {
+    try { return new Date(iso).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\u200f/g, ''); }
+    catch (e) { return ''; }
+  }
+  function renderChat(msgs) {
+    var box = $('chatMsgs');
+    box.innerHTML = '';
+    if (!msgs || !msgs.length) {
+      var h = document.createElement('div');
+      h.className = 'hint2';
+      h.textContent = 'مفيش رسائل لسه — اكتب رسالتك للإدارة وهترد عليك هنا.';
+      box.appendChild(h);
+      return;
+    }
+    msgs.slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }).forEach(function (m) {
+      var side = (m.who === 'admin') ? 'them' : 'me';
+      var b = document.createElement('div');
+      b.className = 'chatbub ' + side;
+      var w = document.createElement('div'); w.className = 'who';
+      w.textContent = (side === 'me' ? 'أنا' : 'إدارة الموقع') + ' — ' + whenChat(m.at);
+      var t = document.createElement('div'); t.textContent = m.text;
+      b.appendChild(w); b.appendChild(t);
+      box.appendChild(b);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+  function loadChat() {
+    if (!pw) return;
+    fetch(WORKER + '/shop/chat-list', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, password: pw }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) renderChat(j.msgs); })
+      .catch(function () {});
+  }
+  function openChat() {
+    if (!pw) { alert('اكتب كلمة السر الأول.'); return; }
+    $('chatWrap').classList.remove('hide');
+    loadChat();
+  }
+  function sendChat() {
+    var v = ($('chatIn').value || '').trim();
+    if (v.length < 2) { alert('اكتب رسالتك الأول.'); return; }
+    $('chatIn').value = '';
+    fetch(WORKER + '/shop/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, password: pw, text: v }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) renderChat(j.msgs); else alert((j && j.error) || 'الرسالة مبعتتش.'); })
+      .catch(function () { alert('مش قادر أوصل للسيرفر.'); });
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.id) return;
+    if (t.id === 'chatOpen' || t.id === 'chatOpen2') { openChat(); return; }
+    if (t.id === 'chatClose') { $('chatWrap').classList.add('hide'); return; }
+    if (t.id === 'chatSend') { sendChat(); return; }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.target && ev.target.id === 'chatIn' && ev.key === 'Enter') { ev.preventDefault(); sendChat(); }
+  });
+
   fillCats();
   $('loginBtn').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
@@ -903,6 +976,11 @@
   $('back2').onclick = function () { stepGo(2); };
 })();
 </script>
+<div id="chatWrap" class="hide">
+  <div class="chathead"><span>الدردشة مع إدارة الموقع</span><button id="chatClose" type="button">إغلاق</button></div>
+  <div id="chatMsgs" class="chatmsgs"></div>
+  <div class="chatrow"><input id="chatIn" placeholder="اكتب رسالتك للإدارة…"><button id="chatSend" type="button">إرسال</button></div>
+</div>
 <div id="printRoot"></div>
 </body>
 </html>

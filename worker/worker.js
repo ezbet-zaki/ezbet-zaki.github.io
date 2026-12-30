@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v45-ratings';
+const VER = 'v46-shop-chat';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1281,6 +1281,15 @@ async function shopStateRead(env, slug) {
   try { const g = await ghGetJson(env, shopStatePath(slug)); return (g && g.doc) || {}; } catch (e) { return {}; }
 }
 async function shopStateWrite(env, slug, st) { return ghPutJson(env, shopStatePath(slug), st, 'متجر: حالة المحل ' + slug); }
+function shopChatPath(slug) { return 'data/shop-' + slug + '-chat.json'; }
+async function shopChatRead(env, slug) {
+  try {
+    const g = await ghGetJson(env, shopChatPath(slug));
+    if (g && g.doc && Array.isArray(g.doc.msgs)) return { msgs: g.doc.msgs, adminSeenAt: g.doc.adminSeenAt || '', shopSeenAt: g.doc.shopSeenAt || '' };
+  } catch (e) {}
+  return { msgs: [], adminSeenAt: '', shopSeenAt: '' };
+}
+async function shopChatWrite(env, slug, doc) { return ghPutJson(env, shopChatPath(slug), doc, 'متجر: دردشة الدعم ' + slug); }
 function shopRatingSummary(orders) {
   const rs = (orders || []).map(function (o) { return Number(o && o.rating); }).filter(function (n) { return n >= 1 && n <= 5; });
   if (!rs.length) return { avg: 0, count: 0 };
@@ -1420,7 +1429,7 @@ async function ownerShopsList(env) {
   const slugs = [];
   (items || []).forEach(function (it) {
     const nm = String(it.name || '');
-    if (/(orders|log|auth|state)\.json$/.test(nm)) return;
+    if (/(orders|log|auth|state|chat)\.json$/.test(nm)) return;
     const m = /^shop-([a-z0-9][a-z0-9-]{1,30})\.json$/.exec(nm);
     if (m && slugs.indexOf(m[1]) < 0) slugs.push(m[1]);
   });
@@ -1432,6 +1441,8 @@ async function ownerShopsList(env) {
     const auth = await shopAuthInfo(env, slug);
     let log = null;
     try { const lg = await ghGetJson(env, shopLogPath(slug)); log = lg && lg.doc; } catch (e) {}
+    let chat = { msgs: [], adminSeenAt: '', shopSeenAt: '' };
+    try { chat = await shopChatRead(env, slug); } catch (e) {}
     out.push({
       slug: slug,
       name: (shop && shop.name) || slug,
@@ -1441,6 +1452,8 @@ async function ownerShopsList(env) {
       logo: (shop && shop.logo) || '',
       updated: (shop && shop.updated) || '',
       products: (shop && shop.products) || [],
+      chat: chat.msgs,
+      chatUnread: chat.msgs.filter(function (m) { return m.who === 'shop' && String(m.at) > String(chat.adminSeenAt || ''); }).length,
       orders: (ord && ord.orders) || [],
       next: (ord && ord.next) || 1001,
       password: auth.password,
@@ -1495,6 +1508,22 @@ async function ownerAct(env, body) {
     await shopStateWrite(env, slug, { paused: on, at: new Date().toISOString() });
     await shopLogAppend(env, slug, 'owner', on ? 'إيقاف المحل' : 'تشغيل المحل', (shop && shop.name) || slug);
     return { paused: on };
+  }
+  if (act === 'chat-read') {
+    const chat = await shopChatRead(env, slug);
+    chat.adminSeenAt = new Date().toISOString();
+    await shopChatWrite(env, slug, chat);
+    return { msgs: chat.msgs };
+  }
+  if (act === 'chat-send') {
+    const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 800);
+    if (text.length < 2) throw new Error('اكتب رسالتك الأول.');
+    const chat = await shopChatRead(env, slug);
+    chat.msgs.push({ at: new Date().toISOString(), who: 'admin', text: text });
+    chat.adminSeenAt = new Date().toISOString();
+    await shopChatWrite(env, slug, chat);
+    await shopLogAppend(env, slug, 'owner', 'رسالة للإدارة', text.slice(0, 60));
+    return { msgs: chat.msgs };
   }
   if (act === 'type-add') {
     const t = String(body.type || '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -1882,6 +1911,25 @@ async function shopHandle(req, env, u) {
     } catch (e) {
       return shopJson({ ok: false, error: String(e.message || e) }, 400);
     }
+  }
+  if (part === 'chat' || part === 'chat-list') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const authed = await shopAuthedSlug(env, slug, body.password);
+    if (!authed) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+    const chat = await shopChatRead(env, slug);
+    if (part === 'chat-list') {
+      chat.shopSeenAt = new Date().toISOString();
+      await shopChatWrite(env, slug, chat);
+      return shopJson({ ok: true, msgs: chat.msgs });
+    }
+    const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 800);
+    if (text.length < 2) return shopJson({ ok: false, error: 'اكتب رسالتك الأول.' }, 400);
+    chat.msgs.push({ at: new Date().toISOString(), who: 'shop', text: text });
+    chat.shopSeenAt = new Date().toISOString();
+    await shopChatWrite(env, slug, chat);
+    await shopLogAppend(env, slug, 'shop', 'رسالة للإدارة', text.slice(0, 60));
+    return shopJson({ ok: true, msgs: chat.msgs });
   }
   if (part === 'rate') {
     const slug = String(body.slug || 'demo');
