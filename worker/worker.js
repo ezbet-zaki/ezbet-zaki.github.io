@@ -1052,10 +1052,49 @@ async function weatherDigest(env, kind) {
   return { kind: kind, areas: out.length, out: out };
 }
 
-/* ================== متجر تجريبي (نموذج) — البيانات في KV مش في الصفحة ================== */
+/* ================== متجر تجريبي (نموذج) — البيانات في الريبو، والتحرير عن طريق الوركر ================== */
 const SHOP_ORIGIN = 'https://ezbet-zaki.github.io';
 const SHOP_SLUG_OK = /^[a-z0-9][a-z0-9-]{1,30}$/;
 const SHOP_MAX_PRODUCTS = 120;
+/* بصمة كلمة سر إدارة المحل (salt + sha256) — كلمة السر نفسها في الخزنة بس */
+const SHOP_AUTH = { salt: 'a9ec0ada8f563206c798cdd668483f8b', hash: '2fed6bd54debd915ab575c1af359083ad0bef8bba0eca2e908adef70abd2e144' };
+const SHOP_REPO = 'ezbet-zaki/ezbet-zaki.github.io';
+const SHOP_SEED = {
+  name: 'سوبر ماركت النور',
+  tagline: 'كل احتياجات البيت في مكان واحد — توصيل لعزبة زكي وشربين',
+  currency: 'ج.م',
+  updated: '2026-12-30T18:00:00.000Z',
+  products: [
+    { id: 'p01', name: 'أرز مصري فاخر', price: 34, was: 38, qty: 40, unit: 'كجم', cat: 'بقالة', img: '', avail: true },
+    { id: 'p02', name: 'سكر أبيض', price: 30, was: 0, qty: 60, unit: 'كجم', cat: 'بقالة', img: '', avail: true },
+    { id: 'p03', name: 'مكرونة إسباجتي', price: 12, was: 0, qty: 85, unit: '٤٠٠ جم', cat: 'بقالة', img: '', avail: true },
+    { id: 'p04', name: 'زيت عافية', price: 74, was: 80, qty: 25, unit: 'لتر', cat: 'بقالة', img: '', avail: true },
+    { id: 'p05', name: 'شاي العروسة', price: 42, was: 0, qty: 30, unit: '٢٥٠ جم', cat: 'بقالة', img: '', avail: true },
+    { id: 'p06', name: 'عدس أصفر', price: 31, was: 0, qty: 22, unit: '٥٠٠ جم', cat: 'بقالة', img: '', avail: true },
+    { id: 'p07', name: 'فول مدمس', price: 24, was: 0, qty: 35, unit: '٥٠٠ جم', cat: 'بقالة', img: '', avail: true },
+    { id: 'p08', name: 'دقيق فاخر', price: 27, was: 0, qty: 18, unit: 'كجم', cat: 'بقالة', img: '', avail: false },
+    { id: 'p09', name: 'مسحوق غسيل أوتوماتيك', price: 35, was: 40, qty: 12, unit: '٤٠٠ جم', cat: 'منظفات', img: '', avail: true },
+    { id: 'p10', name: 'صابون تواليت', price: 5, was: 0, qty: 90, unit: 'قطعة', cat: 'منظفات', img: '', avail: true },
+    { id: 'p11', name: 'كلور', price: 18, was: 0, qty: 28, unit: 'لتر', cat: 'منظفات', img: '', avail: true },
+    { id: 'p12', name: 'سائل أطباق', price: 29, was: 33, qty: 20, unit: 'لتر', cat: 'منظفات', img: '', avail: true },
+    { id: 'p13', name: 'مياه معدنية', price: 7, was: 0, qty: 120, unit: '١.٥ لتر', cat: 'مشروبات', img: '', avail: true },
+    { id: 'p14', name: 'كولا', price: 25, was: 0, qty: 40, unit: 'لتر', cat: 'مشروبات', img: '', avail: true },
+    { id: 'p15', name: 'عصير مانجو', price: 30, was: 34, qty: 15, unit: 'لتر', cat: 'مشروبات', img: '', avail: true },
+    { id: 'p16', name: 'شاي بلدي', price: 12, was: 0, qty: 50, unit: 'كيس', cat: 'مشروبات', img: '', avail: true },
+    { id: 'p17', name: 'تونة قطع', price: 65, was: 72, qty: 18, unit: '١٤٠ جم', cat: 'معلبات', img: '', avail: true },
+    { id: 'p18', name: 'صلصة طماطم', price: 15, was: 0, qty: 44, unit: '٣٢٠ جم', cat: 'معلبات', img: '', avail: true },
+    { id: 'p19', name: 'بسلة معلبة', price: 14, was: 0, qty: 26, unit: '٤٠٠ جم', cat: 'معلبات', img: '', avail: true },
+    { id: 'p20', name: 'جبنة بيضاء', price: 58, was: 0, qty: 14, unit: '٥٠٠ جم', cat: 'ألبان', img: '', avail: true },
+    { id: 'p21', name: 'حليب طويل الأمد', price: 38, was: 42, qty: 30, unit: 'لتر', cat: 'ألبان', img: '', avail: true },
+    { id: 'p22', name: 'زبادي طبيعي', price: 20, was: 0, qty: 24, unit: '٤٠٠ جم', cat: 'ألبان', img: '', avail: false },
+    { id: 'p23', name: 'بيض بلدي', price: 195, was: 210, qty: 9, unit: '٣٠ بيضة', cat: 'ألبان', img: '', avail: true },
+    { id: 'p24', name: 'طماطم', price: 12, was: 0, qty: 35, unit: 'كجم', cat: 'خضار', img: '', avail: true },
+    { id: 'p25', name: 'بطاطس', price: 15, was: 0, qty: 50, unit: 'كجم', cat: 'خضار', img: '', avail: true },
+    { id: 'p26', name: 'بصل', price: 10, was: 0, qty: 45, unit: 'كجم', cat: 'خضار', img: '', avail: true },
+    { id: 'p27', name: 'خيار', price: 14, was: 0, qty: 20, unit: 'كجم', cat: 'خضار', img: '', avail: true },
+    { id: 'p28', name: 'بامية', price: 40, was: 0, qty: 8, unit: 'كجم', cat: 'خضار', img: '', avail: false }
+  ]
+};
 
 function shopCors(extra) {
   return Object.assign({
@@ -1073,12 +1112,9 @@ async function sha256Hex(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s)));
   return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
 }
-async function shopAuthed(env, pass) {
-  let a = null;
-  try { a = JSON.parse((await env.EZ_STATE.get('shop:auth')) || 'null'); } catch (e) { a = null; }
-  if (!a || !a.salt || !a.hash) return false;
-  const h = await sha256Hex(String(a.salt) + String(pass || ''));
-  return safeEq(h, String(a.hash));
+async function shopAuthed(pass) {
+  const h = await sha256Hex(String(SHOP_AUTH.salt) + String(pass || ''));
+  return safeEq(h, String(SHOP_AUTH.hash));
 }
 function shopNum(v) {
   const t = String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^\d.]/g, '');
@@ -1115,14 +1151,49 @@ function shopCleanList(list) {
   }
   return out;
 }
+function shopPath(slug) { return 'data/shop-' + slug + '.json'; }
+function b64utf8(s) {
+  const bytes = new TextEncoder().encode(s);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+async function shopRead(slug) {
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + shopPath(slug) + '?t=' + Date.now(), { headers: { 'user-agent': 'ezbet-shop/1.0' } });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && Array.isArray(j.products)) return j;
+    }
+  } catch (e) {}
+  return slug === 'demo' ? SHOP_SEED : null;
+}
+async function shopWrite(env, slug, doc) {
+  const token = String(env.GH_TOKEN || '');
+  if (!token) throw new Error('GH_TOKEN ناقص');
+  const path = shopPath(slug);
+  let sha = '';
+  const g = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main', {
+    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json' }
+  });
+  if (g.ok) { const gj = await g.json(); sha = gj.sha || ''; }
+  const body = { message: 'متجر: تحديث منتجات ' + slug, content: b64utf8(JSON.stringify(doc, null, 1)), branch: 'main' };
+  if (sha) body.sha = sha;
+  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path, {
+    method: 'PUT',
+    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json', 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error('github ' + r.status + ' ' + (await r.text()).slice(0, 120));
+  return true;
+}
 async function shopHandle(req, env, u) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: shopCors() });
   const part = u.pathname.split('/').filter(Boolean)[1] || '';
   if (part === 'data') {
     const slug = String(u.searchParams.get('slug') || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
-    let d = null;
-    try { d = JSON.parse((await env.EZ_STATE.get('shop:' + slug)) || 'null'); } catch (e) { d = null; }
+    const d = await shopRead(slug);
     if (!d) return shopJson({ ok: false, error: 'المحل مش موجود.' }, 404);
     return shopJson({ ok: true, slug: slug, shop: d });
   }
@@ -1130,23 +1201,23 @@ async function shopHandle(req, env, u) {
   let body = null;
   try { body = await req.json(); } catch (e) { body = null; }
   if (!body) return shopJson({ ok: false, error: 'الطلب مش JSON سليم.' }, 400);
-  if (!(await shopAuthed(env, body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+  if (!(await shopAuthed(body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
   if (part === 'login') return shopJson({ ok: true });
   if (part === 'save') {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
     const products = shopCleanList(body.products);
     if (!products.length) return shopJson({ ok: false, error: 'مفيش منتجات سليمة.' }, 400);
-    let cur = null;
-    try { cur = JSON.parse((await env.EZ_STATE.get('shop:' + slug)) || 'null'); } catch (e) { cur = null; }
+    const cur = await shopRead(slug);
     const doc = {
-      name: String((cur && cur.name) || body.name || '').slice(0, 60),
-      tagline: String((cur && cur.tagline) || body.tagline || '').slice(0, 90),
+      name: String(body.name || (cur && cur.name) || '').slice(0, 60),
+      tagline: String(body.tagline || (cur && cur.tagline) || '').slice(0, 90),
       currency: 'ج.م',
       updated: new Date().toISOString(),
       products: products
     };
-    await env.EZ_STATE.put('shop:' + slug, JSON.stringify(doc));
+    try { await shopWrite(env, slug, doc); }
+    catch (e) { return shopJson({ ok: false, error: 'مقدرناش نحفظ دلوقتي: ' + String(e.message || e) }, 502); }
     return shopJson({ ok: true, count: products.length, updated: doc.updated });
   }
   return shopJson({ ok: false, error: 'مسار مش معروف.' }, 404);
@@ -1755,3 +1826,4 @@ async function adminPublish(req, env, u) {
     return pubJson({ ok: false, error: String(e.message || e) }, 502);
   }
 }
+/* build: v27-shop */
