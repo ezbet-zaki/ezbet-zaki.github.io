@@ -491,12 +491,28 @@
     if (!price || price <= 0) { setStatus($('status'), 'اكتب سعر صحيح.', false); stepGo(2); return; }
     var was = Number(deAr($('pwas').value)) || 0;
     if (was && was <= price) was = 0;
+    var imgUrl = $('pimg').value.trim();
+    if (imgUrl && !TRUSTED_IMG[imgUrl]) {
+      setStatus($('status'), 'بنتأكد من رابط الصورة…', true);
+      checkImage(imgUrl).then(function (okImg) {
+        if (!okImg) {
+          setStatus($('status'), 'رابط صورة المنتج مش شغال — مش بيرجع صورة (٤٠٤ أو رابط غلط). الخانة زي ما هي: صحّحها أو ارفع صورة من الجهاز.', false);
+          return;
+        }
+        pushDraft(name, price, was, imgUrl);
+      });
+      return;
+    }
+    pushDraft(name, price, was, imgUrl);
+  }
+
+  function pushDraft(name, price, was, imgUrl) {
     DRAFTS.push({
       id: PENDING_PID || newPid(),
       name: name, price: price, was: was,
       qty: Math.max(0, Math.floor(Number(deAr($('pqty').value)) || 0)),
       unit: $('punit').value.trim(), cat: $('pcat').value.trim(),
-      img: $('pimg').value.trim(), avail: true
+      img: imgUrl, avail: true
     });
     ['pname', 'pprice', 'pwas', 'pqty', 'punit', 'pimg'].forEach(function (id) { $(id).value = ''; });
     $('pthumb').hidden = true;
@@ -872,7 +888,7 @@
               method: 'POST', headers: { 'content-type': 'application/json' },
               body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
             }).then(function (r) { return r.json(); })
-              .then(function (j) { if (j && j.ok) resolve(j.path || j.url); else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+              .then(function (j) { if (j && j.ok) { var u2 = j.path || j.url; TRUSTED_IMG[u2] = 1; resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
               .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
           } catch (e) { if (revoke) URL.revokeObjectURL(src); fail('الصورة مش قابلة للقراءة.'); }
         };
@@ -899,7 +915,7 @@
             method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
           }).then(function (r) { return r.json(); })
-            .then(function (j) { if (j && j.ok) resolve(j.path || j.url); else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+            .then(function (j) { if (j && j.ok) { var u2 = j.path || j.url; TRUSTED_IMG[u2] = 1; resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
             .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
         }).catch(function () { drawAndSend(URL.createObjectURL(file), true); });
       } else {
@@ -909,6 +925,21 @@
   }
 
   var PENDING_PID = '';
+  var TRUSTED_IMG = {};
+  function checkImage(url) {
+    return new Promise(function (resolve) {
+      var u = String(url || '').trim();
+      if (!u) { resolve(true); return; }
+      if (TRUSTED_IMG[u]) { resolve(true); return; }
+      var img = new Image();
+      var done = false;
+      var fin = function (ok) { if (!done) { done = true; clearTimeout(t); resolve(ok); } };
+      var t = setTimeout(function () { fin(false); }, 12000);
+      img.onload = function () { fin(true); };
+      img.onerror = function () { fin(false); };
+      img.src = u + (u.indexOf('?') >= 0 ? '&' : '?') + '_v=' + Date.now();
+    });
+  }
   function newPid() {
     return 'p' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 90 + 10);
   }
@@ -952,8 +983,15 @@
   }
 
   function saveShopInfo() {
-    setStatus($('status'), 'بنحفظ بيانات المحل…', true);
-    fetch(WORKER + '/shop/save', {
+    var logoUrl = $('slogo').value.trim();
+    setStatus($('status'), 'بنتأكد من رابط الشعار…', true);
+    checkImage(logoUrl).then(function (okImg) {
+      if (!okImg) {
+        setStatus($('status'), 'رابط الشعار مش شغال — مش بيرجع صورة (٤٠٤ أو رابط غلط). الحقل زي ما هو: صحّحه أو ارفع صورة من الجهاز.', false);
+        return;
+      }
+      setStatus($('status'), 'بنحفظ بيانات المحل…', true);
+      fetch(WORKER + '/shop/save', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         password: pw, slug: slug, products: shop.products,
@@ -965,6 +1003,7 @@
         else setStatus($('status'), (o.j && o.j.error) || 'الحفظ فشل.', false);
       })
       .catch(function () { setStatus($('status'), 'مش قادر أوصل للسيرفر.', false); });
+    });
   }
 
   $('slogofile').addEventListener('change', function () {
