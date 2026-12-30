@@ -206,6 +206,7 @@
       if (shop.name) $('shopName').textContent = shop.name;
       if (shop.logo) { var im = $('shopLogo'); im.src = shop.logo; im.hidden = false; $('shopLogoPh').style.display = 'none'; }
       if (shop.updated) $('stamp').textContent = 'آخر تحديث للأسعار: ' + new Date(shop.updated).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }).replace(/\u200f/g, '');
+      try { if (LAST_ORDERS && LAST_ORDERS.length) printInvoice(LAST_ORDERS[0], true); } catch (e) {}
     })
     .catch(function () {});
 
