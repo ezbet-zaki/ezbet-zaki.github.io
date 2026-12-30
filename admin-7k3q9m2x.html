@@ -1515,8 +1515,8 @@ checkServer();
   (function () {
     try {
       var mp = $('msgsPane');
-      var w = document.querySelector('.wrap');
-      if (mp && w && mp.parentElement !== w) w.appendChild(mp);
+      var ref = $('shopsPane');
+      if (mp && ref && ref.parentElement && mp.parentElement !== ref.parentElement) ref.parentElement.appendChild(mp);
     } catch (e) {}
   })();
   $('tabNews').onclick = function () { switchTab('news'); };
