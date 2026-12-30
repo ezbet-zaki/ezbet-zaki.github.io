@@ -580,6 +580,8 @@
 
   $('saveShopBtn').onclick = saveShopInfo;
 
+  window.__ezshopTest = { upload: uploadImage, pw: function () { return pw; }, shop: function () { return shop; } };
+
   fillCats();
   $('loginBtn').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
