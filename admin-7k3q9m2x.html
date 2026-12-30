@@ -1197,6 +1197,9 @@ checkServer();
     return h;
   }
 
+
+  var COUNTRY_AR = {EG:'مصر',SA:'السعودية',AE:'الإمارات',KW:'الكويت',QA:'قطر',BH:'البحرين',OM:'عمان',JO:'الأردن',LB:'لبنان',SY:'سوريا',IQ:'العراق',PS:'فلسطين',SD:'السودان',YE:'اليمن',MA:'المغرب',DZ:'الجزائر',TN:'تونس',LY:'ليبيا',TR:'تركيا',US:'أمريكا',GB:'بريطانيا',DE:'ألمانيا',FR:'فرنسا',IT:'إيطاليا',ES:'إسبانيا',NL:'هولندا',BE:'بلجيكا',SE:'السويد',NO:'النرويج',DK:'الدنمارك',CA:'كندا',AU:'أستراليا',IN:'الهند',PK:'باكستان',BD:'بنغلاديش',PH:'الفلبين',ID:'إندونيسيا',MY:'ماليزيا',CN:'الصين',JP:'اليابان',KR:'كوريا',RU:'روسيا',BR:'البرازيل',NG:'نيجيريا',KE:'كينيا',ZA:'جنوب أفريقيا',GR:'اليونان',CY:'قبرص',MT:'مالطا',CH:'سويسرا',AT:'النمسا',PL:'بولندا',UA:'أوكرانيا',IR:'إيران',AF:'أفغانستان'};
+  function countryLabel(c) { return COUNTRY_AR[String(c || '').toUpperCase()] || 'دولة تانية'; }
   var PAGE_NAMES = {
     '/': 'الصفحة الرئيسية', '/index.html': 'الصفحة الرئيسية',
     '/shop.html': 'المتجر', '/shop-track.html': 'الاستعلام عن طلب',
@@ -1254,7 +1257,7 @@ checkServer();
         h += visList('مصدر الزيارة', st.refs);
         h += visList('نوع الجهاز', st.devices);
         h += visList('المتصفح', st.browsers);
-        h += visList('الدولة', st.countries);
+        h += visList('الدولة', (st.countries || []).map(function (r) { return { k: countryLabel(r.k), n: r.n }; }));
         if (st.repeat && st.repeat.length) {
           h += '<div class="card"><div class="card__h"><i>★</i>أكتر ٢٠ زائر رجعوا للموقع</div><table class="tbl"><thead><tr><th>الزائر</th><th>الاسم</th><th>زيارات</th><th>أول زيارة</th><th>آخر زيارة</th><th>الجهاز</th><th>آخر صفحة</th></tr></thead><tbody>';
           st.repeat.forEach(function (v, i) {
