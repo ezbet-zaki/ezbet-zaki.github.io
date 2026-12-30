@@ -175,6 +175,24 @@ body.locked .pub{display:none!important}
 body.locked .top__in > *:not(.brand){display:none!important}
 #passGate{margin:26px auto;max-width:460px}
 body.locked #passGate{display:flex!important}
+  @media print{
+    @page{size:A4;margin:10mm}
+    html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;min-height:0!important}
+    body > *{display:none!important}
+    body > #printRoot{display:block!important}
+    #printRoot{width:100%!important;margin:0!important;padding:0!important;color:#000!important;background:#fff!important;font-family:Cairo,Tahoma,sans-serif;font-size:10.5px;line-height:1.35}
+    #printRoot h2{font-size:14px;margin:0 0 3px}
+    #printRoot h3{font-size:12px;margin:6px 0 0}
+    #printRoot .inv-meta{font-size:10.5px;margin:1px 0}
+    #printRoot table{width:100%;border-collapse:collapse;margin-top:6px}
+    #printRoot th,#printRoot td{border:1px solid #333;padding:2px 4px;font-size:10px;text-align:right}
+    #printRoot thead{display:table-header-group}
+    #printRoot tr{page-break-inside:avoid}
+    #printRoot .inv-tot{margin-top:6px;font-weight:900;font-size:12px}
+    #printRoot .tight th,#printRoot .tight td{font-size:9px;padding:1.5px 3px;line-height:1.25}
+    #printRoot .ultra th,#printRoot .ultra td{font-size:6.5px;padding:.5px 2px;line-height:1.05}
+    #printRoot .tight h2,#printRoot .ultra h2{font-size:12px}
+  }
 </style>
 </head>
 <body class="locked">
@@ -1084,11 +1102,12 @@ checkServer();
 
   function invoice(o, shopName) {
     var rows = (o.items || []).map(function (it) { return '<tr><td>' + esc(it.name) + '</td><td>' + ar(it.qty) + '</td><td>' + ar(it.price) + '</td><td>' + ar(it.line) + '</td></tr>'; }).join('');
-    $('printArea').innerHTML = '<div style="font-family:Cairo,Tahoma,sans-serif;color:#000">' +
+    var cls2 = ((o.items || []).length > 50 ? ' ultra' : ((o.items || []).length > 25 ? ' tight' : ''));
+    $('printRoot').innerHTML = '<div class="inv' + cls2 + '">' +
       '<h2 style="margin:0 0 6px">فاتورة طلب — ' + esc(shopName || 'المحل') + '</h2>' +
-      '<div>طلب رقم ' + ar(o.no) + ' — ' + when(o.at) + '</div>' +
+      '<div class="inv-meta">طلب رقم ' + ar(o.no) + ' — ' + when(o.at) + '</div>' +
       '<div>العميل: ' + esc(o.name || '') + ' — ' + ar(o.phone || '') + '</div>' +
-      '<div>' + (o.mode === 'delivery' ? ('توصيل: ' + esc(o.address || '')) : 'استلام من المحل') + '</div>' +
+      '<div class="inv-meta">' + (o.mode === 'delivery' ? ('توصيل: ' + esc(o.address || '')) : 'استلام من المحل') + '</div>' +
       '<div>الحالة: ' + esc(o.status) + ' — الدفع: ' + esc(o.pay || '') + '</div>' +
       '<table style="width:100%;border-collapse:collapse;margin-top:10px" border="1" cellpadding="6"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<h3>الإجمالي: ' + ar(o.total) + ' ج.م</h3></div>';
@@ -1354,5 +1373,6 @@ checkServer();
   window.addEventListener('load', function () { if ($('shopsPane').style.display !== 'none') loadShops(); });
 })();
 </script>
+<div id="printRoot"></div>
 </body>
 </html>
