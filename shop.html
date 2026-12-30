@@ -343,8 +343,12 @@
         var pz = document.createElement('div');
         pz.style.cssText = 'max-width:560px;margin:40px auto;padding:24px;border-radius:16px;background:#fff;border:1px solid #e2eaf4;text-align:center';
         pz.innerHTML = '<h2 style="margin:0 0 8px;color:#0d2a4a">هذه الصفحة تم إيقافها مؤقتًا</h2><p style="margin:0;color:#5b7189;font-weight:700">المحل مش متاح للعرض دلوقتي. جرّب تاني بعد شوية.</p>';
-        document.querySelectorAll('.shopwrap,.shop-head,.bar,.cartbar,.sticky').forEach(function (n) { n.style.display = 'none'; });
-        wrap.appendChild(pz);
+        Array.prototype.slice.call(wrap.children).forEach(function (n) { n.style.display = 'none'; });
+        Array.prototype.slice.call(document.body.children).forEach(function (n) {
+          if (n !== wrap && n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE' && n.id !== 'pzBox') { n.style.display = 'none'; }
+        });
+        pz.id = 'pzBox';
+        document.body.appendChild(pz);
         return;
       }
       state.shop = d.shop;
