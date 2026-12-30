@@ -888,7 +888,7 @@
               method: 'POST', headers: { 'content-type': 'application/json' },
               body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
             }).then(function (r) { return r.json(); })
-              .then(function (j) { if (j && j.ok) { var u2 = j.path || j.url; TRUSTED_IMG[u2] = 1; resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+              .then(function (j) { if (j && j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
               .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
           } catch (e) { if (revoke) URL.revokeObjectURL(src); fail('الصورة مش قابلة للقراءة.'); }
         };
@@ -915,7 +915,7 @@
             method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
           }).then(function (r) { return r.json(); })
-            .then(function (j) { if (j && j.ok) { var u2 = j.path || j.url; TRUSTED_IMG[u2] = 1; resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+            .then(function (j) { if (j && j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
             .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
         }).catch(function () { drawAndSend(URL.createObjectURL(file), true); });
       } else {
@@ -926,6 +926,11 @@
 
   var PENDING_PID = '';
   var TRUSTED_IMG = {};
+  function bust(u) {
+    var t = String(u || '');
+    if (!t) return t;
+    return t + (t.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now();
+  }
   function checkImage(url) {
     return new Promise(function (resolve) {
       var u = String(url || '').trim();
