@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v54-write-retry';
+const VER = 'v56-append-used';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1187,6 +1187,22 @@ async function ghGetJson(env, path) {
   try { doc = JSON.parse(txt); } catch (e) { doc = null; }
   return { doc: doc, sha: '' };
 }
+
+/* إضافة عنصر لقائمة مع تأكيد إنه اتسجل فعلًا (بيمنع ضياع الرسايل لو حصلت كتابتين ورا بعض) */
+async function appendVerified(env, path, listKey, item, message) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const g = await ghGetJson(env, path);
+    const doc = (g && g.doc && Array.isArray(g.doc[listKey])) ? g.doc : {};
+    if (!Array.isArray(doc[listKey])) doc[listKey] = [];
+    doc[listKey].push(item);
+    try { await ghPutJson(env, path, doc, message); } catch (e) {}
+    await new Promise(function (res) { setTimeout(res, 200); });
+    const chk = await ghGetJson(env, path);
+    const now = (chk && chk.doc && Array.isArray(chk.doc[listKey])) ? chk.doc[listKey] : [];
+    if (now.some(function (x) { return x && x.id === item.id; })) return chk.doc;
+  }
+  throw new Error('الكتابة اتعارضت — جرّب تاني.');
+}
 async function ghPutJson(env, path, doc, message) {
   const token = String(env.GH_TOKEN || '');
   if (!token) throw new Error('GH_TOKEN ناقص');
@@ -1577,12 +1593,10 @@ async function ownerAct(env, body) {
        المنع بيتطبق على الردود الآلية بس. */
     const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 800);
     if (text.length < 2) throw new Error('اكتب رسالتك الأول.');
-    const chat = await shopChatRead(env, slug);
-    chat.msgs.push({ at: new Date().toISOString(), who: 'admin', text: text });
-    chat.adminSeenAt = new Date().toISOString();
-    await shopChatWrite(env, slug, chat);
+    const item = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), who: 'admin', text: text };
+    const doc2 = await appendVerified(env, shopChatPath(slug), 'msgs', item, 'متجر: رد الإدارة ' + slug);
     await shopLogAppend(env, slug, 'owner', 'رسالة للإدارة', text.slice(0, 60));
-    return { msgs: chat.msgs };
+    return { msgs: doc2.msgs };
   }
   if (act === 'type-add') {
     const t = String(body.type || '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -1881,10 +1895,8 @@ async function contactHandle(req, env, u) {
     if (name.length < 2) return js({ ok: false, error: 'اكتب اسمك.' }, 400);
     if (text.length < 3) return js({ ok: false, error: 'اكتب رسالتك.' }, 400);
     if (phone && (phone.length < 8 || phone.length > 15)) return js({ ok: false, error: 'رقم الموبايل مش صحيح.' }, 400);
-    const doc = await vmsgRead(env);
     const m = { id: vmsgId(), at: new Date().toISOString(), name: name, phone: phone, subject: subject, text: text, replies: [] };
-    doc.msgs.push(m);
-    await vmsgWrite(env, doc);
+    await appendVerified(env, vmsgPath(), 'msgs', m, 'رسائل الزوار');
     return js({ ok: true, id: m.id });
   }
   if (part === 'mine') {
@@ -2028,11 +2040,10 @@ async function shopHandle(req, env, u) {
     }
     const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 800);
     if (text.length < 2) return shopJson({ ok: false, error: 'اكتب رسالتك الأول.' }, 400);
-    chat.msgs.push({ at: new Date().toISOString(), who: 'shop', text: text });
-    chat.shopSeenAt = new Date().toISOString();
-    await shopChatWrite(env, slug, chat);
+    const item2 = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), who: 'shop', text: text };
+    const doc3 = await appendVerified(env, shopChatPath(slug), 'msgs', item2, 'متجر: رسالة من صاحب المحل ' + slug);
     await shopLogAppend(env, slug, 'shop', 'رسالة للإدارة', text.slice(0, 60));
-    return shopJson({ ok: true, msgs: chat.msgs });
+    return shopJson({ ok: true, msgs: doc3.msgs });
   }
   if (part === 'rate') {
     const slug = String(body.slug || 'demo');
