@@ -25,24 +25,24 @@
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
-   "hits": 33,
+   "hits": 34,
    "pages": {
-    "/shop.html": 20,
+    "/shop.html": 21,
     "/shop-track.html": 11,
     "/contact.html": 1,
     "/follow.html": 1
    },
    "days": {
-    "2026-12-30": 33
+    "2026-12-30": 34
    },
    "name": "زياد فوزي",
    "phone": "01034716973",
    "country": "EG",
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
-   "ref": "داخل الموقع",
-   "last": "2026-12-30T21:30:13.444Z",
-   "lastPage": "/shop-track.html",
+   "ref": "مباشر",
+   "last": "2026-12-30T21:34:19.109Z",
+   "lastPage": "/shop.html",
    "bound": "2026-12-30T21:27:52.969Z"
   },
   "vhobuv7d3l": {
@@ -126,10 +126,10 @@
  },
  "days": {
   "2026-12-30": {
-   "hits": 67,
+   "hits": 68,
    "vids": {
     "v0e6nc6cm0": 19,
-    "vm1p7zqk2m": 33,
+    "vm1p7zqk2m": 34,
     "vhobuv7d3l": 1,
     "vn435c7fxp": 1,
     "vy1edotbqi": 12,
@@ -137,5 +137,5 @@
    }
   }
  },
- "updated": "2026-12-30T21:30:51.462Z"
+ "updated": "2026-12-30T21:34:19.109Z"
 }
