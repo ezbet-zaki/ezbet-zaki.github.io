@@ -339,7 +339,7 @@
     .then(function (d) {
       if (!d || !d.ok || !d.shop) throw new Error((d && d.error) || 'مفيش بيانات');
       state.shop = d.shop;
-      $('shopName').textContent = d.shop.name || 'محل تجريبي';
+      $('shopName').textContent = (d.shop.name || 'محل تجريبي') + (d.shop.kind ? ' — ' + d.shop.kind : '');
       $('shopTag').textContent = d.shop.tagline || '';
       if (d.shop.logo) { $('shopLogo').src = d.shop.logo; $('shopLogo').hidden = false; $('shopLogoPh').style.display = 'none'; }
       var up = d.shop.updated ? new Date(d.shop.updated) : null;

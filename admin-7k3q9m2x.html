@@ -916,6 +916,7 @@ checkServer();
   }
 
   var SHOPS = [];
+  var TYPES = ['سوبر ماركت','محل تجاري','صيدلية','مهنة حرة (عيادة، مكتب، خدمة)','ورشة','أدوات صحية','كهربائيات','أي محل تاني'];
   var VIEW = 'list';   // list | detail | order
   var SLUG = '';
   var ORDNO = '';
@@ -927,7 +928,7 @@ checkServer();
     var h = '<div class="shoplist">';
     SHOPS.forEach(function (sh) {
       h += '<div class="shoprow" data-slug="' + esc(sh.slug) + '">';
-      h += '<div><div class="nm">' + esc(sh.name) + '</div>';
+      h += '<div><div class="nm">' + esc(sh.name) + (sh.kind ? ' <span style="font-weight:800;font-size:12.5px;color:#0d2a4a;background:#eef4ff;border:1px solid #d6e3f7;border-radius:8px;padding:2px 7px">' + esc(sh.kind) + '</span>' : '') + '</div>';
       h += '<div class="meta">منتجات: ' + ar((sh.products || []).length) + ' — طلبات: ' + ar((sh.orders || []).length) + (sh.updated ? ' — آخر تحديث: ' + when(sh.updated) : '') + '</div></div>';
       h += '<div class="acts"><button class="btn pri" data-a="open-shop">إدارة المحل</button>';
       h += '<a class="btn ghost" href="shop.html?shop=' + esc(sh.slug) + '" target="_blank" rel="noopener">صفحة العرض</a>';
@@ -941,7 +942,7 @@ checkServer();
   function renderDetail(sh) {
     var pw = sh.password || '';
     var h = '<button class="backbtn" data-a="back">← رجوع لكل المتاجر</button>';
-    h += '<div class="sec2"><h4>' + esc(sh.name) + '</h4>';
+    h += '<div class="sec2"><h4>' + esc(sh.name) + (sh.kind ? ' <span style="font-weight:800;font-size:12.5px;color:#0d2a4a;background:#eef4ff;border:1px solid #d6e3f7;border-radius:8px;padding:2px 7px">' + esc(sh.kind) + '</span>' : '') + '</h4>';
     h += '<div class="row" style="margin-bottom:8px">';
     h += '<input type="text" data-f="name" value="' + esc(sh.name) + '" placeholder="اسم المحل" style="max-width:220px">';
     h += '<input type="text" data-f="tagline" value="' + esc(sh.tagline) + '" placeholder="وصف قصير" style="max-width:320px">';
@@ -1064,6 +1065,7 @@ checkServer();
     msg('بنحمّل بيانات المتاجر…');
     api('/shops').then(function (j) {
       SHOPS = j.shops || [];
+      TYPES = j.types || TYPES;
       render();
       msg('');
       $('shopsStamp').textContent = 'آخر تحديث: ' + when(new Date().toISOString());
@@ -1290,13 +1292,41 @@ checkServer();
   $('tabVisitors').onclick = function () { switchTab('visitors'); };
   $('visRefresh').onclick = function () { loadVisitors(); };
   $('shopsRefresh').onclick = function () { loadShops(); };
-  $('shopNewBtn').onclick = function () {
-    var slug = (window.prompt('معرّف المحل بالإنجليزي (حروف صغيرة وأرقام وشرطات)') || '').trim();
-    if (!slug) return;
-    var name = (window.prompt('اسم المحل بالعربي') || '').trim();
-    if (!name) return;
-    act(slug, 'shop-create', { name: name, tagline: '' }, 'المحل اتعمل ✓');
-  };
+  function newShopForm() {
+    var box = $('shopsList');
+    var opts = TYPES.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+    box.innerHTML = '<div class="card"><div class="card__h"><i>★</i>محل جديد</div>' +
+      '<label class="lbl">اسم المحل</label><input id="nsName" type="text" placeholder="مثال: سوبر ماركت النور" style="width:100%;padding:11px;border:1px solid #cfdbe8;border-radius:10px;font:700 15px Cairo">' +
+      '<label class="lbl" style="margin-top:10px">نوع المحل (إلزامي)</label><select id="nsKind" style="width:100%;padding:11px;border:1px solid #cfdbe8;border-radius:10px;font:700 15px Cairo">' + opts + '<option value="__other">نوع تاني (اكتبه)</option></select>' +
+      '<input id="nsKindOther" type="text" placeholder="اكتب نوع المحل" style="width:100%;margin-top:8px;padding:11px;border:1px solid #cfdbe8;border-radius:10px;font:700 15px Cairo;display:none">' +
+      '<label class="lbl" style="margin-top:10px">جملة تعريفية (اختياري)</label><input id="nsTag" type="text" placeholder="مثال: بقالة وطلبات البيت" style="width:100%;padding:11px;border:1px solid #cfdbe8;border-radius:10px;font:700 15px Cairo">' +
+      '<div class="row" style="margin-top:12px"><button class="btn pri" id="nsSave" type="button">إنشاء المحل</button><button class="btn ghost" id="nsCancel" type="button">رجوع</button></div>' +
+      '<div class="hint" id="nsMsg"></div>' +
+      '<div style="margin-top:14px;border-top:1px solid #e6ecf4;padding-top:10px"><div class="lbl">إضافة نوع محل جديد للقائمة</div><div class="row"><input id="nsNewType" type="text" placeholder="اسم النوع الجديد" style="flex:1;padding:10px;border:1px solid #cfdbe8;border-radius:10px;font:700 14px Cairo"><button class="btn ghost" id="nsAddType" type="button">إضافة النوع</button></div><div class="hint" id="nsTypeMsg"></div></div>' +
+      '</div>';
+    $('nsKind').onchange = function () {
+      $('nsKindOther').style.display = this.value === '__other' ? 'block' : 'none';
+    };
+    $('nsCancel').onclick = function () { render(); };
+    $('nsAddType').onclick = function () {
+      var t = ($('nsNewType').value || '').trim();
+      if (t.length < 2) { $('nsTypeMsg').textContent = 'اكتب اسم النوع.'; return; }
+      api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: 'demo', act: 'type-add', type: t }) })
+        .then(function (j) { if (j && j.types) TYPES = j.types; $('nsTypeMsg').textContent = 'اتضاف ✓'; newShopForm(); })
+        .catch(function (e) { $('nsTypeMsg').textContent = e.message || 'ماحصلش.'; });
+    };
+    $('nsSave').onclick = function () {
+      var name = ($('nsName').value || '').trim();
+      var kind = $('nsKind').value;
+      if (kind === '__other') kind = ($('nsKindOther').value || '').trim();
+      var tag = ($('nsTag').value || '').trim();
+      if (name.length < 3) { $('nsMsg').textContent = 'اكتب اسم المحل.'; return; }
+      if (!kind || kind.length < 2) { $('nsMsg').textContent = 'اختار نوع المحل — إلزامي.'; return; }
+      var slug = 'shop' + Date.now().toString(36);
+      act(slug, 'shop-create', { name: name, kind: kind, tagline: tag }, 'المحل اتعمل ✓');
+    };
+  }
+  $('shopNewBtn').onclick = function () { newShopForm(); };
 
 
   var wrapEl = (document.getElementById('shopsPane') || {}).parentElement || document.querySelector('.wrap');

@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v36-visitor-stats';
+const VER = 'v37-shop-kinds';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1424,6 +1424,7 @@ async function ownerShopsList(env) {
     out.push({
       slug: slug,
       name: (shop && shop.name) || slug,
+      kind: (shop && shop.kind) || '',
       tagline: (shop && shop.tagline) || '',
       logo: (shop && shop.logo) || '',
       updated: (shop && shop.updated) || '',
@@ -1446,8 +1447,11 @@ async function ownerAct(env, body) {
   if (act === 'shop-create') {
     const cur = await shopRead(env, slug);
     if (cur) throw new Error('فيه محل بالمعرّف ده بالفعل.');
+    const kind = String(body.kind || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (kind.length < 2) throw new Error('اختار نوع المحل.');
     const doc = {
       name: String(body.name || slug).slice(0, 60),
+      kind: kind,
       tagline: String(body.tagline || '').slice(0, 90),
       logo: '', currency: 'ج.م', updated: new Date().toISOString(),
       products: shopCleanList(body.products || [])
@@ -1465,6 +1469,7 @@ async function ownerAct(env, body) {
 
   if (act === 'shop-save') {
     if (body.name != null) shop.name = String(body.name).slice(0, 60);
+    if (body.kind != null) shop.kind = String(body.kind).replace(/\s+/g, ' ').trim().slice(0, 40);
     if (body.tagline != null) shop.tagline = String(body.tagline).slice(0, 90);
     if (body.logo != null) shop.logo = String(body.logo).slice(0, 300);
     shop.currency = shop.currency || 'ج.م';
@@ -1472,6 +1477,15 @@ async function ownerAct(env, body) {
     await shopWrite(env, slug, shop);
     await shopLogAppend(env, slug, 'owner', 'تعديل بيانات المحل', shop.name);
     return { shop: { name: shop.name, tagline: shop.tagline, logo: shop.logo } };
+  }
+  if (act === 'type-add') {
+    const t = String(body.type || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (t.length < 2) throw new Error('اكتب اسم النوع.');
+    let doc = { types: [] };
+    try { const g = await ghGetJson(env, 'data/shop-types.json'); if (g && g.doc && g.doc.types) doc = g.doc; } catch (e) {}
+    if (doc.types.indexOf(t) === -1) doc.types.push(t);
+    await ghPutJson(env, 'data/shop-types.json', doc, 'متجر: نوع محل جديد ' + t);
+    return { types: doc.types };
   }
   if (act === 'product-save') {
     const raw = body.product || {};
@@ -1562,7 +1576,11 @@ async function ownerHandle(req, env, u) {
   if (!safeEq(given, env.ADMIN_PASS)) return ownerJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
   const part = u.pathname.split('/').filter(Boolean)[1] || '';
   try {
-    if (part === 'shops') return ownerJson({ ok: true, shops: await ownerShopsList(env), statuses: SHOP_STATUSES });
+    if (part === 'shops') {
+      let types = ['سوبر ماركت','محل تجاري','صيدلية','مهنة حرة (عيادة، مكتب، خدمة)','ورشة','أدوات صحية','كهربائيات','أي محل تاني'];
+      try { const g = await ghGetJson(env, 'data/shop-types.json'); if (g && g.doc && Array.isArray(g.doc.types) && g.doc.types.length) types = g.doc.types; } catch (e) {}
+      return ownerJson({ ok: true, shops: await ownerShopsList(env), statuses: SHOP_STATUSES, types: types });
+    }
     if (part === 'act' && req.method === 'POST') {
       let body = null;
       try { body = await req.json(); } catch (e) { body = null; }
