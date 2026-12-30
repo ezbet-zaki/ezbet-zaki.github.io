@@ -59,17 +59,36 @@
    "ref": "فيسبوك",
    "last": "2026-12-30T20:00:07.870Z",
    "lastPage": "/weather.html"
+  },
+  "vn435c7fxp": {
+   "first": "2026-12-30T20:00:11.288Z",
+   "hits": 1,
+   "pages": {
+    "/weather.html": 1
+   },
+   "days": {
+    "2026-12-30": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "US",
+   "device": "موبايل / تابلت — أند",
+   "browser": "كروم",
+   "ref": "فيسبوك",
+   "last": "2026-12-30T20:00:11.288Z",
+   "lastPage": "/weather.html"
   }
  },
  "days": {
   "2026-12-30": {
-   "hits": 24,
+   "hits": 25,
    "vids": {
     "v0e6nc6cm0": 11,
     "vm1p7zqk2m": 12,
-    "vhobuv7d3l": 1
+    "vhobuv7d3l": 1,
+    "vn435c7fxp": 1
    }
   }
  },
- "updated": "2026-12-30T20:00:07.870Z"
+ "updated": "2026-12-30T20:00:11.288Z"
 }
