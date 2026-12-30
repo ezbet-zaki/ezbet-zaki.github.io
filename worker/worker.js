@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v59-notices';
+const VER = 'v60-notices-audience';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1588,6 +1588,7 @@ async function ownerAct(env, body) {
       contents: { ar: text, en: text },
       chrome_web_icon: iconFor('news'),
       web_push_topic: 'notice-' + nid,
+      included_segments: ['Subscribed Users'],
       url: SITE,
       ttl: 86400
     };
