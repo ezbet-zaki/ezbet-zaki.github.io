@@ -66,6 +66,49 @@
   input[type=file]{display:none}
   .filebtn{display:inline-block;background:linear-gradient(180deg,var(--gold-a),var(--gold-b));color:#0b1c33;padding:9px 13px;border-radius:10px;font-weight:900;font-size:12.5px;cursor:pointer;border:0}
   @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;inset:0;background:#fff;color:#000;padding:18px}}
+
+  /* ====== الوضع الفاتح ====== */
+  :root{--navy-deep:#f5f8fc;--gold:#c99a1a;--gold-a:#f7c948;--gold-b:#e8b32c;--line:#e2eaf4;--txt:#12233a;--muted:#5b7189;--ok:#1a7f4b;--bad:#b42318}
+  body{background:#f5f8fc !important;color:#12233a !important}
+  a{color:#0b57d0}
+  .top{border-bottom:1px solid #e2eaf4;background:#fff;padding:12px 0;border-radius:0}
+  .top b{color:#0d2a4a !important}
+  .top .demo{background:#fdecec;border-color:#f5c2c0;color:#b42318}
+  h1{color:#0d2a4a !important}
+  p.sub{color:#5b7189 !important}
+  .box{background:#fff !important;border:1px solid #e2eaf4 !important;box-shadow:0 2px 10px rgba(13,42,74,.05)}
+  label{color:#3c5570 !important}
+  input,select,textarea{background:#fff !important;border:1px solid #d7e2ee !important;color:#12233a !important}
+  input::placeholder{color:#93a5b8 !important}
+  .btn-ghost{background:#f2f6fb !important;color:#12233a !important;border:1px solid #dbe6f2 !important}
+  .btn-gold{background:linear-gradient(180deg,#f7c948,#e8b32c) !important;color:#231a00 !important}
+  .item,.ord{background:#fff !important;border:1px solid #e2eaf4 !important}
+  .item .hd .nm{color:#0d2a4a !important}
+  .item .hd .tag{color:#5b7189 !important;border-color:#e2eaf4 !important}
+  .item .hd .off{background:#fdecec !important;border-color:#f5c2c0 !important;color:#b42318 !important}
+  .avail{color:#3c5570 !important}
+  .tabs .tab{background:#eef3f9 !important;border:1px solid #dbe6f2 !important;color:#12233a !important}
+  .tabs .tab.on{background:#0d2a4a !important;color:#fff !important;border-color:#0d2a4a !important}
+  .ord .no{color:#0d2a4a !important}
+  .ord .st{background:#eef4ff !important;border-color:#d6e3f7 !important;color:#0d2a4a !important}
+  .ord ul,.ord .meta{color:#3c5570 !important}
+  .ord .acts button{background:#f2f6fb !important;border:1px solid #dbe6f2 !important;color:#12233a !important}
+  .ord .acts button.on{background:#0d2a4a !important;color:#fff !important}
+  .ord .acts button.cancel{background:#fdecec !important;border-color:#f5c2c0 !important;color:#b42318 !important}
+  .ord .acts button.prt{background:#e9f7ef !important;border-color:#bfe3cd !important;color:#1a7f4b !important}
+  .foot{color:#8fa3ba !important}
+  .thumb{border-color:#e2eaf4 !important}
+  .filebtn{background:#f2f6fb !important;color:#12233a !important;border:1px dashed #c9d8e8 !important}
+  .pubbar{position:sticky;bottom:0;z-index:20;background:#ffffffeb;backdrop-filter:blur(6px);border-top:1px solid #e2eaf4;padding:10px 0;margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pubbar .sp{flex:1}
+  .btn-pub{background:#0d2a4a !important;color:#fff !important;padding:13px 22px;border-radius:12px;font-weight:900}
+  .btn-pub:disabled{opacity:.45}
+  .stepbar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .stepbar .sp1{flex:1;height:6px;border-radius:99px;background:#e6eef7}
+  .stepbar .sp1.on{background:#0d2a4a}
+  .draftrow{display:flex;gap:8px;align-items:center;background:#f7faff;border:1px solid #e2eaf4;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px;font-weight:800;color:#12233a}
+  .draftrow .sp{flex:1}
+  .draftrow button{background:#fdecec;border:1px solid #f5c2c0;color:#b42318;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800}
 </style>
 </head>
 <body>
@@ -120,49 +163,42 @@
       <div style="margin-top:10px"><button class="btn-ghost" id="saveShopBtn" type="button">حفظ بيانات المحل</button></div>
     </div>
 
-    <div class="box">
-      <div class="row">
-        <div>
-          <label for="pname">اسم المنتج</label>
-          <input id="pname" placeholder="مثال: أرز مصري فاخر">
-        </div>
-        <div>
-          <label for="pprice">السعر (ج.م)</label>
-          <input id="pprice" inputmode="decimal" placeholder="٣٤">
-        </div>
-        <div>
-          <label for="pwas">السعر قبل الخصم (اختياري)</label>
-          <input id="pwas" inputmode="decimal" placeholder="٣٨">
-        </div>
-        <div>
-          <label for="pqty">الكمية المتاحة</label>
-          <input id="pqty" inputmode="numeric" placeholder="٤٠">
-        </div>
-        <div>
-          <label for="punit">الوحدة</label>
-          <input id="punit" placeholder="كجم / لتر / علبة">
-        </div>
-        <div>
-          <label for="pcat">القسم</label>
-          <select id="pcat"></select>
-        </div>
+    <div class="box" id="addBox">
+      <div class="card__h" style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="font-size:15px;color:#0d2a4a">إضافة منتجات جديدة</b></div>
+      <div class="stepbar"><div class="sp1 on" id="sp1"></div><div class="sp1" id="sp2"></div><div class="sp1" id="sp3"></div></div>
+      <div id="step1">
+        <label for="pname">١) اسم المنتج</label>
+        <input id="pname" placeholder="مثال: أرز مصري فاخر">
+        <div style="margin-top:10px"><label for="pcat">القسم</label><select id="pcat"></select></div>
+        <div style="margin-top:12px;display:flex;gap:8px"><button class="btn-pub" id="next1" type="button">التالي</button></div>
       </div>
-      <div class="row" style="margin-top:9px">
-        <div style="grid-column:1/-1">
-          <label for="pimg">صورة المنتج (من الجهاز أو رابط)</label>
-          <div class="imgrow">
-            <input id="pimg" placeholder="https://…" dir="ltr" style="flex:1 1 220px">
-            <label class="filebtn" for="pfile">صورة من الجهاز</label>
-            <input id="pfile" type="file" accept="image/*">
-            <img id="pthumb" class="thumb" alt="" hidden>
-          </div>
+      <div id="step2" class="hide">
+        <div class="row">
+          <div><label for="pprice">٢) السعر (ج.م)</label><input id="pprice" inputmode="decimal" placeholder="٣٤"></div>
+          <div><label for="pwas">السعر قبل الخصم (اختياري)</label><input id="pwas" inputmode="decimal" placeholder="٣٨"></div>
+          <div><label for="pqty">الكمية</label><input id="pqty" inputmode="numeric" placeholder="٤٠"></div>
+          <div><label for="punit">الوحدة</label><input id="punit" placeholder="كجم / لتر / علبة"></div>
         </div>
+        <div style="margin-top:12px;display:flex;gap:8px"><button class="btn-ghost" id="back1" type="button">رجوع</button><button class="btn-pub" id="next2" type="button">التالي</button></div>
       </div>
-      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <button class="btn-gold" id="addBtn" type="button">إضافة منتج</button>
-        <button class="btn-ghost" id="saveBtn" type="button">حفظ التغييرات</button>
-        <span class="status" id="status" style="margin:0"></span>
+      <div id="step3" class="hide">
+        <label for="pimg">٣) صورة المنتج (من الجهاز أو رابط)</label>
+        <div class="imgrow">
+          <input id="pimg" placeholder="https://…" dir="ltr" style="flex:1 1 220px">
+          <label class="filebtn" for="pfile">صورة من الجهاز</label>
+          <input id="pfile" type="file" accept="image/*">
+          <img id="pthumb" class="thumb" alt="" hidden>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px"><button class="btn-ghost" id="back2" type="button">رجوع</button><button class="btn-gold" id="addBtn" type="button">إضافة للقائمة</button></div>
       </div>
+      <div id="drafts"></div>
+      <div style="margin-top:12px"><button class="btn-ghost" id="saveBtn" type="button">حفظ تعديلات المنتجات الحالية</button><span class="status" id="status" style="margin:0"></span></div>
+    </div>
+
+    <div class="pubbar">
+      <span class="status" id="pubStatus" style="margin:0"></span>
+      <span class="sp"></span>
+      <button class="btn-pub" id="publishBtn" type="button" disabled>انشر</button>
     </div>
 
     <div class="list" id="list"></div>
@@ -214,6 +250,7 @@
       .then(function (o) {
         if (o.s === 200 && o.j.ok) {
           pw = val;
+          try { sessionStorage.setItem('ezshop_pw_' + slug, val); } catch (e) {}
           $('loginBox').classList.add('hide');
           $('panel').classList.remove('hide');
           $('previewLink').href = 'shop.html?shop=' + encodeURIComponent(slug);
@@ -337,14 +374,47 @@
     });
   }
 
+  var DRAFTS = [];
+  function stepGo(n) {
+    $('step1').classList.toggle('hide', n !== 1);
+    $('step2').classList.toggle('hide', n !== 2);
+    $('step3').classList.toggle('hide', n !== 3);
+    $('sp1').classList.toggle('on', n >= 1);
+    $('sp2').classList.toggle('on', n >= 2);
+    $('sp3').classList.toggle('on', n >= 3);
+  }
+  function renderDrafts() {
+    var box = $('drafts');
+    box.innerHTML = '';
+    if (!DRAFTS.length) return;
+    var hd = document.createElement('div');
+    hd.style.cssText = 'margin-top:12px;font-weight:900;font-size:13px;color:#0d2a4a';
+    hd.textContent = 'هتنشر (' + ar(DRAFTS.length) + ')';
+    box.appendChild(hd);
+    DRAFTS.forEach(function (d, i) {
+      var row = document.createElement('div');
+      row.className = 'draftrow';
+      var nm = document.createElement('span');
+      nm.textContent = d.name + ' — ' + ar(d.price) + ' ج.م' + (d.qty ? (' — كمية ' + ar(d.qty)) : '');
+      var sp = document.createElement('span'); sp.className = 'sp';
+      var del = document.createElement('button');
+      del.type = 'button'; del.textContent = 'شيل';
+      del.onclick = function () { DRAFTS.splice(i, 1); renderDrafts(); };
+      row.appendChild(nm); row.appendChild(sp); row.appendChild(del);
+      box.appendChild(row);
+    });
+    $('publishBtn').disabled = !DRAFTS.length;
+    $('publishBtn').textContent = DRAFTS.length ? ('انشر (' + ar(DRAFTS.length) + ')') : 'انشر';
+  }
   function addProduct() {
-    var name = $('pname').value.trim();    var price = Number(deAr($('pprice').value));
-    if (!name) { setStatus($('status'), 'اكتب اسم المنتج الأول.', false); return; }
-    if (!price || price <= 0) { setStatus($('status'), 'اكتب سعر صحيح.', false); return; }
+    var name = $('pname').value.trim();
+    var price = Number(deAr($('pprice').value));
+    if (!name) { setStatus($('status'), 'اكتب اسم المنتج الأول.', false); stepGo(1); return; }
+    if (!price || price <= 0) { setStatus($('status'), 'اكتب سعر صحيح.', false); stepGo(2); return; }
     var was = Number(deAr($('pwas').value)) || 0;
     if (was && was <= price) was = 0;
-    shop.products.unshift({
-      id: 'p' + Date.now().toString(36).slice(-6),
+    DRAFTS.push({
+      id: 'p' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 90 + 10),
       name: name, price: price, was: was,
       qty: Math.max(0, Math.floor(Number(deAr($('pqty').value)) || 0)),
       unit: $('punit').value.trim(), cat: $('pcat').value.trim(),
@@ -352,8 +422,33 @@
     });
     ['pname', 'pprice', 'pwas', 'pqty', 'punit', 'pimg'].forEach(function (id) { $(id).value = ''; });
     $('pthumb').hidden = true;
-    render();
-    setStatus($('status'), 'اتضاف — دوس «حفظ التغييرات» عشان يثبت.', true);
+    stepGo(1);
+    renderDrafts();
+    setStatus($('status'), 'اتضاف للقائمة — دوس «انشر» عشان يظهر في المتجر.', true);
+  }
+  function publish() {
+    if (!DRAFTS.length) return;
+    DRAFTS.slice().reverse().forEach(function (d) { shop.products.unshift(d); });
+    setStatus($('pubStatus'), 'بننشر…', true);
+    $('publishBtn').disabled = true;
+    fetch(WORKER + '/shop/save', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, products: shop.products })
+    }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (o) {
+        if (o.s === 200 && o.j.ok) {
+          DRAFTS = [];
+          renderDrafts();
+          setStatus($('pubStatus'), 'اتنشر ✓ — ' + ar(o.j.count) + ' منتج ظاهر في المتجر.', true);
+          load();
+        } else if (o.s === 401) {
+          setStatus($('pubStatus'), 'كلمة السر بقت غلط — سجّل خروج وادخل تاني.', false);
+        } else {
+          setStatus($('pubStatus'), (o.j && o.j.error) || 'النشر فشل.', false);
+          $('publishBtn').disabled = false;
+        }
+      })
+      .catch(function () { setStatus($('pubStatus'), 'مش قادر أوصل للسيرفر.', false); $('publishBtn').disabled = false; });
   }
 
   function save() {
@@ -688,8 +783,31 @@
   fillCats();
   $('loginBtn').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  /* فتح تلقائي لو نفس المتصفح — من غير ما يطلب الباسورد تاني */
+  (function autoLogin() {
+    var saved = '';
+    try { saved = sessionStorage.getItem('ezshop_pw_' + slug) || ''; } catch (e) {}
+    if (!saved) return;
+    pw = saved;
+    $('loginBox').classList.add('hide');
+    $('panel').classList.remove('hide');
+    $('previewLink').href = 'shop.html?shop=' + encodeURIComponent(slug);
+    load();
+  })();
   $('addBtn').onclick = addProduct;
   $('saveBtn').onclick = save;
+  $('publishBtn').onclick = publish;
+  $('next1').onclick = function () {
+    if (!$('pname').value.trim()) { setStatus($('status'), 'اكتب اسم المنتج الأول.', false); return; }
+    setStatus($('status'), '', true); stepGo(2);
+  };
+  $('back1').onclick = function () { stepGo(1); };
+  $('next2').onclick = function () {
+    var p = Number(deAr($('pprice').value));
+    if (!p || p <= 0) { setStatus($('status'), 'اكتب سعر صحيح.', false); return; }
+    setStatus($('status'), '', true); stepGo(3);
+  };
+  $('back2').onclick = function () { stepGo(2); };
 })();
 </script>
 </body>
