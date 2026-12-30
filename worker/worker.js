@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v63-img-keep';
+const VER = 'v64-audience';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1756,6 +1756,17 @@ async function ownerHandle(req, env, u) {
       const st = await shopStateRead(env, 'demo');
       const sh = await shopRead(env, 'demo').catch(function () { return null; });
       return ownerJson({ ok: true, ver: VER, state: st, shopPaused: !!(sh && sh.paused), updated: sh && sh.updated, prods: sh && sh.products ? sh.products.length : 0 });
+    }
+    if (part === 'audience') {
+      const key = env.ONESIGNAL_REST_KEY;
+      if (!key) return ownerJson({ ok: false, error: 'مفتاح الإشعارات مش متظبط.' });
+      try {
+        const r = await fetch('https://onesignal.com/api/v1/players?app_id=' + APP_ID + '&limit=1', { headers: { authorization: 'Basic ' + key } });
+        const j = await r.json().catch(function () { return {}; });
+        return ownerJson({ ok: true, total: Number(j.total_count || 0), raw: { offset: j.offset, limit: j.limit } });
+      } catch (e) {
+        return ownerJson({ ok: false, error: 'مش قادر أجيب العدد.' });
+      }
     }
     if (part === 'notices') {
       const g = await ghGetJson(env, 'data/notices.json').catch(function () { return null; });
