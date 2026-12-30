@@ -366,6 +366,20 @@ body.locked #passGate{display:flex!important}
     <div id="delMsg" class="hint"></div>
   </div>
 
+  <div class="card" id="noticeCard" style="margin-top:12px">
+    <div class="card__h"><i>★</i>إشعار للمشتركين<span style="margin-inline-start:auto;font-weight:700;font-size:12px;color:var(--mut)">مش جزء من الخبر</span></div>
+    <p class="ownnote">خانة لوحدها لإرسال إشعار لكل مشتركي الموقع، من غير ما تنشر خبر. بيتبعت مرة واحدة بس.</p>
+    <label class="lbl" for="ntTitle">عنوان الإشعار</label>
+    <input id="ntTitle" type="text" placeholder="مثال: جدول ماتشات النهاردة" style="width:100%;padding:11px;border:1px solid #cfdbe8;border-radius:10px;font:700 15px Cairo">
+    <label class="lbl" for="ntText" style="margin-top:10px">نص الإشعار</label>
+    <textarea id="ntText" rows="3" placeholder="اكتب نص الإشعار…" style="width:100%;padding:11px;border:1px solid #cfdbe8;border-radius:10px;font:700 15px Cairo;min-height:80px"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn pri" id="ntSend" type="button">إرسال الإشعار</button>
+      <span class="hint" id="ntMsg" style="margin:0"></span>
+    </div>
+    <div id="ntLog" style="margin-top:12px"></div>
+  </div>
+
   <div id="pubSteps"></div>
 </div>
 
@@ -1638,6 +1652,7 @@ checkServer();
     var bar = document.querySelector('.pub');
     if (bar) bar.style.display = (shops || vis || msgs) ? 'none' : 'block';
     if (shops) loadShops();
+    if (!shops && !vis && !msgs) loadNotices();
     if (vis) loadVisitors();
     if (msgs) {
       try {
@@ -1655,6 +1670,46 @@ checkServer();
       if (mp && ref && ref.parentElement && mp.parentElement !== ref.parentElement) ref.parentElement.appendChild(mp);
     } catch (e) {}
   })();
+  function loadNotices() {
+    if (!getPass()) return;
+    var box = $('ntLog');
+    if (!box) return;
+    api('/notices').then(function (j) {
+      var items = (j && j.items) || [];
+      if (!items.length) { box.innerHTML = '<div class="hint">مفيش إشعارات اتبعتت لسه.</div>'; return; }
+      var h = '<div class="hint" style="margin-bottom:6px">آخر الإشعارات اللي اتبعتت:</div>';
+      items.slice(0, 12).forEach(function (x) {
+        h += '<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:7px;background:#fff">' +
+          '<div style="font-weight:800;color:#0d2a4a;font-size:13px">' + esc(x.title || '') + '</div>' +
+          '<div style="font-size:12.5px">' + esc(x.text || '') + '</div>' +
+          '<div class="hint" style="margin:3px 0 0">' + when(x.at) + ' — وصل لـ ' + ar(x.recipients || 0) + '</div></div>';
+      });
+      box.innerHTML = h;
+    }).catch(function () { box.innerHTML = '<div class="hint">مش عارف أجيب سجل الإشعارات.</div>'; });
+  }
+  if ($('ntSend')) {
+    $('ntSend').onclick = function () {
+      var t = ($('ntTitle').value || '').trim();
+      var b = ($('ntText').value || '').trim();
+      var msg = $('ntMsg');
+      if (t.length < 3) { msg.textContent = 'اكتب عنوان الإشعار.'; return; }
+      if (b.length < 3) { msg.textContent = 'اكتب نص الإشعار.'; return; }
+      if (!confirm('هيتبعت إشعار لكل المشتركين — تأكد؟')) return;
+      msg.textContent = 'بنبعت…';
+      var btn = $('ntSend');
+      btn.disabled = true;
+      api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: 'demo', act: 'send-notice', title: t, text: b }) })
+        .then(function (j) {
+          btn.disabled = false;
+          if (!j || !j.ok) { msg.textContent = (j && j.error) || 'الإشعار مبعتش.'; return; }
+          var n = Number(j.recipients || 0);
+          msg.textContent = n ? ('اتبعت ✓ — وصل لـ ' + ar(n) + ' مشترك.') : 'اتبعت ✓ — مفيش مشتركين متسجلين دلوقتي.';
+          $('ntTitle').value = ''; $('ntText').value = '';
+          loadNotices();
+        })
+        .catch(function (e) { btn.disabled = false; msg.textContent = 'مش قادر أبعت: ' + (e.message || ''); });
+    };
+  }
   $('tabNews').onclick = function () { switchTab('news'); };
   $('tabShops').onclick = function () { switchTab('shops'); };
   $('tabVisitors').onclick = function () { switchTab('visitors'); };
