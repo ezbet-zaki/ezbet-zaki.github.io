@@ -189,9 +189,20 @@ body.locked #passGate{display:flex!important}
     #printRoot thead{display:table-header-group}
     #printRoot tr{page-break-inside:avoid}
     #printRoot .inv-tot{margin-top:6px;font-weight:900;font-size:12px}
-    #printRoot .tight th,#printRoot .tight td{font-size:9px;padding:1.5px 3px;line-height:1.25}
-    #printRoot .ultra th,#printRoot .ultra td{font-size:6.5px;padding:.5px 2px;line-height:1.05}
+    #printRoot .tight th,#printRoot .tight td{font-size:9px;padding:1.5px 3px;line-height:1.35}
+    #printRoot .ultra th,#printRoot .ultra td{font-size:6.5px;padding:.5px 2px;line-height:1.25}
     #printRoot .tight h2,#printRoot .ultra h2{font-size:12px}
+  }
+
+  /* ====== تثبيت الطباعة بعد الوضع الفاتح ====== */
+  @media print{
+    @page{size:A4;margin:12mm 10mm}
+    html,body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important}
+    body > *{display:none!important}
+    body > #printRoot{display:block!important;padding:6mm 0 0!important;margin:0!important}
+    #printRoot{background:#fff!important;color:#000!important}
+    #printRoot > div{padding-top:0!important;margin-top:0!important}
+    #printRoot h2{margin-top:0!important}
   }
 </style>
 </head>
