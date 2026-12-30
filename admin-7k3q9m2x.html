@@ -1017,7 +1017,7 @@ checkServer();
     var avg = 0;
     if (rated.length) { var sm = 0; rated.forEach(function (o) { sm += Number(o.rating); }); avg = Math.round((sm / rated.length) * 10) / 10; }
     h += '<div class="sec2"><h4>تقييمات الزباين';
-    if (rated.length) h += ' — المتوسط ' + ar(avg) + ' من ٥ (' + ar(rated.length) + (rated.length === 1 ? ' تقييم)' : ' تقييمات)'));
+    if (rated.length) h += ' — المتوسط ' + ar(avg) + ' من ٥ (' + ar(rated.length) + (rated.length === 1 ? ' تقييم)' : ' تقييمات)');
     h += '</h4>';
     if (!rated.length) h += '<div class="hint">مفيش تقييمات لسه — التقييم بيظهر بعد ما الزبون يستلم الطلب.</div>';
     else {
