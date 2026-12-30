@@ -182,6 +182,7 @@ textarea#body{min-height:230px}
   <div class="tabs" id="mainTabs">
     <button type="button" class="tab on" data-tab="news" id="tabNews">إضافة الأخبار</button>
     <button type="button" class="tab" data-tab="shops" id="tabShops">إدارة المتاجر والطلبات</button>
+    <button type="button" class="tab" data-tab="visitors" id="tabVisitors">الزوار</button>
   </div>
 
   <div id="shopsPane" style="display:none">
@@ -195,6 +196,16 @@ textarea#body{min-height:230px}
       <p class="ownnote">باسورد صفحة الأخبار دي (باسوردك انت) متسجل في الخزنة، ومش بيتعرض هنا.</p>
       <div class="hint" id="shopsMsg"></div>
     </div>
+  <div id="visitorsPane" style="display:none">
+    <div class="card">
+      <div class="card__h"><i>★</i>الزوار<span style="margin-inline-start:auto;font-weight:700;font-size:12px;color:var(--mut)" id="visStamp"></span></div>
+      <div class="row"><button class="btn pri" id="visRefresh" type="button">تحديث الأرقام</button></div>
+      <p class="ownnote">الرقم الرئيسي = عدد الزوار (أجهزة فريدة)، وجنبه عدد الزيارات. كل زائر ليه رقم مجهول بيتخزن في المتصفح، ومفيش أي اسم أو رقم موبايل غير اللي الزبون بيكتبه بنفسه في فورم الطلب.</p>
+      <div class="hint" id="visMsg"></div>
+      <div id="visCards" class="row" style="flex-wrap:wrap;gap:10px;margin:10px 0"></div>
+    </div>
+    <div id="visBody"></div>
+  </div>
     <div id="shopsList"></div>
     <div id="printArea"></div>
   </div>
@@ -911,7 +922,7 @@ checkServer();
     SHOPS.forEach(function (sh) {
       h += '<div class="shoprow" data-slug="' + esc(sh.slug) + '">';
       h += '<div><div class="nm">' + esc(sh.name) + '</div>';
-      h += '<div class="meta">' + esc(sh.slug) + ' — منتجات: ' + ar((sh.products || []).length) + ' — طلبات: ' + ar((sh.orders || []).length) + (sh.updated ? ' — آخر تحديث: ' + when(sh.updated) : '') + '</div></div>';
+      h += '<div class="meta">منتجات: ' + ar((sh.products || []).length) + ' — طلبات: ' + ar((sh.orders || []).length) + (sh.updated ? ' — آخر تحديث: ' + when(sh.updated) : '') + '</div></div>';
       h += '<div class="acts"><button class="btn pri" data-a="open-shop">إدارة المحل</button>';
       h += '<a class="btn ghost" href="shop.html?shop=' + esc(sh.slug) + '" target="_blank" rel="noopener">صفحة العرض</a>';
       h += '</div></div>';
@@ -924,7 +935,7 @@ checkServer();
   function renderDetail(sh) {
     var pw = sh.password || '';
     var h = '<button class="backbtn" data-a="back">← رجوع لكل المتاجر</button>';
-    h += '<div class="sec2"><h4>' + esc(sh.name) + ' <span class="meta" style="font-weight:700;font-size:12.5px;color:#5b7189">(' + esc(sh.slug) + ')</span></h4>';
+    h += '<div class="sec2"><h4>' + esc(sh.name) + '</h4>';
     h += '<div class="row" style="margin-bottom:8px">';
     h += '<input type="text" data-f="name" value="' + esc(sh.name) + '" placeholder="اسم المحل" style="max-width:220px">';
     h += '<input type="text" data-f="tagline" value="' + esc(sh.tagline) + '" placeholder="وصف قصير" style="max-width:320px">';
@@ -1154,17 +1165,80 @@ checkServer();
     }
   });
 
+
+  /* ===== تبويب الزوار ===== */
+  var VIS_BASE = PUB.split('/admin/')[0];
+  function visNum(n) { return ar(n || 0); }
+  function visWhen(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return ar(p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()));
+  }
+  function visCard(label, big, small) {
+    return '<div style="flex:1 1 150px;min-width:140px;background:#f4f8ff;border:1px solid #dbe7f7;border-radius:14px;padding:12px 14px">' +
+      '<div style="font-size:12.5px;font-weight:700;color:#5b7189">' + esc(label) + '</div>' +
+      '<div style="font-size:26px;font-weight:900;color:#123">' + esc(big) + '</div>' +
+      (small ? '<div style="font-size:12px;font-weight:700;color:#5b7189">' + esc(small) + '</div>' : '') + '</div>';
+  }
+  function visList(title, rows, emptyText) {
+    var h = '<div class="card"><div class="card__h"><i>★</i>' + esc(title) + '</div>';
+    if (!rows || !rows.length) { h += '<p class="ownnote">' + esc(emptyText || 'مفيش بيانات لسه.') + '</p></div>'; return h; }
+    h += '<table class="tbl"><thead><tr><th>الاسم</th><th>العدد</th></tr></thead><tbody>';
+    rows.forEach(function (r) { h += '<tr><td>' + esc(r.k) + '</td><td>' + esc(visNum(r.n)) + '</td></tr>'; });
+    h += '</tbody></table></div>';
+    return h;
+  }
+  function loadVisitors() {
+    var msg = $('visMsg'); if (msg) msg.textContent = 'بيجيب الأرقام…';
+    fetch(VIS_BASE + '/stats/summary', { cache: 'no-store', headers: { 'x-admin-pass': getPass() } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.error) || 'مش عارف أجيب الأرقام.');
+        var st = j.stats || {};
+        if (msg) msg.textContent = '';
+        if ($('visStamp')) $('visStamp').textContent = st.updated ? 'آخر تحديث: ' + visWhen(st.updated) : '';
+        $('visCards').innerHTML =
+          visCard('زوار النهاردة', visNum(st.today.uniq), 'زيارات: ' + visNum(st.today.hits)) +
+          visCard('زوار آخر ٧ أيام', visNum(st.week.uniq), 'زيارات: ' + visNum(st.week.hits)) +
+          visCard('زوار آخر ٣٠ يوم', visNum(st.month.uniq), 'زيارات: ' + visNum(st.month.hits)) +
+          visCard('إجمالي الزوار', visNum(st.total.visitors), 'إجمالي الزيارات: ' + visNum(st.total.hits));
+        var h = '';
+        h += visList('أكتر الصفحات زيارة', (st.pages || []).map(function (r) { return { k: r.k, n: r.n }; }));
+        h += visList('مصدر الزيارة', st.refs);
+        h += visList('نوع الجهاز', st.devices);
+        h += visList('المتصفح', st.browsers);
+        h += visList('الدولة', st.countries);
+        if (st.repeat && st.repeat.length) {
+          h += '<div class="card"><div class="card__h"><i>★</i>أكتر ٢٠ زائر رجعوا للموقع</div><table class="tbl"><thead><tr><th>الزائر</th><th>الاسم</th><th>زيارات</th><th>أول زيارة</th><th>آخر زيارة</th><th>الجهاز</th></tr></thead><tbody>';
+          st.repeat.forEach(function (v) {
+            h += '<tr><td>' + esc(v.vid) + '</td><td>' + esc(v.name || 'مجهول') + '</td><td>' + esc(visNum(v.hits)) + '</td><td>' + esc(visWhen(v.first)) + '</td><td>' + esc(visWhen(v.last)) + '</td><td>' + esc(v.device || '') + '</td></tr>';
+          });
+          h += '</tbody></table><p class="ownnote">الرقم المجهول ده بيتخزن في متصفح الزائر وبيتصفّر لو مسح بيانات المتصفح. مفيش أي بيانات شخصية غير اللي بيكتبها بنفسه في الطلب.</p></div>';
+        }
+        $('visBody').innerHTML = h;
+      })
+      .catch(function (e) {
+        if (msg) msg.textContent = 'مش عارف أجيب الأرقام دلوقتي: ' + (e.message || '');
+      });
+  }
   function switchTab(which) {
-    var shops = which === 'shops';
+    var shops = which === 'shops', vis = which === 'visitors';
     $('shopsPane').style.display = shops ? 'block' : 'none';
-    $('newsPane').style.display = shops ? 'none' : 'block';
+    $('visitorsPane').style.display = vis ? 'block' : 'none';
+    $('newsPane').style.display = (shops || vis) ? 'none' : 'block';
     $('tabShops').className = 'tab' + (shops ? ' on' : '');
-    $('tabNews').className = 'tab' + (shops ? '' : ' on');
+    $('tabVisitors').className = 'tab' + (vis ? ' on' : '');
+    $('tabNews').className = 'tab' + ((shops || vis) ? '' : ' on');
     try { localStorage.setItem('ezbet_admin_tab', which); } catch (e) {}
     if (shops) loadShops();
+    if (vis) loadVisitors();
   }
   $('tabNews').onclick = function () { switchTab('news'); };
   $('tabShops').onclick = function () { switchTab('shops'); };
+  $('tabVisitors').onclick = function () { switchTab('visitors'); };
+  $('visRefresh').onclick = function () { loadVisitors(); };
   $('shopsRefresh').onclick = function () { loadShops(); };
   $('shopNewBtn').onclick = function () {
     var slug = (window.prompt('معرّف المحل بالإنجليزي (حروف صغيرة وأرقام وشرطات)') || '').trim();

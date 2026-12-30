@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v35-order-thread';
+const VER = 'v36-visitor-stats';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1232,6 +1232,7 @@ async function shopOrderCreate(env, slug, body) {
   const name = String(body.name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   const phone = shopDigits(body.phone);
   if (name.length < 3) throw new Error('اكتب اسمك');
+  if (body.vid) { try { await statsBind(env, body.vid, name, phone); } catch (e) {} }
   if (phone.length < 9 || phone.length > 13) throw new Error('رقم التليفون مش صحيح');
   const mode = body.mode === 'delivery' ? 'delivery' : 'pickup';
   const address = String(body.address || '').replace(/\s+/g, ' ').trim().slice(0, 140);
@@ -1243,7 +1244,6 @@ async function shopOrderCreate(env, slug, body) {
     no: no,
     at: new Date().toISOString(),
     status: SHOP_STATUSES[0],
-    msgs: [],
     msgs: [],
     name: name,
     phone: phone,
@@ -1576,6 +1576,166 @@ async function ownerHandle(req, env, u) {
   }
 }
 
+
+/* ===== إحصائيات الزوار (زائر مجهول = جهاز واحد) ===== */
+const STATS_PATH = 'data/visitors.json';
+let STATS_BUF = [];
+let STATS_LAST = 0;
+let STATS_BUSY = false;
+
+function statsDevice(ua) {
+  const u = String(ua || '');
+  const mob = /iPhone|Android.*Mobile|Windows Phone|iPad|Tablet/i.test(u);
+  let os = 'غير معروف';
+  if (/iPhone|iPad|iPod/i.test(u)) os = 'آيفون / آيباد';
+  else if (/Android/i.test(u)) os = 'أندرويد';
+  else if (/Windows/i.test(u)) os = 'ويندوز';
+  else if (/Mac OS X/i.test(u)) os = 'ماك';
+  else if (/Linux/i.test(u)) os = 'لينكس';
+  let br = 'غير معروف';
+  if (/Edg\//i.test(u)) br = 'إيدج';
+  else if (/OPR\//i.test(u)) br = 'أوبرا';
+  else if (/Chrome\//i.test(u)) br = 'كروم';
+  else if (/Firefox\//i.test(u)) br = 'فايرفوكس';
+  else if (/Safari\//i.test(u)) br = 'سفاري';
+  return { kind: mob ? 'موبايل / تابلت' : 'كمبيوتر', os: os, browser: br };
+}
+function statsRef(r) {
+  const v = String(r || '');
+  if (!v) return 'مباشر';
+  if (/facebook|fb\.|messenger/i.test(v)) return 'فيسبوك';
+  if (/google|bing|yahoo|duckduckgo/i.test(v)) return 'جوجل';
+  if (/whatsapp|wa\.me/i.test(v)) return 'واتساب';
+  if (/instagram/i.test(v)) return 'إنستجرام';
+  if (/t\.co|twitter|x\.com/i.test(v)) return 'تويتر';
+  if (v.indexOf('ezbet-zaki.github.io') > -1) return 'داخل الموقع';
+  return 'مواقع تانية';
+}
+async function statsLoad(env) {
+  try {
+    const g = await ghGetJson(env, STATS_PATH);
+    const d = g && g.doc;
+    if (d && d.vids) return d;
+  } catch (e) {}
+  return { vids: {}, days: {}, updated: '' };
+}
+function statsApply(doc, hit) {
+  const vid = String(hit.vid || '').slice(0, 24);
+  if (!vid) return;
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const hour = String(now.getUTCHours() + 2).padStart(2, '0'); // القاهرة +2
+  const v = doc.vids[vid] || { first: now.toISOString(), hits: 0, pages: {}, days: {}, name: '', phone: '', country: '', device: '', browser: '', ref: '' };
+  v.hits = (v.hits || 0) + 1;
+  v.last = now.toISOString();
+  const pg = String(hit.p || '/').slice(0, 80);
+  v.pages[pg] = (v.pages[pg] || 0) + 1;
+  v.days[day] = (v.days[day] || 0) + 1;
+  if (hit.n) v.name = String(hit.n).slice(0, 40);
+  if (hit.ph) v.phone = String(hit.ph).slice(0, 20);
+  if (hit.c) v.country = String(hit.c).slice(0, 40);
+  if (hit.d) v.device = String(hit.d).slice(0, 20);
+  if (hit.b) v.browser = String(hit.b).slice(0, 20);
+  if (hit.r) v.ref = String(hit.r).slice(0, 20);
+  v.lastPage = pg;
+  doc.vids[vid] = v;
+  const dd = doc.days[day] || { hits: 0, vids: {} };
+  dd.hits = (dd.hits || 0) + 1;
+  dd.vids[vid] = (dd.vids[vid] || 0) + 1;
+  doc.days[day] = dd;
+  doc.updated = now.toISOString();
+  return doc;
+}
+
+async function statsBind(env, vid, name, phone) {
+  const v = String(vid || '').slice(0, 24);
+  if (!v) return;
+  try {
+    const doc = await statsLoad(env);
+    const cur = doc.vids[v] || { first: new Date().toISOString(), hits: 0, pages: {}, days: {} };
+    if (name) cur.name = String(name).slice(0, 40);
+    if (phone) cur.phone = String(phone).slice(0, 20);
+    cur.bound = new Date().toISOString();
+    doc.vids[v] = cur;
+    await ghPutJson(env, STATS_PATH, doc, 'ربط زائر بطلب');
+  } catch (e) {}
+}
+async function statsFlush(env) {
+  if (STATS_BUSY || !STATS_BUF.length) return;
+  STATS_BUSY = true;
+  const batch = STATS_BUF.splice(0, STATS_BUF.length);
+  try {
+    const doc = await statsLoad(env);
+    batch.forEach(function (h) { statsApply(doc, h); });
+    const keys = Object.keys(doc.days || {}).sort();
+    while (keys.length > 60) { delete doc.days[keys.shift()]; }
+    await ghPutJson(env, STATS_PATH, doc, 'إحصاء زوار');
+    STATS_LAST = Date.now();
+  } catch (e) {
+    STATS_BUF = batch.concat(STATS_BUF);
+  }
+  STATS_BUSY = false;
+}
+async function statsHit(req, env) {
+  let body = null;
+  try { body = await req.json(); } catch (e) { body = null; }
+  if (!body || !body.vid) return new Response('', { status: 204, headers: shopCors() });
+  const ua = req.headers.get('user-agent') || '';
+  const dev = statsDevice(ua);
+  STATS_BUF.push({
+    vid: body.vid, p: body.p, n: body.n, ph: body.ph || '',
+    c: (req.cf && req.cf.country) ? req.cf.country : '',
+    d: dev.kind + ' — ' + dev.os, b: dev.browser, r: statsRef(body.r)
+  });
+  if (STATS_BUF.length >= 8 || (Date.now() - STATS_LAST) > 45000) {
+    try { await statsFlush(env); } catch (e) {}
+  }
+  return new Response('', { status: 204, headers: shopCors() });
+}
+function statsSummary(doc) {
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const days7 = Object.keys(doc.days || {}).sort().slice(-7);
+  const days30 = Object.keys(doc.days || {}).sort().slice(-30);
+  const sum = function (ks) { let h = 0; const set = {}; ks.forEach(function (k) { const d = doc.days[k]; if (!d) return; h += d.hits || 0; Object.keys(d.vids || {}).forEach(function (v) { set[v] = 1; }); }); return { hits: h, uniq: Object.keys(set).length }; };
+  const vids = doc.vids || {};
+  const all = Object.keys(vids).map(function (k) { return Object.assign({ vid: k }, vids[k]); });
+  const pages = {}, refs = {}, devs = {}, brs = {}, countries = {}, hours = {};
+  all.forEach(function (v) {
+    Object.keys(v.pages || {}).forEach(function (p) { pages[p] = (pages[p] || 0) + v.pages[p]; });
+    if (v.ref) refs[v.ref] = (refs[v.ref] || 0) + (v.hits || 0);
+    if (v.device) devs[v.device] = (devs[v.device] || 0) + 1;
+    if (v.browser) brs[v.browser] = (brs[v.browser] || 0) + 1;
+    if (v.country) countries[v.country] = (countries[v.country] || 0) + 1;
+  });
+  const top = function (o, n) { return Object.keys(o).map(function (k) { return { k: k, n: o[k] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, n || 10); };
+  const repeat = all.slice().sort(function (a, b) { return (b.hits || 0) - (a.hits || 0); }).slice(0, 20).map(function (v) {
+    return { vid: v.vid, name: v.name || '', phone: v.phone || '', hits: v.hits || 0, first: v.first || '', last: v.last || '', device: v.device || '', browser: v.browser || '', country: v.country || '', ref: v.ref || '', lastPage: v.lastPage || '' };
+  });
+  const today = doc.days[day] || { hits: 0, vids: {} };
+  return {
+    today: { hits: today.hits || 0, uniq: Object.keys(today.vids || {}).length },
+    week: sum(days7), month: sum(days30),
+    total: { visitors: all.length, hits: all.reduce(function (s, v) { return s + (v.hits || 0); }, 0) },
+    pages: top(pages, 12), refs: top(refs, 8), devices: top(devs, 6), browsers: top(brs, 6), countries: top(countries, 10),
+    repeat: repeat,
+    updated: doc.updated || ''
+  };
+}
+async function statsHandle(req, env, u) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: shopCors() });
+  const part = u.pathname.split('/').filter(Boolean)[1] || '';
+  if (part === 'hit' && req.method === 'POST') return await statsHit(req, env);
+  if (part === 'summary') {
+    const given = req.headers.get('x-admin-pass') || '';
+    if (!env.ADMIN_PASS || !safeEq(given, env.ADMIN_PASS)) return ownerJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+    try { await statsFlush(env); } catch (e) {}
+    const doc = await statsLoad(env);
+    return ownerJson({ ok: true, stats: statsSummary(doc) });
+  }
+  return ownerJson({ ok: false, error: 'مسار مش معروف.' }, 404);
+}
+
 async function shopHandle(req, env, u) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: shopCors() });
   const part = u.pathname.split('/').filter(Boolean)[1] || '';
@@ -1760,6 +1920,7 @@ export default {
     const u = new URL(req.url);
     if (u.pathname.startsWith('/shop/')) return await shopHandle(req, env, u);
     if (u.pathname.startsWith('/owner/')) return await ownerHandle(req, env, u);
+    if (u.pathname.startsWith('/stats/')) return await statsHandle(req, env, u);
     if (u.pathname.startsWith('/admin/publish/')) return await adminPublish(req, env, u);
     if (u.pathname === '/notif') {
       const key = env.ONESIGNAL_REST_KEY;

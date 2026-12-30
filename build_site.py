@@ -680,6 +680,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 <script src="notif-float.js?v={NFV}" defer></script>
 <script src="logo-fix.js?v={NFV}" defer></script>
 <script src="ar-digits.js?v=1" defer></script>
+<script src="stats.js?v=1" defer></script>
 <script src="score_render.js?v={SCV}" defer></script>
 <script src="live-strip.js?v={LSV}" defer></script>
 <script src="scoreboard.js?v={JSV}" defer></script>
@@ -2012,7 +2013,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'ar-digits.js', 'score_render.js', 'listen.js', 'pwa.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'open.html', 'OneSignalSDKWorker.js', 'ny2027.js', 'ny-farewell.mp3', 'ny-whoosh.mp3', 'logo-2027.png', 'caf.json', 'egypt.json', 'recap.js', 'recap-2026-web.mp4', 'recap-2026-poster.jpg'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'ar-digits.js', 'stats.js', 'score_render.js', 'listen.js', 'pwa.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'open.html', 'OneSignalSDKWorker.js', 'ny2027.js', 'ny-farewell.mp3', 'ny-whoosh.mp3', 'logo-2027.png', 'caf.json', 'egypt.json', 'recap.js', 'recap-2026-web.mp4', 'recap-2026-poster.jpg'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))
@@ -2048,7 +2049,7 @@ if PREVIEW:
 def bust_assets():
     import glob as _glob2
     js = ('follow.js', 'myfollows.js', 'scoreboard.js', 'live-strip.js', 'match.js',
-          'page-bg.js', 'logo-fix.js', 'notif-float.js', 'weather.js', 'ar-digits.js', 'score_render.js', 'pwa.js')
+          'page-bg.js', 'logo-fix.js', 'notif-float.js', 'weather.js', 'ar-digits.js', 'stats.js', 'score_render.js', 'pwa.js')
     vers = {}
     for f in js:
         _p = os.path.join(ROOT, f)
