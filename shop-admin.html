@@ -250,7 +250,7 @@
       .then(function (o) {
         if (o.s === 200 && o.j.ok) {
           pw = val;
-          try { sessionStorage.setItem('ezshop_pw_' + slug, val); } catch (e) {}
+          try { localStorage.setItem('ezshop_pw_' + slug, JSON.stringify({ pw: val, at: Date.now() })); } catch (e) {}
           $('loginBox').classList.add('hide');
           $('panel').classList.remove('hide');
           $('previewLink').href = 'shop.html?shop=' + encodeURIComponent(slug);
@@ -786,7 +786,13 @@
   /* فتح تلقائي لو نفس المتصفح — من غير ما يطلب الباسورد تاني */
   (function autoLogin() {
     var saved = '';
-    try { saved = sessionStorage.getItem('ezshop_pw_' + slug) || ''; } catch (e) {}
+    try {
+      var raw = localStorage.getItem('ezshop_pw_' + slug) || '';
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (obj && obj.pw && (Date.now() - Number(obj.at || 0)) < 12 * 3600 * 1000) saved = obj.pw;
+      }
+    } catch (e) {}
     if (!saved) return;
     pw = saved;
     $('loginBox').classList.add('hide');
