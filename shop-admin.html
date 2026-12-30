@@ -373,7 +373,8 @@
         if (!confirm('تحذف «' + p.name + '»؟')) return;
         shop.products.splice(i, 1);
         render();
-        setStatus($('status'), 'اتحذف من القائمة — دوس «حفظ التغييرات» عشان يثبت.', true);
+        setStatus($('status'), 'اتحذف — بنثبّت التغيير على صفحة العرض…', true);
+        if (typeof publish === 'function') publish();
       };
       hd.appendChild(del);
       it.appendChild(hd);
