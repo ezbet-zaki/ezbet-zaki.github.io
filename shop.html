@@ -296,12 +296,14 @@
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         slug: slug, name: name, phone: phone, mode: mode, address: addr,
+        vid: (function () { try { return localStorage.getItem('ez_vid') || ''; } catch (e) { return ''; } })(),
         items: lines.map(function (x) { return { id: x.p.id, qty: x.qty }; })
       })
     }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (o) {
         done.innerHTML = '';
         if (o.s === 200 && o.j.ok) {
+          try { localStorage.setItem('ez_vname', name); } catch (e) {}
           var ord = o.j.order;
           var box = el('div', 'msg ok');
           box.appendChild(el('div', '', 'تم إرسال طلبك ✓'));
@@ -350,5 +352,6 @@
     .catch(function (e) { var m = $('msg'); m.hidden = false; m.className = 'msg bad'; m.textContent = 'مقدرناش نجيب بيانات المحل دلوقتي. (' + e.message + ')'; });
 })();
 </script>
+<script src="stats.js?v=1" defer></script>
 </body>
 </html>
