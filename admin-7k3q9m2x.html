@@ -1300,10 +1300,11 @@ checkServer();
   var newsPane = document.createElement('div');
   newsPane.id = 'newsPane';
   Array.prototype.slice.call(wrapEl.children).forEach(function (ch) {
-    if (ch.id === 'mainTabs' || ch.id === 'shopsPane') return;
+    if (ch.id === 'mainTabs' || ch.id === 'shopsPane' || ch.id === 'passGate') return;
     newsPane.appendChild(ch);
   });
   wrapEl.appendChild(newsPane);
+  if (document.getElementById('passGate')) wrapEl.appendChild(document.getElementById('passGate'));
   wrapEl.appendChild(document.getElementById('visitorsPane'));
 
   var startTab = 'news';
