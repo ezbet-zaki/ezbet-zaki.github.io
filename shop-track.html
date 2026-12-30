@@ -173,6 +173,14 @@
   var STATUSES = ['جديد', 'تمت الموافقة', 'تم التجهيز', 'في انتظار التسليم', 'تم الاستلام', 'ملغي'];
   function ar(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR.charAt(+d); }); }
   function deAr(s) { return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return String(AR.indexOf(d)); }).replace(/[^\d]/g, ''); }
+  /* رقم الطلب بأي شكل: عربي، فارسي، بمسافات، بشرطات، بأصفار قبله */
+  function normNo(s) {
+    return String(s == null ? '' : s)
+      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+      .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+      .replace(/[^\d]/g, '')
+      .replace(/^0+/, '');
+  }
   function money(n) { return ar((Math.round(Number(n || 0) * 100) / 100).toString()); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var $ = function (id) { return document.getElementById(id); };
@@ -348,13 +356,18 @@
     var v = $('trk').value.trim();
     var out = $('trkOut'); out.innerHTML = '';
     if (!v) { out.appendChild(el('div', 'msg bad', 'اكتب رقم الطلب أو رقم التليفون.')); return; }
-    var digits = deAr(v);
-    var q = digits.length > 6 ? ('phone=' + encodeURIComponent(v)) : ('no=' + encodeURIComponent(digits));
+    var digits = normNo(v);
+    var raw = deAr(v);
+    var q = raw.length > 6 ? ('phone=' + encodeURIComponent(raw)) : ('no=' + encodeURIComponent(digits));
     fetch(WORKER + '/shop/order?slug=' + encodeURIComponent(slug) + '&' + q + '&t=' + Date.now())
       .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (o) {
         out.innerHTML = '';
-        if (!(o.s === 200 && o.j.ok)) { out.appendChild(el('div', 'msg bad', (o.j && o.j.error) || 'مفيش طلب بالرقم ده.')); return; }
+        if (!(o.s === 200 && o.j.ok)) {
+          var shown = deAr(v) || v;
+          out.appendChild(el('div', 'msg bad', 'مفيش طلب بالرقم «' + ar(shown) + '». اتأكد من رقم الطلب اللي في رسالة التأكيد، أو اكتب رقم التليفون اللي عملت بيه الطلب.'));
+          return;
+        }
         var vis = (o.j.orders || []).filter(function (x) { return x.cancelledBy !== 'customer'; });
         if (!vis.length) { out.appendChild(el('div', 'msg', 'مفيش طلبات ظاهرة على الرقم ده.')); return; }
         vis.forEach(function (ord) {

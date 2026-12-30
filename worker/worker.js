@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v52-manual-replies';
+const VER = 'v53-order-lookup';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1154,7 +1154,13 @@ function shopCleanList(list) {
 function shopPath(slug) { return 'data/shop-' + slug + '.json'; }
 const SHOP_STATUSES = ['جديد', 'تمت الموافقة', 'تم التجهيز', 'في انتظار التسليم', 'تم الاستلام', 'ملغي'];
 function shopOrdersPath(slug) { return 'data/shop-' + slug + '-orders.json'; }
-function shopDigits(v) { return String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^0-9]/g, ''); }
+function shopDigits(v) {
+  return String(v == null ? '' : v)
+    .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+    .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+    .replace(/[^0-9]/g, '');
+}
+function shopNoKey(v) { return shopDigits(v).replace(/^0+/, ''); }
 function shopPhoneKey(v) { const d = shopDigits(v); return d.length > 9 ? d.slice(-9) : d; }
 async function ghGetJson(env, path) {
   /* القراءة من raw مع باراميتر عشوائي: بيخلي كل طلب مفتاح كاش جديد،
@@ -1273,8 +1279,8 @@ async function shopOrderCreate(env, slug, body) {
 async function shopOrderTrack(env, slug, no, phone) {
   const doc = await shopOrdersRead(env, slug);
   if (no) {
-    const key = shopDigits(no);
-    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    const key = shopNoKey(no);
+    const o = doc.orders.find(function (x) { return shopNoKey(x.no) === key; });
     return o ? [o] : [];
   }
   const pk = shopPhoneKey(phone);
