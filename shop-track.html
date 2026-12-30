@@ -85,6 +85,14 @@
   .ordacts button{font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer}
   .ordacts button.prt{background:var(--okbg);border-color:#a6f4c5;color:#05603a}
   .ordacts button.cnl{background:var(--badbg);border-color:#fda29b;color:var(--bad)}
+  .thread{margin-top:12px;border-top:1px solid var(--line2);padding-top:10px}
+  .thh{font-size:12.5px;font-weight:900;color:var(--muted);margin-bottom:8px}
+  .bub{max-width:86%;border-radius:12px;padding:8px 12px;font-size:13.5px;margin:6px 0;line-height:1.7}
+  .bub.me{background:#fff7e0;border:1px solid #f0dca4;margin-inline-start:auto}
+  .bub.them{background:#eef4fb;border:1px solid #cfdff2}
+  .bub .who{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:2px}
+  .msgrow{display:flex;gap:8px;margin-top:8px}
+  .msgrow input{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:13.5px}
   #printArea{display:none}
   @media (max-width:560px){
     .wrap{padding:0 10px 140px}
@@ -172,6 +180,23 @@
     })
     .catch(function () {});
 
+  function when2(iso) {
+    if (!iso) return '';
+    try { return ar(new Date(iso).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\u200f/g, '')); } catch (e) { return ''; }
+  }
+  function sendMsg(ord, text) {
+    text = String(text || '').trim();
+    if (!text) { alert('اكتب الرسالة الأول.'); return; }
+    var ph = deAr($('trk').value || '');
+    if (ph.length < 9) { alert('اكتب رقم التليفون بتاع الطلب في الخانة فوق عشان نقدر نأكد إنه طلبك.'); return; }
+    fetch(WORKER + '/shop/order-msg', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ slug: slug, no: ord.no, who: 'customer', phone: ph, text: text })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok) track(); else alert(j.error || 'الرسالة مابعتتش.');
+    }).catch(function () { alert('مش قادر أوصل للسيرفر.'); });
+  }
+
   function printInvoice(ord) {
     var area = $('printArea');
     var rows = (ord.items || []).map(function (it) {
@@ -242,6 +267,27 @@
             acts.appendChild(cn);
           }
           b.appendChild(acts);
+
+          var msgs = (ord.msgs || []).slice().sort(function (x, y) { return String(x.at).localeCompare(String(y.at)); });
+          var th = el('div', 'thread');
+          th.appendChild(el('div', 'thh', 'المحادثة مع المحل'));
+          if (!msgs.length) th.appendChild(el('div', 'msg', 'مفيش رسائل لسه — تقدر تسأل المحل عن الطلب من هنا.'));
+          msgs.forEach(function (m) {
+            var side = (m.who === 'shop' || m.who === 'owner') ? 'them' : 'me';
+            var w = el('div', 'bub ' + side);
+            w.appendChild(el('div', 'who', (side === 'me' ? 'أنا' : 'المحل') + ' — ' + when2(m.at)));
+            w.appendChild(el('div', '', m.text));
+            th.appendChild(w);
+          });
+          var rowm = el('div', 'msgrow');
+          var inp = el('input'); inp.type = 'text'; inp.placeholder = 'اكتب رسالتك للمحل…';
+          var snd = el('button', 'addbtn', 'إرسال'); snd.type = 'button';
+          snd.onclick = function () { sendMsg(ord, inp.value); };
+          inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendMsg(ord, inp.value); } });
+          rowm.appendChild(inp); rowm.appendChild(snd);
+          th.appendChild(rowm);
+          b.appendChild(th);
+
           out.appendChild(b);
         });
       })

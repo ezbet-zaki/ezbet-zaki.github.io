@@ -436,6 +436,25 @@
       meta.appendChild(document.createElement('br'));
       meta.appendChild(document.createTextNode(o.pay + ' — ' + when(o.at)));
       d.appendChild(meta);
+      var msgs = (o.msgs || []).slice().sort(function (x, y) { return String(x.at).localeCompare(String(y.at)); });
+      var th = el2('div', 'thread');
+      th.appendChild(el2('div', 'thh', 'المحادثة مع الزبون'));
+      if (!msgs.length) th.appendChild(el2('div', 'hint2', 'مفيش رسائل لسه.'));
+      msgs.forEach(function (m) {
+        var side = (m.who === 'shop' || m.who === 'owner') ? 'me' : 'them';
+        var w = el2('div', 'bub ' + side);
+        w.appendChild(el2('div', 'who', (side === 'me' ? 'المحل' : 'الزبون') + ' — ' + when(m.at)));
+        w.appendChild(el2('div', '', m.text));
+        th.appendChild(w);
+      });
+      var rowm = el2('div', 'msgrow');
+      var inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'اكتب ردك للزبون…';
+      var snd = document.createElement('button'); snd.type = 'button'; snd.className = 'send'; snd.textContent = 'إرسال';
+      snd.onclick = function () { sendMsg(o, inp.value); };
+      rowm.appendChild(inp); rowm.appendChild(snd);
+      th.appendChild(rowm);
+      d.appendChild(th);
+
       var acts = el2('div', 'acts');
       var prt = document.createElement('button');
       prt.type = 'button'; prt.className = 'prt'; prt.textContent = 'فاتورة / طباعة';
@@ -482,6 +501,17 @@
       '<table style="width:100%;border-collapse:collapse;margin-top:10px" border="1" cellpadding="6"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<h3>الإجمالي: ' + ar(o.total) + ' ج.م</h3></div>';
     window.print();
+  }
+
+  function sendMsg(o, text) {
+    text = String(text || '').trim();
+    if (!text) { alert('اكتب الرسالة الأول.'); return; }
+    fetch(WORKER + '/shop/order-msg', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ slug: slug, no: o.no, who: 'shop', password: pw, text: text })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok) loadOrders(); else alert(j.error || 'الرسالة مابعتتش.');
+    }).catch(function () { alert('مش قادر أوصل للسيرفر.'); });
   }
 
   function setOrderStatus(o, st) {

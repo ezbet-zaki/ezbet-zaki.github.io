@@ -1243,6 +1243,7 @@ async function shopOrderCreate(env, slug, body) {
     no: no,
     at: new Date().toISOString(),
     status: SHOP_STATUSES[0],
+    msgs: [],
     name: name,
     phone: phone,
     mode: mode,
@@ -1421,6 +1422,19 @@ async function ownerAct(env, body) {
     await shopLogAppend(env, slug, 'owner', 'مسح منتج', (gone && gone.name) || id);
     return { deleted: id };
   }
+  if (act === 'order-msg') {
+    const text = String(body.text || '').trim().slice(0, 300);
+    if (!text) throw new Error('الرسالة فاضية.');
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    if (!o) throw new Error('مفيش طلب بالرقم ده.');
+    o.msgs = o.msgs || [];
+    o.msgs.push({ at: new Date().toISOString(), who: 'owner', text: text });
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: رسالة المالك على طلب ' + key);
+    await shopLogAppend(env, slug, 'owner', 'رسالة على طلب', 'طلب ' + key);
+    return { order: o };
+  }
   if (act === 'order-status') {
     const st = String(body.status || '');
     if (SHOP_STATUSES.indexOf(st) < 0) throw new Error('حالة غير معروفة.');
@@ -1501,6 +1515,28 @@ async function shopHandle(req, env, u) {
     o.statusAt = new Date().toISOString();
     await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: إلغاء طلب ' + key);
     await shopLogAppend(env, slug, 'customer', 'العميل لغى طلبه', 'طلب ' + key);
+    return shopJson({ ok: true, order: o });
+  }
+  if (part === 'order-msg') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const text = String(body.text || '').trim().slice(0, 300);
+    if (!text) return shopJson({ ok: false, error: 'الرسالة فاضية.' }, 400);
+    const who = body.who === 'shop' ? 'shop' : (body.who === 'owner' ? 'owner' : 'customer');
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    if (!o) return shopJson({ ok: false, error: 'مفيش طلب بالرقم ده.' }, 404);
+    if (who === 'customer') {
+      if (shopPhoneKey(o.phone) !== shopPhoneKey(body.phone)) return shopJson({ ok: false, error: 'رقم التليفون مش مطابق للطلب.' }, 403);
+    } else {
+      const ok = await shopAuthedSlug(env, slug, body.password);
+      if (!ok) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+    }
+    o.msgs = o.msgs || [];
+    o.msgs.push({ at: new Date().toISOString(), who: who, text: text });
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: رسالة على طلب ' + key);
+    await shopLogAppend(env, slug, who === 'customer' ? 'customer' : 'shop', 'رسالة على طلب', 'طلب ' + key + ': ' + text.slice(0, 60));
     return shopJson({ ok: true, order: o });
   }
   if (part === 'order') {

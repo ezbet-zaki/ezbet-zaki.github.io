@@ -157,6 +157,18 @@ textarea#body{min-height:230px}
 .log .who{font-weight:800;color:var(--navy)}
 .log .t{color:var(--mut);font-size:11.5px}
 .ownnote{font-size:12.5px;color:var(--mut);margin:2px 0 0;line-height:1.7}
+
+.shoplist{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;margin:12px 0}
+.shoprow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:13px 14px;border-bottom:1px solid #eef2f7}
+.shoprow:last-child{border-bottom:0}
+.shoprow .nm{font-weight:900;font-size:15px;color:var(--navy)}
+.shoprow .meta{font-size:12.5px;color:var(--mut);font-weight:700}
+.shoprow .acts{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.backbtn{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font:800 13px Cairo;color:var(--navy);cursor:pointer;margin:0 0 10px}
+.thumbs2{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs2 img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#f7fafd}
+.sec2{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;margin:12px 0}
+.sec2 h4{margin:0 0 10px;font-size:14px;color:var(--navy);font-weight:900}
 </style>
 </head>
 <body>
@@ -168,13 +180,13 @@ textarea#body{min-height:230px}
 
 <div class="wrap">
   <div class="tabs" id="mainTabs">
-    <button type="button" class="tab on" data-tab="news" id="tabNews">نشر خبر</button>
-    <button type="button" class="tab" data-tab="shops" id="tabShops">المتاجر والطلبات</button>
+    <button type="button" class="tab on" data-tab="news" id="tabNews">إضافة الأخبار</button>
+    <button type="button" class="tab" data-tab="shops" id="tabShops">إدارة المتاجر والطلبات</button>
   </div>
 
   <div id="shopsPane" style="display:none">
     <div class="card">
-      <div class="card__h"><i>★</i>المتاجر والطلبات<span style="margin-inline-start:auto;font-weight:700;font-size:12px;color:var(--mut)" id="shopsStamp"></span></div>
+      <div class="card__h"><i>★</i>إدارة المتاجر والطلبات<span style="margin-inline-start:auto;font-weight:700;font-size:12px;color:var(--mut)" id="shopsStamp"></span></div>
       <div class="row">
         <button class="btn pri" id="shopsRefresh" type="button">تحديث القائمة</button>
         <button class="btn ghost" id="shopNewBtn" type="button">محل جديد</button>
@@ -863,17 +875,15 @@ checkServer();
   'use strict';
   var OWNER = 'https://ezbet-push.yf41439.workers.dev/owner';
   var AR = '٠١٢٣٤٥٦٧٨٩';
+  var STATUSES = ['جديد', 'تمت الموافقة', 'تم التجهيز', 'في انتظار التسليم', 'تم الاستلام', 'ملغي'];
+  var WHO = { owner: 'المالك', shop: 'صاحب المحل', customer: 'العميل' };
   function ar(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR.charAt(+d); }); }
   function $(id) { return document.getElementById(id); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function when(iso) {
     if (!iso) return '';
-    try { return ar(new Date(iso).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\u200f/g, '')); }
-    catch (e) { return ''; }
+    try { return ar(new Date(iso).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\u200f/g, '')); } catch (e) { return ''; }
   }
-  var SHOPS = [];
-  var WHO = { owner: 'المالك', shop: 'صاحب المحل', customer: 'العميل' };
-
   function pass() { try { return sessionStorage.getItem('ezbet_admin_pass_v1') || ''; } catch (e) { return ''; } }
   function api(path, opts) {
     opts = opts || {};
@@ -881,116 +891,177 @@ checkServer();
     opts.cache = 'no-store';
     return fetch(OWNER + path, opts).then(function (r) {
       return r.json().catch(function () { return { ok: false, error: 'رد غير متوقع.' }; }).then(function (j) {
-        if (r.status === 401) { throw new Error('كلمة السر اتقفلت — اقفل الصفحة وافتحها تاني.'); }
+        if (r.status === 401) throw new Error('كلمة السر اتقفلت — اقفل الصفحة وافتحها تاني.');
         if (!j.ok) throw new Error(j.error || 'حصلت مشكلة.');
         return j;
       });
     });
   }
 
-  function renderShops() {
-    var box = $('shopsList');
-    if (!SHOPS.length) { box.innerHTML = '<div class="card"><div class="hint">مفيش محلات لسه.</div></div>'; return; }
-    var html = '';
+  var SHOPS = [];
+  var VIEW = 'list';   // list | detail | order
+  var SLUG = '';
+  var ORDNO = '';
+  function msg(t) { var m = $('shopsMsg'); if (m) m.textContent = t || ''; }
+
+  /* ---------- قائمة المحلات ---------- */
+  function renderList() {
+    if (!SHOPS.length) { $('shopsList').innerHTML = '<div class="shoplist"><div class="shoprow"><span class="meta">مفيش محلات لسه.</span></div></div>'; return; }
+    var h = '<div class="shoplist">';
     SHOPS.forEach(function (sh) {
-      var pcount = (sh.products || []).length, ocount = (sh.orders || []).length;
-      html += '<div class="shop" data-slug="' + esc(sh.slug) + '">';
-      html += '<div class="shop__h"><b>' + esc(sh.name) + '</b>';
-      html += '<span class="cnt">' + esc(sh.slug) + ' — منتجات: ' + ar(pcount) + ' — طلبات: ' + ar(ocount) + (sh.updated ? ' — آخر تحديث: ' + when(sh.updated) : '') + '</span>';
-      html += '<span style="margin-inline-start:auto;display:flex;gap:6px">';
-      html += '<a class="btn ghost mini" href="shop.html?shop=' + esc(sh.slug) + '" target="_blank" rel="noopener">صفحة العرض</a>';
-      html += '<a class="btn ghost mini" href="shop-admin.html?shop=' + esc(sh.slug) + '" target="_blank" rel="noopener">إدارة المحل</a>';
-      html += '</span></div><div class="shop__b">';
-
-      html += '<h4>بيانات المحل</h4><div class="row">';
-      html += '<input type="text" data-f="name" value="' + esc(sh.name) + '" placeholder="اسم المحل" style="max-width:220px">';
-      html += '<input type="text" data-f="tagline" value="' + esc(sh.tagline) + '" placeholder="وصف قصير" style="max-width:320px">';
-      html += '<input type="text" data-f="logo" value="' + esc(sh.logo) + '" placeholder="رابط الشعار (اختياري)" style="max-width:260px">';
-      html += '<button class="btn pri mini" data-a="shop-save">حفظ البيانات</button></div>';
-
-      var pw = sh.password || '';
-      html += '<h4>باسورد إدارة المحل</h4><div class="row" style="align-items:center">';
-      if (pw) {
-        html += '<code class="pwbox" data-pw="' + esc(pw) + '" style="background:#f2f6fb;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:700 13px Cairo;letter-spacing:1px">••••••••</code>';
-        html += '<button class="btn mini" data-a="pw-show">إظهار</button>';
-        html += '<button class="btn ghost mini" data-a="pw-copy">نسخ</button>';
-      } else {
-        html += '<span class="hint" style="margin:0">الباسورد مش متسجل هنا لسه — اضغط «تعيين باسورد».</span>';
-      }
-      html += '<button class="btn gold mini" data-a="pw-change">' + (pw ? 'تغيير الباسورد' : 'تعيين باسورد') + '</button>';
-      if (sh.passwordAt) html += '<span class="hint" style="margin:0">آخر تغيير: ' + when(sh.passwordAt) + '</span>';
-      html += '</div>';
-
-      html += '<h4>المنتجات (' + ar(pcount) + ')</h4><table class="tbl"><thead><tr><th>الاسم</th><th>السعر</th><th>قبل الخصم</th><th>الكمية</th><th>الوحدة</th><th>القسم</th><th>متاح</th><th></th></tr></thead><tbody>';
-      (sh.products || []).forEach(function (pr) {
-        html += '<tr data-id="' + esc(pr.id) + '">';
-        html += '<td><input type="text" data-p="name" value="' + esc(pr.name) + '"></td>';
-        html += '<td><input type="text" data-p="price" value="' + esc(pr.price) + '" style="max-width:70px"></td>';
-        html += '<td><input type="text" data-p="was" value="' + esc(pr.was || '') + '" style="max-width:70px"></td>';
-        html += '<td><input type="text" data-p="qty" value="' + esc(pr.qty == null ? '' : pr.qty) + '" style="max-width:60px"></td>';
-        html += '<td><input type="text" data-p="unit" value="' + esc(pr.unit || '') + '" style="max-width:80px"></td>';
-        html += '<td><input type="text" data-p="cat" value="' + esc(pr.cat || '') + '" style="max-width:90px"></td>';
-        html += '<td><select data-p="avail"><option value="1"' + (pr.avail !== false ? ' selected' : '') + '>متاح</option><option value="0"' + (pr.avail === false ? ' selected' : '') + '>خلص</option></select></td>';
-        html += '<td style="white-space:nowrap"><button class="btn mini" data-a="product-save">حفظ</button> <button class="btn dan mini" data-a="product-delete">مسح</button></td></tr>';
-      });
-      html += '</tbody></table>';
-
-      html += '<h4>الطلبات (' + ar(ocount) + ')</h4>';
-      if (!ocount) html += '<div class="hint">مفيش طلبات لسه.</div>';
-      else {
-        html += '<table class="tbl"><thead><tr><th>رقم</th><th>الحالة</th><th>الإجمالي</th><th>العميل</th><th>التليفون</th><th>الوقت</th><th></th></tr></thead><tbody>';
-        (sh.orders || []).slice().sort(function (a, b) { return String(b.no).localeCompare(String(a.no)); }).forEach(function (o) {
-          html += '<tr data-no="' + esc(o.no) + '">';
-          html += '<td><b>' + ar(o.no) + '</b></td>';
-          html += '<td><select data-o="status">' + ['جديد', 'تمت الموافقة', 'تم التجهيز', 'في انتظار التسليم', 'تم الاستلام', 'ملغي'].map(function (st) {
-            return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>';
-          }).join('') + '</select></td>';
-          html += '<td>' + ar(o.total) + ' ج.م</td>';
-          html += '<td>' + esc(o.name || '') + '</td>';
-          html += '<td>' + ar(o.phone || '') + '</td>';
-          html += '<td>' + when(o.at) + '</td>';
-          html += '<td style="white-space:nowrap"><button class="btn mini" data-a="order-status">حفظ الحالة</button> <button class="btn ghost mini" data-a="order-inv">فاتورة</button> <button class="btn dan mini" data-a="order-delete">مسح</button></td></tr>';
-        });
-        html += '</tbody></table>';
-      }
-
-      html += '<h4>مين عمل إيه وامتى</h4><div class="log">';
-      var log = (sh.log || []).slice(0, 60);
-      if (!log.length) html += '<div class="hint">مفيش نشاط مسجل لسه.</div>';
-      log.forEach(function (e) {
-        html += '<div><span class="who">' + esc(WHO[e.who] || e.who || '') + '</span> — ' + esc(e.act || '') + (e.detail ? ': ' + esc(e.detail) : '') + ' <span class="t">' + when(e.at) + '</span></div>';
-      });
-      html += '</div>';
-
-      html += '</div></div>';
+      h += '<div class="shoprow" data-slug="' + esc(sh.slug) + '">';
+      h += '<div><div class="nm">' + esc(sh.name) + '</div>';
+      h += '<div class="meta">' + esc(sh.slug) + ' — منتجات: ' + ar((sh.products || []).length) + ' — طلبات: ' + ar((sh.orders || []).length) + (sh.updated ? ' — آخر تحديث: ' + when(sh.updated) : '') + '</div></div>';
+      h += '<div class="acts"><button class="btn pri" data-a="open-shop">إدارة المحل</button>';
+      h += '<a class="btn ghost" href="shop.html?shop=' + esc(sh.slug) + '" target="_blank" rel="noopener">صفحة العرض</a>';
+      h += '</div></div>';
     });
-    box.innerHTML = html;
+    h += '</div>';
+    $('shopsList').innerHTML = h;
   }
 
-  function loadShops(force) {
-    var msg = $('shopsMsg');
-    if (!pass()) { msg.textContent = 'اكتب كلمة السر الأول عشان تفتح اللوحة.'; return; }
-    if (force !== false) msg.textContent = 'بنحمّل بيانات المتاجر…';
+  /* ---------- إدارة محل واحد ---------- */
+  function renderDetail(sh) {
+    var pw = sh.password || '';
+    var h = '<button class="backbtn" data-a="back">← رجوع لكل المتاجر</button>';
+    h += '<div class="sec2"><h4>' + esc(sh.name) + ' <span class="meta" style="font-weight:700;font-size:12.5px;color:#5b7189">(' + esc(sh.slug) + ')</span></h4>';
+    h += '<div class="row" style="margin-bottom:8px">';
+    h += '<input type="text" data-f="name" value="' + esc(sh.name) + '" placeholder="اسم المحل" style="max-width:220px">';
+    h += '<input type="text" data-f="tagline" value="' + esc(sh.tagline) + '" placeholder="وصف قصير" style="max-width:320px">';
+    h += '<input type="text" data-f="logo" value="' + esc(sh.logo) + '" placeholder="رابط الشعار" style="max-width:240px">';
+    h += '<button class="btn pri" data-a="shop-save">حفظ البيانات</button></div>';
+    h += '<div class="row" style="align-items:center;gap:8px">';
+    h += '<span style="font-weight:800;font-size:13px">كلمة سر إدارة المحل:</span>';
+    if (pw) {
+      h += '<code class="pwbox" data-pw="' + esc(pw) + '" style="background:#f2f6fb;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:700 13px Cairo;letter-spacing:1px">••••••••</code>';
+      h += '<button class="btn" data-a="pw-show">إظهار</button><button class="btn ghost" data-a="pw-copy">نسخ</button>';
+    } else {
+      h += '<span class="hint" style="margin:0">مش متسجلة هنا لسه.</span>';
+    }
+    h += '<button class="btn gold" data-a="pw-change">' + (pw ? 'تغيير كلمة السر' : 'تعيين كلمة سر') + '</button>';
+    if (sh.passwordAt) h += '<span class="hint" style="margin:0">آخر تغيير: ' + when(sh.passwordAt) + '</span>';
+    h += '</div></div>';
+
+    h += '<div class="sec2"><h4>المنتجات (' + ar((sh.products || []).length) + ')</h4>';
+    if (!(sh.products || []).length) h += '<div class="hint">مفيش منتجات.</div>';
+    else {
+      h += '<table class="tbl"><thead><tr><th>الصورة</th><th>الاسم</th><th>السعر</th><th>قبل الخصم</th><th>الكمية</th><th>الوحدة</th><th>القسم</th><th>متاح</th><th></th></tr></thead><tbody>';
+      (sh.products || []).forEach(function (pr) {
+        h += '<tr data-id="' + esc(pr.id) + '">';
+        h += '<td>' + (pr.img ? '<img src="' + esc(pr.img) + '" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #e6e8ec">' : '<span class="hint">—</span>') + '</td>';
+        h += '<td><input type="text" data-p="name" value="' + esc(pr.name) + '"></td>';
+        h += '<td><input type="text" data-p="price" value="' + esc(pr.price) + '" style="max-width:70px"></td>';
+        h += '<td><input type="text" data-p="was" value="' + esc(pr.was || '') + '" style="max-width:70px"></td>';
+        h += '<td><input type="text" data-p="qty" value="' + esc(pr.qty == null ? '' : pr.qty) + '" style="max-width:60px"></td>';
+        h += '<td><input type="text" data-p="unit" value="' + esc(pr.unit || '') + '" style="max-width:80px"></td>';
+        h += '<td><input type="text" data-p="cat" value="' + esc(pr.cat || '') + '" style="max-width:90px"></td>';
+        h += '<td><select data-p="avail"><option value="1"' + (pr.avail !== false ? ' selected' : '') + '>متاح</option><option value="0"' + (pr.avail === false ? ' selected' : '') + '>خلص</option></select></td>';
+        h += '<td style="white-space:nowrap"><button class="btn mini" data-a="product-save">حفظ</button> <button class="btn dan mini" data-a="product-delete">مسح</button></td></tr>';
+      });
+      h += '</tbody></table>';
+    }
+    h += '</div>';
+
+    h += '<div class="sec2"><h4>الطلبات (' + ar((sh.orders || []).length) + ')</h4>';
+    if (!(sh.orders || []).length) h += '<div class="hint">مفيش طلبات.</div>';
+    else {
+      h += '<table class="tbl"><thead><tr><th>رقم</th><th>الحالة</th><th>الإجمالي</th><th>العميل</th><th>التليفون</th><th>الوقت</th><th></th></tr></thead><tbody>';
+      (sh.orders || []).slice().sort(function (a, b) { return String(b.no).localeCompare(String(a.no)); }).forEach(function (o) {
+        h += '<tr data-no="' + esc(o.no) + '">';
+        h += '<td><b>' + ar(o.no) + '</b></td>';
+        h += '<td><select data-o="status">' + STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select></td>';
+        h += '<td>' + ar(o.total) + ' ج.م</td><td>' + esc(o.name || '') + '</td><td>' + ar(o.phone || '') + '</td><td>' + when(o.at) + '</td>';
+        h += '<td style="white-space:nowrap"><button class="btn pri mini" data-a="open-order">فتح الطلب</button> <button class="btn mini" data-a="order-status">حفظ</button> <button class="btn ghost mini" data-a="order-inv">فاتورة</button> <button class="btn dan mini" data-a="order-delete">مسح</button></td></tr>';
+      });
+      h += '</tbody></table>';
+    }
+    h += '</div>';
+
+    h += '<div class="sec2"><h4>مين عمل إيه وامتى</h4><div class="log">';
+    var log = (sh.log || []).slice(0, 60);
+    if (!log.length) h += '<div class="hint">مفيش نشاط مسجل.</div>';
+    log.forEach(function (e) {
+      h += '<div><span class="who">' + esc(WHO[e.who] || e.who || '') + '</span> — ' + esc(e.act || '') + (e.detail ? ': ' + esc(e.detail) : '') + ' <span class="t">' + when(e.at) + '</span></div>';
+    });
+    h += '</div></div>';
+    $('shopsList').innerHTML = h;
+  }
+
+  function renderOrder(sh, o) {
+    var msgs = (o.msgs || []).slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+    var h = '<button class="backbtn" data-a="back-orders">← رجوع لطلبات ' + esc(sh.name) + '</button>';
+    h += '<div class="sec2"><h4>طلب رقم ' + ar(o.no) + ' — <span style="color:#1f7a4d">' + esc(o.status) + '</span></h4>';
+    h += '<div class="row" style="font-size:13.5px;line-height:2">';
+    h += '<div style="flex:1 1 260px"><b>الزبون:</b> ' + esc(o.name || '') + '<br><b>التليفون:</b> ' + ar(o.phone || '') + '</div>';
+    h += '<div style="flex:1 1 260px"><b>الاستلام:</b> ' + (o.mode === 'delivery' ? ('توصيل — ' + esc(o.address || '')) : 'استلام من المحل') + '<br><b>الدفع:</b> ' + esc(o.pay || '') + '</div>';
+    h += '<div style="flex:1 1 200px"><b>الوقت:</b> ' + when(o.at) + '<br><b>الإجمالي:</b> ' + ar(o.total) + ' ج.م</div>';
+    h += '</div>';
+    h += '<div class="row" style="margin-top:10px"><select data-o="status2">' + STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>';
+    h += '<button class="btn pri" data-a="order-status2">حفظ الحالة</button>';
+    h += '<button class="btn ghost" data-a="order-inv2">فاتورة / طباعة</button>';
+    h += '<button class="btn dan" data-a="order-delete2">مسح الطلب</button></div></div>';
+
+    h += '<div class="sec2"><h4>المنتجات</h4><table class="tbl"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>';
+    (o.items || []).forEach(function (it) {
+      h += '<tr><td>' + esc(it.name) + '</td><td>' + ar(it.qty) + '</td><td>' + ar(it.price) + '</td><td>' + ar(it.line) + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+
+    h += '<div class="sec2"><h4>المحادثة بين المحل والزبون</h4>';
+    if (!msgs.length) h += '<div class="hint">مفيش رسائل على الطلب ده لسه.</div>';
+    else {
+      h += '<div style="display:flex;flex-direction:column;gap:8px">';
+      msgs.forEach(function (m) {
+        var shopSide = (m.who === 'shop' || m.who === 'owner');
+        h += '<div style="align-self:' + (shopSide ? 'flex-start' : 'flex-end') + ';max-width:78%;background:' + (shopSide ? '#eef4fb' : '#fff7e0') + ';border:1px solid ' + (shopSide ? '#cfdff2' : '#f0dca4') + ';border-radius:12px;padding:8px 12px;font-size:13.5px">';
+        h += '<div style="font-weight:800;font-size:12px;color:#2b4463;margin-bottom:2px">' + esc(WHO[m.who] || m.who) + ' — ' + when(m.at) + '</div>';
+        h += esc(m.text) + '</div>';
+      });
+      h += '</div>';
+    }
+    h += '<div class="row" style="margin-top:10px"><input type="text" id="ownMsg" placeholder="اكتب رسالة للمحل/الزبون…" style="flex:1 1 320px">';
+    h += '<button class="btn pri" data-a="owner-msg">إرسال</button></div>';
+    h += '<p class="ownnote">الرسائل دي بتظهر للزبون في صفحة «استعلم عن طلبك» ولصاحب المحل في صفحة إدارة المحل.</p>';
+    h += '</div>';
+    $('shopsList').innerHTML = h;
+  }
+
+  function current() { return SHOPS.filter(function (x) { return x.slug === SLUG; })[0] || null; }
+  function render() {
+    if (VIEW === 'order') {
+      var sh2 = current();
+      var o2 = sh2 ? (sh2.orders || []).filter(function (x) { return String(x.no) === String(ORDNO); })[0] : null;
+      if (!sh2 || !o2) { VIEW = 'detail'; render(); return; }
+      renderOrder(sh2, o2);
+      return;
+    }
+    if (VIEW === 'detail') {
+      var sh = current();
+      if (!sh) { VIEW = 'list'; renderList(); return; }
+      renderDetail(sh);
+    } else renderList();
+  }
+
+  function loadShops() {
+    if (!pass()) { msg('اكتب كلمة السر الأول عشان تفتح اللوحة.'); return; }
+    msg('بنحمّل بيانات المتاجر…');
     api('/shops').then(function (j) {
       SHOPS = j.shops || [];
-      renderShops();
-      msg.textContent = '';
+      render();
+      msg('');
       $('shopsStamp').textContent = 'آخر تحديث: ' + when(new Date().toISOString());
-    }).catch(function (e) { msg.textContent = e.message || 'مش قادر أجيب البيانات.'; });
+    }).catch(function (e) { msg(e.message || 'مش قادر أجيب البيانات.'); });
   }
 
   function act(slug, actName, payload, okMsg) {
-    var msg = $('shopsMsg');
-    msg.textContent = 'بننفّذ…';
+    msg('بننفّذ…');
     return api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ slug: slug, act: actName }, payload || {})) })
-      .then(function () { msg.textContent = okMsg || 'تم ✓'; loadShops(); })
-      .catch(function (e) { msg.textContent = e.message || 'ماحصلش.'; throw e; });
+      .then(function () { msg(okMsg || 'تم ✓'); loadShops(); })
+      .catch(function (e) { msg(e.message || 'ماحصلش.'); throw e; });
   }
 
   function invoice(o, shopName) {
-    var rows = (o.items || []).map(function (it) {
-      return '<tr><td>' + esc(it.name) + '</td><td>' + ar(it.qty) + '</td><td>' + ar(it.price) + '</td><td>' + ar(it.line) + '</td></tr>';
-    }).join('');
+    var rows = (o.items || []).map(function (it) { return '<tr><td>' + esc(it.name) + '</td><td>' + ar(it.qty) + '</td><td>' + ar(it.price) + '</td><td>' + ar(it.line) + '</td></tr>'; }).join('');
     $('printArea').innerHTML = '<div style="font-family:Cairo,Tahoma,sans-serif;color:#000">' +
       '<h2 style="margin:0 0 6px">فاتورة طلب — ' + esc(shopName || 'المحل') + '</h2>' +
       '<div>طلب رقم ' + ar(o.no) + ' — ' + when(o.at) + '</div>' +
@@ -1005,16 +1076,48 @@ checkServer();
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('[data-a]') : null;
     if (!btn) return;
-    var shopEl = btn.closest('.shop');
-    var slug = shopEl ? shopEl.getAttribute('data-slug') : '';
     var a = btn.getAttribute('data-a');
+    var rowEl = btn.closest('.shoprow');
     var row = btn.closest('tr');
+    var shopEl = btn.closest('.sec2');
 
+    if (a === 'open-shop') {
+      SLUG = rowEl.getAttribute('data-slug');
+      VIEW = 'detail';
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (a === 'back') { VIEW = 'list'; SLUG = ''; render(); return; }
+    if (a === 'open-order') { ORDNO = row.getAttribute('data-no'); VIEW = 'order'; render(); window.scrollTo(0, 0); return; }
+    if (a === 'back-orders') { VIEW = 'detail'; render(); return; }
+    if (a === 'order-status2') { act(SLUG, 'order-status', { no: ORDNO, status: document.querySelector('[data-o="status2"]').value }, 'حالة الطلب اتغيرت ✓'); return; }
+    if (a === 'order-inv2') {
+      var shI = current() || {};
+      var oI = (shI.orders || []).filter(function (x) { return String(x.no) === String(ORDNO); })[0];
+      if (oI) invoice(oI, shI.name);
+      return;
+    }
+    if (a === 'order-delete2') {
+      if (!confirm('تمسح الطلب رقم ' + ar(ORDNO) + ' نهائيًا؟')) return;
+      act(SLUG, 'order-delete', { no: ORDNO }, 'الطلب اتمسح ✓').then(function () { VIEW = 'detail'; render(); }).catch(function () {});
+      return;
+    }
+    if (a === 'owner-msg') {
+      var box = document.getElementById('ownMsg');
+      var txt = (box && box.value || '').trim();
+      if (!txt) { msg('اكتب الرسالة الأول.'); return; }
+      act(SLUG, 'order-msg', { no: ORDNO, text: txt }, 'الرسالة اتبعتت ✓');
+      return;
+    }
+
+    var slug = SLUG;
     if (a === 'shop-save') {
-      var name = shopEl.querySelector('[data-f="name"]').value.trim();
-      var tagline = shopEl.querySelector('[data-f="tagline"]').value.trim();
-      var logo = shopEl.querySelector('[data-f="logo"]').value.trim();
-      act(slug, 'shop-save', { name: name, tagline: tagline, logo: logo }, 'بيانات المحل اتحفظت ✓');
+      act(slug, 'shop-save', {
+        name: shopEl.querySelector('[data-f="name"]').value.trim(),
+        tagline: shopEl.querySelector('[data-f="tagline"]').value.trim(),
+        logo: shopEl.querySelector('[data-f="logo"]').value.trim()
+      }, 'بيانات المحل اتحفظت ✓');
     } else if (a === 'product-save') {
       var p = { id: row.getAttribute('data-id') };
       row.querySelectorAll('[data-p]').forEach(function (inp) {
@@ -1026,34 +1129,31 @@ checkServer();
       if (!confirm('تمسح المنتج ده من المحل؟')) return;
       act(slug, 'product-delete', { id: row.getAttribute('data-id') }, 'المنتج اتمسح ✓');
     } else if (a === 'order-status') {
-      var st = row.querySelector('[data-o="status"]').value;
-      act(slug, 'order-status', { no: row.getAttribute('data-no'), status: st }, 'حالة الطلب اتغيرت ✓');
+      act(slug, 'order-status', { no: row.getAttribute('data-no'), status: row.querySelector('[data-o="status"]').value }, 'حالة الطلب اتغيرت ✓');
     } else if (a === 'order-delete') {
       if (!confirm('تمسح الطلب رقم ' + ar(row.getAttribute('data-no')) + ' نهائيًا؟')) return;
       act(slug, 'order-delete', { no: row.getAttribute('data-no') }, 'الطلب اتمسح ✓');
+    } else if (a === 'order-inv') {
+      var sh = current() || {};
+      var ord = (sh.orders || []).filter(function (x) { return String(x.no) === String(row.getAttribute('data-no')); })[0];
+      if (ord) invoice(ord, sh.name);
     } else if (a === 'pw-show') {
       var box = shopEl.querySelector('.pwbox');
       if (box) box.textContent = (box.textContent === '••••••••') ? box.getAttribute('data-pw') : '••••••••';
     } else if (a === 'pw-copy') {
-      var box2 = shopEl.querySelector('.pwbox');
-      var pwv = box2 ? box2.getAttribute('data-pw') : '';
-      if (pwv && navigator.clipboard) navigator.clipboard.writeText(pwv).then(function () { $('shopsMsg').textContent = 'الباسورد اتنسخ ✓'; });
+      var b2 = shopEl.querySelector('.pwbox');
+      var pwv = b2 ? b2.getAttribute('data-pw') : '';
+      if (pwv && navigator.clipboard) navigator.clipboard.writeText(pwv).then(function () { msg('كلمة السر اتنسخت ✓'); });
     } else if (a === 'pw-change') {
-      var np = window.prompt('اكتب باسورد إدارة المحل الجديد (٦ حروف على الأقل). سيبه فاضي وهو يعمل واحد عشوائي.', '');
+      var np = window.prompt('كلمة السر الجديدة (٦ حروف على الأقل). سيبه فاضي وهو يعمل واحد عشوائي.', '');
       if (np === null) return;
       np = np.trim();
-      if (!np) { np = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 4); }
-      if (np.length < 6) { $('shopsMsg').textContent = 'الباسورد قصير — ٦ حروف على الأقل.'; return; }
-      act(slug, 'shop-pass', { password: np }, 'الباسورد اتغير ✓ — اضغط «إظهار» تشوفه.');
-    } else if (a === 'order-inv') {
-      var sh = SHOPS.filter(function (x) { return x.slug === slug; })[0] || {};
-      var ord = (sh.orders || []).filter(function (x) { return String(x.no) === String(row.getAttribute('data-no')); })[0];
-      if (ord) invoice(ord, sh.name);
+      if (!np) np = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 4);
+      if (np.length < 6) { msg('كلمة السر قصيرة — ٦ حروف على الأقل.'); return; }
+      act(slug, 'shop-pass', { password: np }, 'كلمة السر اتغيرت ✓ — اضغط «إظهار» تشوفها.');
     }
   });
 
-  $('tabNews').onclick = function () { switchTab('news'); };
-  $('tabShops').onclick = function () { switchTab('shops'); };
   function switchTab(which) {
     var shops = which === 'shops';
     $('shopsPane').style.display = shops ? 'block' : 'none';
@@ -1063,17 +1163,17 @@ checkServer();
     try { localStorage.setItem('ezbet_admin_tab', which); } catch (e) {}
     if (shops) loadShops();
   }
-
+  $('tabNews').onclick = function () { switchTab('news'); };
+  $('tabShops').onclick = function () { switchTab('shops'); };
   $('shopsRefresh').onclick = function () { loadShops(); };
   $('shopNewBtn').onclick = function () {
-    var slug = (window.prompt('معرّف المحل بالإنجليزي (حروف صغيرة وأرقام وشرطات، مثال: nour)') || '').trim();
+    var slug = (window.prompt('معرّف المحل بالإنجليزي (حروف صغيرة وأرقام وشرطات)') || '').trim();
     if (!slug) return;
     var name = (window.prompt('اسم المحل بالعربي') || '').trim();
     if (!name) return;
     act(slug, 'shop-create', { name: name, tagline: '' }, 'المحل اتعمل ✓');
   };
 
-  /* نلف محتوى صفحة الأخبار في بانل لوحده عشان التبويبات */
   var wrapEl = document.querySelector('.wrap');
   var newsPane = document.createElement('div');
   newsPane.id = 'newsPane';
