@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v56-append-used';
+const VER = 'v57-api-reads';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1163,9 +1163,21 @@ function shopDigits(v) {
 function shopNoKey(v) { return shopDigits(v).replace(/^0+/, ''); }
 function shopPhoneKey(v) { const d = shopDigits(v); return d.length > 9 ? d.slice(-9) : d; }
 async function ghGetJson(env, path) {
-  /* القراءة من raw مع باراميتر عشوائي: بيخلي كل طلب مفتاح كاش جديد،
-     فبناخد آخر نسخة من الريبو على طول (كان الكاش بيرجّع نسخ قديمة). */
+  /* القراءة من GitHub API الأول (بيقرا آخر نسخة دايمًا)، ولو فشل نقرا من raw.
+     ملاحظة: raw بيتأخر في التحديث، فمينفعش يكون المصدر الأساسي. */
+  const token = String(env.GH_TOKEN || '');
   const bust = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  try {
+    const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main&_=' + bust, {
+      headers: token
+        ? { authorization: 'Bearer ' + token, accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop', 'cache-control': 'no-cache' }
+        : { accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop', 'cache-control': 'no-cache' }
+    });
+    if (r.ok) {
+      const txt = await r.text();
+      try { return { doc: JSON.parse(txt), sha: '' }; } catch (e) {}
+    }
+  } catch (e) {}
   try {
     const r0 = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + path + '?_=' + bust, {
       headers: { 'user-agent': 'ezbet-shop', 'cache-control': 'no-cache' }
@@ -1175,33 +1187,7 @@ async function ghGetJson(env, path) {
       try { return { doc: JSON.parse(t0), sha: '' }; } catch (e) {}
     }
   } catch (e) {}
-  const token = String(env.GH_TOKEN || '');
-  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main&t=' + bust, {
-    headers: token
-      ? { authorization: 'Bearer ' + token, accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop', 'cache-control': 'no-cache' }
-      : { accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop', 'cache-control': 'no-cache' }
-  });
-  if (!r.ok) return { doc: null, sha: '' };
-  const txt = await r.text();
-  let doc = null;
-  try { doc = JSON.parse(txt); } catch (e) { doc = null; }
-  return { doc: doc, sha: '' };
-}
-
-/* إضافة عنصر لقائمة مع تأكيد إنه اتسجل فعلًا (بيمنع ضياع الرسايل لو حصلت كتابتين ورا بعض) */
-async function appendVerified(env, path, listKey, item, message) {
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const g = await ghGetJson(env, path);
-    const doc = (g && g.doc && Array.isArray(g.doc[listKey])) ? g.doc : {};
-    if (!Array.isArray(doc[listKey])) doc[listKey] = [];
-    doc[listKey].push(item);
-    try { await ghPutJson(env, path, doc, message); } catch (e) {}
-    await new Promise(function (res) { setTimeout(res, 200); });
-    const chk = await ghGetJson(env, path);
-    const now = (chk && chk.doc && Array.isArray(chk.doc[listKey])) ? chk.doc[listKey] : [];
-    if (now.some(function (x) { return x && x.id === item.id; })) return chk.doc;
-  }
-  throw new Error('الكتابة اتعارضت — جرّب تاني.');
+  return { doc: null, sha: '' };
 }
 async function ghPutJson(env, path, doc, message) {
   const token = String(env.GH_TOKEN || '');
