@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v27-shop';
+const VER = 'v28-orders';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1152,6 +1152,104 @@ function shopCleanList(list) {
   return out;
 }
 function shopPath(slug) { return 'data/shop-' + slug + '.json'; }
+const SHOP_STATUSES = ['جديد', 'تمت الموافقة', 'تم التجهيز', 'في انتظار التسليم', 'تم الاستلام', 'ملغي'];
+function shopOrdersPath(slug) { return 'data/shop-' + slug + '-orders.json'; }
+function shopDigits(v) { return String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^0-9]/g, ''); }
+function shopPhoneKey(v) { const d = shopDigits(v); return d.length > 9 ? d.slice(-9) : d; }
+async function ghGetJson(env, path) {
+  const token = String(env.GH_TOKEN || '');
+  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main&t=' + Date.now(), {
+    headers: token
+      ? { authorization: 'Bearer ' + token, accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop' }
+      : { accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop' }
+  });
+  if (!r.ok) return { doc: null, sha: '' };
+  const txt = await r.text();
+  let doc = null;
+  try { doc = JSON.parse(txt); } catch (e) { doc = null; }
+  return { doc: doc, sha: '' };
+}
+async function ghPutJson(env, path, doc, message) {
+  const token = String(env.GH_TOKEN || '');
+  if (!token) throw new Error('GH_TOKEN ناقص');
+  const g = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main', {
+    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json' }
+  });
+  let sha = '';
+  if (g.ok) { const gj = await g.json(); sha = gj.sha || ''; }
+  const body = { message: message, content: b64utf8(JSON.stringify(doc, null, 1)), branch: 'main' };
+  if (sha) body.sha = sha;
+  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path, {
+    method: 'PUT',
+    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json', 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error('github ' + r.status);
+  return true;
+}
+async function shopOrdersRead(env, slug) {
+  const p = shopOrdersPath(slug);
+  const g = await ghGetJson(env, p);
+  const doc = g.doc && Array.isArray(g.doc.orders) ? g.doc : { next: 1001, orders: [] };
+  if (!doc.next) doc.next = 1001 + doc.orders.length;
+  return doc;
+}
+async function shopOrderCreate(env, slug, body) {
+  const shop = await shopRead(env, slug);
+  if (!shop) throw new Error('المحل مش موجود');
+  const byId = {};
+  (shop.products || []).forEach(function (p) { byId[String(p.id)] = p; });
+  const items = [];
+  let total = 0;
+  for (const raw of (body.items || [])) {
+    const p = byId[String(raw && raw.id || '')];
+    const q = Math.floor(shopNum(raw && raw.qty));
+    if (!p || !isFinite(q) || q <= 0) continue;
+    if (p.avail === false) throw new Error('المنتج «' + p.name + '» خلص');
+    const line = Math.round(p.price * q * 100) / 100;
+    total += line;
+    items.push({ id: p.id, name: p.name, price: p.price, unit: p.unit || '', qty: q, line: line });
+  }
+  if (!items.length) throw new Error('السلة فاضية');
+  const name = String(body.name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const phone = shopDigits(body.phone);
+  if (name.length < 3) throw new Error('اكتب اسمك');
+  if (phone.length < 9 || phone.length > 13) throw new Error('رقم التليفون مش صحيح');
+  const mode = body.mode === 'delivery' ? 'delivery' : 'pickup';
+  const address = String(body.address || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  if (mode === 'delivery' && address.length < 6) throw new Error('اكتب عنوان التوصيل');
+  const doc = await shopOrdersRead(env, slug);
+  const no = String(doc.next || 1001);
+  doc.next = Number(no) + 1;
+  const order = {
+    no: no,
+    at: new Date().toISOString(),
+    status: SHOP_STATUSES[0],
+    name: name,
+    phone: phone,
+    mode: mode,
+    address: mode === 'delivery' ? address : '',
+    pay: 'نقدي عند الاستلام',
+    items: items,
+    total: Math.round(total * 100) / 100
+  };
+  doc.orders.unshift(order);
+  if (doc.orders.length > 300) doc.orders = doc.orders.slice(0, 300);
+  await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: طلب جديد رقم ' + no);
+  return order;
+}
+async function shopOrderTrack(env, slug, no, phone) {
+  const doc = await shopOrdersRead(env, slug);
+  if (no) {
+    const key = shopDigits(no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    return o ? [o] : [];
+  }
+  const pk = shopPhoneKey(phone);
+  if (!pk || pk.length < 9) return [];
+  return doc.orders.filter(function (x) { return shopPhoneKey(x.phone) === pk; }).slice(0, 10);
+}
+
 function b64utf8(s) {
   const bytes = new TextEncoder().encode(s);
   let bin = '';
@@ -1197,12 +1295,49 @@ async function shopHandle(req, env, u) {
     if (!d) return shopJson({ ok: false, error: 'المحل مش موجود.' }, 404);
     return shopJson({ ok: true, slug: slug, shop: d });
   }
+  if (part === 'order' && req.method === 'GET') {
+    const slug = String(u.searchParams.get('slug') || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const list = await shopOrderTrack(env, slug, u.searchParams.get('no') || '', u.searchParams.get('phone') || '');
+    if (!list.length) return shopJson({ ok: false, error: 'مفيش طلب بالرقم ده.' }, 404);
+    return shopJson({ ok: true, orders: list, statuses: SHOP_STATUSES });
+  }
   if (req.method !== 'POST') return shopJson({ ok: false, error: 'POST بس.' }, 405);
   let body = null;
   try { body = await req.json(); } catch (e) { body = null; }
   if (!body) return shopJson({ ok: false, error: 'الطلب مش JSON سليم.' }, 400);
+  if (part === 'order') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    try {
+      const o = await shopOrderCreate(env, slug, body);
+      return shopJson({ ok: true, order: o });
+    } catch (e) {
+      return shopJson({ ok: false, error: String(e.message || e) }, 400);
+    }
+  }
   if (!(await shopAuthed(body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
   if (part === 'login') return shopJson({ ok: true });
+  if (part === 'orders') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const doc = await shopOrdersRead(env, slug);
+    return shopJson({ ok: true, orders: doc.orders, statuses: SHOP_STATUSES });
+  }
+  if (part === 'order-status') {
+    const slug = String(body.slug || 'demo');
+    const st = String(body.status || '');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    if (SHOP_STATUSES.indexOf(st) < 0) return shopJson({ ok: false, error: 'حالة غير معروفة.' }, 400);
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    if (!o) return shopJson({ ok: false, error: 'مفيش طلب بالرقم ده.' }, 404);
+    o.status = st;
+    o.statusAt = new Date().toISOString();
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: طلب ' + key + ' → ' + st);
+    return shopJson({ ok: true, order: o });
+  }
   if (part === 'save') {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);

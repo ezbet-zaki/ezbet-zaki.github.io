@@ -44,6 +44,19 @@
   .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
   .foot{margin-top:20px;font-size:12px;color:#8fa3ba;line-height:1.9}
   .hide{display:none !important}
+  .tabs{display:flex;gap:8px;margin:16px 0 0}
+  .tab{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt);padding:10px 16px;border-radius:12px;font-weight:900}
+  .tab.on{background:linear-gradient(180deg,var(--gold-a),var(--gold-b));color:#0b1c33;border-color:transparent}
+  .ord{background:#061a30;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .ord .hd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+  .ord .no{font-weight:900;color:var(--gold-a);font-size:15px}
+  .ord .st{font-size:11.5px;font-weight:800;border-radius:8px;padding:2px 8px;background:rgba(212,175,55,.14);border:1px solid var(--line);color:#ffe9a8}
+  .ord ul{margin:8px 0;padding-inline-start:18px;font-size:13px;color:var(--muted);line-height:1.9}
+  .ord .meta{font-size:12.5px;color:#cfe0f2;line-height:1.9}
+  .ord .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .ord .acts button{font-size:12px;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);font-weight:800}
+  .ord .acts button.on{background:linear-gradient(180deg,var(--gold-a),var(--gold-b));color:#0b1c33;border-color:transparent}
+  .ord .acts button.cancel{background:rgba(212,0,0,.18);border-color:rgba(212,0,0,.45);color:#ffc9c2}
 </style>
 </head>
 <body>
@@ -66,6 +79,12 @@
   </section>
 
   <section id="panel" class="hide">
+    <div class="tabs">
+      <button class="tab on" id="tabProd" type="button">المنتجات</button>
+      <button class="tab" id="tabOrd" type="button">الطلبات <span id="ordCount"></span></button>
+    </div>
+
+    <div id="viewProd">
     <h1>منتجات المحل</h1>
     <p class="sub">عدّل الاسم أو السعر أو الخصم أو الكمية أو الوحدة، وحدّد متاح ولا خلص، وامسح أي منتج. الحفظ بيحدّث صفحة العرض فورًا.</p>
 
@@ -110,9 +129,20 @@
     </div>
 
     <div class="list" id="list"></div>
+    </div>
+
+    <div id="viewOrd" class="hide">
+      <h1>طلبات المحل</h1>
+      <p class="sub">كل الطلبات الجديدة، وتقدر تغيّر حالة أي طلب: جديد ← تمت الموافقة ← تم التجهيز ← في انتظار التسليم ← تم الاستلام، أو ملغي.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn-ghost" id="ordRefresh" type="button">تحديث القائمة</button>
+        <span class="status" id="ordStatus" style="margin:0"></span>
+      </div>
+      <div class="list" id="ordList"></div>
+    </div>
 
     <div class="foot">
-      الحفظ بيتم على السيرفر (ملف بيانات في الريبو) — مفيش أي حاجة بتتحفظ في الصفحة نفسها.
+      الحفظ بيتم على السيرفر (ملفات بيانات في الريبو) — مفيش أي حاجة بتتحفظ في الصفحة نفسها.
     </div>
   </section>
 </div>
@@ -274,6 +304,105 @@
       })
       .catch(function () { setStatus($('status'), 'مش قادر أوصل للسيرفر. جرّب تاني.', false); });
   }
+
+  var STATUSES = ['جديد', 'تمت الموافقة', 'تم التجهيز', 'في انتظار التسليم', 'تم الاستلام', 'ملغي'];
+  var orders = [];
+
+  function showTab(which) {
+    $('viewProd').classList.toggle('hide', which !== 'prod');
+    $('viewOrd').classList.toggle('hide', which !== 'ord');
+    $('tabProd').classList.toggle('on', which === 'prod');
+    $('tabOrd').classList.toggle('on', which === 'ord');
+    if (which === 'ord') loadOrders();
+  }
+
+  function loadOrders() {
+    setStatus($('ordStatus'), 'بنحمّل الطلبات…', true);
+    fetch(WORKER + '/shop/orders', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: pw, slug: slug })
+    }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (o) {
+        if (o.s === 200 && o.j.ok) {
+          orders = o.j.orders || [];
+          setStatus($('ordStatus'), '');
+          renderOrders();
+        } else {
+          setStatus($('ordStatus'), (o.j && o.j.error) || 'مقدرناش نحمّل الطلبات.', false);
+        }
+      })
+      .catch(function () { setStatus($('ordStatus'), 'مش قادر أوصل للسيرفر.', false); });
+  }
+
+  function renderOrders() {
+    $('ordCount').textContent = orders.length ? '(' + ar(orders.length) + ')' : '';
+    var box = $('ordList');
+    box.innerHTML = '';
+    if (!orders.length) { box.appendChild(el2('div', 'msg', 'مفيش طلبات لحد دلوقتي.')); return; }
+    orders.forEach(function (o) {
+      var d = el2('div', 'ord');
+      var hd = el2('div', 'hd');
+      hd.appendChild(el2('span', 'no', 'طلب ' + ar(o.no)));
+      hd.appendChild(el2('span', 'st', o.status));
+      hd.appendChild(el2('span', '', ar(o.total) + ' ج.م'));
+      d.appendChild(hd);
+      var ul = document.createElement('ul');
+      (o.items || []).forEach(function (it) {
+        var li = document.createElement('li');
+        li.textContent = it.name + ' × ' + ar(it.qty) + ' = ' + ar(it.line) + ' ج.م';
+        ul.appendChild(li);
+      });
+      d.appendChild(ul);
+      var meta = el2('div', 'meta', o.name + ' — ' + ar(o.phone));
+      meta.appendChild(document.createElement('br'));
+      meta.appendChild(document.createTextNode(o.mode === 'delivery' ? ('توصيل: ' + (o.address || '')) : 'استلام من المحل'));
+      meta.appendChild(document.createElement('br'));
+      meta.appendChild(document.createTextNode(o.pay + ' — ' + when(o.at)));
+      d.appendChild(meta);
+      var acts = el2('div', 'acts');
+      STATUSES.forEach(function (st) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = st;
+        if (st === o.status) b.className = 'on';
+        if (st === 'ملغي') b.className = 'cancel' + (st === o.status ? ' on' : '');
+        b.onclick = function () { setOrderStatus(o, st); };
+        acts.appendChild(b);
+      });
+      d.appendChild(acts);
+      box.appendChild(d);
+    });
+  }
+
+  function el2(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/\u200f/g, '');
+  }
+
+  function setOrderStatus(o, st) {
+    setStatus($('ordStatus'), 'بنحدّث الحالة…', true);
+    fetch(WORKER + '/shop/order-status', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: pw, slug: slug, no: o.no, status: st })
+    }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (res) {
+        if (res.s === 200 && res.j.ok) { setStatus($('ordStatus'), 'اتحدّثت الحالة ✓', true); loadOrders(); }
+        else setStatus($('ordStatus'), (res.j && res.j.error) || 'الحالة ماتحدثتش.', false);
+      })
+      .catch(function () { setStatus($('ordStatus'), 'مش قادر أوصل للسيرفر.', false); });
+  }
+
+  $('tabProd').onclick = function () { showTab('prod'); };
+  $('tabOrd').onclick = function () { showTab('ord'); };
+  $('ordRefresh').onclick = loadOrders;
 
   $('loginBtn').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
