@@ -1189,7 +1189,9 @@ checkServer();
       var slugC = btn.getAttribute('data-slug') || '';
       var rowC = btn.closest('tr');
       var nameC = rowC ? (rowC.querySelector('b') || {}).textContent : slugC;
-      openChat(slugC, nameC);
+      var rowP = btn.closest('tr');
+      var isPaused = rowP ? /المحل موقوف/.test(rowP.textContent) : false;
+      openChat(slugC, nameC, isPaused);
       return;
     }
     if (a === 'msgs-back') { loadMsgs(); return; }
@@ -1410,7 +1412,7 @@ checkServer();
       withChat.forEach(function (sh) {
         var msgs = sh.chat.slice().sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
         var last = msgs[msgs.length - 1] || {};
-        h += '<tr><td><b>' + esc(sh.name || sh.slug) + '</b>' + (sh.paused ? ' <span style="color:#b42318;font-weight:800;font-size:11.5px">موقوف</span>' : '') + '</td>' +
+        h += '<tr><td><b>' + esc(sh.name || sh.slug) + '</b>' + (sh.paused ? ' <span style="background:#fde7e7;color:#b42318;border:1px solid #f3c1c1;border-radius:8px;padding:1px 6px;font-weight:800;font-size:11px">المحل موقوف</span>' : '') + '</td>' +
           '<td>' + esc(String(last.text || '').slice(0, 60)) + ' <span class="hint">' + when(last.at) + '</span></td>' +
           '<td>' + (sh.chatUnread ? '<b style="color:#d92d20">محتاجة ردك (' + ar(sh.chatUnread) + ')</b>' : '<span style="color:#0f7b3f;font-weight:800">اترد عليها</span>') + '</td>' +
           '<td><button class="btn pri mini" data-a="open-chat" data-slug="' + esc(sh.slug) + '">افتح المحادثة</button></td></tr>';
@@ -1448,8 +1450,10 @@ checkServer();
       holder.innerHTML = '<div class="hint">مش عارف أجيب رسائل الزوار: ' + esc(e.message || '') + '</div>';
     });
   }
-  function openChat(slug, name) {
+  var MSG_PAUSED = false;
+  function openChat(slug, name, paused) {
     MSG_SLUG = slug;
+    MSG_PAUSED = !!paused;
     var box = $('msgsList');
     box.innerHTML = '<div class="hint">بنفتح المحادثة…</div>';
     api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, act: 'chat-read' }) })
@@ -1464,7 +1468,11 @@ checkServer();
             '<div style="font-size:11px;color:#6b7a8d;font-weight:800;margin-bottom:2px">' + (me ? 'الإدارة' : 'صاحب المحل') + ' — ' + when(m.at) + '</div>' +
             '<div style="font-size:13.5px">' + esc(m.text) + '</div></div>';
         });
-        h += '</div><div class="row" style="margin-top:9px"><input id="chatReply" type="text" placeholder="اكتب ردك لصاحب المحل…" style="flex:1 1 220px"><button class="btn pri" data-a="chat-reply">إرسال</button></div></div>';
+        if (MSG_PAUSED) {
+          h += '</div><div class="hint" style="margin-top:9px;background:#fde7e7;border:1px solid #f3c1c1;border-radius:10px;padding:9px 11px;color:#b42318;font-weight:800">المحل ده موقوف — مفيش رد عليه. القرار لزياد لوحده.</div></div>';
+        } else {
+          h += '</div><div class="row" style="margin-top:9px"><input id="chatReply" type="text" placeholder="اكتب ردك لصاحب المحل…" style="flex:1 1 220px"><button class="btn pri" data-a="chat-reply">إرسال</button></div></div>';
+        }
         box.innerHTML = h;
         var th = $('chatThread'); if (th) th.scrollTop = th.scrollHeight;
       })
