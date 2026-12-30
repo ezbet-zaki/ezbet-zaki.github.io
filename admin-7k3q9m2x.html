@@ -1848,6 +1848,7 @@ checkServer();
     m.id = 'prodModal';
     m.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(9,20,35,.55);display:none;align-items:center;justify-content:center;z-index:99999;padding:14px;overflow:auto';
     m.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
+      '<style>#prodModal input,#prodModal select{width:100%;box-sizing:border-box;min-width:0}#prodModal label{display:block;font-size:12px;font-weight:800;margin:6px 0 4px}#prodModal div[style*="display:flex"]>div{min-width:0}</style>' +
       '<h3 id="pmTitle" style="margin:0 0 12px;font-size:17px;color:#0d2a4a">تعديل المنتج</h3>' +
       '<label>الاسم</label><input id="pmName" type="text">' +
       '<div style="display:flex;gap:8px"><div style="flex:1"><label>السعر (ج.م)</label><input id="pmPrice" inputmode="decimal"></div>' +
