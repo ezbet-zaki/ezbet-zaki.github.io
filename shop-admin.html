@@ -61,6 +61,8 @@
   .search{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
   .search input{flex:1 1 220px}
   .thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#f7f9fc}
+  .upstat{font-size:12px;font-weight:800;margin-top:6px;line-height:1.7}
+  .upstat.ok{color:#067647} .upstat.bad{color:#b42318} .upstat.wait{color:#8a5b00}
   .thumbph[hidden]{display:none!important}
   .thumbph{width:54px;height:54px;border-radius:10px;border:1px dashed #c9d2de;background:#f7f9fc;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:#8b95a3;text-align:center;line-height:1.3;padding:2px}
   .imgrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -222,6 +224,7 @@
         <input id="slogofile" type="file" accept="image/*">
         <img id="slogothumb" class="thumb" alt="" hidden>
         <span id="slogothumbPh" class="thumbph" hidden>مفيش شعار</span>
+        <div id="slogoStatus" class="upstat" hidden></div>
       </div>
       <div style="margin-top:10px"><button class="btn-ghost" id="saveShopBtn" type="button">حفظ بيانات المحل</button></div>
     </div>
@@ -252,6 +255,7 @@
           <input id="pfile" type="file" accept="image/*">
           <img id="pthumb" class="thumb" alt="" hidden>
           <span id="pthumbPh" class="thumbph" hidden>مفيش صورة</span>
+          <div id="pimgStatus" class="upstat" hidden></div>
         </div>
         <div style="margin-top:12px;display:flex;gap:8px"><button class="btn-ghost" id="back2" type="button">رجوع</button><button class="btn-gold" id="addBtn" type="button">إضافة للقائمة</button></div>
       </div>
@@ -862,11 +866,13 @@
 
   function uploadImage(file, id, kind) {
     var thumbId = (kind === 'logo') ? 'slogothumb' : 'pthumb';
+    var statId = (kind === 'logo') ? 'slogoStatus' : 'pimgStatus';
+    upStat(statId, 'جاري تجهيز الصورة…', 'wait');
     return new Promise(function (resolve, reject) {
       if (!file) { reject(new Error('مفيش ملف.')); return; }
       var name = String(file.name || '');
       var heic = /\.(heic|heif)$/i.test(name) || /heic|heif/i.test(String(file.type || ''));
-      function fail(msg) { reject(new Error(msg)); }
+      function fail(msg) { upStat(statId, 'فشل الرفع — ' + msg, 'bad'); reject(new Error(msg)); }
       function drawAndSend(src, revoke) {
         var img = new Image();
         img.onload = function () {
@@ -884,11 +890,12 @@
             if (revoke) URL.revokeObjectURL(src);
             /* معاينة فورية قبل الرفع */
             try { var th = $(thumbId); th.src = data; th.hidden = false; var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
+            upStat(statId, 'جاري الرفع…', 'wait');
             fetch(WORKER + '/shop/upload', {
               method: 'POST', headers: { 'content-type': 'application/json' },
               body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
             }).then(function (r) { return r.json(); })
-              .then(function (j) { if (j && j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+              .then(function (j) { if (j && j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; upStat(statId, 'اترفعت للسيرفر ✓ — بنتأكد إنها ظاهرة على الموقع…', 'wait'); waitLive(u2, statId); resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
               .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
           } catch (e) { if (revoke) URL.revokeObjectURL(src); fail('الصورة مش قابلة للقراءة.'); }
         };
@@ -911,11 +918,12 @@
           var data = c.toDataURL('image/jpeg', 0.82);
           if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
           try { var th = $(thumbId); th.src = data; th.hidden = false; var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
+          upStat(statId, 'جاري الرفع…', 'wait');
           fetch(WORKER + '/shop/upload', {
             method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
           }).then(function (r) { return r.json(); })
-            .then(function (j) { if (j && j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+            .then(function (j) { if (j && j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; upStat(statId, 'اترفعت للسيرفر ✓ — بنتأكد إنها ظاهرة على الموقع…', 'wait'); waitLive(u2, statId); resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
             .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
         }).catch(function () { drawAndSend(URL.createObjectURL(file), true); });
       } else {
@@ -927,6 +935,32 @@
   var PENDING_PID = '';
   var TRUSTED_IMG = {};
   var KEEP_LOGO_PREVIEW = '';
+  function upStat(id, text, cls) {
+    var el = $(id);
+    if (!el) return;
+    if (!text) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.className = 'upstat ' + (cls || '');
+    el.textContent = text;
+  }
+  function waitLive(url, statId) {
+    var tries = 0;
+    function tick() {
+      tries++;
+      fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (r.ok) {
+          upStat(statId, 'تم الرفع ✓ والصورة ظاهرة على الموقع. لو صفحة العرض لسه بتوري القديمة، استنى دقيقة واعمل تحديث (كاش الموقع).', 'ok');
+        } else { throw new Error('not yet'); }
+      }).catch(function () {
+        if (tries >= 16) {
+          upStat(statId, 'اترفعت على السيرفر ✓ بس الموقع لسه بيبني — هتظهر خلال دقيقة، اعمل تحديث للصفحة بعد شوية.', 'wait');
+          return;
+        }
+        setTimeout(tick, 4000);
+      });
+    }
+    setTimeout(tick, 3000);
+  }
   function bust(u) {
     var t = String(u || '');
     if (!t) return t;

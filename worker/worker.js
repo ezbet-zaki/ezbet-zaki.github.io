@@ -1235,6 +1235,12 @@ async function ghPutJson(env, path, doc, message) {
   }
   throw new Error(lastErr || 'github error');
 }
+async function shortHash(bytes) {
+  try {
+    const h = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(h)).slice(0, 4).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  } catch (e) { return Date.now().toString(36).slice(-6); }
+}
 async function ghPutBinary(env, path, b64, message) {
   const token = String(env.GH_TOKEN || '');
   if (!token) throw new Error('GH_TOKEN ناقص');
@@ -2269,7 +2275,8 @@ async function shopHandle(req, env, u) {
       id = String(body.id || '').replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 24);
       if (!id) return shopJson({ ok: false, error: 'معرّف الصورة ناقص.' }, 400);
     }
-    const path = 'data/shop-' + slug + '-' + id + '.' + ext;
+    const hash = await shortHash(bytes);
+    const path = 'data/shop-' + slug + '-' + id + '-' + hash + '.' + ext;
     try { await ghPutBinary(env, path, b64, 'متجر: صورة ' + id); }
     catch (e) { return shopJson({ ok: false, error: 'مقدرناش نرفع الصورة: ' + String(e.message || e) }, 502); }
     if (!(await ghFileOk(env, path))) return shopJson({ ok: false, error: 'الصورة اترفعت بس الملف مش ظاهر في الموقع — جرّب ترفعها تاني.' }, 502);
