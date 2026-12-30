@@ -1661,8 +1661,9 @@ async function statsBind(env, vid, name, phone) {
   } catch (e) {}
 }
 async function statsFlush(env) {
-  if (STATS_BUSY || !STATS_BUF.length) return;
+  if (STATS_BUSY) return;
   STATS_BUSY = true;
+  while (STATS_BUF.length) {
   const batch = STATS_BUF.splice(0, STATS_BUF.length);
   try {
     const doc = await statsLoad(env);
@@ -1673,6 +1674,8 @@ async function statsFlush(env) {
     STATS_LAST = Date.now();
   } catch (e) {
     STATS_BUF = batch.concat(STATS_BUF);
+    break;
+  }
   }
   STATS_BUSY = false;
 }
@@ -1687,9 +1690,7 @@ async function statsHit(req, env) {
     c: (req.cf && req.cf.country) ? req.cf.country : '',
     d: dev.kind + ' — ' + dev.os, b: dev.browser, r: statsRef(body.r)
   });
-  if (STATS_BUF.length >= 8 || (Date.now() - STATS_LAST) > 45000) {
-    try { await statsFlush(env); } catch (e) {}
-  }
+  try { await statsFlush(env); } catch (e) {}
   return new Response('', { status: 204, headers: shopCors() });
 }
 function statsSummary(doc) {
