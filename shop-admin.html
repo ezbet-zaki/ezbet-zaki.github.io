@@ -926,6 +926,7 @@
 
   var PENDING_PID = '';
   var TRUSTED_IMG = {};
+  var KEEP_LOGO_PREVIEW = '';
   function bust(u) {
     var t = String(u || '');
     if (!t) return t;
@@ -983,7 +984,9 @@
     $('stag').value = shop.tagline || '';
     $('slogo').value = shop.logo || '';
     var lph = $('slogothumbPh');
-    if (shop.logo) { $('slogothumb').src = shop.logo; $('slogothumb').hidden = false; if (lph) lph.hidden = true; }
+    if (KEEP_LOGO_PREVIEW) {
+      $('slogothumb').src = KEEP_LOGO_PREVIEW; $('slogothumb').hidden = false; if (lph) lph.hidden = true;
+    } else if (shop.logo) { $('slogothumb').src = shop.logo; $('slogothumb').hidden = false; if (lph) lph.hidden = true; }
     else { $('slogothumb').hidden = true; if (lph) lph.hidden = false; }
   }
 
@@ -1017,7 +1020,8 @@
     setStatus($('status'), 'بنجهّز الشعار…', true);
     uploadImage(f, 'logo', 'logo').then(function (u) {
       $('slogo').value = u;
-      var th = $('slogothumb'); if (th && !th.src) th.hidden = true;
+      var th = $('slogothumb');
+      if (th && th.src && th.src.indexOf('data:image') === 0) KEEP_LOGO_PREVIEW = th.src;
       var ph = $('slogothumbPh'); if (ph) ph.hidden = true;
       setStatus($('status'), 'الشعار اترفع ✓ — بنحفظه…', true);
       try { saveShopInfo(); } catch (e) {}
