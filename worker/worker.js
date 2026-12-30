@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v42-cancel-by';
+const VER = 'v43-shop-pause';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1425,6 +1425,7 @@ async function ownerShopsList(env) {
       slug: slug,
       name: (shop && shop.name) || slug,
       kind: (shop && shop.kind) || '',
+      paused: !!(shop && shop.paused),
       tagline: (shop && shop.tagline) || '',
       logo: (shop && shop.logo) || '',
       updated: (shop && shop.updated) || '',
@@ -1477,6 +1478,14 @@ async function ownerAct(env, body) {
     await shopWrite(env, slug, shop);
     await shopLogAppend(env, slug, 'owner', 'تعديل بيانات المحل', shop.name);
     return { shop: { name: shop.name, tagline: shop.tagline, logo: shop.logo } };
+  }
+  if (act === 'shop-pause') {
+    const on = !!body.paused;
+    shop.paused = on;
+    shop.updated = new Date().toISOString();
+    await shopWrite(env, slug, shop);
+    await shopLogAppend(env, slug, 'owner', on ? 'إيقاف المحل' : 'تشغيل المحل', shop.name);
+    return { paused: on };
   }
   if (act === 'type-add') {
     const t = String(body.type || '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -1851,6 +1860,8 @@ async function shopHandle(req, env, u) {
     return shopJson({ ok: true, order: o });
   }
   if (part === 'order') {
+    const preOrd = await shopRead(env, String(body.slug || 'demo')).catch(function () { return null; });
+    if (preOrd && preOrd.paused) return shopJson({ ok: false, error: 'هذا المحل متوقف مؤقتًا — مش بنستقبل طلبات دلوقتي.' }, 403);
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
     try {
@@ -1916,6 +1927,8 @@ async function shopHandle(req, env, u) {
   if (part === 'save') {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const preShop = await shopRead(env, slug).catch(function () { return null; });
+    if (preShop && preShop.paused) return shopJson({ ok: false, error: 'المحل بتاعك موقوف من الإدارة — الرجاء التواصل مع فريق الدعم.' }, 403);
     const products = shopCleanList(body.products);
     if (!products.length) return shopJson({ ok: false, error: 'مفيش منتجات سليمة.' }, 400);
     const cur = await shopRead(env, slug);

@@ -297,6 +297,18 @@
       .then(function (d) {
         if (!d.ok) throw new Error(d.error || 'خطأ');
         shop = d.shop;
+      if (d.shop && d.shop.paused) {
+        var pd = document.getElementById('panel');
+        if (pd) pd.classList.add('hide');
+        var lb = document.getElementById('loginBox');
+        if (lb) lb.classList.add('hide');
+        var box = document.createElement('div');
+        box.className = 'box';
+        box.style.cssText = 'max-width:520px;margin:24px auto;text-align:center';
+        box.innerHTML = '<h2 style="margin:0 0 8px;color:#b42318">المحل بتاعك موقوف من الإدارة</h2><p style="margin:0;color:#3c5570;font-weight:700">الرجاء التواصل مع فريق الدعم.</p>';
+        document.querySelector('.wrap').appendChild(box);
+        return;
+      }
         setStatus($('status'), '', true);
         fillShopFields();
         render();
