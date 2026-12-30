@@ -1238,20 +1238,41 @@ async function ghPutJson(env, path, doc, message) {
 async function ghPutBinary(env, path, b64, message) {
   const token = String(env.GH_TOKEN || '');
   if (!token) throw new Error('GH_TOKEN ناقص');
-  const g = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main', {
-    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json' }
-  });
-  let sha = '';
-  if (g.ok) { const gj = await g.json(); sha = gj.sha || ''; }
-  const body = { message: message, content: b64, branch: 'main' };
-  if (sha) body.sha = sha;
-  const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path, {
-    method: 'PUT',
-    headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json', 'content-type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  if (!r.ok) throw new Error('github ' + r.status);
-  return true;
+  let lastErr = '';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const g = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main', {
+      headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json' }
+    });
+    let sha = '';
+    if (g.ok) { const gj = await g.json(); sha = gj.sha || ''; }
+    const body = { message: message, content: b64, branch: 'main' };
+    if (sha) body.sha = sha;
+    const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path, {
+      method: 'PUT',
+      headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json', 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (r.ok) return true;
+    lastErr = 'github ' + r.status;
+    await new Promise(function (res) { setTimeout(res, 500); });
+  }
+  throw new Error(lastErr || 'github');
+}
+async function ghFileOk(env, path) {
+  const token = String(env.GH_TOKEN || '');
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + path + '?ref=main', {
+        headers: { authorization: 'Bearer ' + token, 'user-agent': 'ezbet-shop', accept: 'application/vnd.github+json' }
+      });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.sha && Number(j.size || 0) > 0) return true;
+      }
+    } catch (e) {}
+    await new Promise(function (res) { setTimeout(res, 400); });
+  }
+  return false;
 }
 async function shopOrdersRead(env, slug) {
   const p = shopOrdersPath(slug);
@@ -2241,12 +2262,19 @@ async function shopHandle(req, env, u) {
     try { bytes = b64ToBytes(b64); } catch (e) { return shopJson({ ok: false, error: 'الصورة مش سليمة.' }, 400); }
     if (bytes.length > 1200 * 1024) return shopJson({ ok: false, error: 'الصورة كبيرة — خليها أقل من ١ ميجا.' }, 413);
     const ext = /^image\/png/i.test(String(body.type || '')) ? 'png' : 'jpg';
-    const id = String(body.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 24) || ('img' + Date.now().toString(36));
+    const kind = String(body.kind || '').toLowerCase();
+    let id;
+    if (kind === 'logo') id = 'logo';
+    else {
+      id = String(body.id || '').replace(/[^a-z0-9-]/gi, '').toLowerCase().slice(0, 24);
+      if (!id) return shopJson({ ok: false, error: 'معرّف الصورة ناقص.' }, 400);
+    }
     const path = 'data/shop-' + slug + '-' + id + '.' + ext;
     try { await ghPutBinary(env, path, b64, 'متجر: صورة ' + id); }
     catch (e) { return shopJson({ ok: false, error: 'مقدرناش نرفع الصورة: ' + String(e.message || e) }, 502); }
+    if (!(await ghFileOk(env, path))) return shopJson({ ok: false, error: 'الصورة اترفعت بس الملف مش ظاهر في الموقع — جرّب ترفعها تاني.' }, 502);
     await shopLogAppend(env, slug, 'shop', 'صاحب المحل رفع صورة', path);
-    return shopJson({ ok: true, url: 'https://ezbet-zaki.github.io/' + path });
+    return shopJson({ ok: true, url: 'https://ezbet-zaki.github.io/' + path, path: path });
   }
   if (part === 'orders') {
     const slug = String(body.slug || 'demo');

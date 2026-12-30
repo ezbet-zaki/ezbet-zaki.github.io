@@ -60,7 +60,8 @@
   .ord .acts button.prt{background:rgba(126,224,161,.14);border-color:rgba(126,224,161,.4);color:#d8ffe8}
   .search{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
   .search input{flex:1 1 220px}
-  .thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#08131f}
+  .thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#f7f9fc}
+  .thumbph{width:54px;height:54px;border-radius:10px;border:1px dashed #c9d2de;background:#f7f9fc;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:#8b95a3;text-align:center;line-height:1.3;padding:2px}
   .imgrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .imgrow .file{flex:0 0 auto;font-size:12.5px}
   input[type=file]{display:none}
@@ -219,6 +220,7 @@
         <label class="filebtn" for="slogofile">شعار من الجهاز</label>
         <input id="slogofile" type="file" accept="image/*">
         <img id="slogothumb" class="thumb" alt="" hidden>
+        <span id="slogothumbPh" class="thumbph" hidden>مفيش شعار</span>
       </div>
       <div style="margin-top:10px"><button class="btn-ghost" id="saveShopBtn" type="button">حفظ بيانات المحل</button></div>
     </div>
@@ -248,6 +250,7 @@
           <label class="filebtn" for="pfile">صورة من الجهاز</label>
           <input id="pfile" type="file" accept="image/*">
           <img id="pthumb" class="thumb" alt="" hidden>
+          <span id="pthumbPh" class="thumbph" hidden>مفيش صورة</span>
         </div>
         <div style="margin-top:12px;display:flex;gap:8px"><button class="btn-ghost" id="back2" type="button">رجوع</button><button class="btn-gold" id="addBtn" type="button">إضافة للقائمة</button></div>
       </div>
@@ -488,7 +491,7 @@
     var was = Number(deAr($('pwas').value)) || 0;
     if (was && was <= price) was = 0;
     DRAFTS.push({
-      id: 'p' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 90 + 10),
+      id: PENDING_PID || newPid(),
       name: name, price: price, was: was,
       qty: Math.max(0, Math.floor(Number(deAr($('pqty').value)) || 0)),
       unit: $('punit').value.trim(), cat: $('pcat').value.trim(),
@@ -496,6 +499,8 @@
     });
     ['pname', 'pprice', 'pwas', 'pqty', 'punit', 'pimg'].forEach(function (id) { $(id).value = ''; });
     $('pthumb').hidden = true;
+    var pph = $('pthumbPh'); if (pph) pph.hidden = true;
+    PENDING_PID = '';
     stepGo(1);
     renderDrafts();
     setStatus($('status'), 'اتضاف للقائمة — دوس «انشر» عشان يظهر في المتجر.', true);
@@ -838,7 +843,8 @@
     });
   }
 
-  function uploadImage(file, id) {
+  function uploadImage(file, id, kind) {
+    var thumbId = (kind === 'logo') ? 'slogothumb' : 'pthumb';
     return new Promise(function (resolve, reject) {
       if (!file) { reject(new Error('مفيش ملف.')); return; }
       var name = String(file.name || '');
@@ -860,12 +866,12 @@
             if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
             if (revoke) URL.revokeObjectURL(src);
             /* معاينة فورية قبل الرفع */
-            try { $('slogothumb').src = data; $('slogothumb').hidden = false; } catch (e) {}
+            try { var th = $(thumbId); th.src = data; th.hidden = false; var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
             fetch(WORKER + '/shop/upload', {
               method: 'POST', headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ password: pw, slug: slug, id: id, type: 'image/jpeg', b64: data })
+              body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
             }).then(function (r) { return r.json(); })
-              .then(function (j) { if (j && j.ok) resolve(j.url); else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+              .then(function (j) { if (j && j.ok) resolve(j.path || j.url); else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
               .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
           } catch (e) { if (revoke) URL.revokeObjectURL(src); fail('الصورة مش قابلة للقراءة.'); }
         };
@@ -887,12 +893,12 @@
           ctx.drawImage(bmp, 0, 0, w, h);
           var data = c.toDataURL('image/jpeg', 0.82);
           if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
-          try { $('slogothumb').src = data; $('slogothumb').hidden = false; } catch (e) {}
+          try { var th = $(thumbId); th.src = data; th.hidden = false; var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
           fetch(WORKER + '/shop/upload', {
             method: 'POST', headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ password: pw, slug: slug, id: id, type: 'image/jpeg', b64: data })
+            body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
           }).then(function (r) { return r.json(); })
-            .then(function (j) { if (j && j.ok) resolve(j.url); else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
+            .then(function (j) { if (j && j.ok) resolve(j.path || j.url); else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
             .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
         }).catch(function () { drawAndSend(URL.createObjectURL(file), true); });
       } else {
@@ -901,15 +907,35 @@
     });
   }
 
+  var PENDING_PID = '';
+  function newPid() {
+    return 'p' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 90 + 10);
+  }
   $('pfile').addEventListener('change', function () {
     var f = $('pfile').files && $('pfile').files[0];
     if (!f) return;
+    if (!PENDING_PID) PENDING_PID = newPid();
+    var pid = PENDING_PID;
     setStatus($('status'), 'بنرفع الصورة…', true);
-    uploadImage(f, 'new' + Date.now().toString(36).slice(-5)).then(function (u) {
+    uploadImage(f, pid, 'product').then(function (u) {
       $('pimg').value = u;
-      $('pthumb').src = u; $('pthumb').hidden = false;
-      setStatus($('status'), 'الصورة اترفعت ✓ — كمّل بيانات المنتج ودوس «إضافة منتج».', true);
-    }).catch(function (e) { setStatus($('status'), 'الصورة مشترفعتش: ' + e.message, false); });
+      setStatus($('status'), 'الصورة اترفعت ✓ — الرابط اتحط في الخانة. كمّل بيانات المنتج ودوس «إضافة للقائمة».', true);
+    }).catch(function (e) {
+      setStatus($('status'), 'الصورة مشترفعتش: ' + e.message + ' — الرابط القديم زي ما هو.', false);
+    });
+  });
+
+  ['slogothumb', 'pthumb'].forEach(function (tid) {
+    var el = $(tid);
+    if (!el) return;
+    el.addEventListener('error', function () {
+      el.hidden = true;
+      var ph = $(tid + 'Ph'); if (ph) ph.hidden = false;
+    });
+    el.addEventListener('load', function () {
+      el.hidden = false;
+      var ph = $(tid + 'Ph'); if (ph) ph.hidden = true;
+    });
   });
 
   $('ordSearch').addEventListener('input', function () { renderOrders(); });
@@ -919,7 +945,9 @@
     $('sname').value = shop.name || '';
     $('stag').value = shop.tagline || '';
     $('slogo').value = shop.logo || '';
-    if (shop.logo) { $('slogothumb').src = shop.logo; $('slogothumb').hidden = false; }
+    var lph = $('slogothumbPh');
+    if (shop.logo) { $('slogothumb').src = shop.logo; $('slogothumb').hidden = false; if (lph) lph.hidden = true; }
+    else { $('slogothumb').hidden = true; if (lph) lph.hidden = false; }
   }
 
   function saveShopInfo() {
@@ -942,11 +970,13 @@
     var f = $('slogofile').files && $('slogofile').files[0];
     if (!f) return;
     setStatus($('status'), 'بنجهّز الشعار…', true);
-    uploadImage(f, 'logo' + Date.now().toString(36).slice(-4)).then(function (u) {
-      $('slogo').value = u; $('slogothumb').src = u; $('slogothumb').hidden = false;
+    uploadImage(f, 'logo', 'logo').then(function (u) {
+      $('slogo').value = u;
+      var th = $('slogothumb'); if (th && !th.src) th.hidden = true;
+      var ph = $('slogothumbPh'); if (ph) ph.hidden = true;
       setStatus($('status'), 'الشعار اترفع ✓ — بنحفظه…', true);
       try { saveShopInfo(); } catch (e) {}
-    }).catch(function (e) { setStatus($('status'), 'الشعار مشترفع: ' + e.message, false); });
+    }).catch(function (e) { setStatus($('status'), 'الشعار مشترفعش: ' + e.message, false); });
   });
 
   $('saveShopBtn').onclick = saveShopInfo;
