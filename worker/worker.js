@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v26-no-fake-goals';
+const VER = 'v27-shop';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1052,6 +1052,106 @@ async function weatherDigest(env, kind) {
   return { kind: kind, areas: out.length, out: out };
 }
 
+/* ================== متجر تجريبي (نموذج) — البيانات في KV مش في الصفحة ================== */
+const SHOP_ORIGIN = 'https://ezbet-zaki.github.io';
+const SHOP_SLUG_OK = /^[a-z0-9][a-z0-9-]{1,30}$/;
+const SHOP_MAX_PRODUCTS = 120;
+
+function shopCors(extra) {
+  return Object.assign({
+    'access-control-allow-origin': SHOP_ORIGIN,
+    'access-control-allow-methods': 'GET,POST,OPTIONS',
+    'access-control-allow-headers': 'content-type',
+    'access-control-max-age': '86400',
+    'cache-control': 'no-store'
+  }, extra || {});
+}
+function shopJson(obj, status) {
+  return new Response(JSON.stringify(obj), { status: status || 200, headers: shopCors({ 'content-type': 'application/json; charset=utf-8' }) });
+}
+async function sha256Hex(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s)));
+  return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+}
+async function shopAuthed(env, pass) {
+  let a = null;
+  try { a = JSON.parse((await env.EZ_STATE.get('shop:auth')) || 'null'); } catch (e) { a = null; }
+  if (!a || !a.salt || !a.hash) return false;
+  const h = await sha256Hex(String(a.salt) + String(pass || ''));
+  return safeEq(h, String(a.hash));
+}
+function shopNum(v) {
+  const t = String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^\d.]/g, '');
+  const n = Number(t);
+  return isFinite(n) ? n : NaN;
+}
+function shopCleanList(list) {
+  const out = [];
+  for (const raw of (list || [])) {
+    if (!raw || typeof raw !== 'object') continue;
+    const name = String(raw.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!name) continue;
+    const price = shopNum(raw.price);
+    if (!isFinite(price) || price < 0 || price > 100000) continue;
+    let img = String(raw.img || '').trim().slice(0, 300);
+    if (img && !/^(https:\/\/|\/)/.test(img)) img = '';
+    let was = shopNum(raw.was);
+    if (!isFinite(was) || was <= price || was > 100000) was = 0;
+    let qty = shopNum(raw.qty);
+    if (!isFinite(qty) || qty < 0) qty = 0;
+    qty = Math.floor(qty);
+    out.push({
+      id: String(raw.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 24) || ('p' + (out.length + 1)),
+      name: name,
+      price: Math.round(price * 100) / 100,
+      was: Math.round(was * 100) / 100,
+      qty: qty,
+      unit: String(raw.unit || '').trim().slice(0, 16),
+      cat: String(raw.cat || '').trim().slice(0, 20),
+      img: img,
+      avail: raw.avail === false ? false : true
+    });
+    if (out.length >= SHOP_MAX_PRODUCTS) break;
+  }
+  return out;
+}
+async function shopHandle(req, env, u) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: shopCors() });
+  const part = u.pathname.split('/').filter(Boolean)[1] || '';
+  if (part === 'data') {
+    const slug = String(u.searchParams.get('slug') || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    let d = null;
+    try { d = JSON.parse((await env.EZ_STATE.get('shop:' + slug)) || 'null'); } catch (e) { d = null; }
+    if (!d) return shopJson({ ok: false, error: 'المحل مش موجود.' }, 404);
+    return shopJson({ ok: true, slug: slug, shop: d });
+  }
+  if (req.method !== 'POST') return shopJson({ ok: false, error: 'POST بس.' }, 405);
+  let body = null;
+  try { body = await req.json(); } catch (e) { body = null; }
+  if (!body) return shopJson({ ok: false, error: 'الطلب مش JSON سليم.' }, 400);
+  if (!(await shopAuthed(env, body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+  if (part === 'login') return shopJson({ ok: true });
+  if (part === 'save') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const products = shopCleanList(body.products);
+    if (!products.length) return shopJson({ ok: false, error: 'مفيش منتجات سليمة.' }, 400);
+    let cur = null;
+    try { cur = JSON.parse((await env.EZ_STATE.get('shop:' + slug)) || 'null'); } catch (e) { cur = null; }
+    const doc = {
+      name: String((cur && cur.name) || body.name || '').slice(0, 60),
+      tagline: String((cur && cur.tagline) || body.tagline || '').slice(0, 90),
+      currency: 'ج.م',
+      updated: new Date().toISOString(),
+      products: products
+    };
+    await env.EZ_STATE.put('shop:' + slug, JSON.stringify(doc));
+    return shopJson({ ok: true, count: products.length, updated: doc.updated });
+  }
+  return shopJson({ ok: false, error: 'مسار مش معروف.' }, 404);
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ENV = env;
@@ -1079,6 +1179,7 @@ export default {
   async fetch(req, env) {
     ENV = env;
     const u = new URL(req.url);
+    if (u.pathname.startsWith('/shop/')) return await shopHandle(req, env, u);
     if (u.pathname.startsWith('/admin/publish/')) return await adminPublish(req, env, u);
     if (u.pathname === '/notif') {
       const key = env.ONESIGNAL_REST_KEY;
