@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v48-no-reply-paused';
+const VER = 'v49-paused-source';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1316,7 +1316,7 @@ async function shopRead(env, slug) {
       });
       if (r.ok) {
         const j = await r.json();
-        if (j && Array.isArray(j.products)) { const st = await shopStateRead(env, slug); if (st && typeof st.paused === 'boolean') j.paused = st.paused; return j; }
+        if (j && Array.isArray(j.products)) { const st = await shopStateRead(env, slug); j.paused = !!(st && st.paused === true); return j; }
       }
     } catch (e) {}
   }
@@ -1324,7 +1324,7 @@ async function shopRead(env, slug) {
     const r2 = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + shopPath(slug) + '?t=' + Date.now(), { headers: { 'user-agent': 'ezbet-shop/1.0' } });
     if (r2.ok) {
       const j2 = await r2.json();
-      if (j2 && Array.isArray(j2.products)) { const st2 = await shopStateRead(env, slug); if (st2 && typeof st2.paused === 'boolean') j2.paused = st2.paused; return j2; }
+      if (j2 && Array.isArray(j2.products)) { const st2 = await shopStateRead(env, slug); j2.paused = !!(st2 && st2.paused === true); return j2; }
     }
   } catch (e) {}
   return slug === 'demo' ? SHOP_SEED : null;

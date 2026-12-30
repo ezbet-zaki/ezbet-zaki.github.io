@@ -1496,11 +1496,11 @@ checkServer();
     if (msgs) loadMsgs();
   }
   (function () {
-    var mp = $('msgsPane');
-    if (mp && mp.parentElement && mp.parentElement.id === 'newsPane') {
+    try {
+      var mp = $('msgsPane');
       var w = document.querySelector('.wrap');
-      if (w) w.insertBefore(mp, $('shopsPane'));
-    }
+      if (mp && w && mp.parentElement !== w) w.appendChild(mp);
+    } catch (e) {}
   })();
   $('tabNews').onclick = function () { switchTab('news'); };
   $('tabShops').onclick = function () { switchTab('shops'); };
