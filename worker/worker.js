@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v30-owner-panel';
+const VER = 'v35-order-thread';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1244,6 +1244,7 @@ async function shopOrderCreate(env, slug, body) {
     at: new Date().toISOString(),
     status: SHOP_STATUSES[0],
     msgs: [],
+    msgs: [],
     name: name,
     phone: phone,
     mode: mode,
@@ -1275,12 +1276,24 @@ function b64utf8(s) {
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   return btoa(bin);
 }
-async function shopRead(slug) {
+async function shopRead(env, slug) {
+  const token = String((env && env.GH_TOKEN) || '');
+  if (token) {
+    try {
+      const r = await fetch('https://api.github.com/repos/' + SHOP_REPO + '/contents/' + shopPath(slug) + '?ref=main&t=' + Date.now(), {
+        headers: { authorization: 'Bearer ' + token, accept: 'application/vnd.github.raw', 'user-agent': 'ezbet-shop' }
+      });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && Array.isArray(j.products)) return j;
+      }
+    } catch (e) {}
+  }
   try {
-    const r = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + shopPath(slug) + '?t=' + Date.now(), { headers: { 'user-agent': 'ezbet-shop/1.0' } });
-    if (r.ok) {
-      const j = await r.json();
-      if (j && Array.isArray(j.products)) return j;
+    const r2 = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + shopPath(slug) + '?t=' + Date.now(), { headers: { 'user-agent': 'ezbet-shop/1.0' } });
+    if (r2.ok) {
+      const j2 = await r2.json();
+      if (j2 && Array.isArray(j2.products)) return j2;
     }
   } catch (e) {}
   return slug === 'demo' ? SHOP_SEED : null;
@@ -1309,13 +1322,67 @@ async function shopWrite(env, slug, doc) {
 function shopLogPath(slug) { return 'data/shop-' + slug + '-log.json'; }
 async function shopLogAppend(env, slug, who, act, detail) {
   try {
-    let doc = await ghGetJson(env, shopLogPath(slug));
+    const got = await ghGetJson(env, shopLogPath(slug));
+    let doc = got && got.doc;
     if (!doc || !Array.isArray(doc.entries)) doc = { entries: [] };
     doc.entries.unshift({ at: new Date().toISOString(), who: String(who || ''), act: String(act || ''), detail: String(detail || '').slice(0, 180) });
     doc.entries = doc.entries.slice(0, 300);
     await ghPutJson(env, shopLogPath(slug), doc, 'متجر: سجل ' + slug);
     return true;
   } catch (e) { return false; }
+}
+
+
+/* ===== باسورد إدارة لكل محل (متشفر في الريبو، المفتاح جوّه الوركر) ===== */
+function shopAuthPath(slug) { return 'data/shop-' + slug + '-auth.json'; }
+async function shopKey(env) {
+  const base = String(env.ADMIN_PASS || '') + '|ezbet-shop-key|v1';
+  const raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(base));
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function shopPassSeal(env, pass) {
+  const key = await shopKey(env);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(String(pass)));
+  return { iv: bytesToB64(iv), enc: bytesToB64(new Uint8Array(ct)) };
+}
+async function shopPassOpen(env, ivB64, encB64) {
+  const key = await shopKey(env);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(ivB64) }, key, b64ToBytes(encB64));
+  return new TextDecoder().decode(pt);
+}
+function shopRandPass(n) {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const b = crypto.getRandomValues(new Uint8Array(n || 10));
+  let out = '';
+  for (let i = 0; i < (n || 10); i++) out += chars.charAt(b[i] % chars.length);
+  return out;
+}
+async function shopAuthRead(env, slug) {
+  try { const r = await ghGetJson(env, shopAuthPath(slug)); return (r && r.doc) || null; } catch (e) { return null; }
+}
+async function shopAuthSet(env, slug, pass) {
+  const salt = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  const hash = await sha256Hex(salt + String(pass));
+  const sealed = await shopPassSeal(env, pass);
+  const doc = { salt: salt, hash: hash, iv: sealed.iv, enc: sealed.enc, updated: new Date().toISOString() };
+  await ghPutJson(env, shopAuthPath(slug), doc, 'متجر: باسورد إدارة ' + slug);
+  return doc;
+}
+async function shopAuthedSlug(env, slug, pass) {
+  const doc = await shopAuthRead(env, slug);
+  if (doc && doc.hash) {
+    const h = await sha256Hex(String(doc.salt || '') + String(pass || ''));
+    return safeEq(h, String(doc.hash));
+  }
+  return await shopAuthed(pass);
+}
+async function shopAuthInfo(env, slug) {
+  const doc = await shopAuthRead(env, slug);
+  if (!doc) return { password: '', passwordAt: '', source: 'default' };
+  let pw = '';
+  try { if (doc.enc) pw = await shopPassOpen(env, doc.iv, doc.enc); } catch (e) { pw = ''; }
+  return { password: pw, passwordAt: doc.updated || '', source: doc.hash ? 'own' : 'default' };
 }
 
 /* ===== لوحة المالك: كل المحلات والمنتجات والطلبات والسجل ===== */
@@ -1341,16 +1408,19 @@ async function ownerShopsList(env) {
   const items = await r.json();
   const slugs = [];
   (items || []).forEach(function (it) {
-    const m = /^shop-([a-z0-9][a-z0-9-]{1,30})\.json$/.exec(String(it.name || ''));
+    const nm = String(it.name || '');
+    if (/(orders|log|auth)\.json$/.test(nm)) return;
+    const m = /^shop-([a-z0-9][a-z0-9-]{1,30})\.json$/.exec(nm);
     if (m && slugs.indexOf(m[1]) < 0) slugs.push(m[1]);
   });
   const out = [];
   for (const slug of slugs) {
-    const shop = await shopRead(slug).catch(function () { return null; });
+    const shop = await shopRead(env, slug).catch(function () { return null; });
     let ord = { orders: [], next: 1001 };
     try { ord = await shopOrdersRead(env, slug); } catch (e) {}
+    const auth = await shopAuthInfo(env, slug);
     let log = null;
-    try { log = await ghGetJson(env, shopLogPath(slug)); } catch (e) {}
+    try { const lg = await ghGetJson(env, shopLogPath(slug)); log = lg && lg.doc; } catch (e) {}
     out.push({
       slug: slug,
       name: (shop && shop.name) || slug,
@@ -1360,6 +1430,9 @@ async function ownerShopsList(env) {
       products: (shop && shop.products) || [],
       orders: (ord && ord.orders) || [],
       next: (ord && ord.next) || 1001,
+      password: auth.password,
+      passwordAt: auth.passwordAt,
+      passwordSource: auth.source,
       log: (log && log.entries) || []
     });
   }
@@ -1371,7 +1444,7 @@ async function ownerAct(env, body) {
   const act = String(body.act || '');
   if (!SHOP_SLUG_OK.test(slug)) throw new Error('معرّف المحل غلط.');
   if (act === 'shop-create') {
-    const cur = await shopRead(slug);
+    const cur = await shopRead(env, slug);
     if (cur) throw new Error('فيه محل بالمعرّف ده بالفعل.');
     const doc = {
       name: String(body.name || slug).slice(0, 60),
@@ -1381,10 +1454,12 @@ async function ownerAct(env, body) {
     };
     await shopWrite(env, slug, doc);
     await ghPutJson(env, shopOrdersPath(slug), { next: 1001, orders: [] }, 'متجر: طلبات محل جديد ' + slug);
+    const pw = shopRandPass(10);
+    await shopAuthSet(env, slug, pw);
     await shopLogAppend(env, slug, 'owner', 'إنشاء محل', doc.name);
-    return { created: slug };
+    return { created: slug, password: pw };
   }
-  const shop = await shopRead(slug);
+  const shop = await shopRead(env, slug);
   if (!shop) throw new Error('المحل مش موجود.');
   shop.products = shopCleanList(shop.products || []);
 
@@ -1421,6 +1496,26 @@ async function ownerAct(env, body) {
     await shopWrite(env, slug, shop);
     await shopLogAppend(env, slug, 'owner', 'مسح منتج', (gone && gone.name) || id);
     return { deleted: id };
+  }
+  if (act === 'order-msg') {
+    const text = String(body.text || '').trim().slice(0, 300);
+    if (!text) throw new Error('الرسالة فاضية.');
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    if (!o) throw new Error('مفيش طلب بالرقم ده.');
+    o.msgs = o.msgs || [];
+    o.msgs.push({ at: new Date().toISOString(), who: 'owner', text: text });
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: رسالة المالك على طلب ' + key);
+    await shopLogAppend(env, slug, 'owner', 'رسالة على طلب', 'طلب ' + key);
+    return { order: o };
+  }
+  if (act === 'shop-pass') {
+    const pw = String(body.password || '').trim();
+    if (pw.length < 6) throw new Error('الباسورد قصير — ٦ حروف على الأقل.');
+    await shopAuthSet(env, slug, pw);
+    await shopLogAppend(env, slug, 'owner', 'تغيير باسورد إدارة المحل', '');
+    return { password: pw };
   }
   if (act === 'order-msg') {
     const text = String(body.text || '').trim().slice(0, 300);
@@ -1487,7 +1582,7 @@ async function shopHandle(req, env, u) {
   if (part === 'data') {
     const slug = String(u.searchParams.get('slug') || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
-    const d = await shopRead(slug);
+    const d = await shopRead(env, slug);
     if (!d) return shopJson({ ok: false, error: 'المحل مش موجود.' }, 404);
     return shopJson({ ok: true, slug: slug, shop: d });
   }
@@ -1539,6 +1634,28 @@ async function shopHandle(req, env, u) {
     await shopLogAppend(env, slug, who === 'customer' ? 'customer' : 'shop', 'رسالة على طلب', 'طلب ' + key + ': ' + text.slice(0, 60));
     return shopJson({ ok: true, order: o });
   }
+  if (part === 'order-msg') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const text = String(body.text || '').trim().slice(0, 300);
+    if (!text) return shopJson({ ok: false, error: 'الرسالة فاضية.' }, 400);
+    const who = body.who === 'shop' ? 'shop' : (body.who === 'owner' ? 'owner' : 'customer');
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    if (!o) return shopJson({ ok: false, error: 'مفيش طلب بالرقم ده.' }, 404);
+    if (who === 'customer') {
+      if (shopPhoneKey(o.phone) !== shopPhoneKey(body.phone)) return shopJson({ ok: false, error: 'رقم التليفون مش مطابق للطلب.' }, 403);
+    } else {
+      const ok = await shopAuthedSlug(env, slug, body.password);
+      if (!ok) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+    }
+    o.msgs = o.msgs || [];
+    o.msgs.push({ at: new Date().toISOString(), who: who, text: text });
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: رسالة على طلب ' + key);
+    await shopLogAppend(env, slug, who === 'customer' ? 'customer' : 'shop', 'رسالة على طلب', 'طلب ' + key + ': ' + text.slice(0, 60));
+    return shopJson({ ok: true, order: o });
+  }
   if (part === 'order') {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
@@ -1550,7 +1667,7 @@ async function shopHandle(req, env, u) {
       return shopJson({ ok: false, error: String(e.message || e) }, 400);
     }
   }
-  if (!(await shopAuthed(body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+  if (!(await shopAuthedSlug(env, String(body.slug || 'demo'), body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
   if (part === 'login') {
     await shopLogAppend(env, String(body.slug || 'demo'), 'shop', 'دخول لوحة المحل', '');
     return shopJson({ ok: true });
@@ -1597,7 +1714,7 @@ async function shopHandle(req, env, u) {
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
     const products = shopCleanList(body.products);
     if (!products.length) return shopJson({ ok: false, error: 'مفيش منتجات سليمة.' }, 400);
-    const cur = await shopRead(slug);
+    const cur = await shopRead(env, slug);
     const doc = {
       name: String(body.name || (cur && cur.name) || '').slice(0, 60),
       tagline: String(body.tagline || (cur && cur.tagline) || '').slice(0, 90),
