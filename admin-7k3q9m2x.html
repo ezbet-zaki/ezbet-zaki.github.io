@@ -1846,7 +1846,7 @@ checkServer();
     if (pmEl('prodModal')) return;
     var m = document.createElement('div');
     m.id = 'prodModal';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(9,20,35,.55);display:none;align-items:center;justify-content:center;z-index:99999;padding:14px';
+    m.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(9,20,35,.55);display:none;align-items:center;justify-content:center;z-index:99999;padding:14px;overflow:auto';
     m.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
       '<h3 id="pmTitle" style="margin:0 0 12px;font-size:17px;color:#0d2a4a">تعديل المنتج</h3>' +
       '<label>الاسم</label><input id="pmName" type="text">' +
@@ -1902,7 +1902,7 @@ checkServer();
     im.onerror = function () { im.style.display = 'none'; if (ph) ph.style.display = ''; };
     im.src = u;
   }
-  function closeProdModal() { var m = pmEl('prodModal'); if (m) m.style.display = 'none'; }
+  function closeProdModal() { var m = pmEl('prodModal'); if (m) m.style.display = 'none'; try { document.body.style.overflow = ''; } catch (e) {} }
   function openProdModal(pr) {
     ensureProdModal();
     PM_ID = pr ? String(pr.id || '') : '';
@@ -1917,6 +1917,7 @@ checkServer();
     pmEl('pmImg').value = pr ? (pr.img || '') : '';
     pmThumb();
     pmMsg('');
+    try { window.scrollTo(0, 0); document.body.style.overflow = 'hidden'; } catch (e) {}
     pmEl('prodModal').style.display = 'flex';
   }
   document.addEventListener('click', function (ev) {
