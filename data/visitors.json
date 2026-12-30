@@ -83,34 +83,35 @@
   },
   "vy1edotbqi": {
    "first": "2026-12-30T21:13:13.459Z",
-   "hits": 1,
+   "hits": 2,
    "pages": {
-    "/": 1
+    "/": 1,
+    "/section-ezba.html": 1
    },
    "days": {
-    "2026-12-30": 1
+    "2026-12-30": 2
    },
    "name": "",
    "phone": "",
    "country": "SG",
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
-   "ref": "فيسبوك",
-   "last": "2026-12-30T21:13:13.459Z",
-   "lastPage": "/"
+   "ref": "داخل الموقع",
+   "last": "2026-12-30T21:13:25.290Z",
+   "lastPage": "/section-ezba.html"
   }
  },
  "days": {
   "2026-12-30": {
-   "hits": 50,
+   "hits": 51,
    "vids": {
     "v0e6nc6cm0": 19,
     "vm1p7zqk2m": 28,
     "vhobuv7d3l": 1,
     "vn435c7fxp": 1,
-    "vy1edotbqi": 1
+    "vy1edotbqi": 2
    }
   }
  },
- "updated": "2026-12-30T21:13:13.459Z"
+ "updated": "2026-12-30T21:13:25.290Z"
 }
