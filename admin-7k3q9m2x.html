@@ -603,7 +603,21 @@ $('iconFile').onchange = function () {
 
 /* ============ كلمة السر والاتصال ============ */
 var PASS_KEY = 'ezbet_admin_pass_v1';
-function getPass() { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } }
+var RELOAD_KEY = 'ezbet_admin_reload_v1';
+function getPass() {
+  try {
+    if (sessionStorage.getItem(RELOAD_KEY)) { sessionStorage.removeItem(RELOAD_KEY); sessionStorage.removeItem(PASS_KEY); return ''; }
+    return sessionStorage.getItem(PASS_KEY) || '';
+  } catch (e) { return ''; }
+}
+window.addEventListener('beforeunload', function (e) {
+  var p = '';
+  try { p = sessionStorage.getItem(PASS_KEY) || ''; } catch (err) { p = ''; }
+  if (!p) return;
+  try { sessionStorage.setItem(RELOAD_KEY, '1'); } catch (err) {}
+  e.preventDefault(); e.returnValue = 'هل أنت متأكد من التحديث؟';
+  return e.returnValue;
+});
 function setPass(v) { try { if (v) sessionStorage.setItem(PASS_KEY, v); else sessionStorage.removeItem(PASS_KEY); } catch (e) {} }
 function setConn(state, txt) {
   var el = $('conn');

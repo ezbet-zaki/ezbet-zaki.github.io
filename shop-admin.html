@@ -286,7 +286,7 @@
       .then(function (o) {
         if (o.s === 200 && o.j.ok) {
           pw = val;
-          try { localStorage.setItem('ezshop_pw_' + slug, JSON.stringify({ pw: val, at: Date.now() })); } catch (e) {}
+          try { sessionStorage.setItem('ezshop_auth_' + slug, JSON.stringify({ pw: val, at: Date.now() })); } catch (e) {}
           $('loginBox').classList.add('hide');
           $('panel').classList.remove('hide');
           $('previewLink').href = 'shop.html?shop=' + encodeURIComponent(slug);
@@ -861,13 +861,23 @@
   $('loginBtn').onclick = login;
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
   /* فتح تلقائي لو نفس المتصفح — من غير ما يطلب الباسورد تاني */
+  /* القفل: الجلسة بس — أول ما المتصفح يتقفل، الباسورد يتطلب تاني.
+     ولو عمل تحديث وأكّد، الصفحة ترجع تطلب الباسورد. */
+  var RELOAD_KEY = 'ezshop_reload_' + slug;
+  try { if (sessionStorage.getItem(RELOAD_KEY)) { sessionStorage.removeItem(RELOAD_KEY); sessionStorage.removeItem('ezshop_auth_' + slug); } } catch (e) {}
+  window.addEventListener('beforeunload', function (e) {
+    if (!pw) return;
+    try { sessionStorage.setItem(RELOAD_KEY, '1'); } catch (err) {}
+    e.preventDefault(); e.returnValue = 'هل أنت متأكد من التحديث؟';
+    return e.returnValue;
+  });
   (function autoLogin() {
     var saved = '';
     try {
-      var raw = localStorage.getItem('ezshop_pw_' + slug) || '';
+      var raw = sessionStorage.getItem('ezshop_auth_' + slug) || '';
       if (raw) {
         var obj = JSON.parse(raw);
-        if (obj && obj.pw && (Date.now() - Number(obj.at || 0)) < 12 * 3600 * 1000) saved = obj.pw;
+        if (obj && obj.pw) saved = obj.pw;
       }
     } catch (e) {}
     if (!saved) return;
