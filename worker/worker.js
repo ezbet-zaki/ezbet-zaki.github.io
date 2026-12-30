@@ -1482,9 +1482,9 @@ async function ownerAct(env, body) {
     const t = String(body.type || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     if (t.length < 2) throw new Error('اكتب اسم النوع.');
     let doc = { types: [] };
-    try { const g = await ghGetJson(env, 'data/shop-types.json'); if (g && g.doc && g.doc.types) doc = g.doc; } catch (e) {}
+    try { const g = await ghGetJson(env, 'data/kinds.json'); if (g && g.doc && g.doc.types) doc = g.doc; } catch (e) {}
     if (doc.types.indexOf(t) === -1) doc.types.push(t);
-    await ghPutJson(env, 'data/shop-types.json', doc, 'متجر: نوع محل جديد ' + t);
+    await ghPutJson(env, 'data/kinds.json', doc, 'متجر: نوع محل جديد ' + t);
     return { types: doc.types };
   }
   if (act === 'product-save') {
@@ -1578,7 +1578,7 @@ async function ownerHandle(req, env, u) {
   try {
     if (part === 'shops') {
       let types = ['سوبر ماركت','محل تجاري','صيدلية','مهنة حرة (عيادة، مكتب، خدمة)','ورشة','أدوات صحية','كهربائيات','أي محل تاني'];
-      try { const g = await ghGetJson(env, 'data/shop-types.json'); if (g && g.doc && Array.isArray(g.doc.types) && g.doc.types.length) types = g.doc.types; } catch (e) {}
+      try { const g = await ghGetJson(env, 'data/kinds.json'); if (g && g.doc && Array.isArray(g.doc.types) && g.doc.types.length) types = g.doc.types; } catch (e) {}
       return ownerJson({ ok: true, shops: await ownerShopsList(env), statuses: SHOP_STATUSES, types: types });
     }
     if (part === 'act' && req.method === 'POST') {
