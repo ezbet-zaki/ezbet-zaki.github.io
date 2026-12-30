@@ -6,17 +6,6 @@
  "updated": "2026-12-30T21:01:48.457Z",
  "products": [
   {
-   "id": "pameh3s34",
-   "name": "منتج تجربة الصورة",
-   "price": 5,
-   "was": 0,
-   "qty": 0,
-   "unit": "",
-   "cat": "بقالة",
-   "img": "https://ezbet-zaki.github.io/data/shop-demo-newmebpb.jpg",
-   "avail": true
-  },
-  {
    "id": "pagjw95",
    "name": "شيبسي بالجبنة",
    "price": 15,
