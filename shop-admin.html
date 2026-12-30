@@ -61,6 +61,10 @@
   .search{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
   .search input{flex:1 1 220px}
   .thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#f7f9fc}
+  .btn-ghost:disabled{opacity:.55;cursor:default}
+  .btn-ghost.dirty{background:linear-gradient(180deg,var(--gold-a),var(--gold-b));color:#241a00;border-color:transparent;font-weight:900;box-shadow:0 2px 10px rgba(212,175,55,.35)}
+  .item.todel{opacity:.55;border-color:#fda29b}
+  .item.todel .nm{text-decoration:line-through}
   .upstat{font-size:12px;font-weight:800;margin-top:6px;line-height:1.7}
   .upstat.ok{color:#067647} .upstat.bad{color:#b42318} .upstat.wait{color:#8a5b00}
   .thumbph[hidden]{display:none!important}
@@ -357,6 +361,27 @@
       .catch(function (e) { setStatus($('status'), 'مقدرناش نحمّل المنتجات: ' + e.message, false); });
   }
 
+  var DIRTY = { kinds: {}, dels: {} };
+  function markDirty(kind) {
+    if (kind) DIRTY.kinds[kind] = 1;
+    refreshSaveBtn();
+  }
+  function anyDirty() {
+    return Object.keys(DIRTY.kinds).length > 0 || Object.keys(DIRTY.dels).length > 0 || LOGO_DIRTY;
+  }
+  function refreshSaveBtn() {
+    var b = $('saveBtn');
+    if (!b) return;
+    var hasDel = Object.keys(DIRTY.dels).length > 0;
+    var any = anyDirty();
+    b.disabled = !any;
+    b.className = 'btn-ghost' + (any ? ' dirty' : '');
+    if (hasDel) b.textContent = 'أنا متأكد أمسح الآن';
+    else if (DIRTY.kinds.price) b.textContent = 'أنا متأكد من السعر الجديد — انشر الآن';
+    else if (any) b.textContent = 'أنا متأكد من التعديل — انشر الآن';
+    else b.textContent = 'حفظ تعديلات المنتجات الحالية';
+  }
+
   function render() {
     var list = $('list');
     list.innerHTML = '';
@@ -377,12 +402,18 @@
       var sp = document.createElement('span'); sp.className = 'sp'; hd.appendChild(sp);
       var del = document.createElement('button');
       del.type = 'button'; del.className = 'btn-del'; del.textContent = 'حذف';
+      if (DIRTY.dels[String(p.id)]) { it.classList.add('todel'); del.textContent = 'رجّع'; }
       del.onclick = function () {
-        if (!confirm('تحذف «' + p.name + '»؟')) return;
-        shop.products.splice(i, 1);
+        var key = String(p.id);
+        if (DIRTY.dels[key]) {
+          delete DIRTY.dels[key];
+          setStatus($('status'), 'المنتج رجع — مفيش حذف.', true);
+        } else {
+          DIRTY.dels[key] = 1;
+          setStatus($('status'), 'المنتج اتعلّم للحذف — دوس «أنا متأكد أمسح الآن» عشان يتمسح فعلاً.', true);
+        }
+        refreshSaveBtn();
         render();
-        setStatus($('status'), 'اتحذف — بنثبّت التغيير على صفحة العرض…', true);
-        if (typeof publish === 'function') publish();
       };
       hd.appendChild(del);
       it.appendChild(hd);
@@ -400,11 +431,11 @@
         g.appendChild(w);
         return inp;
       }
-      field('الاسم', p.name, function (v) { p.name = v; });
-      field('السعر', ar(p.price), function (v) { p.price = Number(deAr(v)) || 0; }, { inputmode: 'decimal' });
-      field('قبل الخصم', p.was ? ar(p.was) : '', function (v) { p.was = Number(deAr(v)) || 0; }, { inputmode: 'decimal' });
-      field('الكمية', ar(p.qty), function (v) { p.qty = Math.max(0, Math.floor(Number(deAr(v)) || 0)); }, { inputmode: 'numeric' });
-      field('الوحدة', p.unit || '', function (v) { p.unit = v; });
+      field('الاسم', p.name, function (v) { p.name = v; markDirty('name'); });
+      field('السعر', ar(p.price), function (v) { p.price = Number(deAr(v)) || 0; markDirty('price'); }, { inputmode: 'decimal' });
+      field('قبل الخصم', p.was ? ar(p.was) : '', function (v) { p.was = Number(deAr(v)) || 0; markDirty('was'); }, { inputmode: 'decimal' });
+      field('الكمية', ar(p.qty), function (v) { p.qty = Math.max(0, Math.floor(Number(deAr(v)) || 0)); markDirty('qty'); }, { inputmode: 'numeric' });
+      field('الوحدة', p.unit || '', function (v) { p.unit = v; markDirty('unit'); });
       var catWrap = document.createElement('div');
       var cl = document.createElement('label'); cl.textContent = 'القسم'; catWrap.appendChild(cl);
       var csel = document.createElement('select');
@@ -415,7 +446,7 @@
         if (c === (p.cat || '')) op.selected = true;
         csel.appendChild(op);
       });
-      csel.addEventListener('change', function () { p.cat = csel.value; });
+      csel.addEventListener('change', function () { p.cat = csel.value; markDirty('cat'); });
       catWrap.appendChild(csel);
       g.appendChild(catWrap);
       var imgWrap = document.createElement('div');
@@ -423,7 +454,7 @@
       var il = document.createElement('label'); il.textContent = 'صورة المنتج (رابط أو من الجهاز)'; imgWrap.appendChild(il);
       var row = document.createElement('div'); row.className = 'imgrow';
       var ii = document.createElement('input'); ii.value = p.img || ''; ii.dir = 'ltr'; ii.placeholder = 'https://…'; ii.style.flex = '1 1 200px';
-      ii.addEventListener('input', function () { p.img = ii.value.trim(); if (p.img) { th.src = p.img; th.hidden = false; } });
+      ii.addEventListener('input', function () { p.img = ii.value.trim(); if (p.img) { th.src = p.img; th.hidden = false; } markDirty('img'); });
       row.appendChild(ii);
       var fl = document.createElement('label'); fl.className = 'filebtn'; fl.textContent = 'صورة من الجهاز';
       var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*';
@@ -438,7 +469,8 @@
         setStatus($('status'), 'بنرفع الصورة…', true);
         uploadImage(f, String(p.id)).then(function (u) {
           p.img = u; ii.value = u; th.src = u; th.hidden = false;
-          setStatus($('status'), 'الصورة اترفعت ✓ — دوس «حفظ التغييرات».', true);
+          markDirty('img');
+          setStatus($('status'), 'الصورة اترفعت ✓ — دوس «أنا متأكد من التعديل — انشر الآن».', true);
         }).catch(function (e) { setStatus($('status'), 'الصورة مشترفعتش: ' + e.message, false); });
       });
       imgWrap.appendChild(row);
@@ -448,7 +480,7 @@
       var av = document.createElement('label');
       av.className = 'avail';
       var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = p.avail !== false;
-      cb.addEventListener('change', function () { p.avail = cb.checked; });
+      cb.addEventListener('change', function () { p.avail = cb.checked; markDirty('avail'); });
       av.appendChild(cb);
       av.appendChild(document.createTextNode('متاح للبيع'));
       it.appendChild(av);
@@ -528,7 +560,7 @@
   }
   function publish() {
     if (!DRAFTS.length) {
-      if (LOGO_DIRTY) { setStatus($('pubStatus'), 'بنحفظ الشعار…', true); saveShopInfo(); }
+      if (anyDirty()) { setStatus($('pubStatus'), 'بنحفظ التعديلات…', true); save(); }
       return;
     }
     DRAFTS.slice().reverse().forEach(function (d) { shop.products.unshift(d); });
@@ -557,6 +589,15 @@
   }
 
   function save() {
+    var dels = Object.keys(DIRTY.dels);
+    if (dels.length) {
+      shop.products = (shop.products || []).filter(function (p) { return !DIRTY.dels[String(p.id)]; });
+    }
+    if (!(shop.products || []).length) {
+      setStatus($('status'), 'لازم يفضل منتج واحد على الأقل في المحل.', false);
+      return;
+    }
+    var snapshot = JSON.stringify(shop.products);
     setStatus($('status'), 'بنحفظ…', true);
     fetch(WORKER + '/shop/save', {
       method: 'POST', headers: { 'content-type': 'application/json' },
@@ -565,7 +606,10 @@
       .then(function (o) {
         if (o.s === 200 && o.j.ok) {
           LOGO_DIRTY = false;
-          setStatus($('status'), 'اتحفظ ✓ — ' + ar(o.j.count) + ' منتج. صفحة العرض بتتحدث فورًا.', true);
+          DIRTY.kinds = {}; DIRTY.dels = {};
+          setStatus($('status'), 'اتحفظ ✓ — بنتأكد إن التغيير ظاهر على صفحة العرض…', true);
+          refreshSaveBtn();
+          verifyLive(snapshot);
           load();
         } else if (o.s === 401) {
           setStatus($('status'), 'كلمة السر بقت غلط — سجّل خروج وادخل تاني.', false);
@@ -574,6 +618,29 @@
         }
       })
       .catch(function () { setStatus($('status'), 'مش قادر أوصل للسيرفر. جرّب تاني.', false); });
+  }
+
+  function verifyLive(snapshot) {
+    var want = JSON.parse(snapshot);
+    var tries = 0;
+    function tick() {
+      tries++;
+      fetch(WORKER + '/shop/data?slug=' + encodeURIComponent(slug) + '&t=' + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.ok || !d.shop) throw new Error('x');
+          var got = (d.shop.products || []).map(function (p) { return String(p.id) + '|' + p.price + '|' + p.name; }).sort().join(';');
+          var exp = want.map(function (p) { return String(p.id) + '|' + p.price + '|' + p.name; }).sort().join(';');
+          if (got === exp) {
+            setStatus($('status'), 'اتحفظ ✓ والتغيير ظاهر على صفحة العرض دلوقتي (' + ar((d.shop.products || []).length) + ' منتج). لو الصفحة مفتوحة عندك من قبل، اعمل تحديث.', true);
+          } else { throw new Error('not yet'); }
+        })
+        .catch(function () {
+          if (tries >= 10) { setStatus($('status'), 'اتحفظ على السيرفر ✓ بس لسه بيوصل لصفحة العرض — استنى دقيقة وحدّث الصفحة.', true); return; }
+          setTimeout(tick, 3000);
+        });
+    }
+    setTimeout(tick, 1500);
   }
 
   var STATUSES = ['جديد', 'تمت الموافقة', 'تم التجهيز', 'في انتظار التسليم', 'تم الاستلام', 'ملغي'];
@@ -1165,6 +1232,7 @@
   })();
   $('addBtn').onclick = addProduct;
   $('saveBtn').onclick = save;
+  try { refreshSaveBtn(); } catch (e) {}
   $('publishBtn').onclick = publish;
   $('next1').onclick = function () {
     if (!$('pname').value.trim()) { setStatus($('status'), 'اكتب اسم المنتج الأول.', false); return; }
