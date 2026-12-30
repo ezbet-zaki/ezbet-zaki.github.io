@@ -305,7 +305,7 @@ def nav(active):
     items.append(('weather.html', 'weather', 'الطقس', 'cloud'))
     # آخر الشريط: إشعاراتي، من نحن، اتصل بنا (زي ما زياد طلب)
     tail = [('about.html', 'about', 'من نحن', 'users'),
-            ('contact.html', 'contact', 'اتصل بنا', 'phone'),
+            ('contact.html', 'contact', 'تواصل', 'phone'),
             ('follow.html', 'follows', 'إشعاراتي', 'star')]
     out = []
     for href, key, label, ico in items:
@@ -320,7 +320,7 @@ def nav(active):
 def navsub(active):
     """صف تاني تحت الشريط على الموبايل بس — عشان إشعاراتي يبقى ظاهر من غير سكرول."""
     # الترتيب في RTL: أول عنصر بيطلع يمين، فبنكتبهم بالعكس عشان «إشعاراتي» يبقى آخر واحد على الشمال
-    tail = [('contact.html', 'contact', 'اتصل بنا', 'phone'),
+    tail = [('contact.html', 'contact', 'تواصل', 'phone'),
             ('about.html', 'about', 'من نحن', 'users'),
             ('follow.html', 'follows', 'إشعاراتي', 'star')]
     out = []
@@ -620,7 +620,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
     <div class="topbar__side">
       <a class="topbar__item" href="about.html">من نحن</a>
       <span class="topbar__sep">|</span>
-      <a class="topbar__item" href="contact.html">اتصل بنا</a>
+      <a class="topbar__item" href="contact.html">تواصل</a>
       <span class="topbar__social">
         <a class="s-fb" href="{FB}" target="_blank" rel="noopener" aria-label="فيسبوك">{ic('fb')}</a>
         <a class="s-yt" href="contact.html" aria-label="يوتيوب">{ic('yt')}</a>
@@ -658,7 +658,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
       <a href="terms.html">شروط الاستخدام</a>
       <a href="all-news.html">كل الأخبار</a>
       <a href="archive.html">الأرشيف</a>
-      <a href="contact.html">اتصل بنا</a>
+      <a href="contact.html">تواصل</a>
     </div>
     <div class="footer__tag">معاً.. نبني مجتمعنا</div>
     <div>موقع عزبة زكي الإخباري — {e(TODAY)}</div>
@@ -1527,11 +1527,65 @@ sports_page()
 for s in STORIES:
     story(s)
 
-page('contact.html', 'اتصل بنا — عزبة زكي', 'طرق التواصل مع صفحة عزبة زكي وإرسال الأخبار والشكاوى والتصحيحات.', 'contact', f"""<h1>اتصل بنا</h1>
-<p>كل حاجة بتوصل لصفحة عزبة زكي بتيجي من صفحة فيسبوك أو من شات ماسنجر. الموقع نفسه مش بيستقبل رسايل ولا بيخزّن بيانات — بنقرا الرسايل على فيسبوك وبنتابعها هناك.</p>
+page('contact.html', 'تواصل — عزبة زكي', 'تواصل مع إدارة موقع عزبة زكي: ابعت خبر أو شكوى أو تصحيح من الفورم مباشرة.', 'contact', f"""<h1>تواصل</h1>
 <div class="sendbox">
-  <b>ابعت خبر</b>
-  <p class="note">افتح شات الصفحة على ماسنجر وابعت الخبر أو الصور على طول.</p>
+  <b>ابعت رسالتك لإدارة الموقع</b>
+  <p class="note">اكتب اسمك ورسالتك، وهتوصل لإدارة الموقع على طول. لو كتبت رقم موبايلك، الرد ممكن يوصلك عليه، وكمان هيظهر لك هنا لو رجعت لنفس الصفحة بنفس المتصفح.</p>
+  <label for="cName">الاسم</label>
+  <input id="cName" type="text" placeholder="اسمك" autocomplete="name">
+  <label for="cPhone">رقم الموبايل (اختياري)</label>
+  <input id="cPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+  <label for="cSubject">الموضوع (اختياري)</label>
+  <input id="cSubject" type="text" placeholder="خبر، شكوى، تصحيح…">
+  <label for="cText">الرسالة</label>
+  <textarea id="cText" rows="4" placeholder="اكتب رسالتك بالتفصيل"></textarea>
+  <button class="btn" id="cSend" type="button">ابعت الرسالة</button>
+  <div class="note" id="cMsg"></div>
+</div>
+<div id="cReplies"></div>
+<script>
+(function(){{
+  var W='https://ezbet-push.yf41439.workers.dev';
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(v){{return String(v==null?'':v).replace(/[0-9]/g,function(d){{return AR.charAt(+d)}})}}
+  function when(iso){{try{{return new Date(iso).toLocaleString('ar-EG',{{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}}).replace(/\u200f/g,'')}}catch(e){{return ''}}}}
+  function ids(){{try{{return JSON.parse(localStorage.getItem('ez_vmsgs')||'[]')}}catch(e){{return []}}}}
+  function saveIds(a){{try{{localStorage.setItem('ez_vmsgs',JSON.stringify(a.slice(-30)))}}catch(e){{}}}}
+  function showReplies(){{
+    var list=ids(); if(!list.length) return;
+    fetch(W+'/contact/mine',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{ids:list}})}})
+      .then(function(r){{return r.json()}}).then(function(j){{
+        if(!j||!j.ok||!j.msgs||!j.msgs.length) return;
+        var box=document.getElementById('cReplies'); if(!box) return;
+        var h='<h3>رسائلك وردود الإدارة</h3>';
+        j.msgs.slice().reverse().forEach(function(m){{
+          h+='<div class="sendbox" style="margin-bottom:10px"><b>رسالتك — '+when(m.at)+'</b><p>'+m.text.replace(/[<>]/g,'')+'</p>';
+          if(m.replies&&m.replies.length){{ m.replies.forEach(function(rp){{ h+='<div style="margin-top:8px;background:#eef4ff;border:1px solid #d6e3f7;border-radius:10px;padding:8px 10px"><b>رد الإدارة — '+when(rp.at)+'</b><div>'+rp.text.replace(/[<>]/g,'')+'</div></div>'; }}); }}
+          else h+='<div class="note">لسه مفيش رد — هنرد قريب.</div>';
+          h+='</div>';
+        }});
+        box.innerHTML=h;
+      }}).catch(function(){{}});
+  }}
+  document.getElementById('cSend').onclick=function(){{
+    var g=function(i){{return document.getElementById(i)}};
+    var name=(g('cName').value||'').trim(), phone=(g('cPhone').value||'').trim(), subj=(g('cSubject').value||'').trim(), text=(g('cText').value||'').trim();
+    var msg=g('cMsg');
+    if(name.length<2){{msg.textContent='اكتب اسمك الأول.';return;}}
+    if(text.length<3){{msg.textContent='اكتب رسالتك الأول.';return;}}
+    msg.textContent='بنبعت…';
+    fetch(W+'/contact/send',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{name:name,phone:phone,subject:subj,text:text}})}})
+      .then(function(r){{return r.json()}}).then(function(j){{
+        if(j&&j.ok){{ var a=ids(); a.push(j.id); saveIds(a); msg.textContent='وصلت ✓ — هنرد عليك هنا أو على رقمك.'; g('cText').value=''; g('cSubject').value=''; showReplies(); }}
+        else msg.textContent=(j&&j.error)||'الرسالة مبعتتش، جرّب تاني.';
+      }}).catch(function(){{msg.textContent='مش قادر أوصل للسيرفر، جرّب تاني.';}});
+  }};
+  showReplies();
+}})();
+</script>
+<div class="sendbox">
+  <b>أو ابعت من ماسنجر الصفحة</b>
+  <p class="note">لو عندك صور أو فيديو، ماسنجر أسهل.</p>
   <a class="btn" href="{MSG}" target="_blank" rel="noopener">افتح ماسنجر الصفحة</a>
 </div>
 <h3>إيه اللي يتبعت مع الخبر؟</h3>

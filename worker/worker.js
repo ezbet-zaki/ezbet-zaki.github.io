@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v46-shop-chat';
+const VER = 'v47-contact';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1281,6 +1281,17 @@ async function shopStateRead(env, slug) {
   try { const g = await ghGetJson(env, shopStatePath(slug)); return (g && g.doc) || {}; } catch (e) { return {}; }
 }
 async function shopStateWrite(env, slug, st) { return ghPutJson(env, shopStatePath(slug), st, 'متجر: حالة المحل ' + slug); }
+/* ===== رسائل الزوار (صفحة تواصل) ===== */
+function vmsgPath() { return 'data/visitor-msgs.json'; }
+async function vmsgRead(env) {
+  try {
+    const g = await ghGetJson(env, vmsgPath());
+    if (g && g.doc && Array.isArray(g.doc.msgs)) return g.doc;
+  } catch (e) {}
+  return { msgs: [], adminSeenAt: '' };
+}
+async function vmsgWrite(env, doc) { return ghPutJson(env, vmsgPath(), doc, 'رسائل الزوار'); }
+function vmsgId() { return 'vm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function shopChatPath(slug) { return 'data/shop-' + slug + '-chat.json'; }
 async function shopChatRead(env, slug) {
   try {
@@ -1509,6 +1520,24 @@ async function ownerAct(env, body) {
     await shopLogAppend(env, slug, 'owner', on ? 'إيقاف المحل' : 'تشغيل المحل', (shop && shop.name) || slug);
     return { paused: on };
   }
+  if (act === 'vmsg-seen') {
+    const doc = await vmsgRead(env);
+    doc.adminSeenAt = new Date().toISOString();
+    await vmsgWrite(env, doc);
+    return { seen: true };
+  }
+  if (act === 'vmsg-reply') {
+    const id = String(body.id || '');
+    const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 800);
+    if (text.length < 2) throw new Error('اكتب الرد الأول.');
+    const doc = await vmsgRead(env);
+    const m = doc.msgs.filter(function (x) { return x.id === id; })[0];
+    if (!m) throw new Error('مفيش رسالة بالرقم ده.');
+    m.replies = m.replies || [];
+    m.replies.push({ at: new Date().toISOString(), text: text });
+    await vmsgWrite(env, doc);
+    return { msg: m };
+  }
   if (act === 'chat-read') {
     const chat = await shopChatRead(env, slug);
     chat.adminSeenAt = new Date().toISOString();
@@ -1634,6 +1663,11 @@ async function ownerHandle(req, env, u) {
       let types = ['سوبر ماركت','محل تجاري','صيدلية','مهنة حرة (عيادة، مكتب، خدمة)','ورشة','أدوات صحية','كهربائيات','أي محل تاني'];
       try { const g = await ghGetJson(env, 'data/kinds.json'); if (g && g.doc && Array.isArray(g.doc.types) && g.doc.types.length) types = g.doc.types; } catch (e) {}
       return ownerJson({ ok: true, shops: await ownerShopsList(env), statuses: SHOP_STATUSES, types: types });
+    }
+    if (part === 'msgs') {
+      const doc = await vmsgRead(env);
+      const unread = doc.msgs.filter(function (m) { return String(m.at) > String(doc.adminSeenAt || ''); }).length;
+      return ownerJson({ ok: true, msgs: doc.msgs.slice().reverse(), unread: unread });
     }
     if (part === 'act' && req.method === 'POST') {
       let body = null;
@@ -1794,6 +1828,40 @@ function statsSummary(doc) {
     repeat: repeat,
     updated: doc.updated || ''
   };
+}
+async function contactHandle(req, env, u) {
+  const part = u.pathname.split('/').filter(Boolean)[1] || '';
+  const cors = { 'access-control-allow-origin': SHOP_ORIGIN, 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' };
+  const js = function (o, st) { return new Response(JSON.stringify(o), { status: st || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, cors) }); };
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'POST') return js({ ok: false, error: 'POST بس.' }, 405);
+  let body = null;
+  try { body = await req.json(); } catch (e) { body = null; }
+  if (!body) return js({ ok: false, error: 'الطلب مش سليم.' }, 400);
+  if (part === 'send') {
+    const name = String(body.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const phone = String(body.phone || '').replace(/[^0-9]/g, '').slice(0, 15);
+    const subject = String(body.subject || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 1500);
+    if (name.length < 2) return js({ ok: false, error: 'اكتب اسمك.' }, 400);
+    if (text.length < 3) return js({ ok: false, error: 'اكتب رسالتك.' }, 400);
+    if (phone && (phone.length < 8 || phone.length > 15)) return js({ ok: false, error: 'رقم الموبايل مش صحيح.' }, 400);
+    const doc = await vmsgRead(env);
+    const m = { id: vmsgId(), at: new Date().toISOString(), name: name, phone: phone, subject: subject, text: text, replies: [] };
+    doc.msgs.push(m);
+    await vmsgWrite(env, doc);
+    return js({ ok: true, id: m.id });
+  }
+  if (part === 'mine') {
+    const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 30);
+    if (!ids.length) return js({ ok: true, msgs: [] });
+    const doc = await vmsgRead(env);
+    const mine = doc.msgs.filter(function (m) { return ids.indexOf(m.id) > -1; }).map(function (m) {
+      return { id: m.id, at: m.at, text: m.text, subject: m.subject, replies: m.replies || [] };
+    });
+    return js({ ok: true, msgs: mine });
+  }
+  return js({ ok: false, error: 'مسار مش معروف.' }, 404);
 }
 async function statsHandle(req, env, u) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: ownerCors() });
@@ -2057,6 +2125,7 @@ export default {
     const u = new URL(req.url);
     if (u.pathname.startsWith('/shop/')) return await shopHandle(req, env, u);
     if (u.pathname.startsWith('/owner/')) return await ownerHandle(req, env, u);
+    if (u.pathname.startsWith('/contact/')) return await contactHandle(req, env, u);
     if (u.pathname.startsWith('/stats/')) return await statsHandle(req, env, u);
     if (u.pathname.startsWith('/admin/publish/')) return await adminPublish(req, env, u);
     if (u.pathname === '/notif') {
