@@ -1691,7 +1691,7 @@ checkServer();
         h += '<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:7px;background:#fff">' +
           '<div style="font-weight:800;color:#0d2a4a;font-size:13px">' + esc(x.title || '') + '</div>' +
           '<div style="font-size:12.5px">' + esc(x.text || '') + '</div>' +
-          '<div class="hint" style="margin:3px 0 0">' + when(x.at) + ' — وصل لـ ' + ar(x.recipients || 0) + '</div></div>';
+          '<div class="hint" style="margin:3px 0 0">' + when(x.at) + (Number(x.recipients) ? (' — عدد المشتركين وقتها: ' + ar(x.recipients)) : '') + '</div></div>';
       });
       box.innerHTML = h;
     }).catch(function () { box.innerHTML = '<div class="hint">مش عارف أجيب سجل الإشعارات.</div>'; });
@@ -1712,8 +1712,8 @@ checkServer();
           btn.disabled = false;
           if (!j || !j.ok) { msg.textContent = (j && j.error) || 'الإشعار مبعتش.'; return; }
           var n = Number(j.recipients || 0);
-          if (j.empty || !n) { msg.textContent = 'مفيش مشتركين متسجلين دلوقتي — الإشعار مخرجش.'; }
-          else { msg.textContent = 'اتبعت ✓ — وصل لـ ' + ar(n) + ' مشترك.'; }
+          if (j.empty) { msg.textContent = 'مفيش مشتركين متسجلين دلوقتي — الإشعار مخرجش.'; }
+          else { msg.textContent = 'اتبعت ✓ — عدد المشتركين المسجلين: ' + ar(n) + '.'; }
           $('ntTitle').value = ''; $('ntText').value = '';
           loadNotices();
         })

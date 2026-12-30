@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v64-audience';
+const VER = 'v65-real-audience';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1603,10 +1603,17 @@ async function ownerAct(env, body) {
     const errTxt = String(txt || '');
     if (/not subscribed/i.test(errTxt)) return { id: '', recipients: 0, empty: true };
     if (!r.ok || (j.errors && j.errors.length)) throw new Error('الإرسال فشل: ' + errTxt.slice(0, 140));
-    const recipients = Number(j.recipients || 0);
-    const item = { id: nid, at: new Date().toISOString(), title: title, text: text, recipients: recipients, oid: j.id || '' };
+    /* عدد المشتركين الحقيقي من OneSignal (حقل recipients بيرجع ٠ في الرد الفوري) */
+    let audience = Number(j.recipients || 0);
+    try {
+      const ar = await fetch('https://onesignal.com/api/v1/players?app_id=' + APP_ID + '&limit=1', { headers: { authorization: 'Basic ' + key } });
+      const aj = await ar.json();
+      const tot = Number(aj.total_count || 0);
+      if (tot > 0) audience = tot;
+    } catch (e) {}
+    const item = { id: nid, at: new Date().toISOString(), title: title, text: text, recipients: audience, oid: j.id || '' };
     await appendVerified(env, 'data/notices.json', 'items', item, 'إشعار: ' + title.slice(0, 30));
-    return { id: nid, recipients: recipients };
+    return { id: nid, recipients: audience, audience: audience };
   }
   if (act === 'vmsg-seen') {
     const doc = await vmsgRead(env);
