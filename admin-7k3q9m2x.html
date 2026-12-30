@@ -1013,6 +1013,24 @@ checkServer();
     }
     h += '</div>';
 
+    var rated = (sh.orders || []).filter(function (o) { return Number(o.rating) >= 1; });
+    var avg = 0;
+    if (rated.length) { var sm = 0; rated.forEach(function (o) { sm += Number(o.rating); }); avg = Math.round((sm / rated.length) * 10) / 10; }
+    h += '<div class="sec2"><h4>تقييمات الزباين';
+    if (rated.length) h += ' — المتوسط ' + ar(avg) + ' من ٥ (' + ar(rated.length) + (rated.length === 1 ? ' تقييم)' : ' تقييمات)'));
+    h += '</h4>';
+    if (!rated.length) h += '<div class="hint">مفيش تقييمات لسه — التقييم بيظهر بعد ما الزبون يستلم الطلب.</div>';
+    else {
+      h += '<table class="tbl"><thead><tr><th>الطلب</th><th>التقييم</th><th>التعليق</th><th>الزبون</th><th>التاريخ</th></tr></thead><tbody>';
+      rated.slice().sort(function (a, b) { return String(b.ratedAt || '').localeCompare(String(a.ratedAt || '')); }).forEach(function (o) {
+        var st = '';
+        for (var i = 1; i <= 5; i++) st += (i <= Number(o.rating) ? '★' : '☆');
+        h += '<tr><td><b>' + ar(o.no) + '</b></td><td style="color:#e8a600;font-size:15px;letter-spacing:1px;white-space:nowrap">' + st + ' <span style="color:#0d2a4a;font-weight:800;font-size:12px">' + ar(o.rating) + '/٥</span></td><td>' + (o.ratingText ? esc(o.ratingText) : '<span class="hint">بدون تعليق</span>') + '</td><td>' + esc(o.ratedBy || o.name || '') + '</td><td>' + (o.ratedAt ? when(o.ratedAt) : '') + '</td></tr>';
+      });
+      h += '</tbody></table>';
+    }
+    h += '</div>';
+
     h += '<div class="sec2"><h4>الطلبات النشطة (' + ar(actOrders.length) + ')</h4>';
     if (!actOrders.length) h += '<div class="hint">مفيش طلبات نشطة.</div>';
     else {

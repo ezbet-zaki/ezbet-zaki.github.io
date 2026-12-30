@@ -116,6 +116,17 @@
   .trk-link{margin-inline-start:auto;background:linear-gradient(180deg,var(--gold-a),var(--gold-b));color:#241a00;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:900;box-shadow:var(--shadow);white-space:nowrap}
   .trk-link:hover{filter:brightness(1.03)}
   @media (max-width:560px){.trk-link{padding:7px 12px;font-size:12px}}
+  .ratebox{margin:10px 0 4px;padding:11px 12px;border:1px solid #f0dca8;background:#fffaf0;border-radius:12px}
+  .rateh{font-weight:800;font-size:14px;margin-bottom:6px;color:#0d2a4a}
+  .rateh2{font-size:12.5px;color:#5a6b7d;margin-bottom:7px}
+  .raterow{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+  .starrow .on{color:#e8a600;font-size:19px}
+  .starrow .off{color:#d8dee7;font-size:19px}
+  .pick{color:#d8dee7;font-size:27px;cursor:pointer;line-height:1}
+  .pick.on{color:#e8a600}
+  .rateval{font-weight:800;font-size:12.5px;color:#7a5a00}
+  .ratecom{background:#fff;border:1px solid #eee;border-radius:9px;padding:7px 9px;font-size:13px;margin-bottom:6px}
+  .ratebox textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:13px;margin-bottom:7px;resize:vertical}
 </style>
 </head>
 <body>
@@ -233,6 +244,63 @@
       .catch(function () { alert('مش قادر أوصل للسيرفر.'); });
   }
 
+  function starLine(n) {
+    var w = el('span', 'starrow');
+    for (var i = 1; i <= 5; i++) w.appendChild(el('span', i <= n ? 'on' : 'off', '★'));
+    return w;
+  }
+  function ratingBlock(ord) {
+    var box = el('div', 'ratebox');
+    if (Number(ord.rating) >= 1) {
+      box.appendChild(el('div', 'rateh', 'تقييمك للمحل'));
+      var row = el('div', 'raterow');
+      row.appendChild(starLine(Number(ord.rating)));
+      row.appendChild(el('span', 'rateval', ar(ord.rating) + ' من ٥'));
+      box.appendChild(row);
+      if (ord.ratingText) box.appendChild(el('div', 'ratecom', ord.ratingText));
+      return box;
+    }
+    box.appendChild(el('div', 'rateh', 'قيّم المحل'));
+    box.appendChild(el('div', 'rateh2', 'إيه رأيك في الخدمة؟ اختار من نجمة لخمس نجوم — تقييم واحد لكل طلب.'));
+    var chosen = 0;
+    var row = el('div', 'raterow');
+    var ss = [];
+    for (var i = 1; i <= 5; i++) {
+      (function (i) {
+        var st = el('span', 'pick', '★');
+        st.onclick = function () {
+          chosen = i;
+          ss.forEach(function (sp, j) { sp.className = 'pick' + (j < i ? ' on' : ''); });
+        };
+        ss.push(st); row.appendChild(st);
+      })(i);
+    }
+    box.appendChild(row);
+    var ta = document.createElement('textarea');
+    ta.rows = 2; ta.placeholder = 'اكتب تعليقك (اختياري)';
+    box.appendChild(ta);
+    var btn = el('button', 'addbtn', 'ابعت التقييم'); btn.type = 'button';
+    btn.onclick = function () {
+      if (!chosen) { alert('اختار عدد النجوم الأول.'); return; }
+      var ph = deAr($('trk').value || '');
+      if (ph.length < 9) {
+        var typed = window.prompt('اكتب رقم التليفون اللي عملت بيه الطلب', '');
+        if (typed == null) return;
+        ph = deAr(typed);
+      }
+      if (ph.length < 9) { alert('رقم التليفون مش صحيح.'); return; }
+      btn.disabled = true;
+      fetch(WORKER + '/shop/rate', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ slug: slug, no: ord.no, phone: ph, stars: chosen, text: ta.value })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) { if (j.ok) { track(); } else { btn.disabled = false; alert(j.error || 'التقييم ماحصلش.'); } })
+        .catch(function () { btn.disabled = false; alert('مش قادر أوصل للسيرفر.'); });
+    };
+    box.appendChild(btn);
+    return box;
+  }
+
   function track() {
     var v = $('trk').value.trim();
     var out = $('trkOut'); out.innerHTML = '';
@@ -276,6 +344,7 @@
             acts.appendChild(cn);
           }
           b.appendChild(acts);
+          if (ord.status === 'تم الاستلام') b.appendChild(ratingBlock(ord));
 
           var msgs = (ord.msgs || []).slice().sort(function (x, y) { return String(x.at).localeCompare(String(y.at)); });
           var th = el('div', 'thread');

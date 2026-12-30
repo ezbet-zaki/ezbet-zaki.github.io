@@ -106,6 +106,7 @@
     .cartbar button{padding:10px 14px;font-size:13px}
   }
   @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;inset:0;background:#fff;color:#000;padding:18px}}
+  .shoprate{display:inline-block;margin:2px 0 4px;background:#fff8e6;border:1px solid #f0dca8;color:#7a5a00;border-radius:9px;padding:3px 9px;font-weight:800;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -122,6 +123,7 @@
     <div id="shopLogoPh" class="logo ph">شعار<br>المحل</div>
     <div style="flex:1 1 auto;min-width:0">
       <h1 id="shopName">بنجهّز المحل…</h1>
+      <div id="shopRate" class="shoprate" hidden></div>
       <p id="shopTag">صفحة عرض تجريبية لمحل وهمي — الأسعار والمنتجات للعرض بس.</p>
       <div class="stamp" id="stamp"></div>
     </div>
@@ -354,6 +356,13 @@
       state.shop = d.shop;
       $('shopName').textContent = (d.shop.name || 'محل تجريبي') + (d.shop.kind ? ' — ' + d.shop.kind : '');
       $('shopTag').textContent = d.shop.tagline || '';
+      (function () {
+        var r = d.ratings || { avg: 0, count: 0 };
+        var box = $('shopRate');
+        if (!r.count) { box.hidden = true; return; }
+        box.hidden = false;
+        box.textContent = '★ ' + ar(r.avg) + ' من ٥ — ' + ar(r.count) + (r.count === 1 ? ' تقييم' : ' تقييمات');
+      })();
       if (d.shop.logo) { $('shopLogo').src = d.shop.logo; $('shopLogo').hidden = false; $('shopLogoPh').style.display = 'none'; }
       var up = d.shop.updated ? new Date(d.shop.updated) : null;
       if (up && !isNaN(up)) {

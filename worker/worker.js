@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v44-shop-state';
+const VER = 'v45-ratings';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -1281,6 +1281,12 @@ async function shopStateRead(env, slug) {
   try { const g = await ghGetJson(env, shopStatePath(slug)); return (g && g.doc) || {}; } catch (e) { return {}; }
 }
 async function shopStateWrite(env, slug, st) { return ghPutJson(env, shopStatePath(slug), st, 'متجر: حالة المحل ' + slug); }
+function shopRatingSummary(orders) {
+  const rs = (orders || []).map(function (o) { return Number(o && o.rating); }).filter(function (n) { return n >= 1 && n <= 5; });
+  if (!rs.length) return { avg: 0, count: 0 };
+  const sum = rs.reduce(function (a, b) { return a + b; }, 0);
+  return { avg: Math.round((sum / rs.length) * 10) / 10, count: rs.length };
+}
 async function shopRead(env, slug) {
   const token = String((env && env.GH_TOKEN) || '');
   if (token) {
@@ -1785,7 +1791,9 @@ async function shopHandle(req, env, u) {
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
     const d = await shopRead(env, slug);
     if (!d) return shopJson({ ok: false, error: 'المحل مش موجود.' }, 404);
-    return shopJson({ ok: true, slug: slug, shop: d });
+    let ratings = { avg: 0, count: 0 };
+    try { const ord0 = await shopOrdersRead(env, slug); ratings = shopRatingSummary(ord0.orders); } catch (e) {}
+    return shopJson({ ok: true, slug: slug, shop: d, ratings: ratings });
   }
   if (part === 'order' && req.method === 'GET') {
     const slug = String(u.searchParams.get('slug') || 'demo');
@@ -1876,6 +1884,27 @@ async function shopHandle(req, env, u) {
     }
   }
   if (!(await shopAuthedSlug(env, String(body.slug || 'demo'), body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+  if (part === 'rate') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    if (!o) return shopJson({ ok: false, error: 'مفيش طلب بالرقم ده.' }, 404);
+    if (shopPhoneKey(o.phone) !== shopPhoneKey(body.phone)) return shopJson({ ok: false, error: 'رقم التليفون مش مطابق للطلب.' }, 403);
+    if (o.status !== 'تم الاستلام') return shopJson({ ok: false, error: 'التقييم بيبقى بعد استلام الطلب بس.' }, 409);
+    if (Number(o.rating) >= 1) return shopJson({ ok: false, error: 'الطلب ده اتقيّم خلاص — تقييم واحد لكل طلب.' }, 409);
+    const stars = Math.round(Number(body.stars));
+    if (!(stars >= 1 && stars <= 5)) return shopJson({ ok: false, error: 'اختار تقييم من نجمة لخمس نجوم.' }, 400);
+    const txt = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+    o.rating = stars;
+    o.ratingText = txt;
+    o.ratedAt = new Date().toISOString();
+    o.ratedBy = String(o.name || '').slice(0, 60);
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: تقييم طلب ' + key);
+    await shopLogAppend(env, slug, 'customer', 'تقييم طلب', 'طلب ' + key + ' — ' + stars + '/5');
+    return shopJson({ ok: true, rating: stars, ratings: shopRatingSummary(doc.orders) });
+  }
   if (part === 'login') {
     await shopLogAppend(env, String(body.slug || 'demo'), 'shop', 'دخول لوحة المحل', '');
     return shopJson({ ok: true });
