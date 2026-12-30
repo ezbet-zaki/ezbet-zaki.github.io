@@ -1,5 +1,5 @@
 /* مُرسل إشعارات ماتشات عزبة زكي — Cloudflare Worker، كرون كل دقيقة */
-const VER = 'v65-real-audience';
+const VER = 'v66-order-edit';
 const APP_ID = '71d3ffb3-872b-4015-8c1c-57fdbc1796ca';
 const SITE = 'https://ezbet-zaki.github.io';
 const ICON = SITE + '/icon-512.png';
@@ -2035,6 +2035,43 @@ async function shopHandle(req, env, u) {
     o.cancelledAt = o.statusAt;
     await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: إلغاء طلب ' + key);
     await shopLogAppend(env, slug, 'customer', 'العميل لغى طلبه', 'طلب ' + key);
+    return shopJson({ ok: true, order: o });
+  }
+  if (part === 'order-edit') {
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const doc = await shopOrdersRead(env, slug);
+    const key = shopDigits(body.no);
+    const o = doc.orders.find(function (x) { return shopDigits(x.no) === key; });
+    if (!o) return shopJson({ ok: false, error: 'مفيش طلب بالرقم ده.' }, 404);
+    if (shopPhoneKey(o.phone) !== shopPhoneKey(body.phone)) return shopJson({ ok: false, error: 'رقم التليفون مش مطابق للطلب.' }, 403);
+    if (o.status !== 'جديد') return shopJson({ ok: false, error: 'الطلب خلاص بدأ يتجهّز — التعديل مبقاش متاح. كلم المحل.' }, 409);
+    const shopDoc = await shopRead(env, slug);
+    if (!shopDoc) return shopJson({ ok: false, error: 'المحل مش موجود.' }, 404);
+    const byId = {};
+    (shopDoc.products || []).forEach(function (p) { byId[String(p.id)] = p; });
+    const wanted = Array.isArray(body.items) ? body.items : [];
+    const items = [];
+    let total = 0;
+    wanted.forEach(function (it) {
+      const p = byId[String(it.id)];
+      if (!p) return;
+      let q = Math.floor(Number(it.qty));
+      if (!isFinite(q) || q <= 0) return;
+      if (q > 99) q = 99;
+      const price = Number(p.price) || 0;
+      const line = Math.round(price * q * 100) / 100;
+      items.push({ id: p.id, name: p.name, price: price, unit: p.unit || '', qty: q, line: line });
+      total += line;
+    });
+    if (!items.length) return shopJson({ ok: false, error: 'الطلب لازم يبقى فيه منتج واحد على الأقل — لو عايز تلغي الطلب استخدم «إلغاء الطلب».' }, 400);
+    o.items = items;
+    o.total = Math.round(total * 100) / 100;
+    o.editedAt = new Date().toISOString();
+    o.editedBy = 'customer';
+    o.editedCount = Number(o.editedCount || 0) + 1;
+    await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: تعديل طلب ' + key);
+    await shopLogAppend(env, slug, 'customer', 'تعديل طلب', 'طلب ' + key + ' — ' + o.total + ' ج.م');
     return shopJson({ ok: true, order: o });
   }
   if (part === 'order-msg') {

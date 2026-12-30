@@ -618,6 +618,7 @@
       var hd = el2('div', 'hd');
       hd.appendChild(el2('span', 'no', 'طلب ' + ar(o.no)));
       hd.appendChild(el2('span', 'st', o.status));
+      if (o.editedAt) { var edb = el2('span', 'tag', 'اتعدّل'); edb.style.cssText = 'background:#fff3d6;border:1px solid #f0dca8;color:#8a5a00;border-radius:8px;padding:2px 7px;font-weight:800;font-size:11px'; hd.appendChild(edb); }
       hd.appendChild(el2('span', '', ar(o.total) + ' ج.م'));
       d.appendChild(hd);
       var ul = document.createElement('ul');

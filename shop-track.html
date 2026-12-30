@@ -370,6 +370,94 @@
     return box;
   }
 
+  function editOrder(ord, card, btn) {
+    if (card.querySelector('.editbox')) return;
+    var box = el('div', 'editbox');
+    box.style.cssText = 'margin-top:9px;padding:11px;border:1px solid #cfe0f6;border-radius:12px;background:#f7fbff';
+    box.appendChild(el('div', '', 'عدّل الكميات أو شيل صنف، وتقدر تضيف صنف تاني من نفس المحل:'));
+    var draft = (ord.items || []).map(function (it) { return { id: it.id, name: it.name, price: Number(it.price) || 0, qty: Number(it.qty) || 1 }; });
+    var listEl = el('div');
+    listEl.style.cssText = 'margin:8px 0';
+    var totalEl = el('div', '', '');
+    totalEl.style.cssText = 'font-weight:900;margin:6px 0 8px;color:#0d2a4a';
+    function total() { return Math.round(draft.reduce(function (a, x) { return a + x.price * x.qty; }, 0) * 100) / 100; }
+    function paint() {
+      listEl.innerHTML = '';
+      draft.forEach(function (it, i) {
+        var row = el('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #e3ecf6';
+        var nm = el('div', '', it.name + ' — ' + money(it.price) + ' ج.م');
+        nm.style.cssText = 'flex:1 1 auto;font-size:13px';
+        var minus = el('button', '', '−'); minus.type = 'button';
+        minus.style.cssText = 'width:30px;height:30px;border-radius:9px;border:1px solid #d8dee7;background:#fff;font-weight:900;cursor:pointer';
+        var qty = el('span', '', ar(it.qty));
+        qty.style.cssText = 'min-width:22px;text-align:center;font-weight:900';
+        var plus = el('button', '', '+'); plus.type = 'button';
+        plus.style.cssText = minus.style.cssText;
+        minus.onclick = function () { it.qty = Math.max(1, it.qty - 1); paint(); };
+        plus.onclick = function () { it.qty = Math.min(99, it.qty + 1); paint(); };
+        var del = el('button', '', 'مسح'); del.type = 'button';
+        del.style.cssText = 'border:0;background:#fdecec;color:#b42318;border-radius:8px;padding:5px 8px;font:inherit;font-weight:800;font-size:12px;cursor:pointer';
+        del.onclick = function () { draft.splice(i, 1); paint(); };
+        row.appendChild(nm); row.appendChild(minus); row.appendChild(qty); row.appendChild(plus); row.appendChild(del);
+        listEl.appendChild(row);
+      });
+      if (!draft.length) listEl.appendChild(el('div', 'msg bad', 'مفيش أصناف — لو عايز تلغي الطلب استخدم «إلغاء الطلب».'));
+      totalEl.textContent = 'الإجمالي الجديد: ' + money(total()) + ' ج.م';
+    }
+    paint();
+    box.appendChild(listEl);
+    box.appendChild(totalEl);
+    /* إضافة صنف */
+    var addRow = el('div');
+    addRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px';
+    var sel = document.createElement('select');
+    sel.style.cssText = 'flex:1 1 180px;padding:9px;border-radius:10px;border:1px solid #d8dee7;font:inherit;font-size:13px';
+    (shop && shop.products ? shop.products : []).forEach(function (p) {
+      if (p.avail === false) return;
+      var o2 = document.createElement('option'); o2.value = p.id; o2.textContent = p.name + ' — ' + money(p.price) + ' ج.م';
+      sel.appendChild(o2);
+    });
+    var addBtn = el('button', 'addbtn', 'ضيف الصنف'); addBtn.type = 'button';
+    addBtn.onclick = function () {
+      var pid = sel.value;
+      var p = (shop.products || []).filter(function (x) { return String(x.id) === String(pid); })[0];
+      if (!p) return;
+      var ex = draft.filter(function (x) { return String(x.id) === String(p.id); })[0];
+      if (ex) ex.qty = Math.min(99, ex.qty + 1);
+      else draft.push({ id: p.id, name: p.name, price: Number(p.price) || 0, qty: 1 });
+      paint();
+    };
+    addRow.appendChild(sel); addRow.appendChild(addBtn);
+    box.appendChild(addRow);
+    var saveRow = el('div');
+    saveRow.style.cssText = 'display:flex;gap:8px';
+    var saveBtn = el('button', 'addbtn', 'حفظ التعديل'); saveBtn.type = 'button';
+    var backBtn = el('button', '', 'رجوع'); backBtn.type = 'button';
+    backBtn.style.cssText = 'padding:9px 14px;border-radius:10px;border:1px solid #d8dee7;background:#fff;font:inherit;font-weight:800;cursor:pointer';
+    backBtn.onclick = function () { box.remove(); btn.style.display = ''; };
+    saveBtn.onclick = function () {
+      if (!draft.length) { alert('لازم يبقى فيه صنف واحد على الأقل.'); return; }
+      var ph = deAr($('trk').value || '');
+      if (ph.length < 9) { alert('اكتب رقم التليفون اللي عملت بيه الطلب فوق الأول.'); return; }
+      saveBtn.disabled = true;
+      fetch(WORKER + '/shop/order-edit', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ slug: slug, no: ord.no, phone: ph, items: draft.map(function (x) { return { id: x.id, qty: x.qty }; }) })
+      }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          saveBtn.disabled = false;
+          if (j && j.ok) { track(); } else alert((j && j.error) || 'التعديل ماحصلش.');
+        })
+        .catch(function () { saveBtn.disabled = false; alert('مش قادر أوصل للسيرفر.'); });
+    };
+    saveRow.appendChild(saveBtn); saveRow.appendChild(backBtn);
+    box.appendChild(saveRow);
+    card.appendChild(box);
+    btn.style.display = 'none';
+    box.scrollIntoView({ block: 'center' });
+  }
+
   function track() {
     var v = $('trk').value.trim();
     var out = $('trkOut'); out.innerHTML = '';
@@ -414,6 +502,11 @@
           var prt = el('button', 'prt', 'فاتورة / طباعة'); prt.type = 'button';
           prt.onclick = function () { printInvoice(ord); };
           acts.appendChild(prt);
+          if (ord.status === 'جديد') {
+            var ed = el('button', 'prt', 'تعديل الطلب'); ed.type = 'button';
+            ed.onclick = function () { editOrder(ord, b, ed); };
+            acts.appendChild(ed);
+          }
           if (ord.status === 'جديد' || ord.status === 'تمت الموافقة') {
             var cn = el('button', 'cnl', 'إلغاء الطلب'); cn.type = 'button';
             cn.onclick = function () { cancelOrder(ord, b); };

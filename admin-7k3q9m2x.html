@@ -1086,7 +1086,7 @@ checkServer();
       h += '<table class="tbl"><thead><tr><th>رقم</th><th>الحالة</th><th>الإجمالي</th><th>العميل</th><th>التليفون</th><th>الوقت</th><th></th></tr></thead><tbody>';
       actOrders.slice().sort(function (a, b) { return String(b.no).localeCompare(String(a.no)); }).forEach(function (o) {
         h += '<tr data-no="' + esc(o.no) + '">';
-        h += '<td><b>' + ar(o.no) + '</b></td>';
+        h += '<td><b>' + ar(o.no) + '</b>' + (o.editedAt ? ' <span style="background:#fff3d6;border:1px solid #f0dca8;color:#8a5a00;border-radius:8px;padding:1px 6px;font-weight:800;font-size:11px">اتعدّل</span>' : '') + '</td>';
         h += '<td style="white-space:nowrap"><b style="display:inline-block;margin-inline-end:6px;background:#eef4ff;border:1px solid #d6e3f7;color:#0d2a4a;border-radius:8px;padding:3px 8px;font-weight:900">' + esc(o.status || STATUSES[0]) + '</b><select data-o="status">' + STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select></td>';
         h += '<td>' + ar(o.total) + ' ج.م</td><td>' + esc(o.name || '') + '</td><td>' + ar(o.phone || '') + '</td><td>' + when(o.at) + '</td>';
         h += '<td style="white-space:nowrap"><button class="btn pri mini" data-a="open-order">فتح الطلب</button> <button class="btn mini" data-a="order-status">حفظ</button> <button class="btn ghost mini" data-a="order-inv">فاتورة</button> <button class="btn dan mini" data-a="order-cancel">إلغاء الطلب</button> <button class="btn ghost mini" data-a="order-delete">حذف</button></td></tr>';
