@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إدارة المحل — نموذج تجريبي | عزبة زكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--navy-deep:#001a3f;--gold:#d4af37;--gold-a:#f8c840;--gold-b:#e9b12a;--line:rgba(212,175,55,.28);--txt:#eaf2fb;--muted:#b9c8da;--ok:#7ee0a1;--bad:#ffb4ab}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -120px,#0b2b52 0%,var(--navy-deep) 55%,#00132e 100%);color:var(--txt);font-family:"Cairo","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;min-height:100vh}
+  a{color:var(--gold-a)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 14px 50px}
+  .top{display:flex;align-items:center;gap:10px;padding:14px 0 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .top img{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold)}
+  .top b{font-size:16px;font-weight:900;color:#fff}
+  .top .demo{background:rgba(212,0,0,.16);border:1px solid rgba(212,0,0,.5);color:var(--bad);font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px}
+  .top .sp{margin-inline-start:auto}
+  h1{font-size:20px;margin:16px 0 6px;color:#fff}
+  p.sub{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.9}
+  .box{background:linear-gradient(180deg,#08213d,#061a30);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+  label{display:block;font-size:12.5px;font-weight:800;color:#cfe0f2;margin:0 0 5px}
+  input,select,textarea{width:100%;background:#08131f;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px;font:inherit;font-size:13.5px}
+  input::placeholder{color:#7c8fa6}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  button{font:inherit;cursor:pointer;border-radius:12px;padding:11px 16px;font-weight:900;border:0}
+  .btn-gold{background:linear-gradient(180deg,var(--gold-a),var(--gold-b));color:#0b1c33}
+  .btn-ghost{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line)}
+  .btn-del{background:rgba(212,0,0,.18);color:#ffc9c2;border:1px solid rgba(212,0,0,.45);padding:8px 12px;font-size:12.5px}
+  .status{min-height:22px;font-size:13px;font-weight:800;margin:10px 0 0}
+  .status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{background:#061a30;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .item .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .item .hd .nm{font-weight:900;color:#fff;font-size:14px}
+  .item .hd .tag{font-size:11px;color:#8fa3ba;border:1px solid var(--line);border-radius:8px;padding:2px 7px}
+  .item .hd .off{font-size:11px;font-weight:800;color:#ffc9c2;background:rgba(212,0,0,.18);border:1px solid rgba(212,0,0,.45);border-radius:8px;padding:2px 7px}
+  .item .hd .sp{margin-inline-start:auto}
+  .avail{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#cfe0f2;margin-top:8px}
+  .avail input{width:auto}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+  .foot{margin-top:20px;font-size:12px;color:#8fa3ba;line-height:1.9}
+  .hide{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="logo.png" alt="شعار موقع عزبة زكي">
+    <b>إدارة المحل</b>
+    <span class="demo">نموذج تجريبي</span>
+    <span class="sp"></span>
+    <a id="previewLink" href="shop.html?shop=demo" target="_blank" rel="noopener">صفحة العرض</a>
+  </div>
+
+  <section id="loginBox" class="box" style="max-width:420px;margin-top:18px">
+    <h1>دخول الإدارة</h1>
+    <p class="sub">اكتب كلمة سر إدارة المحل. الباسورد متخزن في الخزنة ومش بيتبعت لأي حد.</p>
+    <label for="pw">كلمة السر</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div style="margin-top:12px"><button class="btn-gold" id="loginBtn" type="button">دخول</button></div>
+    <div class="status" id="loginStatus"></div>
+  </section>
+
+  <section id="panel" class="hide">
+    <h1>منتجات المحل</h1>
+    <p class="sub">عدّل الاسم أو السعر أو الخصم أو الكمية أو الوحدة، وحدّد متاح ولا خلص، وامسح أي منتج. الحفظ بيحدّث صفحة العرض فورًا.</p>
+
+    <div class="box">
+      <div class="row">
+        <div>
+          <label for="pname">اسم المنتج</label>
+          <input id="pname" placeholder="مثال: أرز مصري فاخر">
+        </div>
+        <div>
+          <label for="pprice">السعر (ج.م)</label>
+          <input id="pprice" inputmode="decimal" placeholder="٣٤">
+        </div>
+        <div>
+          <label for="pwas">السعر قبل الخصم (اختياري)</label>
+          <input id="pwas" inputmode="decimal" placeholder="٣٨">
+        </div>
+        <div>
+          <label for="pqty">الكمية المتاحة</label>
+          <input id="pqty" inputmode="numeric" placeholder="٤٠">
+        </div>
+        <div>
+          <label for="punit">الوحدة</label>
+          <input id="punit" placeholder="كجم / لتر / علبة">
+        </div>
+        <div>
+          <label for="pcat">القسم</label>
+          <input id="pcat" placeholder="بقالة">
+        </div>
+      </div>
+      <div class="row" style="margin-top:9px">
+        <div style="grid-column:1/-1">
+          <label for="pimg">رابط صورة (اختياري)</label>
+          <input id="pimg" placeholder="https://…" dir="ltr">
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn-gold" id="addBtn" type="button">إضافة منتج</button>
+        <button class="btn-ghost" id="saveBtn" type="button">حفظ التغييرات</button>
+        <span class="status" id="status" style="margin:0"></span>
+      </div>
+    </div>
+
+    <div class="list" id="list"></div>
+
+    <div class="foot">
+      الحفظ بيتم على السيرفر (ملف بيانات في الريبو) — مفيش أي حاجة بتتحفظ في الصفحة نفسها.
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var WORKER = 'https://ezbet-push.yf41439.workers.dev';
+  var slug = (new URLSearchParams(location.search)).get('shop') || 'demo';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR.charAt(+d); }); }
+  function deAr(s) { return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return String(AR.indexOf(d)); }).replace(/[^\d.]/g, ''); }
+  var pw = '';
+  var shop = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function setStatus(el, text, ok) {
+    el.textContent = text || '';
+    el.className = 'status ' + (text ? (ok ? 'ok' : 'bad') : '');
+  }
+
+  function login() {
+    var val = $('pw').value.trim();
+    if (!val) { setStatus($('loginStatus'), 'اكتب كلمة السر الأول.', false); return; }
+    setStatus($('loginStatus'), 'بنتحقق…', true);
+    fetch(WORKER + '/shop/login', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: val })
+    }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (o) {
+        if (o.s === 200 && o.j.ok) {
+          pw = val;
+          $('loginBox').classList.add('hide');
+          $('panel').classList.remove('hide');
+          $('previewLink').href = 'shop.html?shop=' + encodeURIComponent(slug);
+          load();
+        } else {
+          setStatus($('loginStatus'), o.j.error || 'كلمة السر غلط.', false);
+        }
+      })
+      .catch(function () { setStatus($('loginStatus'), 'مش قادر أوصل للسيرفر. جرّب تاني.', false); });
+  }
+
+  function load() {
+    setStatus($('status'), 'بنحمّل المنتجات…', true);
+    fetch(WORKER + '/shop/data?slug=' + encodeURIComponent(slug) + '&t=' + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw new Error(d.error || 'خطأ');
+        shop = d.shop;
+        setStatus($('status'), '', true);
+        render();
+      })
+      .catch(function (e) { setStatus($('status'), 'مقدرناش نحمّل المنتجات: ' + e.message, false); });
+  }
+
+  function render() {
+    var list = $('list');
+    list.innerHTML = '';
+    (shop.products || []).forEach(function (p, i) {
+      var it = document.createElement('div');
+      it.className = 'item';
+      var hd = document.createElement('div');
+      hd.className = 'hd';
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name;
+      hd.appendChild(nm);
+      if (p.cat) { var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = p.cat; hd.appendChild(tg); }
+      if (p.was && p.was > p.price) {
+        var of = document.createElement('span'); of.className = 'off';
+        of.textContent = 'خصم ' + ar(Math.round((1 - p.price / p.was) * 100)) + '٪';
+        hd.appendChild(of);
+      }
+      if (p.avail === false) { var o = document.createElement('span'); o.className = 'tag'; o.textContent = 'خلص'; hd.appendChild(o); }
+      var sp = document.createElement('span'); sp.className = 'sp'; hd.appendChild(sp);
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'btn-del'; del.textContent = 'حذف';
+      del.onclick = function () {
+        if (!confirm('تحذف «' + p.name + '»؟')) return;
+        shop.products.splice(i, 1);
+        render();
+        setStatus($('status'), 'اتحذف من القائمة — دوس «حفظ التغييرات» عشان يثبت.', true);
+      };
+      hd.appendChild(del);
+      it.appendChild(hd);
+
+      var g = document.createElement('div');
+      g.className = 'grid2';
+      function field(labelText, value, onInput, attrs) {
+        var w = document.createElement('div');
+        var l = document.createElement('label'); l.textContent = labelText; w.appendChild(l);
+        var inp = document.createElement('input');
+        inp.value = value == null ? '' : value;
+        if (attrs) { Object.keys(attrs).forEach(function (k) { inp.setAttribute(k, attrs[k]); }); }
+        inp.addEventListener('input', function () { onInput(inp.value); });
+        w.appendChild(inp);
+        g.appendChild(w);
+        return inp;
+      }
+      field('الاسم', p.name, function (v) { p.name = v; });
+      field('السعر', ar(p.price), function (v) { p.price = Number(deAr(v)) || 0; }, { inputmode: 'decimal' });
+      field('قبل الخصم', p.was ? ar(p.was) : '', function (v) { p.was = Number(deAr(v)) || 0; }, { inputmode: 'decimal' });
+      field('الكمية', ar(p.qty), function (v) { p.qty = Math.max(0, Math.floor(Number(deAr(v)) || 0)); }, { inputmode: 'numeric' });
+      field('الوحدة', p.unit || '', function (v) { p.unit = v; });
+      field('القسم', p.cat || '', function (v) { p.cat = v; });
+      var imgWrap = document.createElement('div');
+      imgWrap.style.gridColumn = '1/-1';
+      var il = document.createElement('label'); il.textContent = 'رابط الصورة (اختياري)'; imgWrap.appendChild(il);
+      var ii = document.createElement('input'); ii.value = p.img || ''; ii.dir = 'ltr'; ii.placeholder = 'https://…';
+      ii.addEventListener('input', function () { p.img = ii.value.trim(); });
+      imgWrap.appendChild(ii);
+      g.appendChild(imgWrap);
+      it.appendChild(g);
+
+      var av = document.createElement('label');
+      av.className = 'avail';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = p.avail !== false;
+      cb.addEventListener('change', function () { p.avail = cb.checked; });
+      av.appendChild(cb);
+      av.appendChild(document.createTextNode('متاح للبيع'));
+      it.appendChild(av);
+      list.appendChild(it);
+    });
+  }
+
+  function addProduct() {
+    var name = $('pname').value.trim();
+    var price = Number(deAr($('pprice').value));
+    if (!name) { setStatus($('status'), 'اكتب اسم المنتج الأول.', false); return; }
+    if (!price || price <= 0) { setStatus($('status'), 'اكتب سعر صحيح.', false); return; }
+    var was = Number(deAr($('pwas').value)) || 0;
+    if (was && was <= price) was = 0;
+    shop.products.unshift({
+      id: 'p' + Date.now().toString(36).slice(-6),
+      name: name, price: price, was: was,
+      qty: Math.max(0, Math.floor(Number(deAr($('pqty').value)) || 0)),
+      unit: $('punit').value.trim(), cat: $('pcat').value.trim(),
+      img: $('pimg').value.trim(), avail: true
+    });
+    ['pname', 'pprice', 'pwas', 'pqty', 'punit', 'pcat', 'pimg'].forEach(function (id) { $(id).value = ''; });
+    render();
+    setStatus($('status'), 'اتضاف — دوس «حفظ التغييرات» عشان يثبت.', true);
+  }
+
+  function save() {
+    setStatus($('status'), 'بنحفظ…', true);
+    fetch(WORKER + '/shop/save', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, products: shop.products })
+    }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (o) {
+        if (o.s === 200 && o.j.ok) {
+          setStatus($('status'), 'اتحفظ ✓ — ' + ar(o.j.count) + ' منتج. صفحة العرض بتتحدث فورًا.', true);
+          load();
+        } else if (o.s === 401) {
+          setStatus($('status'), 'كلمة السر بقت غلط — سجّل خروج وادخل تاني.', false);
+        } else {
+          setStatus($('status'), (o.j && o.j.error) || 'الحفظ فشل.', false);
+        }
+      })
+      .catch(function () { setStatus($('status'), 'مش قادر أوصل للسيرفر. جرّب تاني.', false); });
+  }
+
+  $('loginBtn').onclick = login;
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  $('addBtn').onclick = addProduct;
+  $('saveBtn').onclick = save;
+})();
+</script>
+</body>
+</html>
