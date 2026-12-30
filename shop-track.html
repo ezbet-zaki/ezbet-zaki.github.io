@@ -244,7 +244,9 @@
       .then(function (o) {
         out.innerHTML = '';
         if (!(o.s === 200 && o.j.ok)) { out.appendChild(el('div', 'msg bad', (o.j && o.j.error) || 'مفيش طلب بالرقم ده.')); return; }
-        (o.j.orders || []).forEach(function (ord) {
+        var vis = (o.j.orders || []).filter(function (x) { return x.cancelledBy !== 'customer'; });
+        if (!vis.length) { out.appendChild(el('div', 'msg', 'مفيش طلبات ظاهرة على الرقم ده.')); return; }
+        vis.forEach(function (ord) {
           var b = el('div', 'order');
           var hd = el('div', 'hd');
           hd.appendChild(el('span', 'no', 'طلب رقم ' + ar(ord.no)));
