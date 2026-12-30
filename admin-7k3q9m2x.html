@@ -170,10 +170,10 @@ textarea#body{min-height:230px}
 .sec2{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;margin:12px 0}
 .sec2 h4{margin:0 0 10px;font-size:14px;color:var(--navy);font-weight:900}
 
-body.locked .wrap > *:not(#gateCard){display:none!important}
+body.locked .wrap > *:not(#passGate){display:none!important}
 body.locked .pub{display:none!important}
 body.locked .top__in > *:not(.brand){display:none!important}
-#gateCard{max-width:420px;margin:40px auto}
+#passGate{margin:26px auto;max-width:460px}
 </style>
 </head>
 <body class="locked">
@@ -184,13 +184,6 @@ body.locked .top__in > *:not(.brand){display:none!important}
 </div></div>
 
 <div class="wrap">
-  <div id="gateCard" class="card">
-    <div class="card__h"><i>🔒</i>لوحة الإدارة</div>
-    <p class="ownnote">اكتب كلمة السر عشان تفتح اللوحة. مفيش أي حاجة بتظهر قبل كده.</p>
-    <input id="gatePass" type="password" autocomplete="current-password" placeholder="كلمة السر" style="width:100%;padding:12px;border:1px solid #cfdbe8;border-radius:10px;font:700 15px Cairo">
-    <div class="row" style="margin-top:10px"><button class="btn pri" id="gateBtn" type="button">دخول</button></div>
-    <div class="hint" id="gateMsg"></div>
-  </div>
   <div class="tabs" id="mainTabs">
     <button type="button" class="tab on" data-tab="news" id="tabNews">إضافة الأخبار</button>
     <button type="button" class="tab" data-tab="shops" id="tabShops">إدارة المتاجر والطلبات</button>
@@ -588,7 +581,7 @@ function setConn(state, txt) {
   el.className = 'top__st' + (state ? ' ' + state : '');
   el.textContent = txt;
 }
-function showGate(on) { var g = $('passGate'); if (g) g.style.display = on ? 'flex' : 'none'; }
+function showGate(on) { var g = $('passGate'); if (g) g.style.display = on ? 'flex' : 'none'; if (document.body) { if (on) document.body.classList.add('locked'); else document.body.classList.remove('locked'); } }
 function pingServer(pass) {
   return fetch(PUB + '/ping', { cache: 'no-store', headers: { 'x-admin-pass': pass } })
     .then(function (r) {
@@ -1302,47 +1295,6 @@ checkServer();
   };
 
 
-  /* ===== قفل الصفحة ===== */
-  (function () {
-    var gp = document.getElementById('gatePass');
-    var gm = document.getElementById('gateMsg');
-    var btn = document.getElementById('gateBtn');
-    function unlock() {
-      document.body.classList.remove('locked');
-      var g = document.getElementById('gateCard'); if (g) g.style.display = 'none';
-      if (document.getElementById('visitorsPane')) {
-        // أعد ضبط التبويب الحالي
-        var cur = 'news';
-        try { cur = localStorage.getItem('ezbet_admin_tab') || 'news'; } catch (e) {}
-        switchTab(cur === 'shops' ? 'shops' : (cur === 'visitors' ? 'visitors' : 'news'));
-      }
-    }
-    function tryLogin() {
-      var typed = (gp.value || '').trim();
-      if (!typed) { gm.textContent = 'اكتب كلمة السر الأول.'; gp.focus(); return; }
-      gm.textContent = 'بنتأكد…';
-      btn.disabled = true;
-      fetch(PUB.split('/admin/')[0] + '/owner/shops', { cache: 'no-store', headers: { 'x-admin-pass': typed } })
-        .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
-        .then(function (o) {
-          btn.disabled = false;
-          if (o.s !== 200 || !o.j || !o.j.ok) { gm.textContent = 'كلمة السر غلط.'; return; }
-          try { sessionStorage.setItem('ezbet_admin_pass_v1', typed); } catch (e) {}
-          gm.textContent = '';
-          unlock();
-        })
-        .catch(function () { btn.disabled = false; gm.textContent = 'مش عارف أتأكد دلوقتي — جرّب تاني.'; });
-    }
-    if (btn) btn.onclick = tryLogin;
-    if (gp) gp.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
-    var saved = '';
-    try { saved = sessionStorage.getItem('ezbet_admin_pass_v1') || ''; } catch (e) {}
-    if (saved) {
-      fetch(PUB.split('/admin/')[0] + '/owner/shops', { cache: 'no-store', headers: { 'x-admin-pass': saved } })
-        .then(function (r) { if (r.status === 200) { unlock(); } })
-        .catch(function () {});
-    } else if (gp) { setTimeout(function () { gp.focus(); }, 300); }
-  })();
   var wrapEl = (document.getElementById('shopsPane') || {}).parentElement || document.querySelector('.wrap');
   var newsPane = document.createElement('div');
   newsPane.id = 'newsPane';
