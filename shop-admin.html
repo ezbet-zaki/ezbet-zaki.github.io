@@ -219,6 +219,7 @@
           <input id="stag" placeholder="كل احتياجات البيت في مكان واحد">
         </div>
       </div>
+      <div class="fld" style="margin-top:9px"><label for="sphone">رقم تواصل المحل (يظهر على الفاتورة)</label><input id="sphone" inputmode="tel" placeholder="٠١٠…"></div>
       <div class="imgrow" style="margin-top:9px">
         <div style="flex:1 1 200px">
           <label for="slogo">شعار المحل (من الجهاز أو رابط)</label>
@@ -568,7 +569,7 @@
     $('publishBtn').disabled = true;
     fetch(WORKER + '/shop/save', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, logo: $('slogo').value.trim(), products: shop.products })
+      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, logo: $('slogo').value.trim(), phone: ($('sphone') ? $('sphone').value.trim() : ''), products: shop.products })
     }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (o) {
         if (o.s === 200 && o.j.ok) {
@@ -601,7 +602,7 @@
     setStatus($('status'), 'بنحفظ…', true);
     fetch(WORKER + '/shop/save', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, logo: $('slogo').value.trim(), products: shop.products })
+      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, logo: $('slogo').value.trim(), phone: ($('sphone') ? $('sphone').value.trim() : ''), products: shop.products })
     }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (o) {
         if (o.s === 200 && o.j.ok) {
@@ -1090,6 +1091,7 @@
     if (!shop) return;
     $('sname').value = shop.name || '';
     $('stag').value = shop.tagline || '';
+    if ($('sphone')) $('sphone').value = shop.phone || '';
     if (!LOGO_DIRTY) $('slogo').value = shop.logo || '';
     var lph = $('slogothumbPh');
     if (KEEP_LOGO_PREVIEW) {
@@ -1111,7 +1113,8 @@
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         password: pw, slug: slug, products: shop.products,
-        name: $('sname').value.trim(), tagline: $('stag').value.trim(), logo: $('slogo').value.trim()
+        name: $('sname').value.trim(), tagline: $('stag').value.trim(), logo: $('slogo').value.trim(),
+        phone: ($('sphone') ? $('sphone').value.trim() : '')
       })
     }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (o) {

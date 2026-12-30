@@ -239,8 +239,22 @@
     var rows = (ord.items || []).map(function (it) {
       return '<tr><td>' + it.name + '</td><td>' + ar(it.qty) + '</td><td>' + ar(it.price) + '</td><td>' + ar(it.line) + '</td></tr>';
     }).join('');
-    area.innerHTML = '<div style="font-family:Cairo,Tahoma,sans-serif;color:#000">' +
-      '<h2 style="margin:0 0 6px">فاتورة طلب — ' + (shop && shop.name ? shop.name : 'المحل') + '</h2>' +
+    var shopNm = (shop && shop.name ? shop.name : 'المحل');
+    var shopLogo = (shop && shop.logo) ? shop.logo : '';
+    var shopPhone = (shop && shop.phone) ? ar(shop.phone) : '';
+    var head = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<img src="logo.png" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">' +
+        '<div><div style="font-weight:900;font-size:15px">عزبة زكي</div><div style="font-size:11px">موقع عزبة زكي</div></div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;text-align:left">' +
+        '<div><div style="font-weight:900;font-size:14px">' + shopNm + '</div>' +
+        '<div style="font-size:11px">' + (shopPhone ? ('ت: ' + shopPhone) : 'ت: —') + '</div></div>' +
+        (shopLogo ? '<img src="' + shopLogo + '" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover">' : '') +
+      '</div>' +
+    '</div>';
+    area.innerHTML = '<div style="font-family:Cairo,Tahoma,sans-serif;color:#000">' + head +
+      '<h2 style="margin:0 0 6px">فاتورة طلب — ' + shopNm + '</h2>' +
       '<div>طلب رقم ' + ar(ord.no) + ' — ' + (ord.at ? new Date(ord.at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }).replace(/\u200f/g, '') : '') + '</div>' +
       '<div>العميل: ' + ord.name + ' — ' + ar(ord.phone) + '</div>' +
       '<div>' + (ord.mode === 'delivery' ? ('توصيل: ' + (ord.address || '')) : 'استلام من المحل') + '</div>' +

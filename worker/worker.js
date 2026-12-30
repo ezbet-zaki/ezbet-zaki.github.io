@@ -1589,6 +1589,7 @@ async function ownerAct(env, body) {
     if (body.kind != null) shop.kind = String(body.kind).replace(/\s+/g, ' ').trim().slice(0, 40);
     if (body.tagline != null) shop.tagline = String(body.tagline).slice(0, 90);
     if (body.logo != null) shop.logo = String(body.logo).slice(0, 300);
+    if (body.phone != null) shop.phone = String(body.phone).replace(/[^0-9+ ]/g, '').trim().slice(0, 24);
     shop.currency = shop.currency || 'ج.م';
     shop.updated = new Date().toISOString();
     await shopWrite(env, slug, shop);
@@ -2326,6 +2327,7 @@ async function shopHandle(req, env, u) {
       name: String(body.name || (cur && cur.name) || '').slice(0, 60),
       tagline: String(body.tagline || (cur && cur.tagline) || '').slice(0, 90),
       logo: String(body.logo != null ? body.logo : ((cur && cur.logo) || '')).slice(0, 300),
+      phone: String(body.phone != null ? body.phone : ((cur && cur.phone) || '')).replace(/[^0-9+ ]/g, '').trim().slice(0, 24),
       currency: 'ج.م',
       updated: new Date().toISOString(),
       products: products
