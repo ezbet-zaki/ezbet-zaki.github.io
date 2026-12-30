@@ -1257,8 +1257,8 @@ checkServer();
         h += visList('الدولة', st.countries);
         if (st.repeat && st.repeat.length) {
           h += '<div class="card"><div class="card__h"><i>★</i>أكتر ٢٠ زائر رجعوا للموقع</div><table class="tbl"><thead><tr><th>الزائر</th><th>الاسم</th><th>زيارات</th><th>أول زيارة</th><th>آخر زيارة</th><th>الجهاز</th><th>آخر صفحة</th></tr></thead><tbody>';
-          st.repeat.forEach(function (v) {
-            h += '<tr><td>' + esc(v.vid) + '</td><td>' + esc(v.name || 'مجهول') + '</td><td>' + esc(visNum(v.hits)) + '</td><td>' + esc(visWhen(v.first)) + '</td><td>' + esc(visWhen(v.last)) + '</td><td>' + esc(v.device || '') + '</td><td>' + esc(pageLabel(v.lastPage)) + '</td></tr>';
+          st.repeat.forEach(function (v, i) {
+            h += '<tr><td>زائر رقم ' + esc(visNum(i + 1)) + '</td><td>' + esc(v.name || 'مجهول') + '</td><td>' + esc(visNum(v.hits)) + '</td><td>' + esc(visWhen(v.first)) + '</td><td>' + esc(visWhen(v.last)) + '</td><td>' + esc(v.device || '') + '</td><td>' + esc(pageLabel(v.lastPage)) + '</td></tr>';
           });
           h += '</tbody></table><p class="ownnote">الرقم المجهول ده بيتخزن في متصفح الزائر وبيتصفّر لو مسح بيانات المتصفح. مفيش أي بيانات شخصية غير اللي بيكتبها بنفسه في الطلب.</p></div>';
         }
