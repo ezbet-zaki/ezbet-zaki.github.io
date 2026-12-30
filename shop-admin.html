@@ -156,7 +156,15 @@
   .chatrow{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
   .chatrow input{flex:1 1 auto;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
   .chatrow button{background:var(--gold);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:900;cursor:pointer}
-  .chatbtn{display:inline-flex;align-items:center;gap:6px;background:#0d2a4a;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}
+  .chatbtn{display:inline-flex;align-items:center;gap:7px;background:#0d2a4a;color:#fff;border:1.5px solid #d4a63c;border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;line-height:1;margin-inline-end:8px}
+  .chatbtn svg{flex:0 0 auto}
+  .chatbtn:active{transform:translateY(1px)}
+  @media (max-width:520px){
+    .chatbtn{padding:9px 12px;font-size:12.5px;margin:0 6px 0 0}
+    .top{flex-wrap:wrap;gap:8px;padding-bottom:8px}
+    #chatWrap{border-radius:14px 14px 0 0;max-height:80vh}
+    .chatrow{padding:10px 12px}
+  }
 </style>
 </head>
 <body>
@@ -166,6 +174,10 @@
     <b>إدارة المحل</b>
     <span class="demo">نموذج تجريبي</span>
     <span class="sp"></span>
+    <button class="chatbtn" id="chatOpen" type="button" aria-label="تواصل مع الإدارة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z"/></svg>
+      <span>تواصل مع الإدارة</span>
+    </button>
     <a id="previewLink" href="shop.html?shop=demo" target="_blank" rel="noopener">صفحة العرض</a>
   </div>
 
@@ -246,7 +258,6 @@
     <div class="pubbar">
       <span class="status" id="pubStatus" style="margin:0"></span>
       <span class="sp"></span>
-      <button class="chatbtn" id="chatOpen" type="button" style="margin-inline-end:8px">تواصل مع الإدارة</button>
       <button class="btn-pub" id="publishBtn" type="button" disabled>انشر</button>
     </div>
 
