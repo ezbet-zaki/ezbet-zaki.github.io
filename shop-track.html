@@ -221,10 +221,13 @@
       ph = deAr(typed);
     }
     if (ph.length < 9) { alert('رقم التليفون مش صحيح.'); return; }
-    if (!confirm('تأكد إلغاء الطلب رقم ' + ar(ord.no) + '؟')) return;
+    var why = window.prompt('اكتب سبب إلغاء الطلب رقم ' + ar(ord.no) + ' (إلزامي)', '');
+    if (why == null) return;
+    why = String(why).trim();
+    if (why.length < 3) { alert('لازم تكتب سبب الإلغاء عشان يتم.'); return; }
     fetch(WORKER + '/shop/order-cancel', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ slug: slug, no: ord.no, phone: ph })
+      body: JSON.stringify({ slug: slug, no: ord.no, phone: ph, reason: why })
     }).then(function (r) { return r.json(); })
       .then(function (j) { if (j.ok) { track(); } else { alert(j.error || 'الإلغاء ماحصلش.'); } })
       .catch(function () { alert('مش قادر أوصل للسيرفر.'); });
