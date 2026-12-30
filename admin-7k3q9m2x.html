@@ -1089,14 +1089,14 @@ checkServer();
         h += '<td><b>' + ar(o.no) + '</b></td>';
         h += '<td style="white-space:nowrap"><b style="display:inline-block;margin-inline-end:6px;background:#eef4ff;border:1px solid #d6e3f7;color:#0d2a4a;border-radius:8px;padding:3px 8px;font-weight:900">' + esc(o.status || STATUSES[0]) + '</b><select data-o="status">' + STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select></td>';
         h += '<td>' + ar(o.total) + ' ج.م</td><td>' + esc(o.name || '') + '</td><td>' + ar(o.phone || '') + '</td><td>' + when(o.at) + '</td>';
-        h += '<td style="white-space:nowrap"><button class="btn pri mini" data-a="open-order">فتح الطلب</button> <button class="btn mini" data-a="order-status">حفظ</button> <button class="btn ghost mini" data-a="order-inv">فاتورة</button> <button class="btn dan mini" data-a="order-cancel">إلغاء الطلب</button></td></tr>';
+        h += '<td style="white-space:nowrap"><button class="btn pri mini" data-a="open-order">فتح الطلب</button> <button class="btn mini" data-a="order-status">حفظ</button> <button class="btn ghost mini" data-a="order-inv">فاتورة</button> <button class="btn dan mini" data-a="order-cancel">إلغاء الطلب</button> <button class="btn ghost mini" data-a="order-delete">حذف</button></td></tr>';
       });
       h += '</tbody></table>';
     }
     if (cxlOrders.length) {
       h += '<div class="hint" style="margin-top:10px">طلبات ملغية (' + ar(cxlOrders.length) + ')</div><table class="tbl"><thead><tr><th>رقم</th><th>العميل</th><th>السبب</th><th>الوقت</th></tr></thead><tbody>';
       cxlOrders.forEach(function (o) {
-        h += '<tr><td><b>' + ar(o.no) + '</b></td><td>' + esc(o.name || '') + '</td><td>' + esc(o.cancelReason || '—') + '</td><td>' + (o.cancelledAt ? when(o.cancelledAt) : '') + '</td></tr>';
+        h += '<tr data-no="' + esc(o.no) + '"><td><b>' + ar(o.no) + '</b></td><td>' + esc(o.name || '') + '</td><td>' + esc(o.cancelReason || '—') + '</td><td>' + (o.cancelledAt ? when(o.cancelledAt) : '') + '</td><td><button class="btn ghost mini" data-a="order-delete">حذف</button></td></tr>';
       });
       h += '</tbody></table>';
     }
@@ -1377,8 +1377,17 @@ checkServer();
     } else if (a === 'order-status') {
       act(slug, 'order-status', { no: row.getAttribute('data-no'), status: row.querySelector('[data-o="status"]').value }, 'حالة الطلب اتغيرت ✓');
     } else if (a === 'order-delete') {
-      if (!confirm('تمسح الطلب رقم ' + ar(row.getAttribute('data-no')) + ' نهائيًا؟')) return;
-      act(slug, 'order-delete', { no: row.getAttribute('data-no') }, 'الطلب اتمسح ✓');
+      var noD = row.getAttribute('data-no');
+      if (!noD) { msg('مش لاقي رقم الطلب.'); return; }
+      if (!confirm('تمسح الطلب رقم ' + ar(noD) + ' نهائيًا؟')) return;
+      var trD = btn.closest('tr');
+      if (trD) trD.remove();
+      act(SLUG, 'order-delete', { no: noD }, 'الطلب اتمسح ✓');
+      var shD = (SHOPS || []).filter(function (x) { return x.slug === SLUG; })[0];
+      if (shD && shD.orders) {
+        shD.orders = shD.orders.filter(function (o) { return String(o.no) !== String(noD); });
+        setTimeout(function () { VIEW = 'detail'; render(); }, 300);
+      }
     } else if (a === 'order-inv') {
       var sh = current() || {};
       var ord = (sh.orders || []).filter(function (x) { return String(x.no) === String(row.getAttribute('data-no')); })[0];
