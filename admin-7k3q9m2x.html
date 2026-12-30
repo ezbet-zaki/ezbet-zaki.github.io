@@ -1243,7 +1243,7 @@ checkServer();
   function act(slug, actName, payload, okMsg) {
     msg('بننفّذ…');
     return api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ slug: slug, act: actName }, payload || {})) })
-      .then(function () { msg(okMsg || 'تم ✓'); loadShops(); })
+      .then(function (j) { msg(okMsg || 'تم ✓'); loadShops(); return j; })
       .catch(function (e) { msg(e.message || 'ماحصلش.'); throw e; });
   }
 
@@ -1822,10 +1822,51 @@ checkServer();
       if (name.length < 3) { $('nsMsg').textContent = 'اكتب اسم المحل.'; return; }
       if (!kind || kind.length < 2) { $('nsMsg').textContent = 'اختار نوع المحل — إلزامي.'; return; }
       var slug = 'shop' + Date.now().toString(36);
-      act(slug, 'shop-create', { name: name, kind: kind, tagline: tag }, 'المحل اتعمل ✓');
+      act(slug, 'shop-create', { name: name, kind: kind, tagline: tag }, 'المحل اتعمل ✓')
+        .then(function (j) { if (j && j.created) showShopCreated(j.created, j.password, name); })
+        .catch(function () {});
     };
   }
   $('shopNewBtn').onclick = function () { newShopForm(); };
+
+  function showShopCreated(slug, pw, nm) {
+    var old = document.getElementById('shopMade');
+    if (old) old.remove();
+    var base = location.origin + location.pathname.replace(/[^/]*$/, '');
+    var adm = base + 'shop-admin.html?shop=' + encodeURIComponent(slug);
+    var view = base + 'shop.html?shop=' + encodeURIComponent(slug);
+    var m = document.createElement('div');
+    m.id = 'shopMade';
+    m.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(9,20,35,.6);display:flex;align-items:center;justify-content:center;z-index:99999;padding:14px;overflow:auto';
+    m.innerHTML = '<style>#shopMade input{width:100%;box-sizing:border-box;font:700 13px Cairo;direction:ltr;text-align:left}#shopMade .lbl{display:block;font-size:12.5px;font-weight:900;margin:10px 0 4px;color:#0d2a4a}#shopMade .btn{margin-top:6px}</style>' +
+      '<div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
+      '<h3 style="margin:0 0 6px;font-size:17px;color:#0d2a4a">المحل اتعمل ✓</h3>' +
+      '<div style="font-size:13px;color:#3c5570;font-weight:700">' + (nm || '') + ' — ابعت الرابط ده لصاحب المحل:</div>' +
+      '<label class="lbl">رابط إدارة المحل</label><input id="smAdm" readonly value="' + adm + '"><button class="btn pri" id="smCopyAdm" type="button">انسخ رابط الإدارة</button>' +
+      '<label class="lbl">رابط صفحة العرض</label><input id="smView" readonly value="' + view + '"><button class="btn ghost" id="smCopyView" type="button">انسخ رابط العرض</button>' +
+      (pw ? ('<label class="lbl">باسورد إدارة المحل (ابعتله مع الرابط)</label><input id="smPw" readonly value="' + pw + '"><button class="btn ghost" id="smCopyPw" type="button">انسخ الباسورد</button>') : '') +
+      '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><a class="btn pri" id="smOpen" href="' + adm + '" target="_blank" rel="noopener">افتح إدارة المحل</a>' +
+      '<button class="btn ghost" id="smClose" type="button">تمام</button></div>' +
+      '<div id="smMsg" style="font-size:12.5px;font-weight:800;margin-top:8px;color:#067647"></div>' +
+      '</div>';
+    document.body.appendChild(m);
+    try { document.documentElement.style.overflowX = 'hidden'; document.body.style.overflow = 'hidden'; } catch (e) {}
+    function closeIt() { m.remove(); try { document.documentElement.style.overflowX = ''; document.body.style.overflow = ''; } catch (e) {} }
+    function copy(id, label) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.select();
+      var done = function () { document.getElementById('smMsg').textContent = label + ' اتنسخ ✓'; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(el.value).then(done).catch(function () { try { document.execCommand('copy'); done(); } catch (e) {} }); }
+        else { document.execCommand('copy'); done(); }
+      } catch (e) { try { document.execCommand('copy'); done(); } catch (e2) {} }
+    }
+    document.getElementById('smCopyAdm').onclick = function () { copy('smAdm', 'رابط الإدارة'); };
+    document.getElementById('smCopyView').onclick = function () { copy('smView', 'رابط العرض'); };
+    if (pw) document.getElementById('smCopyPw').onclick = function () { copy('smPw', 'الباسورد'); };
+    document.getElementById('smClose').onclick = closeIt;
+  }
 
 
   var wrapEl = (document.getElementById('shopsPane') || {}).parentElement || document.querySelector('.wrap');
