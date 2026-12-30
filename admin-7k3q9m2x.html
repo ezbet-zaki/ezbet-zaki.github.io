@@ -1347,20 +1347,19 @@ checkServer();
     } else if (a === 'order-cancel') {
       var no = row.getAttribute('data-no');
       if (!no) { msg('مش لاقي رقم الطلب — حدّث القائمة وجرب تاني.'); return; }
-      askCancelReason(function (reason) {
-        if (!reason) return;
-        act(SLUG, 'order-status', { no: no, status: 'ملغي', reason: reason }, 'الطلب اتلغى ✓');
-        var sh0 = (SHOPS || []).filter(function (x) { return x.slug === SLUG; })[0];
-        if (sh0 && sh0.orders) {
-          sh0.orders.forEach(function (o) {
-            if (String(o.no) === String(no)) {
-              o.status = 'ملغي'; o.cancelReason = reason; o.cancelledBy = 'owner'; o.cancelledAt = new Date().toISOString();
-            }
-          });
-          SLUG_SEL = SLUG; VIEW = 'detail';
-          setTimeout(function () { render(); }, 300);
-        }
-      });
+      if (!confirm('تلغي الطلب ' + ar(no) + '؟')) return;
+      act(SLUG, 'order-status', { no: no, status: 'ملغي' }, 'الطلب اتلغى ✓');
+      var sh0 = (SHOPS || []).filter(function (x) { return x.slug === SLUG; })[0];
+      if (sh0 && sh0.orders) {
+        sh0.orders.forEach(function (o) {
+          if (String(o.no) === String(no)) {
+            o.status = 'ملغي'; o.cancelledBy = 'owner'; o.cancelledAt = new Date().toISOString();
+            if (!o.cancelReason) o.cancelReason = 'إلغاء من إدارة الموقع.';
+          }
+        });
+        VIEW = 'detail';
+        setTimeout(function () { render(); }, 250);
+      }
     } else if (a === 'order-status') {
       act(slug, 'order-status', { no: row.getAttribute('data-no'), status: row.querySelector('[data-o="status"]').value }, 'حالة الطلب اتغيرت ✓');
     } else if (a === 'order-delete') {
