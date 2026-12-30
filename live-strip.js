@@ -457,8 +457,8 @@
       if (!m) return;
       var seen = liveSeen[id] || { min: null, at: 0 };
       var hs = box.querySelector('[data-hs]'), as = box.querySelector('[data-as]'), mn = box.querySelector('[data-min]');
-      if (hs && m.hs !== '' && m.hs != null && hs.textContent !== String(m.hs)) hs.textContent = m.hs;
-      if (as && m.as !== '' && m.as != null && as.textContent !== String(m.as)) as.textContent = m.as;
+      if (hs && m.hs !== '' && m.hs != null && hs.textContent !== arNum(m.hs)) hs.textContent = arNum(m.hs);
+      if (as && m.as !== '' && m.as != null && as.textContent !== arNum(m.as)) as.textContent = arNum(m.as);
       if (m.state === 'post') {
         /* الماتش خلص وهو على الشاشة: نشيل زرار المتابعة ولينك المشاهدة،
            ونبدّل شارة «مباشر» بـ«انتهت» — ممنوع يفضل أي كنترول لايف */
@@ -523,7 +523,7 @@
       if (!mn) return;
       var kick = card.getAttribute('data-kick') || '';
       var computed = minuteFromKick(kick);
-      var shown = parseInt(String(mn.textContent || '').replace(/[^0-9]/g, ''), 10);
+      var shown = parseInt(String(mn.textContent || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^0-9]/g, ''), 10);
       var feed = isFinite(shown) ? shown : 0;
       var best;
       if (isFinite(feed) && feed > 0) best = (computed != null && computed >= feed && computed - feed <= 5) ? computed : feed;
@@ -531,7 +531,7 @@
       if (!best) return;
       var bdi = mn.querySelector('bdi');
       var inline = mn.getAttribute('data-min-fmt') === 'inline';
-      if (bdi) { if (bdi.textContent !== String(best)) bdi.textContent = best; }
+      if (bdi) { if (bdi.textContent !== arNum(best)) bdi.textContent = arNum(best); }
       else {
         var want = inline ? (' · د' + best) : ('د ' + best);
         if (mn.textContent !== want) mn.textContent = want;
@@ -592,7 +592,7 @@
   function pinSave() {
     try { if (PIN) localStorage.setItem(PIN_KEY, JSON.stringify(PIN)); else localStorage.removeItem(PIN_KEY); } catch (e) {}
   }
-  function arNum(v) { return String(v == null ? '' : v); }
+  function arNum(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
 
   function pinEl() {
     if (pinBox) return pinBox;
