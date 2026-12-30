@@ -485,7 +485,7 @@
       row.appendChild(nm); row.appendChild(sp); row.appendChild(del);
       box.appendChild(row);
     });
-    $('publishBtn').disabled = !DRAFTS.length;
+    $('publishBtn').disabled = !(DRAFTS.length || LOGO_DIRTY);
     $('publishBtn').textContent = DRAFTS.length ? ('انشر (' + ar(DRAFTS.length) + ')') : 'انشر';
   }
   function addProduct() {
@@ -527,19 +527,24 @@
     setStatus($('status'), 'اتضاف للقائمة — دوس «انشر» عشان يظهر في المتجر.', true);
   }
   function publish() {
-    if (!DRAFTS.length) return;
+    if (!DRAFTS.length) {
+      if (LOGO_DIRTY) { setStatus($('pubStatus'), 'بنحفظ الشعار…', true); saveShopInfo(); }
+      return;
+    }
     DRAFTS.slice().reverse().forEach(function (d) { shop.products.unshift(d); });
     setStatus($('pubStatus'), 'بننشر…', true);
     $('publishBtn').disabled = true;
     fetch(WORKER + '/shop/save', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, products: shop.products })
+      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, logo: $('slogo').value.trim(), products: shop.products })
     }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (o) {
         if (o.s === 200 && o.j.ok) {
+          LOGO_DIRTY = false;
           DRAFTS = [];
           renderDrafts();
           setStatus($('pubStatus'), 'اتنشر ✓ — ' + ar(o.j.count) + ' منتج ظاهر في المتجر.', true);
+          $('publishBtn').disabled = false;
           load();
         } else if (o.s === 401) {
           setStatus($('pubStatus'), 'كلمة السر بقت غلط — سجّل خروج وادخل تاني.', false);
@@ -555,10 +560,11 @@
     setStatus($('status'), 'بنحفظ…', true);
     fetch(WORKER + '/shop/save', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, products: shop.products })
+      body: JSON.stringify({ password: pw, slug: slug, name: shop.name, tagline: shop.tagline, logo: $('slogo').value.trim(), products: shop.products })
     }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (o) {
         if (o.s === 200 && o.j.ok) {
+          LOGO_DIRTY = false;
           setStatus($('status'), 'اتحفظ ✓ — ' + ar(o.j.count) + ' منتج. صفحة العرض بتتحدث فورًا.', true);
           load();
         } else if (o.s === 401) {
@@ -935,6 +941,7 @@
   var PENDING_PID = '';
   var TRUSTED_IMG = {};
   var KEEP_LOGO_PREVIEW = '';
+  var LOGO_DIRTY = false;
   function upStat(id, text, cls) {
     var el = $(id);
     if (!el) return;
@@ -1016,7 +1023,7 @@
     if (!shop) return;
     $('sname').value = shop.name || '';
     $('stag').value = shop.tagline || '';
-    $('slogo').value = shop.logo || '';
+    if (!LOGO_DIRTY) $('slogo').value = shop.logo || '';
     var lph = $('slogothumbPh');
     if (KEEP_LOGO_PREVIEW) {
       $('slogothumb').src = KEEP_LOGO_PREVIEW; $('slogothumb').hidden = false; if (lph) lph.hidden = true;
@@ -1041,7 +1048,7 @@
       })
     }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (o) {
-        if (o.s === 200 && o.j.ok) { setStatus($('status'), 'اتحفظت بيانات المحل ✓', true); load(); }
+        if (o.s === 200 && o.j.ok) { setStatus($('status'), 'اتحفظت بيانات المحل ✓ — الصورة الجديدة بقت على الموقع.', true); LOGO_DIRTY = false; load(); }
         else setStatus($('status'), (o.j && o.j.error) || 'الحفظ فشل.', false);
       })
       .catch(function () { setStatus($('status'), 'مش قادر أوصل للسيرفر.', false); });
@@ -1054,6 +1061,7 @@
     setStatus($('status'), 'بنجهّز الشعار…', true);
     uploadImage(f, 'logo', 'logo').then(function (u) {
       $('slogo').value = u;
+      LOGO_DIRTY = true;
       var th = $('slogothumb');
       if (th && th.src && th.src.indexOf('data:image') === 0) KEEP_LOGO_PREVIEW = th.src;
       var ph = $('slogothumbPh'); if (ph) ph.hidden = true;
