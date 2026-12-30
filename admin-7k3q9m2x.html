@@ -1258,6 +1258,7 @@ checkServer();
     newsPane.appendChild(ch);
   });
   wrapEl.appendChild(newsPane);
+  wrapEl.appendChild(document.getElementById('visitorsPane'));
 
   var startTab = 'news';
   try { startTab = localStorage.getItem('ezbet_admin_tab') || 'news'; } catch (e) {}
