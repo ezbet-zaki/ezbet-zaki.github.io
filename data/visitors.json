@@ -2,7 +2,7 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 78,
+   "hits": 79,
    "pages": {
     "/shop.html": 44,
     "/news-damietta-port-30dec.html": 1,
@@ -18,11 +18,11 @@
     "/sports.html": 1,
     "/news-nursery-kafr-eltera-amar.html": 1,
     "/news-childuni-31dec.html": 7,
-    "/news-uni-site-31dec.html": 5
+    "/news-uni-site-31dec.html": 6
    },
    "days": {
     "2026-12-30": 36,
-    "2026-12-31": 42
+    "2026-12-31": 43
    },
    "name": "",
    "phone": "",
@@ -30,7 +30,7 @@
    "device": "موبايل / تابلت — آيف",
    "browser": "سفاري",
    "ref": "جوجل",
-   "last": "2026-12-31T11:54:43.099Z",
+   "last": "2026-12-31T11:54:57.188Z",
    "lastPage": "/news-uni-site-31dec.html"
   },
   "vm1p7zqk2m": {
@@ -260,9 +260,9 @@
    }
   },
   "2026-12-31": {
-   "hits": 71,
+   "hits": 72,
    "vids": {
-    "v0e6nc6cm0": 42,
+    "v0e6nc6cm0": 43,
     "vm1p7zqk2m": 24,
     "vchqxfct09": 2,
     "vdfamkhi74": 1,
@@ -271,5 +271,5 @@
    }
   }
  },
- "updated": "2026-12-31T11:54:43.099Z"
+ "updated": "2026-12-31T11:54:57.188Z"
 }
