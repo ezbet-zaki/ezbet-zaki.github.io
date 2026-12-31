@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-31T09:53",
- "count": 65,
+ "generated": "2026-12-31T09:59",
+ "count": 66,
  "items": [
   {
    "f": "shop-demo-pagjw95-e5b01780.jpg",
@@ -56,6 +56,13 @@
    "dir": "data",
    "url": "data/shop-demo-logo-54c7edcd.jpg",
    "size": 58292,
+   "at": "2026-12-31"
+  },
+  {
+   "f": "shop-demo-logo-4d324a93.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-logo-4d324a93.jpg",
+   "size": 33116,
    "at": "2026-12-31"
   },
   {

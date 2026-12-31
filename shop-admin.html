@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="shopbuild" content="42fbf8ad61">
+<meta name="shopbuild" content="17f2427e4f">
 <script>
 /* تحديث ذاتي: لو المتصفح شايل نسخة قديمة من الصفحة، بنشوف نسخة السيرفر وبنعيد التحميل لو مختلفة */
 (function () {
@@ -1255,7 +1255,7 @@
     var ov = document.createElement('div'); ov.className = 'libov';
     var box = document.createElement('div'); box.className = 'libbox';
     var hd = document.createElement('div'); hd.className = 'libh';
-    var tt = document.createElement('b'); tt.textContent = 'مكتبة الصور';
+    var tt = document.createElement('b'); tt.textContent = 'مكتبة الصور' + (shop && shop.name ? ' — صور ' + shop.name + ' بس' : '');
     var x = document.createElement('button'); x.type = 'button'; x.className = 'libx'; x.textContent = '✕'; x.setAttribute('aria-label', 'إغلاق');
     hd.appendChild(tt); hd.appendChild(x);
     var sb = document.createElement('div'); sb.className = 'libs';
@@ -1263,7 +1263,7 @@
     sb.appendChild(q);
     var g = document.createElement('div'); g.className = 'libg';
     var ft = document.createElement('div'); ft.className = 'libf';
-    var a = document.createElement('a'); a.href = 'media.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'افتح صفحة مكتبة الصور';
+    var a = document.createElement('a'); a.href = 'media.html?shop=' + encodeURIComponent(slug); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'افتح صفحة مكتبة الصور';
     ft.appendChild(a);
     box.appendChild(hd); box.appendChild(sb); box.appendChild(g); box.appendChild(ft); ov.appendChild(box);
     document.body.appendChild(ov);
@@ -1283,8 +1283,19 @@
         g.appendChild(b);
       });
     }
+    /* عزل المكتبة: كل محل يشوف الصور اللي هو رافعها بس (اسم الملف بيبدأ بـ shop-<المحل>-) */
+    function owns(it) {
+      var pre = 'shop-' + String(slug || '').toLowerCase() + '-';
+      var f = String(it.f || '').toLowerCase();
+      if (pre.length > 6 && f.indexOf(pre) === 0) return true;
+      var u = String(it.url || '').replace(/^\//, '').split('?')[0];
+      var keys = [];
+      try { if (shop && shop.logo) keys.push(shop.logo); ((shop && shop.products) || []).forEach(function (p) { if (p && p.img) keys.push(p.img); }); } catch (e) {}
+      for (var i = 0; i < keys.length; i++) { if (String(keys[i]).split('?')[0].replace(/^\//, '') === u) return true; }
+      return false;
+    }
     var m0 = document.createElement('div'); m0.className = 'libmsg'; m0.textContent = 'بنجهّز الصور…'; g.appendChild(m0);
-    libLoad().then(function (items) { draw(items); q.oninput = function () { draw(items); }; })
+    libLoad().then(function (items) { var mine = items.filter(owns); draw(mine); q.oninput = function () { draw(mine); }; })
       .catch(function () { g.innerHTML = ''; var m = document.createElement('div'); m.className = 'libmsg'; m.textContent = 'مش قادر أحمّل مكتبة الصور. جرّب تحديث الصفحة.'; g.appendChild(m); });
     setTimeout(function () { try { q.focus(); } catch (e) {} }, 120);
   }
