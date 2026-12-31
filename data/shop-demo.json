@@ -4,7 +4,7 @@
  "logo": "data/shop-demo-logo-dd916bc6.jpg?v=1798702167491",
  "phone": "",
  "currency": "ج.م",
- "updated": "2026-12-31T07:45:05.057Z",
+ "updated": "2026-12-31T07:45:48.879Z",
  "products": [
   {
    "id": "pagjw95",
@@ -14,7 +14,7 @@
    "qty": 24,
    "unit": "كيس",
    "cat": "بقالة",
-   "img": "data/shop-demo-pagjw95-4d324a93.jpg?v=1798703099237",
+   "img": "data/shop-demo-pagjw95-e42215b9.jpg?v=1798703143931",
    "avail": true
   },
   {
