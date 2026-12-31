@@ -344,6 +344,21 @@
         if (!d.ok) throw new Error(d.error || 'خطأ');
         shop = d.shop;
       var _pb = document.getElementById('pausedBanner'); if (_pb) _pb.remove();
+      var _db = document.getElementById('deletedBox'); if (_db) _db.remove();
+      if (d.shop && d.shop.deleted) {
+        var _pn = document.getElementById('panel'); if (_pn) _pn.classList.add('hide');
+        var _lb = document.getElementById('loginBox'); if (_lb) _lb.classList.add('hide');
+        var _dbox = document.createElement('div');
+        _dbox.id = 'deletedBox';
+        _dbox.className = 'box';
+        _dbox.style.cssText = 'max-width:560px;margin:24px auto;text-align:center;border-top:6px solid #c8102e';
+        _dbox.innerHTML = '<h2 style="margin:0 0 10px;color:#c8102e;font-size:20px;font-weight:900">تم حذف المتجر الخاص بك</h2>' +
+          '<p style="margin:0 0 10px;color:#3c5570;font-weight:800;line-height:1.95">تم حذف المتجر الخاص بك بسبب كثرة الشكاوى — بعد حل المشكلة مع الزبائن/العملاء يمكنك التواصل مع صفحة الإدارة.</p>' +
+          '<a href="https://ezbet-zaki.github.io/" class="btn pri" style="display:inline-block;text-decoration:none;margin-top:6px">صفحة الإدارة</a>';
+        var _wr0 = document.querySelector('.wrap');
+        if (_wr0) _wr0.appendChild(_dbox);
+        return;
+      }
       if (d.shop && d.shop.paused) {
         var _pbox = document.createElement('div');
         _pbox.id = 'pausedBanner';

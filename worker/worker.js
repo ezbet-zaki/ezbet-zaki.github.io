@@ -1397,7 +1397,7 @@ async function shopRead(env, slug) {
       });
       if (r.ok) {
         const j = await r.json();
-        if (j && Array.isArray(j.products)) { const st = await shopStateRead(env, slug); j.paused = !!(st && st.paused === true); return j; }
+        if (j && Array.isArray(j.products)) { const st = await shopStateRead(env, slug); j.paused = !!(st && st.paused === true); j.deleted = !!(st && st.deleted === true); return j; }
       }
     } catch (e) {}
   }
@@ -1405,7 +1405,7 @@ async function shopRead(env, slug) {
     const r2 = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + shopPath(slug) + '?t=' + Date.now(), { headers: { 'user-agent': 'ezbet-shop/1.0' } });
     if (r2.ok) {
       const j2 = await r2.json();
-      if (j2 && Array.isArray(j2.products)) { const st2 = await shopStateRead(env, slug); j2.paused = !!(st2 && st2.paused === true); return j2; }
+      if (j2 && Array.isArray(j2.products)) { const st2 = await shopStateRead(env, slug); j2.paused = !!(st2 && st2.paused === true); j2.deleted = !!(st2 && st2.deleted === true); return j2; }
     }
   } catch (e) {}
   return slug === 'demo' ? SHOP_SEED : null;
@@ -1470,6 +1470,14 @@ function shopRandPass(n) {
   for (let i = 0; i < (n || 10); i++) out += chars.charAt(b[i] % chars.length);
   return out;
 }
+/* كود استرجاع المحل: ٨ حروف/أرقام كبيرة بشكل XXXX-XXXX */
+function shopRandCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  let out = '';
+  for (let i = 0; i < 8; i++) out += chars.charAt(b[i] % chars.length);
+  return out.slice(0, 4) + '-' + out.slice(4);
+}
 async function shopAuthRead(env, slug) {
   try { const r = await ghGetJson(env, shopAuthPath(slug)); return (r && r.doc) || null; } catch (e) { return null; }
 }
@@ -1525,9 +1533,10 @@ async function ownerShopsList(env) {
     const m = /^shop-([a-z0-9][a-z0-9-]{1,30})\.json$/.exec(nm);
     if (m && slugs.indexOf(m[1]) < 0) slugs.push(m[1]);
   });
-  const out = [];
-  for (const slug of slugs) {
-    const shop = await shopRead(env, slug).catch(function () { return null; });
+    const out = [];
+    for (const slug of slugs) {
+      const shop = await shopRead(env, slug).catch(function () { return null; });
+      if (shop && shop.deleted) continue;
     let ord = { orders: [], next: 1001 };
     try { ord = await shopOrdersRead(env, slug); } catch (e) {}
     const auth = await shopAuthInfo(env, slug);
@@ -1540,6 +1549,7 @@ async function ownerShopsList(env) {
       name: (shop && shop.name) || slug,
       kind: (shop && shop.kind) || '',
       paused: !!(shop && shop.paused),
+      deleted: !!(shop && shop.deleted),
       tagline: (shop && shop.tagline) || '',
       logo: (shop && shop.logo) || '',
       updated: (shop && shop.updated) || '',
@@ -1560,6 +1570,27 @@ async function ownerShopsList(env) {
 async function ownerAct(env, body) {
   const slug = String(body.slug || '');
   const act = String(body.act || '');
+  /* استرجاع محل بالكود: الكود بيرجعنا للمحل، فمش محتاجين slug */
+  if (act === 'shop-restore') {
+    const code = String(body.code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (code.length < 6) throw new Error('الكود غلط أو ناقص.');
+    let idx = { codes: {} };
+    try { const g = await ghGetJson(env, 'data/shop-codes.json'); if (g && g.doc && g.doc.codes) idx = g.doc; } catch (e) {}
+    const pretty = code.slice(0, 4) + '-' + code.slice(4);
+    const found = (idx.codes && (idx.codes[code] || idx.codes[pretty])) || '';
+    if (!found) throw new Error('مفيش محل بالكود ده.');
+    const st = await shopStateRead(env, found);
+    const next = Object.assign({}, st);
+    delete next.deleted;
+    delete next.deletedAt;
+    delete next.delCode;
+    await shopStateWrite(env, found, next);
+    if (idx.codes) { delete idx.codes[code]; delete idx.codes[pretty]; }
+    try { await ghPutJson(env, 'data/shop-codes.json', idx, 'متجر: استرجاع ' + found); } catch (e) {}
+    const sh = await shopRead(env, found).catch(function () { return null; });
+    await shopLogAppend(env, found, 'owner', 'استرجاع المحل بالكود', (sh && sh.name) || found);
+    return { restored: found, name: (sh && sh.name) || found };
+  }
   if (!SHOP_SLUG_OK.test(slug)) throw new Error('معرّف المحل غلط.');
   if (act === 'shop-create') {
     const cur = await shopRead(env, slug);
@@ -1595,6 +1626,19 @@ async function ownerAct(env, body) {
     await shopWrite(env, slug, shop);
     await shopLogAppend(env, slug, 'owner', 'تعديل بيانات المحل', shop.name);
     return { shop: { name: shop.name, tagline: shop.tagline, logo: shop.logo } };
+  }
+  if (act === 'shop-delete') {
+    const st = await shopStateRead(env, slug);
+    const code = shopRandCode();
+    const next = Object.assign({}, st, { deleted: true, delCode: code, deletedAt: new Date().toISOString() });
+    await shopStateWrite(env, slug, next);
+    let idx = { codes: {} };
+    try { const g = await ghGetJson(env, 'data/shop-codes.json'); if (g && g.doc && g.doc.codes) idx = g.doc; } catch (e) {}
+    idx.codes = idx.codes || {};
+    idx.codes[code] = slug;
+    try { await ghPutJson(env, 'data/shop-codes.json', idx, 'متجر: كود استرجاع ' + slug); } catch (e) {}
+    await shopLogAppend(env, slug, 'owner', 'حذف المتجر', (shop && shop.name) || slug);
+    return { deleted: true, code: code, name: (shop && shop.name) || slug };
   }
   if (act === 'shop-pause') {
     const on = !!body.paused;
@@ -2205,6 +2249,7 @@ async function shopHandle(req, env, u) {
   }
   if (part === 'order') {
     const preOrd = await shopRead(env, String(body.slug || 'demo')).catch(function () { return null; });
+    if (preOrd && preOrd.deleted) return shopJson({ ok: false, error: 'المتجر مش متاح دلوقتي.' }, 403);
     if (preOrd && preOrd.paused) return shopJson({ ok: false, error: 'صفحة عرض المحل متوقفة دلوقتي — مش بنستقبل طلبات.' }, 403);
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
@@ -2319,6 +2364,7 @@ async function shopHandle(req, env, u) {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
     const preShop = await shopRead(env, slug).catch(function () { return null; });
+    if (preShop && preShop.deleted) return shopJson({ ok: false, error: 'المتجر اتحذف — مش متاح.' }, 403);
     // صفحة العرض الموقوفة مش بتمنع صاحب المحل من الإضافة والتعديل — بس بتمنع العرض للزوار.
     const products = shopCleanList(body.products);
     if (!products.length) return shopJson({ ok: false, error: 'مفيش منتجات سليمة.' }, 400);

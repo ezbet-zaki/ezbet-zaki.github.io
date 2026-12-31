@@ -164,6 +164,12 @@ textarea#body{min-height:230px}
 .shoprow .nm{font-weight:900;font-size:15px;color:var(--navy)}
 .shoprow .meta{font-size:12.5px;color:var(--mut);font-weight:700}
 .shoprow .acts{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.lnkrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:#3c5570;min-width:0;width:100%}
+.lnkrow .lnklbl{flex:0 0 auto;font-weight:800;white-space:nowrap}
+.lnkrow .lnkurl{flex:1 1 auto;min-width:0;direction:ltr;text-align:left;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f6f9fd;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.lnkrow .btn{flex:0 0 auto}
+@media (max-width:460px){.lnkrow{flex-wrap:wrap}.lnkrow .lnkurl{flex:1 1 100%;order:3}}
+.delcode{background:#fff7f7;border:1px solid #f5c2c0;border-right:5px solid #c8102e;border-radius:12px;padding:14px;margin:12px 0}
 .backbtn{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font:800 13px Cairo;color:var(--navy);cursor:pointer;margin:0 0 10px}
 .thumbs2{display:flex;gap:6px;flex-wrap:wrap}
 .thumbs2 img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#f7fafd}
@@ -266,6 +272,10 @@ body.locked #passGate{display:flex!important}
       <div class="row">
         <button class="btn pri" id="shopsRefresh" type="button">تحديث القائمة</button>
         <button class="btn ghost" id="shopNewBtn" type="button">محل جديد</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="restoreCode" type="text" placeholder="استرجاع متجر بالكود" style="max-width:240px" autocomplete="off" spellcheck="false">
+        <button class="btn ghost" id="restoreBtn" type="button">استرجاع متجر</button>
       </div>
       <p class="ownnote">كل المحلات اللي على الموقع، بمنتجاتها وطلباتها وباسورد إدارة كل محل وسجل النشاط. أي محل جديد بيظهر هنا لوحده، وبياخد باسورد تلقائي.</p>
       <p class="ownnote">باسورد صفحة الأخبار دي (باسوردك انت) متسجل في الخزنة، ومش بيتعرض هنا.</p>
@@ -1021,14 +1031,12 @@ checkServer();
       h += '<div class="meta">منتجات: ' + ar((sh.products || []).length) + ' — طلبات: ' + ar((sh.orders || []).length) + (sh.updated ? ' — آخر تحديث: ' + when(sh.updated) : '') + '</div></div>';
       var baseL = location.origin + location.pathname.replace(/[^/]*$/, '');
       var admL = baseL + 'shop-admin.html?shop=' + encodeURIComponent(sh.slug);
-      var vwL = baseL + 'shop.html?shop=' + encodeURIComponent(sh.slug);
-      h += '<div style="margin-top:8px;font-size:11.5px;color:#3c5570;line-height:1.9">' +
-        '<div>رابط إدارة المحل: <span dir="ltr" style="font-family:monospace;word-break:break-all">' + esc(admL) + '</span> <button class="btn ghost mini" data-a="copy-link" data-link="' + esc(admL) + '">انسخ</button></div>' +
-        '<div>صفحة العرض: <span dir="ltr" style="font-family:monospace;word-break:break-all">' + esc(vwL) + '</span> <button class="btn ghost mini" data-a="copy-link" data-link="' + esc(vwL) + '">انسخ</button></div>' +
-        '</div>';
+      h += '<div class="lnkrow"><span class="lnklbl">رابط إدارة المحل:</span>' +
+        '<span class="lnkurl" dir="ltr" title="' + esc(admL) + '">' + esc(admL) + '</span>' +
+        '<button class="btn ghost mini" data-a="copy-link" data-link="' + esc(admL) + '">انسخ</button></div>';
       h += '<div class="acts"><button class="btn pri" data-a="open-shop">إدارة المحل</button>';
       h += '<button class="btn ' + (sh.paused ? 'ghost' : 'dan') + ' mini" data-a="shop-pause" data-on="' + (sh.paused ? '0' : '1') + '">' + (sh.paused ? 'تشغيل صفحة العرض' : 'إيقاف صفحة العرض') + '</button>';
-      h += '<a class="btn ghost" href="shop.html?shop=' + esc(sh.slug) + '" target="_blank" rel="noopener">صفحة العرض</a>';
+      h += '<button class="btn dan mini" data-a="shop-delete" data-on="0" data-name="' + esc(sh.name) + '">حذف المتجر</button>';
       h += '</div></div>';
     });
     h += '</div>';
@@ -1334,6 +1342,21 @@ checkServer();
           btn.disabled = false;
           if (errBox) errBox.textContent = 'مش قادر أبعت الرد: ' + (e.message || '');
         });
+      return;
+    }
+    if (a === 'shop-delete') {
+      var slugDel = rowEl.getAttribute('data-slug');
+      if (btn.getAttribute('data-on') !== '1') {
+        btn.setAttribute('data-on', '1');
+        btn.textContent = 'أنا متأكد — احذف المتجر';
+        btn.style.background = '#c8102e'; btn.style.color = '#fff'; btn.style.borderColor = '#c8102e';
+        msg('دوس تاني عشان تأكد حذف «' + (btn.getAttribute('data-name') || '') + '». هيتشال من اللوحة ومن صفحة العرض، وهتقدر ترجّعه بكود.');
+        return;
+      }
+      msg('بنحذف المحل…');
+      api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slugDel, act: 'shop-delete' }) })
+        .then(function (j) { showDelCode(slugDel, j.code || '', j.name || '', btn.getAttribute('data-name') || ''); loadShops(); })
+        .catch(function (e) { msg(e.message || 'ماحصلش الحذف.'); });
       return;
     }
     if (a === 'shop-pause') {
@@ -1808,6 +1831,20 @@ checkServer();
   if ($('msgsRefresh')) $('msgsRefresh').onclick = function () { loadMsgs(); };
   $('visRefresh').onclick = function () { loadVisitors(); };
   $('shopsRefresh').onclick = function () { loadShops(); };
+  $('restoreBtn').onclick = function () {
+    var inp = $('restoreCode');
+    var code = (inp && inp.value || '').replace(/[^A-Za-z0-9-]/g, '').toUpperCase();
+    if (code.length < 4) { msg('اكتب كود الاسترجاع الأول.'); return; }
+    msg('بنرجّع المحل…');
+    api('/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ act: 'shop-restore', code: code }) })
+      .then(function (j) {
+        msg('المحل رجع ✓ — ' + (j.name || j.restored || ''));
+        if (inp) inp.value = '';
+        var old = document.getElementById('restoredBox'); if (old) old.remove();
+        loadShops();
+      })
+      .catch(function (e) { msg(e.message || 'الكود مش صح.'); });
+  };
   function newShopForm() {
     var box = $('shopsList');
     var opts = TYPES.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
@@ -1846,6 +1883,28 @@ checkServer();
   }
   $('shopNewBtn').onclick = function () { newShopForm(); };
 
+  function showDelCode(slug, code, nm, nm2) {
+    var old = document.getElementById('delCodeBox');
+    if (old) old.remove();
+    var pane = document.getElementById('shopsPane');
+    var box = document.createElement('div');
+    box.id = 'delCodeBox';
+    box.className = 'delcode';
+    box.innerHTML = '<div style="font-weight:900;color:#c8102e;font-size:15px;margin-bottom:6px">اتحذف المتجر: ' + esc(nm2 || nm || slug) + '</div>' +
+      '<div style="font-size:12.5px;font-weight:800;color:#7a1c1c;margin-bottom:8px">احتفظ بالكود ده — هو الطريقة الوحيدة لاسترجاع المحل بمنتجاته.</div>' +
+      '<div class="lnkrow"><span class="lnklbl">كود الاسترجاع:</span><span class="lnkurl" style="font-size:15px;font-weight:900;letter-spacing:2px;color:#111827" dir="ltr">' + esc(code) + '</span>' +
+      '<button class="btn pri mini" id="delCodeCopy" type="button">انسخ الكود</button></div>';
+    if (pane) pane.insertBefore(box, pane.firstChild);
+    var cb = document.getElementById('delCodeCopy');
+    if (cb) cb.onclick = function () {
+      var done = function () { msg('كود الاسترجاع اتنسخ ✓'); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(function () { msg('مش قادر أنسخ — انسخه بإيدك.'); });
+        else msg('مش قادر أنسخ — انسخه بإيدك.');
+      } catch (e) { msg('مش قادر أنسخ — انسخه بإيدك.'); }
+    };
+  }
+
   function showShopCreated(slug, pw, nm) {
     var old = document.getElementById('shopMade');
     if (old) old.remove();
@@ -1860,7 +1919,6 @@ checkServer();
       '<h3 style="margin:0 0 6px;font-size:17px;color:#0d2a4a">المحل اتعمل ✓</h3>' +
       '<div style="font-size:13px;color:#3c5570;font-weight:700">' + (nm || '') + ' — ابعت الرابط ده لصاحب المحل:</div>' +
       '<label class="lbl">رابط إدارة المحل</label><input id="smAdm" readonly value="' + adm + '"><button class="btn pri" id="smCopyAdm" type="button">انسخ رابط الإدارة</button>' +
-      '<label class="lbl">رابط صفحة العرض</label><input id="smView" readonly value="' + view + '"><button class="btn ghost" id="smCopyView" type="button">انسخ رابط العرض</button>' +
       (pw ? ('<label class="lbl">باسورد إدارة المحل (ابعتله مع الرابط)</label><input id="smPw" readonly value="' + pw + '"><button class="btn ghost" id="smCopyPw" type="button">انسخ الباسورد</button>') : '') +
       '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><a class="btn pri" id="smOpen" href="' + adm + '" target="_blank" rel="noopener">افتح إدارة المحل</a>' +
       '<button class="btn ghost" id="smClose" type="button">تمام</button></div>' +
@@ -1880,7 +1938,6 @@ checkServer();
       } catch (e) { try { document.execCommand('copy'); done(); } catch (e2) {} }
     }
     document.getElementById('smCopyAdm').onclick = function () { copy('smAdm', 'رابط الإدارة'); };
-    document.getElementById('smCopyView').onclick = function () { copy('smView', 'رابط العرض'); };
     if (pw) document.getElementById('smCopyPw').onclick = function () { copy('smPw', 'الباسورد'); };
     document.getElementById('smClose').onclick = closeIt;
   }
