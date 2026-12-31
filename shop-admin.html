@@ -497,15 +497,20 @@
       fl.setAttribute('for', 'pf-' + p.id); fi.id = 'pf-' + p.id;
       row.appendChild(fl); row.appendChild(fi);
       var th = document.createElement('img'); th.className = 'thumb'; th.alt = '';
-      if (p.img) th.src = p.img; else th.hidden = true;
-      row.appendChild(th);
+      var thPh = document.createElement('span'); thPh.className = 'thumbph'; thPh.textContent = 'مفيش صورة'; thPh.hidden = true;
+      th.onerror = function () { th.hidden = true; thPh.hidden = false; };
+      th.onload = function () { th.hidden = false; thPh.hidden = true; };
+      if (p.img) th.src = p.img; else { th.hidden = true; thPh.hidden = false; }
+      row.appendChild(th); row.appendChild(thPh);
       fi.addEventListener('change', function () {
         var f = fi.files && fi.files[0];
         if (!f) return;
+        try { th.src = URL.createObjectURL(f); th.hidden = false; thPh.hidden = true; } catch (e) {}
         setStatus($('status'), 'بنرفع الصورة…', true);
         uploadImage(f, String(p.id)).then(function (u) {
-          p.img = u; ii.value = u; th.src = u; th.hidden = false;
-          markDirty('img');
+          p.img = u; ii.value = u; markDirty('img');
+          try { var lsrc = th.getAttribute('data-local'); if (lsrc) { th.src = lsrc; th.hidden = false; thPh.hidden = true; } } catch (e) {}
+          waitLive(u, 'status', th, thPh);
           setStatus($('status'), 'الصورة اترفعت ✓ — دوس «أنا متأكد من التعديل — انشر الآن».', true);
         }).catch(function (e) { setStatus($('status'), 'الصورة مشترفعتش: ' + e.message, false); });
       });
@@ -998,7 +1003,7 @@
             if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
             if (revoke) URL.revokeObjectURL(src);
             /* معاينة فورية قبل الرفع */
-            try { var th = $(thumbId); th.src = data; th.hidden = false; var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
+            try { var th = $(thumbId); th.src = data; th.hidden = false; th.setAttribute('data-local', data); var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
             upStat(statId, 'جاري الرفع…', 'wait');
             fetch(WORKER + '/shop/upload', {
               method: 'POST', headers: { 'content-type': 'application/json' },
@@ -1026,7 +1031,7 @@
           ctx.drawImage(bmp, 0, 0, w, h);
           var data = c.toDataURL('image/jpeg', 0.82);
           if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
-          try { var th = $(thumbId); th.src = data; th.hidden = false; var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
+          try { var th = $(thumbId); th.src = data; th.hidden = false; th.setAttribute('data-local', data); var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
           upStat(statId, 'جاري الرفع…', 'wait');
           fetch(WORKER + '/shop/upload', {
             method: 'POST', headers: { 'content-type': 'application/json' },
@@ -1053,7 +1058,7 @@
     el.className = 'upstat ' + (cls || '');
     el.textContent = text;
   }
-  function waitLive(url, statId) {
+  function waitLive(url, statId, th, thPh) {
     var tries = 0, MAX = 10, DONE = false;
     function finish(text, cls) { if (DONE) return; DONE = true; upStat(statId, text, cls); }
     function tick() {
@@ -1063,7 +1068,10 @@
       try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 6000); } catch (e) {}
       fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
         if (timer) clearTimeout(timer);
-        if (r && r.ok) finish('تم الرفع ✓ والصورة ظاهرة على الموقع. لو صفحة العرض لسه بتوري القديمة، استنى دقيقة واعمل تحديث (كاش الموقع).', 'ok');
+        if (r && r.ok) {
+          if (th) { try { th.src = url; th.hidden = false; if (thPh) thPh.hidden = true; } catch (e) {} }
+          finish('تم الرفع ✓ والصورة ظاهرة على الموقع. لو صفحة العرض لسه بتوري القديمة، استنى دقيقة واعمل تحديث (كاش الموقع).', 'ok');
+        }
         else throw new Error('not yet');
       }).catch(function () {
         if (timer) clearTimeout(timer);
