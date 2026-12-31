@@ -7,6 +7,17 @@
  "updated": "2026-12-31T07:13:50.114Z",
  "products": [
   {
+   "id": "pagjw95",
+   "name": "شيبسي بالجبنة",
+   "price": 15,
+   "was": 0,
+   "qty": 24,
+   "unit": "كيس",
+   "cat": "بقالة",
+   "img": "data/shop-demo-img2-pagjw95.jpg",
+   "avail": true
+  },
+  {
    "id": "p01",
    "name": "أرز مصري فاخر",
    "price": 34,
