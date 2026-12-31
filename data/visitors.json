@@ -396,20 +396,20 @@
   },
   "vcxeekv7tc": {
    "first": "2026-12-31T15:54:25.670Z",
-   "hits": 1,
+   "hits": 2,
    "pages": {
-    "/sports.html": 1
+    "/sports.html": 2
    },
    "days": {
-    "2026-12-31": 1
+    "2026-12-31": 2
    },
    "name": "",
    "phone": "",
    "country": "EG",
-   "device": "كمبيوتر — لينكس",
-   "browser": "كروم",
-   "ref": "جوجل",
-   "last": "2026-12-31T15:54:25.670Z",
+   "device": "موبايل / تابلت — آيف",
+   "browser": "سفاري",
+   "ref": "مباشر",
+   "last": "2026-12-31T15:54:32.184Z",
    "lastPage": "/sports.html"
   }
  },
@@ -428,7 +428,7 @@
    }
   },
   "2026-12-31": {
-   "hits": 115,
+   "hits": 116,
    "vids": {
     "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 44,
@@ -444,9 +444,9 @@
     "vncydf72p9": 1,
     "vug14g4g27": 1,
     "v1g1wgvbt1": 1,
-    "vcxeekv7tc": 1
+    "vcxeekv7tc": 2
    }
   }
  },
- "updated": "2026-12-31T15:54:25.670Z"
+ "updated": "2026-12-31T15:54:32.184Z"
 }
