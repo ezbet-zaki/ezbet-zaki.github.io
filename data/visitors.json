@@ -2,9 +2,9 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 55,
+   "hits": 56,
    "pages": {
-    "/shop.html": 36,
+    "/shop.html": 37,
     "/news-damietta-port-30dec.html": 1,
     "/index.html": 1,
     "/section-damietta.html": 1,
@@ -20,7 +20,7 @@
    },
    "days": {
     "2026-12-30": 36,
-    "2026-12-31": 19
+    "2026-12-31": 20
    },
    "name": "",
    "phone": "",
@@ -28,8 +28,8 @@
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
    "ref": "جوجل",
-   "last": "2026-12-31T08:39:12.103Z",
-   "lastPage": "/news-nursery-kafr-eltera-amar.html"
+   "last": "2026-12-31T08:57:10.533Z",
+   "lastPage": "/shop.html"
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
@@ -204,13 +204,13 @@
    }
   },
   "2026-12-31": {
-   "hits": 45,
+   "hits": 46,
    "vids": {
-    "v0e6nc6cm0": 19,
+    "v0e6nc6cm0": 20,
     "vm1p7zqk2m": 24,
     "vchqxfct09": 2
    }
   }
  },
- "updated": "2026-12-31T08:39:12.103Z"
+ "updated": "2026-12-31T08:57:10.533Z"
 }
