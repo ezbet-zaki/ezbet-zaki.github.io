@@ -4,13 +4,13 @@
  "logo": "data/shop-demo-logo-e42215b9.jpg?v=1798668457547",
  "phone": "",
  "currency": "ج.م",
- "updated": "2026-12-31T07:13:50.114Z",
+ "updated": "2026-12-31T07:26:45.636Z",
  "products": [
   {
    "id": "pagjw95",
    "name": "شيبسي بالجبنة",
    "price": 15,
-   "was": 0,
+   "was": 20,
    "qty": 24,
    "unit": "كيس",
    "cat": "بقالة",
@@ -26,7 +26,7 @@
    "unit": "كجم",
    "cat": "بقالة",
    "img": "data/shop-demo-img2-p01.jpg",
-   "avail": true
+   "avail": false
   },
   {
    "id": "p02",
