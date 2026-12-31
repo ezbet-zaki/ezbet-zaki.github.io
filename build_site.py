@@ -907,7 +907,7 @@ def story(s):
             if _ls:
                 parts.append('<div class="ilinks" style="background:rgba(13,42,74,.55);border:1px solid #1e4a7a;'
                              'border-radius:12px;padding:12px 14px;margin:0 0 16px;line-height:2">'
-                             '<b style="display:block;margin-bottom:6px;color:#ffd166">اقرأ كمان على الموقع</b>'
+                             '<b style="display:block;margin-bottom:6px;color:#ffd166">' + e(b.get('title') or 'اقرأ كمان على الموقع') + '</b>'
                              '<ul style="margin:0;padding-inline-start:18px">' + ''.join(_ls) + '</ul></div>')
         elif b['kind'] == 'img':
             parts.append('<figure class="artfig"><img src="%s" alt="%s" loading="lazy"></figure>'
