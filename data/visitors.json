@@ -264,6 +264,24 @@
    "ref": "مباشر",
    "last": "2026-12-31T12:53:47.925Z",
    "lastPage": "/"
+  },
+  "vbbdnppgze": {
+   "first": "2026-12-31T13:58:03.620Z",
+   "hits": 1,
+   "pages": {
+    "/news-damietta-outings-31dec.html": 1
+   },
+   "days": {
+    "2026-12-31": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "موبايل / تابلت — آيف",
+   "browser": "سفاري",
+   "ref": "مباشر",
+   "last": "2026-12-31T13:58:03.620Z",
+   "lastPage": "/news-damietta-outings-31dec.html"
   }
  },
  "days": {
@@ -281,7 +299,7 @@
    }
   },
   "2026-12-31": {
-   "hits": 86,
+   "hits": 87,
    "vids": {
     "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 31,
@@ -289,9 +307,10 @@
     "vdfamkhi74": 1,
     "v1cqq9hnwe": 1,
     "vy623mhsta": 1,
-    "ve4hije7ek": 4
+    "ve4hije7ek": 4,
+    "vbbdnppgze": 1
    }
   }
  },
- "updated": "2026-12-31T13:41:30.107Z"
+ "updated": "2026-12-31T13:58:03.620Z"
 }
