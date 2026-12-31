@@ -36,7 +36,7 @@
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
-   "hits": 87,
+   "hits": 88,
    "pages": {
     "/shop.html": 51,
     "/shop-track.html": 14,
@@ -46,11 +46,11 @@
     "/section-ezba.html": 2,
     "/sports.html": 1,
     "/news-damietta-outings-31dec.html": 2,
-    "/index.html": 4
+    "/index.html": 5
    },
    "days": {
     "2026-12-30": 50,
-    "2026-12-31": 37
+    "2026-12-31": 38
    },
    "name": "زياد فوزي",
    "phone": "01091121596",
@@ -58,7 +58,7 @@
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
    "ref": "داخل الموقع",
-   "last": "2026-12-31T14:04:35.161Z",
+   "last": "2026-12-31T14:04:52.942Z",
    "lastPage": "/index.html",
    "bound": "2026-12-30T22:09:05.098Z"
   },
@@ -320,10 +320,10 @@
    }
   },
   "2026-12-31": {
-   "hits": 100,
+   "hits": 101,
    "vids": {
     "v0e6nc6cm0": 46,
-    "vm1p7zqk2m": 37,
+    "vm1p7zqk2m": 38,
     "vchqxfct09": 2,
     "vdfamkhi74": 1,
     "v1cqq9hnwe": 1,
@@ -334,5 +334,5 @@
    }
   }
  },
- "updated": "2026-12-31T14:04:35.161Z"
+ "updated": "2026-12-31T14:04:52.942Z"
 }
