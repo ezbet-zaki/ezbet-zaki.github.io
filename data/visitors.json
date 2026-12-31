@@ -2,7 +2,7 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 39,
+   "hits": 40,
    "pages": {
     "/shop.html": 27,
     "/news-damietta-port-30dec.html": 1,
@@ -11,11 +11,12 @@
     "/shop-track.html": 5,
     "/contact.html": 1,
     "/news-calligraphy-expo-mansoura-31dec.html": 2,
-    "/news-schools-20-cabinet-31dec.html": 1
+    "/news-schools-20-cabinet-31dec.html": 1,
+    "/weather.html": 1
    },
    "days": {
     "2026-12-30": 36,
-    "2026-12-31": 3
+    "2026-12-31": 4
    },
    "name": "",
    "phone": "",
@@ -23,8 +24,8 @@
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
    "ref": "جوجل",
-   "last": "2026-12-31T04:38:37.910Z",
-   "lastPage": "/news-schools-20-cabinet-31dec.html"
+   "last": "2026-12-31T05:20:24.502Z",
+   "lastPage": "/weather.html"
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
@@ -178,11 +179,11 @@
    }
   },
   "2026-12-31": {
-   "hits": 3,
+   "hits": 4,
    "vids": {
-    "v0e6nc6cm0": 3
+    "v0e6nc6cm0": 4
    }
   }
  },
- "updated": "2026-12-31T04:38:37.910Z"
+ "updated": "2026-12-31T05:20:24.502Z"
 }
