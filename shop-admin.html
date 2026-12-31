@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="shopbuild" content="17f2427e4f">
+<meta name="shopbuild" content="9a1be18977">
 <script>
 /* تحديث ذاتي: لو المتصفح شايل نسخة قديمة من الصفحة، بنشوف نسخة السيرفر وبنعيد التحميل لو مختلفة */
 (function () {
@@ -1045,68 +1045,84 @@
   function uploadImage(file, id, kind) {
     var thumbId = (kind === 'logo') ? 'slogothumb' : 'pthumb';
     var statId = (kind === 'logo') ? 'slogoStatus' : 'pimgStatus';
-    upStat(statId, 'جاري تجهيز الصورة…', 'wait');
     return new Promise(function (resolve, reject) {
-      if (!file) { reject(new Error('مفيش ملف.')); return; }
-      var name = String(file.name || '');
-      var heic = /\.(heic|heif)$/i.test(name) || /heic|heif/i.test(String(file.type || ''));
-      function fail(msg) { upStat(statId, 'فشل الرفع — ' + msg, 'bad'); reject(new Error(msg)); }
-      function drawAndSend(src, revoke) {
-        var img = new Image();
-        img.onload = function () {
-          try {
-            var max = 700;
-            var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-            if (!w || !h) { if (revoke) URL.revokeObjectURL(src); fail('الصورة مش مقروءة — جرّب صورة تانية.'); return; }
-            if (w > max || h > max) { var sc = Math.min(max / w, max / h); w = Math.round(w * sc); h = Math.round(h * sc); }
-            var c = document.createElement('canvas'); c.width = w; c.height = h;
-            var ctx = c.getContext('2d');
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            var data = c.toDataURL('image/jpeg', 0.82);
-            if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
-            if (revoke) URL.revokeObjectURL(src);
-            /* معاينة فورية قبل الرفع */
-            try { var th = $(thumbId); th.src = data; th.hidden = false; th.setAttribute('data-local', data); var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
-            upStat(statId, 'جاري الرفع…', 'wait');
-            fetch(WORKER + '/shop/upload', {
-              method: 'POST', headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
-            }).then(function (r) { return r.json(); })
-              .then(function (j) { if (j && j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; upStat(statId, 'اترفعت للسيرفر ✓ — بنتأكد إنها ظاهرة على الموقع…', 'wait'); waitLive(u2, statId); resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
-              .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
-          } catch (e) { if (revoke) URL.revokeObjectURL(src); fail('الصورة مش قابلة للقراءة.'); }
-        };
-        img.onerror = function () {
-          if (revoke) URL.revokeObjectURL(src);
-          fail(heic ? 'صورة الآيفون (HEIC) مش بتتقرا على المتصفح — حوّلها JPG أو اختار صورة من الكاميرا بصيغة JPG.' : 'الملف مش صورة مدعومة — جرّب JPG أو PNG.');
-        };
-        img.src = src;
+      if (!file) { reject(new Error('مفيش ملف اتاختار.')); return; }
+      upStat(statId, 'جاري تجهيز الصورة…', 'wait');
+
+      function fail(msg) { upStat(statId, 'الرفع ماحصلش — ' + msg, 'bad'); reject(new Error(msg)); }
+      function preview(src) {
+        try {
+          var th = $(thumbId);
+          if (th) { th.src = src; th.hidden = false; th.setAttribute('data-local', src); }
+          var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true;
+        } catch (e) {}
       }
-      /* الطريقة الأحدث: بتحافظ على اتجاه الصورة وتقرا صيغ أكتر */
-      if (window.createImageBitmap) {
-        createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
-          var max = 700;
-          var w = bmp.width, h = bmp.height;
-          if (w > max || h > max) { var sc = Math.min(max / w, max / h); w = Math.round(w * sc); h = Math.round(h * sc); }
-          var c = document.createElement('canvas'); c.width = w; c.height = h;
-          var ctx = c.getContext('2d');
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(bmp, 0, 0, w, h);
-          var data = c.toDataURL('image/jpeg', 0.82);
-          if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
-          try { var th = $(thumbId); th.src = data; th.hidden = false; th.setAttribute('data-local', data); var ph = $(thumbId + 'Ph'); if (ph) ph.hidden = true; } catch (e) {}
-          upStat(statId, 'جاري الرفع…', 'wait');
-          fetch(WORKER + '/shop/upload', {
-            method: 'POST', headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: 'image/jpeg', b64: data })
-          }).then(function (r) { return r.json(); })
-            .then(function (j) { if (j && j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; upStat(statId, 'اترفعت للسيرفر ✓ — بنتأكد إنها ظاهرة على الموقع…', 'wait'); waitLive(u2, statId); resolve(u2); } else fail((j && j.error) || 'الرفع فشل على السيرفر.'); })
-            .catch(function () { fail('مش قادر أوصل للسيرفر وقت رفع الصورة.'); });
-        }).catch(function () { drawAndSend(URL.createObjectURL(file), true); });
-      } else {
-        drawAndSend(URL.createObjectURL(file), true);
+      /* الرفع الحقيقي — بيرجع سبب السيرفر نفسه لو رفض */
+      function send(data, type) {
+        upStat(statId, 'جاري الرفع…', 'wait');
+        return fetch(WORKER + '/shop/upload', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ password: pw, slug: slug, id: id, kind: kind || '', type: type || 'image/jpeg', b64: data })
+        }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+          .then(function (o) {
+            var j = o.j || {};
+            if (j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; upStat(statId, 'اترفعت للسيرفر ✓ — بنتأكد إنها ظاهرة على الموقع…', 'wait'); waitLive(u2, statId); return u2; }
+            throw new Error((j && j.error) ? j.error : ('السيرفر رفض الصورة (كود ' + o.s + ').'));
+          }, function () { throw new Error('مش قادر أوصل للسيرفر وقت رفع الصورة — اتأكد من النت وجرّب تاني.'); });
       }
+      /* لو المتصفح مش قادر يفك الصورة (صيغة غريبة أو صورة كبيرة)، بنرفع الملف زي ما هو */
+      function rawSend() {
+        return new Promise(function (res, rej) {
+          var fr = new FileReader();
+          fr.onload = function () {
+            var data = String(fr.result || '');
+            var type = String(file.type || '');
+            if (!/^image\//i.test(type)) type = 'image/jpeg';
+            if (data.length > 1600000) { rej(new Error('الصورة كبيرة قوي (' + Math.round((file.size || 0) / 1024) + ' ك.ب) — اختار صورة أصغر أو صوّرها بجودة أقل.')); return; }
+            res(send(data, type));
+          };
+          fr.onerror = function () { rej(new Error('مقدرناش نقرا الملف من التليفون.')); };
+          fr.readAsDataURL(file);
+        });
+      }
+      /* معاينة فورية + تصغير محلي */
+      function shrink() {
+        return new Promise(function (res, rej) {
+          var url;
+          try { url = URL.createObjectURL(file); } catch (e) { rej(new Error('decode')); return; }
+          var img = new Image();
+          var done = false;
+          function bad() { if (done) return; done = true; try { URL.revokeObjectURL(url); } catch (e) {} rej(new Error('decode')); }
+          img.onload = function () {
+            if (done) return;
+            try {
+              var max = 700, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+              if (!w || !h) { bad(); return; }
+              if (w > max || h > max) { var sc = Math.min(max / w, max / h); w = Math.round(w * sc); h = Math.round(h * sc); }
+              var c = document.createElement('canvas'); c.width = w; c.height = h;
+              var ctx = c.getContext('2d');
+              ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              var data = c.toDataURL('image/jpeg', 0.82);
+              if (data.length > 1400000) data = c.toDataURL('image/jpeg', 0.62);
+              done = true; try { URL.revokeObjectURL(url); } catch (e) {}
+              preview(data);
+              res(send(data, 'image/jpeg'));
+            } catch (e) { bad(); }
+          };
+          img.onerror = bad;
+          img.src = url;
+          setTimeout(function () { if (!done && !img.naturalWidth) bad(); }, 12000);
+        });
+      }
+      shrink().catch(function () {
+        upStat(statId, 'بنجهّز الصورة للرفع…', 'wait');
+        return rawSend();
+      }).then(function (u) { resolve(u); })
+        .catch(function (e) {
+          var m = (e && e.message) ? e.message : '';
+          fail(m && m !== 'decode' ? m : 'المتصفح مش قادر يقرا الصورة دي — جرّب صورة JPG أو PNG تانية.');
+        });
     });
   }
 
@@ -1139,7 +1155,10 @@
         if (timer) clearTimeout(timer);
         if (r && r.ok) {
           if (th) { try { th.src = url; th.hidden = false; if (thPh) thPh.hidden = true; } catch (e) {} }
-          finish('تم الرفع ✓ والصورة ظاهرة على الموقع. لو صفحة العرض لسه بتوري القديمة، استنى دقيقة واعمل تحديث (كاش الموقع).', 'ok');
+          var probe = new Image();
+          probe.onload = function () { finish('تم الرفع ✓ والصورة ظاهرة على الموقع. لو صفحة العرض لسه بتوري القديمة، استنى دقيقة واعمل تحديث (كاش الموقع).', 'ok'); };
+          probe.onerror = function () { finish('الملف اترفع على السيرفر ✓ بس المتصفح مش قادر يعرض الصيغة دي — حوّل الصورة لـJPG من إعدادات التليفون وارفعها تاني.', 'bad'); };
+          probe.src = url;
         }
         else throw new Error('not yet');
       }).catch(function () {
