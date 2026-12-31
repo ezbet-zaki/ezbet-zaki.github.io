@@ -65,6 +65,12 @@
 
     var card = document.createElement('div');
     card.className = 'ezad__card';
+    /* البوستر خلفية للكارت عشان الإعلان يبان فورًا قبل ما الفيديو يجهز (نت بطيء) */
+    card.style.backgroundImage = 'url("' + POSTER + '")';
+    card.style.backgroundSize = 'contain';
+    card.style.backgroundPosition = 'center';
+    card.style.backgroundRepeat = 'no-repeat';
+    card.style.minHeight = '220px';
 
     var vid = document.createElement('video');
     vid.className = 'ezad__video';
@@ -76,6 +82,7 @@
     vid.setAttribute('webkit-playsinline', '');
     vid.controls = true;
     vid.setAttribute('controlsList', 'nodownload');
+    vid.style.background = 'transparent';
 
     var badge = document.createElement('span');
     badge.className = 'ezad__badge';
@@ -144,6 +151,14 @@
     vid.src = VIDEO;
     try { vid.play(); } catch (e) {}
     window.__ezAdShown = true;
+
+    /* لو الفيديو اتأخر أكتر من ١٢ ثانية (نت بطيء)، نقفل الإعلان بدل ما الزائر يتحبس
+       قدام شاشة مضببة — البوستر بيبان فورًا وزرار القفل شغال من أول لحظة. */
+    setTimeout(function () {
+      if (vid.readyState < 2 && document.getElementById('ezad')) {
+        try { shut(); } catch (e) {}
+      }
+    }, 12000);
     try { close.focus({ preventScroll: true }); } catch (e) {}
   }
 
