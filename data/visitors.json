@@ -2,7 +2,7 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 38,
+   "hits": 39,
    "pages": {
     "/shop.html": 27,
     "/news-damietta-port-30dec.html": 1,
@@ -10,20 +10,21 @@
     "/section-damietta.html": 1,
     "/shop-track.html": 5,
     "/contact.html": 1,
-    "/news-calligraphy-expo-mansoura-31dec.html": 2
+    "/news-calligraphy-expo-mansoura-31dec.html": 2,
+    "/news-schools-20-cabinet-31dec.html": 1
    },
    "days": {
     "2026-12-30": 36,
-    "2026-12-31": 2
+    "2026-12-31": 3
    },
    "name": "",
    "phone": "",
    "country": "US",
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
-   "ref": "مباشر",
-   "last": "2026-12-31T04:27:36.513Z",
-   "lastPage": "/news-calligraphy-expo-mansoura-31dec.html"
+   "ref": "جوجل",
+   "last": "2026-12-31T04:38:37.910Z",
+   "lastPage": "/news-schools-20-cabinet-31dec.html"
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
@@ -177,11 +178,11 @@
    }
   },
   "2026-12-31": {
-   "hits": 2,
+   "hits": 3,
    "vids": {
-    "v0e6nc6cm0": 2
+    "v0e6nc6cm0": 3
    }
   }
  },
- "updated": "2026-12-31T04:27:36.513Z"
+ "updated": "2026-12-31T04:38:37.910Z"
 }
