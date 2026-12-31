@@ -4,7 +4,7 @@
  "logo": "data/shop-demo-logo-04144830.jpg",
  "phone": "01091121596",
  "currency": "ج.م",
- "updated": "2026-12-31T08:30:17.079Z",
+ "updated": "2026-12-31T08:58:20.295Z",
  "products": [
   {
    "id": "pagjw95",
@@ -26,7 +26,7 @@
    "unit": "كجم",
    "cat": "بقالة",
    "img": "data/shop-demo-img2-p01.jpg",
-   "avail": false
+   "avail": true
   },
   {
    "id": "p02",
@@ -103,7 +103,7 @@
    "unit": "كجم",
    "cat": "بقالة",
    "img": "data/shop-demo-img2-p08.jpg",
-   "avail": false
+   "avail": true
   },
   {
    "id": "p09",
@@ -257,7 +257,7 @@
    "unit": "٤٠٠ جم",
    "cat": "ألبان",
    "img": "data/shop-demo-img2-p22.jpg",
-   "avail": false
+   "avail": true
   },
   {
    "id": "p23",
@@ -323,7 +323,7 @@
    "unit": "كجم",
    "cat": "خضار",
    "img": "data/shop-demo-img2-p28.jpg",
-   "avail": false
+   "avail": true
   }
  ]
 }
