@@ -470,6 +470,18 @@ def _fjsv():
 
 FJSV = _fjsv()
 
+def _asv():
+    import hashlib
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ad-services.js'), 'rb') as f:
+            return hashlib.md5(f.read()).hexdigest()[:8]
+    except Exception:
+        return '1'
+
+
+ASV = _asv()
+
+
 def _safe_imgs(h):
     # أي صورة مسارها مش موجود متبانش كأيقونة مكسورة كبيرة
     return re.sub(r'<img (?![^>]*onerror)', '<img onerror="this.style.visibility=\'hidden\'" ', h)
@@ -709,6 +721,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 }})();
 </script>
 <script src="ny2027.js?v=7" defer></script>
+<script src="ad-services.js?v={ASV}" defer></script>
 </body>
 </html>
 ''')
@@ -2103,7 +2116,7 @@ if PREVIEW:
 def bust_assets():
     import glob as _glob2
     js = ('follow.js', 'myfollows.js', 'scoreboard.js', 'live-strip.js', 'match.js',
-          'page-bg.js', 'logo-fix.js', 'notif-float.js', 'weather.js', 'ar-digits.js', 'stats.js', 'score_render.js', 'pwa.js')
+          'page-bg.js', 'logo-fix.js', 'notif-float.js', 'weather.js', 'ar-digits.js', 'stats.js', 'score_render.js', 'pwa.js', 'ad-services.js')
     vers = {}
     for f in js:
         _p = os.path.join(ROOT, f)
