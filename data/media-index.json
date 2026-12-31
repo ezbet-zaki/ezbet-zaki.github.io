@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-31T10:30",
- "count": 68,
+ "generated": "2026-12-31T10:31",
+ "count": 70,
  "items": [
   {
    "f": "shop-demo-pagjw95-e5b01780.jpg",
@@ -35,6 +35,20 @@
    "dir": "data",
    "url": "data/shop-demo-logo.jpg",
    "size": 112406,
+   "at": "2026-12-31"
+  },
+  {
+   "f": "shop-demo-logo-ee9e423e.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-logo-ee9e423e.jpg",
+   "size": 59483,
+   "at": "2026-12-31"
+  },
+  {
+   "f": "shop-demo-logo-ea5ccb92.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-logo-ea5ccb92.jpg",
+   "size": 9828,
    "at": "2026-12-31"
   },
   {
