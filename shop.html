@@ -400,7 +400,7 @@
     .then(function (d) {
       if (!d || !d.ok || !d.shop) throw new Error((d && d.error) || 'مفيش بيانات');
       if (d.shop && d.shop.deleted) { showDeleted(d.shop); return; }
-      if (d.shop && d.shop.paused) { showStopped(d.shop); return; }
+      if (d.shop && (d.shop.paused || d.shop.off)) { showStopped(d.shop); return; }
       state.shop = d.shop;
       $('shopName').textContent = (d.shop.name || 'محل تجريبي') + (d.shop.kind ? ' — ' + d.shop.kind : '');
       $('shopTag').textContent = d.shop.tagline || '';

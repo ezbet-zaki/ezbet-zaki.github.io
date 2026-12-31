@@ -1397,7 +1397,7 @@ async function shopRead(env, slug) {
       });
       if (r.ok) {
         const j = await r.json();
-        if (j && Array.isArray(j.products)) { const st = await shopStateRead(env, slug); j.paused = !!(st && st.paused === true); j.deleted = !!(st && st.deleted === true); return j; }
+        if (j && Array.isArray(j.products)) { const st = await shopStateRead(env, slug); j.paused = !!(st && st.paused === true); j.deleted = !!(st && st.deleted === true); j.off = !!(st && st.off === true); return j; }
       }
     } catch (e) {}
   }
@@ -1405,7 +1405,7 @@ async function shopRead(env, slug) {
     const r2 = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + shopPath(slug) + '?t=' + Date.now(), { headers: { 'user-agent': 'ezbet-shop/1.0' } });
     if (r2.ok) {
       const j2 = await r2.json();
-      if (j2 && Array.isArray(j2.products)) { const st2 = await shopStateRead(env, slug); j2.paused = !!(st2 && st2.paused === true); j2.deleted = !!(st2 && st2.deleted === true); return j2; }
+      if (j2 && Array.isArray(j2.products)) { const st2 = await shopStateRead(env, slug); j2.paused = !!(st2 && st2.paused === true); j2.deleted = !!(st2 && st2.deleted === true); j2.off = !!(st2 && st2.off === true); return j2; }
     }
   } catch (e) {}
   return slug === 'demo' ? SHOP_SEED : null;
@@ -1550,6 +1550,7 @@ async function ownerShopsList(env) {
       kind: (shop && shop.kind) || '',
       paused: !!(shop && shop.paused),
       deleted: !!(shop && shop.deleted),
+      off: !!(shop && shop.off),
       tagline: (shop && shop.tagline) || '',
       logo: (shop && shop.logo) || '',
       updated: (shop && shop.updated) || '',
@@ -1639,6 +1640,13 @@ async function ownerAct(env, body) {
     try { await ghPutJson(env, 'data/restore-codes.json', idx, 'متجر: كود استرجاع ' + slug); } catch (e) {}
     await shopLogAppend(env, slug, 'owner', 'حذف المتجر', (shop && shop.name) || slug);
     return { deleted: true, code: code, name: (shop && shop.name) || slug };
+  }
+  if (act === 'shop-off') {
+    const on = !!body.off;
+    const st0 = await shopStateRead(env, slug);
+    await shopStateWrite(env, slug, Object.assign({}, st0, { off: on, offAt: new Date().toISOString() }));
+    await shopLogAppend(env, slug, 'owner', on ? 'إيقاف المحل بالكامل' : 'تشغيل المحل', (shop && shop.name) || slug);
+    return { off: on };
   }
   if (act === 'shop-pause') {
     const on = !!body.paused;
@@ -2250,6 +2258,7 @@ async function shopHandle(req, env, u) {
   if (part === 'order') {
     const preOrd = await shopRead(env, String(body.slug || 'demo')).catch(function () { return null; });
     if (preOrd && preOrd.deleted) return shopJson({ ok: false, error: 'المتجر مش متاح دلوقتي.' }, 403);
+    if (preOrd && preOrd.off) return shopJson({ ok: false, error: 'المحل موقوف دلوقتي — مش بنستقبل طلبات.' }, 403);
     if (preOrd && preOrd.paused) return shopJson({ ok: false, error: 'صفحة عرض المحل متوقفة دلوقتي — مش بنستقبل طلبات.' }, 403);
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
@@ -2365,6 +2374,7 @@ async function shopHandle(req, env, u) {
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
     const preShop = await shopRead(env, slug).catch(function () { return null; });
     if (preShop && preShop.deleted) return shopJson({ ok: false, error: 'المتجر اتحذف — مش متاح.' }, 403);
+    if (preShop && preShop.off) return shopJson({ ok: false, error: 'المحل موقوف من الإدارة — تواصل مع الإدارة للتشغيل.' }, 403);
     // صفحة العرض الموقوفة مش بتمنع صاحب المحل من الإضافة والتعديل — بس بتمنع العرض للزوار.
     const products = shopCleanList(body.products);
     if (!products.length) return shopJson({ ok: false, error: 'مفيش منتجات سليمة.' }, 400);
