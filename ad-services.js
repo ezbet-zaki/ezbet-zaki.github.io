@@ -120,8 +120,10 @@
       sound.style.display = 'none';
     });
 
-    function shut() {
-      markSeen();
+    /* remember=false معناها اقفل من غير ما تسجّل إن الزائر شاف الإعلان
+       (الفيديو فشل أو اتأخر) — عشان الإعلان يفضل يظهر في الزيارة اللي بعدها */
+    function shut(remember) {
+      if (remember !== false) markSeen();
       try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {}
       wrap.classList.add('ezad--out');
       setTimeout(function () {
@@ -140,11 +142,7 @@
     document.addEventListener('keydown', onKey);
 
     /* لو الفيديو مش قادر يتحمّل، الإعلان يختفي بدل ما يفضل مربع فاضي */
-    vid.addEventListener('error', function () {
-      markSeen();
-      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-      if (st.parentNode) st.parentNode.removeChild(st);
-    });
+    vid.addEventListener('error', function () { shut(false); });
     /* خلص؟ نقفل بعد لحظة قصيرة */
     vid.addEventListener('ended', function () { setTimeout(shut, 600); });
 
@@ -156,7 +154,7 @@
        قدام شاشة مضببة — البوستر بيبان فورًا وزرار القفل شغال من أول لحظة. */
     setTimeout(function () {
       if (vid.readyState < 2 && document.getElementById('ezad')) {
-        try { shut(); } catch (e) {}
+        try { shut(false); } catch (e) {}
       }
     }, 12000);
     try { close.focus({ preventScroll: true }); } catch (e) {}
