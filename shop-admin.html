@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="shopbuild" content="9a1be18977">
+<meta name="shopbuild" content="fdbe60834b">
 <script>
 /* تحديث ذاتي: لو المتصفح شايل نسخة قديمة من الصفحة، بنشوف نسخة السيرفر وبنعيد التحميل لو مختلفة */
 (function () {
@@ -635,7 +635,7 @@
     var imgUrl = $('pimg').value.trim();
     if (imgUrl && !TRUSTED_IMG[imgUrl]) {
       setStatus($('status'), 'بنتأكد من رابط الصورة…', true);
-      checkImage(imgUrl).then(function (okImg) {
+      (TRUSTED_IMG[imgUrl] ? Promise.resolve(true) : checkImage(imgUrl)).then(function (okImg) {
         if (!okImg) {
           setStatus($('status'), 'رابط صورة المنتج مش شغال — مش بيرجع صورة (٤٠٤ أو رابط غلط). الخانة زي ما هي: صحّحها أو ارفع صورة من الجهاز.', false);
           return;
@@ -1066,7 +1066,7 @@
         }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
           .then(function (o) {
             var j = o.j || {};
-            if (j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; upStat(statId, 'اترفعت للسيرفر ✓ — بنتأكد إنها ظاهرة على الموقع…', 'wait'); waitLive(u2, statId); return u2; }
+            if (j.ok) { var u2 = bust(j.path || j.url); TRUSTED_IMG[u2] = 1; upStat(statId, 'تم الرفع ✓ — الصورة اتحفظت على الموقع.', 'ok'); waitLive(u2, statId); return u2; }
             throw new Error((j && j.error) ? j.error : ('السيرفر رفض الصورة (كود ' + o.s + ').'));
           }, function () { throw new Error('مش قادر أوصل للسيرفر وقت رفع الصورة — اتأكد من النت وجرّب تاني.'); });
       }
@@ -1139,39 +1139,29 @@
     el.textContent = text;
     armDeadline(el, true);
   }
-  function waitLive(url, statId, th, thPh) {
-    var tries = 0, MAX = 10, DONE = false;
-    function finish(text, cls) { if (DONE) return; DONE = true; upStat(statId, text, cls); }
-    /* سقف كلي للانتظار: ٤٥ ثانية مهما حصل، وبعدها رسالة نهائية */
-    setTimeout(function () {
-      finish('اترفعت على السيرفر ✓ — الصورة ظاهرة في لوحة المحل. صفحة العرض للزوار بتاخد دقيقة تقريبًا تظهر فيها الصورة الجديدة.', 'ok');
-    }, 45000);
+  function waitLive(url, statId) {
+    /* تبديل هادي: بنحاول نبدّل معاينة الصورة بالرابط الحقيقي لما يبقى شغال — من غير أي رسالة خطأ ومن غير ما نعلّق سطر الحالة */
+    var tries = 0, MAX = 40;
     function tick() {
-      if (DONE) return;
-      tries++;
-      var ctl = null, timer = null;
-      try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 6000); } catch (e) {}
-      fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
-        if (timer) clearTimeout(timer);
-        if (r && r.ok) {
-          if (th) { try { th.src = url; th.hidden = false; if (thPh) thPh.hidden = true; } catch (e) {} }
-          var probe = new Image();
-          probe.onload = function () { finish('تم الرفع ✓ والصورة ظاهرة على الموقع. لو صفحة العرض لسه بتوري القديمة، استنى دقيقة واعمل تحديث (كاش الموقع).', 'ok'); };
-          probe.onerror = function () { finish('الملف اترفع على السيرفر ✓ بس المتصفح مش قادر يعرض الصيغة دي — حوّل الصورة لـJPG من إعدادات التليفون وارفعها تاني.', 'bad'); };
-          probe.src = url;
-        }
-        else throw new Error('not yet');
-      }).catch(function () {
-        if (timer) clearTimeout(timer);
-        if (DONE) return;
-        if (tries >= MAX) {
-          finish('اترفعت على السيرفر ✓ بس الموقع لسه بياخد وقت — استنى دقيقة وحدّث الصفحة.', 'wait');
-          return;
-        }
-        setTimeout(tick, 5000);
-      });
+      if (tries++ >= MAX) return;
+      fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (!r || !r.ok) throw new Error('notyet');
+        var probe = new Image();
+        probe.onload = function () {
+          try {
+            if (statId === 'slogoStatus') {
+              var th = $('slogothumb'); if (th) { th.src = url; th.hidden = false; var p = $('slogothumbPh'); if (p) p.hidden = true; }
+            } else {
+              var tl = document.querySelector('img[data-for="' + statId + '"]');
+              if (tl) { tl.src = url; tl.hidden = false; }
+            }
+          } catch (e) {}
+        };
+        probe.onerror = function () { setTimeout(tick, 4000); };
+        probe.src = url;
+      }).catch(function () { setTimeout(tick, 4000); });
     }
-    setTimeout(tick, 2500);
+    setTimeout(tick, 3000);
   }
   function bust(u) {
     var t = String(u || '');
@@ -1239,14 +1229,21 @@
 
   function saveShopInfo() {
     var logoUrl = $('slogo').value.trim();
+    /* صورة اترفعت من اللوحة دلوقتي: بنحفظ على طول — الملف على السيرفر ومحتاج دقيقة يظهر للزوار، وده مش خطأ */
+    if (TRUSTED_IMG[logoUrl]) { doSaveShopInfo(); return; }
     setStatus($('status'), 'بنتأكد من رابط الشعار…', true);
     checkImage(logoUrl).then(function (okImg) {
       if (!okImg) {
         setStatus($('status'), 'رابط الشعار مش شغال — مش بيرجع صورة (٤٠٤ أو رابط غلط). الحقل زي ما هو: صحّحه أو ارفع صورة من الجهاز.', false);
         return;
       }
-      setStatus($('status'), 'بنحفظ بيانات المحل…', true);
-      fetch(WORKER + '/shop/save', {
+      doSaveShopInfo();
+    });
+  }
+
+  function doSaveShopInfo() {
+    setStatus($('status'), 'بنحفظ بيانات المحل…', true);
+    fetch(WORKER + '/shop/save', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         password: pw, slug: slug, products: shop.products,
@@ -1259,7 +1256,6 @@
         else setStatus($('status'), (o.j && o.j.error) || 'الحفظ فشل.', false);
       })
       .catch(function () { setStatus($('status'), 'مش قادر أوصل للسيرفر.', false); });
-    });
   }
 
   /* ===== مكتبة الصور: اختار صورة مرفوعة قبل كده بدل رفع جديد ===== */
