@@ -32,26 +32,26 @@
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
-   "hits": 56,
+   "hits": 57,
    "pages": {
     "/shop.html": 40,
-    "/shop-track.html": 12,
+    "/shop-track.html": 13,
     "/contact.html": 1,
     "/follow.html": 1,
     "/": 2
    },
    "days": {
     "2026-12-30": 50,
-    "2026-12-31": 6
+    "2026-12-31": 7
    },
    "name": "زياد فوزي",
    "phone": "01091121596",
    "country": "EG",
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
-   "ref": "مباشر",
-   "last": "2026-12-31T07:21:06.871Z",
-   "lastPage": "/shop.html",
+   "ref": "داخل الموقع",
+   "last": "2026-12-31T07:21:15.352Z",
+   "lastPage": "/shop-track.html",
    "bound": "2026-12-30T22:09:05.098Z"
   },
   "vhobuv7d3l": {
@@ -184,12 +184,12 @@
    }
   },
   "2026-12-31": {
-   "hits": 19,
+   "hits": 20,
    "vids": {
     "v0e6nc6cm0": 13,
-    "vm1p7zqk2m": 6
+    "vm1p7zqk2m": 7
    }
   }
  },
- "updated": "2026-12-31T07:21:06.871Z"
+ "updated": "2026-12-31T07:21:15.352Z"
 }
