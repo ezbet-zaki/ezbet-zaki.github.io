@@ -1273,7 +1273,7 @@
       send.disabled = true;
       st.className = 'status';
       st.textContent = 'بنبعت…';
-      fetch(WORKER + '/shop/help', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, text: v }) })
+      fetch(WORKER + '/contact/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'إدارة محل: ' + (SHOP_TITLE || slug), subject: 'استعادة كلمة سر — ' + (SHOP_TITLE || slug), text: v }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           send.disabled = false;
