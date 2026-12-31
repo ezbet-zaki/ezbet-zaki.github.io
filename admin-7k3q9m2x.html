@@ -1026,8 +1026,8 @@ checkServer();
     SHOPS.forEach(function (sh) {
       h += '<div class="shoprow" data-slug="' + esc(sh.slug) + '">';
       h += '<div><div class="nm">' + esc(sh.name) + (sh.kind ? ' <span style="font-weight:800;font-size:12.5px;color:#0d2a4a;background:#eef4ff;border:1px solid #d6e3f7;border-radius:8px;padding:2px 7px">' + esc(sh.kind) + '</span>' : '') + '</div>';
-      if (sh.paused) h += '<span style="display:inline-block;margin:4px 0;background:#fdecec;border:1px solid #f5c2c0;color:#b42318;border-radius:8px;padding:2px 8px;font-weight:900;font-size:12px">صفحة العرض موقوفة</span> ';
-      else h += '<span style="display:inline-block;margin:4px 0;background:#e8f6ee;border:1px solid #bfe4cf;color:#0f7b3f;border-radius:8px;padding:2px 8px;font-weight:900;font-size:12px">صفحة العرض شغالة</span> ';
+      if (sh.paused) h += '<span style="display:inline-block;margin:4px 0;background:#fdecec;border:1px solid #f5c2c0;color:#b42318;border-radius:8px;padding:2px 8px;font-weight:900;font-size:12px">مخفي عن الزوار</span> ';
+      else h += '<span style="display:inline-block;margin:4px 0;background:#e8f6ee;border:1px solid #bfe4cf;color:#0f7b3f;border-radius:8px;padding:2px 8px;font-weight:900;font-size:12px">ظاهر للزوار</span> ';
       h += '<div class="meta">منتجات: ' + ar((sh.products || []).length) + ' — طلبات: ' + ar((sh.orders || []).length) + (sh.updated ? ' — آخر تحديث: ' + when(sh.updated) : '') + '</div></div>';
       var baseL = location.origin + location.pathname.replace(/[^/]*$/, '');
       var admL = baseL + 'shop-admin.html?shop=' + encodeURIComponent(sh.slug);
@@ -1035,9 +1035,10 @@ checkServer();
         '<span class="lnkurl" dir="ltr" title="' + esc(admL) + '">' + esc(admL) + '</span>' +
         '<button class="btn ghost mini" data-a="copy-link" data-link="' + esc(admL) + '">انسخ</button></div>';
       h += '<div class="acts"><button class="btn pri" data-a="open-shop">إدارة المحل</button>';
-      h += '<button class="btn ' + (sh.paused ? 'ghost' : 'dan') + ' mini" data-a="shop-pause" data-on="' + (sh.paused ? '0' : '1') + '">' + (sh.paused ? 'تشغيل صفحة العرض' : 'إيقاف صفحة العرض') + '</button>';
+      h += '<button class="btn ' + (sh.paused ? 'ghost' : 'dan') + ' mini" data-a="shop-pause" data-on="' + (sh.paused ? '0' : '1') + '">' + (sh.paused ? 'إظهار المحل للزوار' : 'إخفاء المحل من الزوار') + '</button>';
       h += '<button class="btn dan mini" data-a="shop-delete" data-on="0" data-name="' + esc(sh.name) + '">حذف المتجر</button>';
-      h += '</div></div>';
+      h += '</div>';
+      h += '<div style="width:100%;font-size:11px;font-weight:700;color:#7c8ea3;margin-top:6px">المحل وإدارته شغالين عادي، ده بيخفي صفحة العرض بس.</div></div>';
     });
     h += '</div>';
     $('shopsList').innerHTML = h;
@@ -1361,7 +1362,7 @@ checkServer();
     }
     if (a === 'shop-pause') {
       var on = btn.getAttribute('data-on') === '1';
-      act(rowEl.getAttribute('data-slug'), 'shop-pause', { paused: on }, on ? 'صفحة العرض اتوقفت ✓ — إدارة المحل شغالة عادي' : 'صفحة العرض رجعت شغالة ✓');
+      act(rowEl.getAttribute('data-slug'), 'shop-pause', { paused: on }, on ? 'المحل اتخفي من الزوار ✓ — إدارته شغالة عادي' : 'المحل ظاهر للزوار تاني ✓');
       return;
     }
     if (a === 'copy-link') {
