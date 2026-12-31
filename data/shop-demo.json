@@ -4,7 +4,7 @@
  "logo": "data/shop-demo-logo-c7af8b13.jpg",
  "phone": "01091121596",
  "currency": "ج.م",
- "updated": "2026-12-31T09:00:37.451Z",
+ "updated": "2026-12-31T09:06:12.834Z",
  "products": [
   {
    "id": "pagjw95",
@@ -69,7 +69,7 @@
    "qty": 30,
    "unit": "٢٥٠ جم",
    "cat": "بقالة",
-   "img": "data/shop-demo-img2-p05.jpg",
+   "img": "data/shop-demo-img2-p16.jpg",
    "avail": true
   },
   {
@@ -102,17 +102,6 @@
    "qty": 18,
    "unit": "كجم",
    "cat": "بقالة",
-   "img": "data/shop-demo-img2-p08.jpg",
-   "avail": true
-  },
-  {
-   "id": "p09",
-   "name": "مسحوق غسيل أوتوماتيك",
-   "price": 35,
-   "was": 40,
-   "qty": 12,
-   "unit": "٤٠٠ جم",
-   "cat": "منظفات",
    "img": "data/shop-demo-img2-p09.jpg",
    "avail": true
   },
@@ -180,17 +169,6 @@
    "unit": "لتر",
    "cat": "مشروبات",
    "img": "data/shop-demo-img2-p15.jpg",
-   "avail": true
-  },
-  {
-   "id": "p16",
-   "name": "شاي بلدي",
-   "price": 12,
-   "was": 0,
-   "qty": 50,
-   "unit": "كيس",
-   "cat": "مشروبات",
-   "img": "data/shop-demo-img2-p16.jpg",
    "avail": true
   },
   {

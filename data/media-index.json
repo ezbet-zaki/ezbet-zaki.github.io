@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-31T11:02",
- "count": 50,
+ "generated": "2026-12-31T11:06",
+ "count": 48,
  "items": [
   {
    "f": "shop-demo-pagjw95-e5b01780.jpg",
@@ -120,7 +120,7 @@
    "url": "data/shop-demo-img2-p16.jpg",
    "size": 114494,
    "at": "2026-12-30",
-   "label": "شاي بلدي"
+   "label": "شاي العروسة"
   },
   {
    "f": "shop-demo-img2-p15.jpg",
@@ -176,14 +176,6 @@
    "url": "data/shop-demo-img2-p09.jpg",
    "size": 38556,
    "at": "2026-12-30",
-   "label": "مسحوق غسيل أوتوماتيك"
-  },
-  {
-   "f": "shop-demo-img2-p08.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p08.jpg",
-   "size": 62562,
-   "at": "2026-12-30",
    "label": "دقيق فاخر"
   },
   {
@@ -201,14 +193,6 @@
    "size": 144865,
    "at": "2026-12-30",
    "label": "عدس أصفر"
-  },
-  {
-   "f": "shop-demo-img2-p05.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p05.jpg",
-   "size": 78131,
-   "at": "2026-12-30",
-   "label": "شاي العروسة"
   },
   {
    "f": "shop-demo-img2-p04.jpg",
