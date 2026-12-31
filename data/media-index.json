@@ -1,7 +1,375 @@
 {
- "generated": "2026-12-31T23:25",
+ "generated": "2027-01-01T00:27",
  "count": 48,
  "items": [
+  {
+   "f": "shop-demo-img2-p28.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p28.jpg",
+   "size": 137105,
+   "at": "2027-01-01",
+   "label": "بامية"
+  },
+  {
+   "f": "shop-demo-img2-p27.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p27.jpg",
+   "size": 42531,
+   "at": "2027-01-01",
+   "label": "خيار"
+  },
+  {
+   "f": "shop-demo-img2-p26.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p26.jpg",
+   "size": 42569,
+   "at": "2027-01-01",
+   "label": "بصل"
+  },
+  {
+   "f": "shop-demo-img2-p25.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p25.jpg",
+   "size": 75073,
+   "at": "2027-01-01",
+   "label": "بطاطس"
+  },
+  {
+   "f": "shop-demo-img2-p24.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p24.jpg",
+   "size": 45636,
+   "at": "2027-01-01",
+   "label": "طماطم"
+  },
+  {
+   "f": "shop-demo-img2-p23.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p23.jpg",
+   "size": 44053,
+   "at": "2027-01-01",
+   "label": "بيض بلدي"
+  },
+  {
+   "f": "shop-demo-img2-p22.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p22.jpg",
+   "size": 116343,
+   "at": "2027-01-01",
+   "label": "زبادي طبيعي"
+  },
+  {
+   "f": "shop-demo-img2-p21.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p21.jpg",
+   "size": 58947,
+   "at": "2027-01-01",
+   "label": "حليب طويل الأمد"
+  },
+  {
+   "f": "shop-demo-img2-p20.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p20.jpg",
+   "size": 77026,
+   "at": "2027-01-01",
+   "label": "جبنة بيضاء"
+  },
+  {
+   "f": "shop-demo-img2-p19.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p19.jpg",
+   "size": 119995,
+   "at": "2027-01-01",
+   "label": "بسلة معلبة"
+  },
+  {
+   "f": "shop-demo-img2-p18.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p18.jpg",
+   "size": 158894,
+   "at": "2027-01-01",
+   "label": "صلصة طماطم"
+  },
+  {
+   "f": "shop-demo-img2-p17.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p17.jpg",
+   "size": 59270,
+   "at": "2027-01-01",
+   "label": "تونة قطع"
+  },
+  {
+   "f": "shop-demo-img2-p16.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p16.jpg",
+   "size": 114494,
+   "at": "2027-01-01",
+   "label": "شاي العروسة"
+  },
+  {
+   "f": "shop-demo-img2-p15.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p15.jpg",
+   "size": 71585,
+   "at": "2027-01-01",
+   "label": "عصير مانجو"
+  },
+  {
+   "f": "shop-demo-img2-p14.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p14.jpg",
+   "size": 62281,
+   "at": "2027-01-01",
+   "label": "كولا"
+  },
+  {
+   "f": "shop-demo-img2-p13.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p13.jpg",
+   "size": 20150,
+   "at": "2027-01-01",
+   "label": "مياه معدنية"
+  },
+  {
+   "f": "shop-demo-img2-p12.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p12.jpg",
+   "size": 29569,
+   "at": "2027-01-01",
+   "label": "سائل أطباق"
+  },
+  {
+   "f": "shop-demo-img2-p11.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p11.jpg",
+   "size": 23127,
+   "at": "2027-01-01",
+   "label": "كلور"
+  },
+  {
+   "f": "shop-demo-img2-p10.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p10.jpg",
+   "size": 27415,
+   "at": "2027-01-01",
+   "label": "صابون تواليت"
+  },
+  {
+   "f": "shop-demo-img2-p09.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p09.jpg",
+   "size": 38556,
+   "at": "2027-01-01",
+   "label": "دقيق فاخر"
+  },
+  {
+   "f": "shop-demo-img2-p07.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p07.jpg",
+   "size": 55992,
+   "at": "2027-01-01",
+   "label": "فول مدمس"
+  },
+  {
+   "f": "shop-demo-img2-p06.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p06.jpg",
+   "size": 144865,
+   "at": "2027-01-01",
+   "label": "عدس أصفر"
+  },
+  {
+   "f": "shop-demo-img2-p04.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p04.jpg",
+   "size": 70606,
+   "at": "2027-01-01",
+   "label": "زيت عافية"
+  },
+  {
+   "f": "shop-demo-img2-p03.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p03.jpg",
+   "size": 91699,
+   "at": "2027-01-01",
+   "label": "مكرونة إسباجتي"
+  },
+  {
+   "f": "shop-demo-img2-p02.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p02.jpg",
+   "size": 24995,
+   "at": "2027-01-01",
+   "label": "سكر أبيض"
+  },
+  {
+   "f": "shop-demo-img2-p01.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-img2-p01.jpg",
+   "size": 97868,
+   "at": "2027-01-01",
+   "label": "أرز مصري فاخر"
+  },
+  {
+   "f": "860.png",
+   "dir": "logos",
+   "url": "logos/860.png",
+   "size": 17295,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "812.png",
+   "dir": "logos",
+   "url": "logos/812.png",
+   "size": 7659,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "8.png",
+   "dir": "logos",
+   "url": "logos/8.png",
+   "size": 6617,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "7.png",
+   "dir": "logos",
+   "url": "logos/7.png",
+   "size": 9319,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "653.png",
+   "dir": "logos",
+   "url": "logos/653.png",
+   "size": 17309,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "617.png",
+   "dir": "logos",
+   "url": "logos/617.png",
+   "size": 7908,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "610.png",
+   "dir": "logos",
+   "url": "logos/610.png",
+   "size": 7190,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "304.png",
+   "dir": "logos",
+   "url": "logos/304.png",
+   "size": 13780,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "2188.png",
+   "dir": "logos",
+   "url": "logos/2188.png",
+   "size": 18942,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "2.png",
+   "dir": "logos",
+   "url": "logos/2.png",
+   "size": 8854,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "1683.png",
+   "dir": "logos",
+   "url": "logos/1683.png",
+   "size": 5728,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "150.png",
+   "dir": "logos",
+   "url": "logos/150.png",
+   "size": 29304,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "1451.png",
+   "dir": "logos",
+   "url": "logos/1451.png",
+   "size": 15100,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "13.png",
+   "dir": "logos",
+   "url": "logos/13.png",
+   "size": 13586,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "12724.png",
+   "dir": "logos",
+   "url": "logos/12724.png",
+   "size": 16325,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "12723.png",
+   "dir": "logos",
+   "url": "logos/12723.png",
+   "size": 19668,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "12.png",
+   "dir": "logos",
+   "url": "logos/12.png",
+   "size": 8280,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "11.png",
+   "dir": "logos",
+   "url": "logos/11.png",
+   "size": 35910,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "1016.png",
+   "dir": "logos",
+   "url": "logos/1016.png",
+   "size": 7029,
+   "at": "2027-01-01",
+   "label": ""
+  },
+  {
+   "f": "1.png",
+   "dir": "logos",
+   "url": "logos/1.png",
+   "size": 10238,
+   "at": "2027-01-01",
+   "label": ""
+  },
   {
    "f": "shop-demo-pagjw95-e5b01780.jpg",
    "dir": "data",
@@ -17,374 +385,6 @@
    "size": 11199,
    "at": "2026-12-31",
    "label": "شعار سوبر ماركت النور"
-  },
-  {
-   "f": "shop-demo-img2-p28.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p28.jpg",
-   "size": 137105,
-   "at": "2026-12-31",
-   "label": "بامية"
-  },
-  {
-   "f": "shop-demo-img2-p27.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p27.jpg",
-   "size": 42531,
-   "at": "2026-12-31",
-   "label": "خيار"
-  },
-  {
-   "f": "shop-demo-img2-p26.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p26.jpg",
-   "size": 42569,
-   "at": "2026-12-31",
-   "label": "بصل"
-  },
-  {
-   "f": "shop-demo-img2-p25.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p25.jpg",
-   "size": 75073,
-   "at": "2026-12-31",
-   "label": "بطاطس"
-  },
-  {
-   "f": "shop-demo-img2-p24.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p24.jpg",
-   "size": 45636,
-   "at": "2026-12-31",
-   "label": "طماطم"
-  },
-  {
-   "f": "shop-demo-img2-p23.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p23.jpg",
-   "size": 44053,
-   "at": "2026-12-31",
-   "label": "بيض بلدي"
-  },
-  {
-   "f": "shop-demo-img2-p22.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p22.jpg",
-   "size": 116343,
-   "at": "2026-12-31",
-   "label": "زبادي طبيعي"
-  },
-  {
-   "f": "shop-demo-img2-p21.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p21.jpg",
-   "size": 58947,
-   "at": "2026-12-31",
-   "label": "حليب طويل الأمد"
-  },
-  {
-   "f": "shop-demo-img2-p20.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p20.jpg",
-   "size": 77026,
-   "at": "2026-12-31",
-   "label": "جبنة بيضاء"
-  },
-  {
-   "f": "shop-demo-img2-p19.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p19.jpg",
-   "size": 119995,
-   "at": "2026-12-31",
-   "label": "بسلة معلبة"
-  },
-  {
-   "f": "shop-demo-img2-p18.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p18.jpg",
-   "size": 158894,
-   "at": "2026-12-31",
-   "label": "صلصة طماطم"
-  },
-  {
-   "f": "shop-demo-img2-p17.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p17.jpg",
-   "size": 59270,
-   "at": "2026-12-31",
-   "label": "تونة قطع"
-  },
-  {
-   "f": "shop-demo-img2-p16.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p16.jpg",
-   "size": 114494,
-   "at": "2026-12-31",
-   "label": "شاي العروسة"
-  },
-  {
-   "f": "shop-demo-img2-p15.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p15.jpg",
-   "size": 71585,
-   "at": "2026-12-31",
-   "label": "عصير مانجو"
-  },
-  {
-   "f": "shop-demo-img2-p14.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p14.jpg",
-   "size": 62281,
-   "at": "2026-12-31",
-   "label": "كولا"
-  },
-  {
-   "f": "shop-demo-img2-p13.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p13.jpg",
-   "size": 20150,
-   "at": "2026-12-31",
-   "label": "مياه معدنية"
-  },
-  {
-   "f": "shop-demo-img2-p12.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p12.jpg",
-   "size": 29569,
-   "at": "2026-12-31",
-   "label": "سائل أطباق"
-  },
-  {
-   "f": "shop-demo-img2-p11.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p11.jpg",
-   "size": 23127,
-   "at": "2026-12-31",
-   "label": "كلور"
-  },
-  {
-   "f": "shop-demo-img2-p10.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p10.jpg",
-   "size": 27415,
-   "at": "2026-12-31",
-   "label": "صابون تواليت"
-  },
-  {
-   "f": "shop-demo-img2-p09.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p09.jpg",
-   "size": 38556,
-   "at": "2026-12-31",
-   "label": "دقيق فاخر"
-  },
-  {
-   "f": "shop-demo-img2-p07.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p07.jpg",
-   "size": 55992,
-   "at": "2026-12-31",
-   "label": "فول مدمس"
-  },
-  {
-   "f": "shop-demo-img2-p06.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p06.jpg",
-   "size": 144865,
-   "at": "2026-12-31",
-   "label": "عدس أصفر"
-  },
-  {
-   "f": "shop-demo-img2-p04.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p04.jpg",
-   "size": 70606,
-   "at": "2026-12-31",
-   "label": "زيت عافية"
-  },
-  {
-   "f": "shop-demo-img2-p03.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p03.jpg",
-   "size": 91699,
-   "at": "2026-12-31",
-   "label": "مكرونة إسباجتي"
-  },
-  {
-   "f": "shop-demo-img2-p02.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p02.jpg",
-   "size": 24995,
-   "at": "2026-12-31",
-   "label": "سكر أبيض"
-  },
-  {
-   "f": "shop-demo-img2-p01.jpg",
-   "dir": "data",
-   "url": "data/shop-demo-img2-p01.jpg",
-   "size": 97868,
-   "at": "2026-12-31",
-   "label": "أرز مصري فاخر"
-  },
-  {
-   "f": "860.png",
-   "dir": "logos",
-   "url": "logos/860.png",
-   "size": 17295,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "812.png",
-   "dir": "logos",
-   "url": "logos/812.png",
-   "size": 7659,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "8.png",
-   "dir": "logos",
-   "url": "logos/8.png",
-   "size": 6617,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "7.png",
-   "dir": "logos",
-   "url": "logos/7.png",
-   "size": 9319,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "653.png",
-   "dir": "logos",
-   "url": "logos/653.png",
-   "size": 17309,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "617.png",
-   "dir": "logos",
-   "url": "logos/617.png",
-   "size": 7908,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "610.png",
-   "dir": "logos",
-   "url": "logos/610.png",
-   "size": 7190,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "304.png",
-   "dir": "logos",
-   "url": "logos/304.png",
-   "size": 13780,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "2188.png",
-   "dir": "logos",
-   "url": "logos/2188.png",
-   "size": 18942,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "2.png",
-   "dir": "logos",
-   "url": "logos/2.png",
-   "size": 8854,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "1683.png",
-   "dir": "logos",
-   "url": "logos/1683.png",
-   "size": 5728,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "150.png",
-   "dir": "logos",
-   "url": "logos/150.png",
-   "size": 29304,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "1451.png",
-   "dir": "logos",
-   "url": "logos/1451.png",
-   "size": 15100,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "13.png",
-   "dir": "logos",
-   "url": "logos/13.png",
-   "size": 13586,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "12724.png",
-   "dir": "logos",
-   "url": "logos/12724.png",
-   "size": 16325,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "12723.png",
-   "dir": "logos",
-   "url": "logos/12723.png",
-   "size": 19668,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "12.png",
-   "dir": "logos",
-   "url": "logos/12.png",
-   "size": 8280,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "11.png",
-   "dir": "logos",
-   "url": "logos/11.png",
-   "size": 35910,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "1016.png",
-   "dir": "logos",
-   "url": "logos/1016.png",
-   "size": 7029,
-   "at": "2026-12-31",
-   "label": ""
-  },
-  {
-   "f": "1.png",
-   "dir": "logos",
-   "url": "logos/1.png",
-   "size": 10238,
-   "at": "2026-12-31",
-   "label": ""
   }
  ]
 }

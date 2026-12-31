@@ -2080,7 +2080,7 @@ open(os.path.join(OUT, 'section-sports.html'), 'w', encoding='utf-8').write(
 # ---------- نسخة المعاينة: noindex + مسارات الصور من الجذر ----------
 if PREVIEW:
     import glob as _glob
-    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'ar-digits.js', 'stats.js', 'score_render.js', 'listen.js', 'pwa.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'open.html', 'OneSignalSDKWorker.js', 'ny2027.js', 'ny-farewell.mp3', 'ny-whoosh.mp3', 'logo-2027.png', 'caf.json', 'egypt.json', 'recap.js', 'recap-2026-web.mp4', 'recap-2026-poster.jpg'):
+    for _f in ('style.css', 'static3.css', 'scoreboard.js', 'match.js', 'follow.js', 'notif-float.js', 'logo-fix.js', 'live-strip.js', 'ar-digits.js', 'stats.js', 'score_render.js', 'listen.js', 'pwa.js', 'page-bg.js', 'myfollows.js', 'sw.js', 'open.html', 'OneSignalSDKWorker.js', 'ny2027.js', 'ny-farewell.mp3', 'ny-whoosh.mp3', 'logo-2027.png', 'logo-2026.png', 'caf.json', 'egypt.json', 'recap.js', 'recap-2026-web.mp4', 'recap-2026-poster.jpg'):
         _src = os.path.join(ROOT, _f)
         if os.path.exists(_src):
             shutil.copy2(_src, os.path.join(OUT, _f))

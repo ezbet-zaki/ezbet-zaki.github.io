@@ -192,7 +192,7 @@
       + '<div class="ezny27__stage">'
       + '<div class="ezny27__logos">'
       + '<span class="ezny27__ring"></span>'
-      + '<img class="ezny27__logo-old" src="logo.png" alt="">'
+      + '<img class="ezny27__logo-old" src="logo-2026.png" alt="">'
       + '<img class="ezny27__logo-new" src="logo-2027.png" alt="">'
       + '</div>'
       + '<div class="ezny27__yearwrap">'
