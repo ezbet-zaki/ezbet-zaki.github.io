@@ -2,7 +2,7 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 81,
+   "hits": 82,
    "pages": {
     "/shop.html": 44,
     "/news-damietta-port-30dec.html": 1,
@@ -19,19 +19,19 @@
     "/news-nursery-kafr-eltera-amar.html": 1,
     "/news-childuni-31dec.html": 7,
     "/news-uni-site-31dec.html": 7,
-    "/news-raselbar-ban-31dec.html": 1
+    "/news-raselbar-ban-31dec.html": 2
    },
    "days": {
     "2026-12-30": 36,
-    "2026-12-31": 45
+    "2026-12-31": 46
    },
    "name": "",
    "phone": "",
    "country": "US",
-   "device": "كمبيوتر — ويندوز",
-   "browser": "كروم",
-   "ref": "جوجل",
-   "last": "2026-12-31T12:24:15.865Z",
+   "device": "موبايل / تابلت — آيف",
+   "browser": "سفاري",
+   "ref": "مباشر",
+   "last": "2026-12-31T12:24:17.165Z",
    "lastPage": "/news-raselbar-ban-31dec.html"
   },
   "vm1p7zqk2m": {
@@ -261,9 +261,9 @@
    }
   },
   "2026-12-31": {
-   "hits": 74,
+   "hits": 75,
    "vids": {
-    "v0e6nc6cm0": 45,
+    "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 24,
     "vchqxfct09": 2,
     "vdfamkhi74": 1,
@@ -272,5 +272,5 @@
    }
   }
  },
- "updated": "2026-12-31T12:24:15.865Z"
+ "updated": "2026-12-31T12:24:17.165Z"
 }
