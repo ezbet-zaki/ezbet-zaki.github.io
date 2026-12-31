@@ -36,18 +36,19 @@
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
-   "hits": 80,
+   "hits": 81,
    "pages": {
     "/shop.html": 51,
     "/shop-track.html": 14,
     "/contact.html": 1,
     "/follow.html": 1,
     "/": 11,
-    "/section-ezba.html": 2
+    "/section-ezba.html": 2,
+    "/sports.html": 1
    },
    "days": {
     "2026-12-30": 50,
-    "2026-12-31": 30
+    "2026-12-31": 31
    },
    "name": "زياد فوزي",
    "phone": "01091121596",
@@ -55,8 +56,8 @@
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
    "ref": "داخل الموقع",
-   "last": "2026-12-31T13:41:23.818Z",
-   "lastPage": "/section-ezba.html",
+   "last": "2026-12-31T13:41:30.107Z",
+   "lastPage": "/sports.html",
    "bound": "2026-12-30T22:09:05.098Z"
   },
   "vhobuv7d3l": {
@@ -280,10 +281,10 @@
    }
   },
   "2026-12-31": {
-   "hits": 85,
+   "hits": 86,
    "vids": {
     "v0e6nc6cm0": 46,
-    "vm1p7zqk2m": 30,
+    "vm1p7zqk2m": 31,
     "vchqxfct09": 2,
     "vdfamkhi74": 1,
     "v1cqq9hnwe": 1,
@@ -292,5 +293,5 @@
    }
   }
  },
- "updated": "2026-12-31T13:41:23.818Z"
+ "updated": "2026-12-31T13:41:30.107Z"
 }
