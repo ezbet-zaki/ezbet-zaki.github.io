@@ -1575,7 +1575,7 @@ async function ownerAct(env, body) {
     const code = String(body.code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
     if (code.length < 6) throw new Error('الكود غلط أو ناقص.');
     let idx = { codes: {} };
-    try { const g = await ghGetJson(env, 'data/shop-codes.json'); if (g && g.doc && g.doc.codes) idx = g.doc; } catch (e) {}
+    try { const g = await ghGetJson(env, 'data/restore-codes.json'); if (g && g.doc && g.doc.codes) idx = g.doc; } catch (e) {}
     const pretty = code.slice(0, 4) + '-' + code.slice(4);
     const found = (idx.codes && (idx.codes[code] || idx.codes[pretty])) || '';
     if (!found) throw new Error('مفيش محل بالكود ده.');
@@ -1586,7 +1586,7 @@ async function ownerAct(env, body) {
     delete next.delCode;
     await shopStateWrite(env, found, next);
     if (idx.codes) { delete idx.codes[code]; delete idx.codes[pretty]; }
-    try { await ghPutJson(env, 'data/shop-codes.json', idx, 'متجر: استرجاع ' + found); } catch (e) {}
+    try { await ghPutJson(env, 'data/restore-codes.json', idx, 'متجر: استرجاع ' + found); } catch (e) {}
     const sh = await shopRead(env, found).catch(function () { return null; });
     await shopLogAppend(env, found, 'owner', 'استرجاع المحل بالكود', (sh && sh.name) || found);
     return { restored: found, name: (sh && sh.name) || found };
@@ -1633,10 +1633,10 @@ async function ownerAct(env, body) {
     const next = Object.assign({}, st, { deleted: true, delCode: code, deletedAt: new Date().toISOString() });
     await shopStateWrite(env, slug, next);
     let idx = { codes: {} };
-    try { const g = await ghGetJson(env, 'data/shop-codes.json'); if (g && g.doc && g.doc.codes) idx = g.doc; } catch (e) {}
+    try { const g = await ghGetJson(env, 'data/restore-codes.json'); if (g && g.doc && g.doc.codes) idx = g.doc; } catch (e) {}
     idx.codes = idx.codes || {};
     idx.codes[code] = slug;
-    try { await ghPutJson(env, 'data/shop-codes.json', idx, 'متجر: كود استرجاع ' + slug); } catch (e) {}
+    try { await ghPutJson(env, 'data/restore-codes.json', idx, 'متجر: كود استرجاع ' + slug); } catch (e) {}
     await shopLogAppend(env, slug, 'owner', 'حذف المتجر', (shop && shop.name) || slug);
     return { deleted: true, code: code, name: (shop && shop.name) || slug };
   }
