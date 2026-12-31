@@ -208,29 +208,21 @@
     var key = 'ezshop_logo_' + slug;
     var prev = '';
     try { prev = localStorage.getItem(key) || ''; } catch (e) {}
-    function show(src) { img.src = src; img.hidden = false; if (ph) ph.style.display = 'none'; }
-    function placeholder() { img.removeAttribute('src'); img.hidden = true; if (ph) ph.style.display = 'flex'; }
-    function probe(u, tries, cb) {
-      if (!u) { cb(false); return; }
-      var p = new Image();
-      p.onload = function () { cb(true); };
-      p.onerror = function () {
-        if (tries > 0) setTimeout(function () { probe(String(u).split('?')[0] + '?t=' + Date.now(), tries - 1, cb); }, 3500);
-        else cb(false);
+    function remember() { try { localStorage.setItem(key, img.src); } catch (e) {} }
+    function placeholder() { img.onerror = null; img.removeAttribute('src'); img.hidden = true; if (ph) ph.style.display = 'flex'; }
+    function attempt(u, allowRaw) {
+      if (!u) { placeholder(); return; }
+      img.hidden = false; if (ph) ph.style.display = 'none';
+      img.onload = remember;
+      img.onerror = function () {
+        if (allowRaw) { var r = rawOf(u); if (r && r !== u) { attempt(r, false); return; } }
+        if (prev && String(img.src) !== prev) { attempt(prev, false); return; }
+        placeholder();
       };
-      p.src = u;
+      img.src = u;
     }
-    if (!url) { if (prev) show(prev); else placeholder(); return; }
-    if (prev && prev !== url) show(prev);
-    probe(url, 6, function (ok) {
-      if (ok) { show(url); try { localStorage.setItem(key, url); } catch (e) {} return; }
-      var r = rawOf(url);
-      if (!r) { if (!prev) placeholder(); return; }
-      probe(r, 15, function (ok2) {
-        if (ok2) { show(r); try { localStorage.setItem(key, url); } catch (e) {} }
-        else if (!prev) placeholder();
-      });
-    });
+    if (!url) { if (prev) attempt(prev, false); else placeholder(); return; }
+    attempt(url, true);
   }
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var STATUSES = ['جديد', 'تمت الموافقة', 'تم التجهيز', 'في انتظار التسليم', 'تم الاستلام', 'ملغي'];
