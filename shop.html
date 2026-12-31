@@ -398,7 +398,7 @@
     });
     var logos = '<img src="logo.png" alt="موقع عزبة زكي" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block">';
     if (shop.logo) {
-      logos += '<img onerror="var r=(function(u){var m=String(u||'').match(/^(?:https?:\/\/ezbet-zaki\.github\.io\/)?(data\/[^?]+)/);return m?'https://raw.githubusercontent.com/ezbet-zaki/ezbet-zaki.github.io/main/'+m[1]:''})(this.src);if(r&&this.getAttribute('data-raw')!=='1'){this.setAttribute('data-raw','1');this.src=r}else{this.style.display='none'}" src="' + String(shop.logo).replace(/"/g, '') + '" alt="" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block;margin-inline-start:12px">';
+      logos += '<img onerror="if(window.__ezRaw){window.__ezRaw(this)}else{this.style.display=\x27none\x27}" src="' + String(shop.logo).replace(/"/g, '') + '" alt="" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block;margin-inline-start:12px">';
     }
     var box = document.createElement('div');
     box.id = 'pzBox';
@@ -421,7 +421,7 @@
     });
     var logos = '<img src="logo.png" alt="موقع عزبة زكي" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block">';
     if (shop.logo) {
-      logos += '<img onerror="var r=(function(u){var m=String(u||'').match(/^(?:https?:\/\/ezbet-zaki\.github\.io\/)?(data\/[^?]+)/);return m?'https://raw.githubusercontent.com/ezbet-zaki/ezbet-zaki.github.io/main/'+m[1]:''})(this.src);if(r&&this.getAttribute('data-raw')!=='1'){this.setAttribute('data-raw','1');this.src=r}else{this.style.display='none'}" src="' + String(shop.logo).replace(/"/g, '') + '" alt="' + String(shop.name || 'المحل').replace(/[<>"&]/g, '') + '" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block;margin-inline-start:12px">';
+      logos += '<img onerror="if(window.__ezRaw){window.__ezRaw(this)}else{this.style.display=\x27none\x27}" src="' + String(shop.logo).replace(/"/g, '') + '" alt="' + String(shop.name || 'المحل').replace(/[<>"&]/g, '') + '" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block;margin-inline-start:12px">';
     }
     var box = document.createElement('div');
     box.id = 'pzBox';
