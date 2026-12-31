@@ -1047,22 +1047,28 @@
     el.textContent = text;
   }
   function waitLive(url, statId) {
-    var tries = 0;
+    var tries = 0, MAX = 10, DONE = false;
+    function finish(text, cls) { if (DONE) return; DONE = true; upStat(statId, text, cls); }
     function tick() {
+      if (DONE) return;
       tries++;
-      fetch(url, { cache: 'no-store' }).then(function (r) {
-        if (r.ok) {
-          upStat(statId, 'تم الرفع ✓ والصورة ظاهرة على الموقع. لو صفحة العرض لسه بتوري القديمة، استنى دقيقة واعمل تحديث (كاش الموقع).', 'ok');
-        } else { throw new Error('not yet'); }
+      var ctl = null, timer = null;
+      try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 6000); } catch (e) {}
+      fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (r && r.ok) finish('تم الرفع ✓ والصورة ظاهرة على الموقع. لو صفحة العرض لسه بتوري القديمة، استنى دقيقة واعمل تحديث (كاش الموقع).', 'ok');
+        else throw new Error('not yet');
       }).catch(function () {
-        if (tries >= 16) {
-          upStat(statId, 'اترفعت على السيرفر ✓ بس الموقع لسه بيبني — هتظهر خلال دقيقة، اعمل تحديث للصفحة بعد شوية.', 'wait');
+        if (timer) clearTimeout(timer);
+        if (DONE) return;
+        if (tries >= MAX) {
+          finish('اترفعت على السيرفر ✓ بس الموقع لسه بياخد وقت — استنى دقيقة وحدّث الصفحة.', 'wait');
           return;
         }
-        setTimeout(tick, 4000);
+        setTimeout(tick, 5000);
       });
     }
-    setTimeout(tick, 3000);
+    setTimeout(tick, 2500);
   }
   function bust(u) {
     var t = String(u || '');
