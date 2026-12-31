@@ -429,6 +429,24 @@
    "ref": "جوجل",
    "last": "2026-12-31T17:23:14.347Z",
    "lastPage": "/news-health-dakahlia-2026.html"
+  },
+  "vgv3qf075t": {
+   "first": "2026-12-31T19:14:15.420Z",
+   "hits": 1,
+   "pages": {
+    "/news-ahly-abdel-nasser-31dec.html": 1
+   },
+   "days": {
+    "2026-12-31": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2026-12-31T19:14:15.420Z",
+   "lastPage": "/news-ahly-abdel-nasser-31dec.html"
   }
  },
  "days": {
@@ -446,7 +464,7 @@
    }
   },
   "2026-12-31": {
-   "hits": 117,
+   "hits": 118,
    "vids": {
     "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 44,
@@ -463,9 +481,10 @@
     "vug14g4g27": 1,
     "v1g1wgvbt1": 1,
     "vcxeekv7tc": 2,
-    "vj5f531fda": 1
+    "vj5f531fda": 1,
+    "vgv3qf075t": 1
    }
   }
  },
- "updated": "2026-12-31T17:23:14.347Z"
+ "updated": "2026-12-31T19:14:15.420Z"
 }
