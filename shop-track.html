@@ -204,7 +204,10 @@
       shop = (j && j.shop) ? j.shop : (j || null);
       if (!shop) return;
       if (shop.name) $('shopName').textContent = shop.name;
-      if (shop.logo) { var im = $('shopLogo'); im.src = shop.logo; im.hidden = false; $('shopLogoPh').style.display = 'none'; }
+      if (shop.logo) { var im = $('shopLogo'), ph = $('shopLogoPh');
+        im.onerror = function () { im.hidden = true; ph.style.display = 'flex'; };
+        im.onload = function () { im.hidden = false; ph.style.display = 'none'; };
+        im.src = shop.logo; }
       if (shop.updated) $('stamp').textContent = 'آخر تحديث للأسعار: ' + new Date(shop.updated).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }).replace(/\u200f/g, '');
       try { if (LAST_ORDERS && LAST_ORDERS.length) printInvoice(LAST_ORDERS[0], true); } catch (e) {}
     })
