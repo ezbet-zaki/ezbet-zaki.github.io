@@ -13,7 +13,9 @@
   var FIRST_DELAY_MS = 1200;      /* استنى شوية بعد ما الصفحة تفتح */
   var VIDEO = 'ad-services-720.mp4';
   var POSTER = 'ad-services-poster.jpg';
-  var KEY = 'ez_ad_services_seen_v1';
+  /* مفتاح الإصدار الجديد: غيّرناه عشان أي جهاز فيه timestamp قديم من النسخة
+     القديمة يبدأ نضيف ويشوف الإعلان على طول. تغييره تاني = الإعلان يرجع للكل. */
+  var KEY = 'ez_ad_services_seen_v2';
 
   function lastSeen() {
     try { return parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { return 0; }
