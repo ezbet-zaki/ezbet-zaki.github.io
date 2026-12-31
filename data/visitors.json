@@ -393,6 +393,24 @@
    "ref": "فيسبوك",
    "last": "2026-12-31T15:54:03.607Z",
    "lastPage": "/news-nursery-kafr-eltera-amar.html"
+  },
+  "vcxeekv7tc": {
+   "first": "2026-12-31T15:54:25.670Z",
+   "hits": 1,
+   "pages": {
+    "/sports.html": 1
+   },
+   "days": {
+    "2026-12-31": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2026-12-31T15:54:25.670Z",
+   "lastPage": "/sports.html"
   }
  },
  "days": {
@@ -410,7 +428,7 @@
    }
   },
   "2026-12-31": {
-   "hits": 114,
+   "hits": 115,
    "vids": {
     "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 44,
@@ -425,9 +443,10 @@
     "vmgizu3dqy": 2,
     "vncydf72p9": 1,
     "vug14g4g27": 1,
-    "v1g1wgvbt1": 1
+    "v1g1wgvbt1": 1,
+    "vcxeekv7tc": 1
    }
   }
  },
- "updated": "2026-12-31T15:54:03.607Z"
+ "updated": "2026-12-31T15:54:25.670Z"
 }
