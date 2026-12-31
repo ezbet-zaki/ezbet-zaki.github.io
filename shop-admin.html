@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="shopbuild" content="fdbe60834b">
+<meta name="shopbuild" content="8913f9afa0">
 <script>
 /* تحديث ذاتي: لو المتصفح شايل نسخة قديمة من الصفحة، بنشوف نسخة السيرفر وبنعيد التحميل لو مختلفة */
 (function () {
@@ -398,6 +398,56 @@
       .catch(function () { setStatus($('loginStatus'), 'مش قادر أوصل للسيرفر. جرّب تاني.', false); });
   }
 
+  /* ===== إيقاف/تشغيل صفحة العرض من صاحب المحل (مش لو الإدارة وقفتها) ===== */
+  function renderPauseCtl(sh) {
+    var old1 = document.getElementById('pausedBanner'); if (old1) old1.remove();
+    var old2 = document.getElementById('pauseCtl'); if (old2) old2.remove();
+    var paused = !!sh.paused;
+    var byAdmin = String(sh.pausedBy || '') === 'admin';
+    var wrap = document.querySelector('.wrap');
+    if (!wrap) return;
+
+    var box = document.createElement('div');
+    box.id = 'pauseCtl';
+    box.style.cssText = 'max-width:820px;margin:0 auto 14px;background:#fff;border:1px solid #e2eaf4;border-radius:12px;padding:11px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:800;color:#3c5570';
+
+    var lbl = document.createElement('div');
+    lbl.style.cssText = 'flex:1 1 220px;line-height:1.9';
+    lbl.innerHTML = paused
+      ? (byAdmin
+        ? '<b style="color:#7a5400">صفحة العرض موقوفة من الإدارة</b><br><span style="font-weight:700;color:#8a6a1f">تواصل مع الإدارة لتشغيلها. المحل وإدارته شغالين عادي.</span>'
+        : '<b style="color:#7a5400">صفحة العرض موقوفة — الزوار مش شايفين المحل دلوقتي</b><br><span style="font-weight:700;color:#8a6a1f">إدارة المحل شغالة عادي، وتقدر تشغّلها في أي وقت.</span>')
+      : '<b style="color:#0f7b3f">صفحة العرض شغالة — الزوار بيشوفوا المحل</b><br><span style="font-weight:700;color:#5b7189">تقدر توقفها مؤقتًا لو مش جاهز للعرض.</span>';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'pauseBtn';
+    btn.style.cssText = 'font:inherit;font-weight:900;font-size:13px;padding:9px 16px;border-radius:10px;cursor:pointer;border:1px solid ' + (paused ? '#bfe4cf' : '#f5c2c0') + ';background:' + (paused ? '#e8f6ee' : '#fdecec') + ';color:' + (paused ? '#0f7b3f' : '#b42318');
+    btn.textContent = paused ? 'تشغيل صفحة العرض' : 'إيقاف صفحة العرض';
+    if (byAdmin && paused) {
+      btn.disabled = true;
+      btn.style.cssText += ';opacity:.55;cursor:not-allowed';
+      btn.title = 'الإيقاف من الإدارة — تواصل مع الإدارة لتشغيلها';
+    }
+    btn.onclick = function () {
+      btn.disabled = true;
+      var want = !paused;
+      btn.textContent = want ? 'بنيوقف…' : 'بنشغّل…';
+      fetch(WORKER + '/shop/pause', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: pw, slug: slug, paused: want })
+      }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+        .then(function (o) {
+          if (o.j && o.j.ok) { setStatus($('status'), want ? 'صفحة العرض اتوقفت ✓ — الزوار مش شايفين المحل دلوقتي.' : 'صفحة العرض اشتغلت ✓ — الزوار بيشوفوا المحل.', true); load(); }
+          else { setStatus($('status'), (o.j && o.j.error) || 'الحفظ فشل.', false); btn.disabled = false; btn.textContent = paused ? 'تشغيل صفحة العرض' : 'إيقاف صفحة العرض'; }
+        })
+        .catch(function () { setStatus($('status'), 'مش قادر أوصل للسيرفر.', false); btn.disabled = false; btn.textContent = paused ? 'تشغيل صفحة العرض' : 'إيقاف صفحة العرض'; });
+    };
+
+    box.appendChild(lbl); box.appendChild(btn);
+    wrap.insertBefore(box, wrap.firstChild);
+  }
+
   function load() {
     setStatus($('status'), 'بنحمّل المنتجات…', true);
     fetch(WORKER + '/shop/data?slug=' + encodeURIComponent(slug) + '&t=' + Date.now())
@@ -437,14 +487,7 @@
         if (_wr1) _wr1.appendChild(_obox);
         return;
       }
-      if (d.shop && d.shop.paused) {
-        var _pbox = document.createElement('div');
-        _pbox.id = 'pausedBanner';
-        _pbox.style.cssText = 'max-width:820px;margin:0 auto 14px;background:#fff7e6;border:1px solid #f0d9a8;border-inline-start:5px solid #d19a12;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:800;color:#7a5400;line-height:1.95';
-        _pbox.innerHTML = '<b>صفحة العرض بتاعتك موقوفة من الإدارة</b><br>تواصل مع الإدارة لتشغيلها. أي حاجة تضيفها أو تعدّلها بتتسجل عادي وتظهر للزوار أول ما صفحة العرض تتشغّل.';
-        var _wr = document.querySelector('.wrap');
-        if (_wr) _wr.insertBefore(_pbox, _wr.firstChild);
-      }
+      renderPauseCtl(d.shop || {});
         setStatus($('status'), '', true);
         fillShopFields();
         render();

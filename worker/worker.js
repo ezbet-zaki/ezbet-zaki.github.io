@@ -1397,7 +1397,7 @@ async function shopRead(env, slug) {
       });
       if (r.ok) {
         const j = await r.json();
-        if (j && Array.isArray(j.products)) { const st = await shopStateRead(env, slug); j.paused = !!(st && st.paused === true); j.deleted = !!(st && st.deleted === true); j.off = !!(st && st.off === true); return j; }
+        if (j && Array.isArray(j.products)) { const st = await shopStateRead(env, slug); j.paused = !!(st && st.paused === true); j.pausedBy = (st && st.pausedBy) || ''; j.deleted = !!(st && st.deleted === true); j.off = !!(st && st.off === true); return j; }
       }
     } catch (e) {}
   }
@@ -1405,7 +1405,7 @@ async function shopRead(env, slug) {
     const r2 = await fetch('https://raw.githubusercontent.com/' + SHOP_REPO + '/main/' + shopPath(slug) + '?t=' + Date.now(), { headers: { 'user-agent': 'ezbet-shop/1.0' } });
     if (r2.ok) {
       const j2 = await r2.json();
-      if (j2 && Array.isArray(j2.products)) { const st2 = await shopStateRead(env, slug); j2.paused = !!(st2 && st2.paused === true); j2.deleted = !!(st2 && st2.deleted === true); j2.off = !!(st2 && st2.off === true); return j2; }
+      if (j2 && Array.isArray(j2.products)) { const st2 = await shopStateRead(env, slug); j2.paused = !!(st2 && st2.paused === true); j2.pausedBy = (st2 && st2.pausedBy) || ''; j2.deleted = !!(st2 && st2.deleted === true); j2.off = !!(st2 && st2.off === true); return j2; }
     }
   } catch (e) {}
   return slug === 'demo' ? SHOP_SEED : null;
@@ -1650,9 +1650,11 @@ async function ownerAct(env, body) {
   }
   if (act === 'shop-pause') {
     const on = !!body.paused;
-    await shopStateWrite(env, slug, { paused: on, at: new Date().toISOString() });
-    await shopLogAppend(env, slug, 'owner', on ? 'إيقاف صفحة العرض' : 'تشغيل صفحة العرض', (shop && shop.name) || slug);
-    return { paused: on };
+    const st0 = await shopStateRead(env, slug);
+    const next = Object.assign({}, st0, { paused: on, pausedBy: on ? 'admin' : '', at: new Date().toISOString() });
+    await shopStateWrite(env, slug, next);
+    await shopLogAppend(env, slug, 'owner', on ? 'الإدارة وقفت صفحة العرض' : 'الإدارة شغّلت صفحة العرض', (shop && shop.name) || slug);
+    return { paused: on, pausedBy: next.pausedBy };
   }
   if (act === 'complaint-reply') {
     const id = String(body.id || '');
@@ -2387,6 +2389,19 @@ async function shopHandle(req, env, u) {
     await ghPutJson(env, shopOrdersPath(slug), doc, 'متجر: طلب ' + key + ' → ' + st);
     await shopLogAppend(env, slug, 'shop', 'صاحب المحل غيّر حالة طلب', 'طلب ' + key + ' → ' + st + (reason ? ' — السبب: ' + reason : ''));
     return shopJson({ ok: true, order: o });
+  }
+  if (part === 'pause') {
+    /* صاحب المحل: يوقف/يشغّل صفحة العرض بتاعته — ممنوع لو الإدارة هي اللي وقفتها */
+    const slug = String(body.slug || 'demo');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    if (!(await shopAuthedSlug(env, slug, body.password))) return shopJson({ ok: false, error: 'كلمة السر غلط.' }, 401);
+    const st = await shopStateRead(env, slug);
+    const on = !!body.paused;
+    if (!on && String((st && st.pausedBy) || '') === 'admin') return shopJson({ ok: false, error: 'صفحة العرض موقوفة من الإدارة — تواصل مع الإدارة لتشغيلها.' }, 403);
+    const next = Object.assign({}, st, { paused: on, pausedBy: on ? 'owner' : '', at: new Date().toISOString() });
+    await shopStateWrite(env, slug, next);
+    await shopLogAppend(env, slug, 'owner', on ? 'صاحب المحل وقف صفحة العرض' : 'صاحب المحل شغّل صفحة العرض', slug);
+    return shopJson({ ok: true, paused: on, pausedBy: next.pausedBy });
   }
   if (part === 'save') {
     const slug = String(body.slug || 'demo');
