@@ -339,6 +339,24 @@
    "ref": "مباشر",
    "last": "2026-12-31T14:08:54.966Z",
    "lastPage": "/news-damietta-outings-31dec.html"
+  },
+  "vncydf72p9": {
+   "first": "2026-12-31T15:07:39.955Z",
+   "hits": 1,
+   "pages": {
+    "/news-water-mansoura-2jan.html": 1
+   },
+   "days": {
+    "2026-12-31": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "موبايل / تابلت — آيف",
+   "browser": "سفاري",
+   "ref": "مباشر",
+   "last": "2026-12-31T15:07:39.955Z",
+   "lastPage": "/news-water-mansoura-2jan.html"
   }
  },
  "days": {
@@ -356,7 +374,7 @@
    }
   },
   "2026-12-31": {
-   "hits": 111,
+   "hits": 112,
    "vids": {
     "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 44,
@@ -368,9 +386,10 @@
     "vbbdnppgze": 1,
     "v63yaxtwqi": 7,
     "v5e5s72ke0": 2,
-    "vmgizu3dqy": 2
+    "vmgizu3dqy": 2,
+    "vncydf72p9": 1
    }
   }
  },
- "updated": "2026-12-31T14:52:54.682Z"
+ "updated": "2026-12-31T15:07:39.955Z"
 }
