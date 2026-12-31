@@ -306,20 +306,20 @@
   },
   "v5e5s72ke0": {
    "first": "2026-12-31T14:08:10.282Z",
-   "hits": 1,
+   "hits": 2,
    "pages": {
-    "/news-damietta-outings-31dec.html": 1
+    "/news-damietta-outings-31dec.html": 2
    },
    "days": {
-    "2026-12-31": 1
+    "2026-12-31": 2
    },
    "name": "",
    "phone": "",
    "country": "EG",
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
-   "ref": "مباشر",
-   "last": "2026-12-31T14:08:10.282Z",
+   "ref": "جوجل",
+   "last": "2026-12-31T14:08:13.470Z",
    "lastPage": "/news-damietta-outings-31dec.html"
   }
  },
@@ -338,7 +338,7 @@
    }
   },
   "2026-12-31": {
-   "hits": 104,
+   "hits": 105,
    "vids": {
     "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 40,
@@ -349,9 +349,9 @@
     "ve4hije7ek": 4,
     "vbbdnppgze": 1,
     "v63yaxtwqi": 7,
-    "v5e5s72ke0": 1
+    "v5e5s72ke0": 2
    }
   }
  },
- "updated": "2026-12-31T14:08:10.282Z"
+ "updated": "2026-12-31T14:08:13.470Z"
 }
