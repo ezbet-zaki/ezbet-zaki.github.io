@@ -2,13 +2,13 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 64,
+   "hits": 65,
    "pages": {
     "/shop.html": 43,
     "/news-damietta-port-30dec.html": 1,
     "/index.html": 1,
     "/section-damietta.html": 1,
-    "/shop-track.html": 7,
+    "/shop-track.html": 8,
     "/contact.html": 1,
     "/news-calligraphy-expo-mansoura-31dec.html": 2,
     "/news-schools-20-cabinet-31dec.html": 1,
@@ -20,7 +20,7 @@
    },
    "days": {
     "2026-12-30": 36,
-    "2026-12-31": 28
+    "2026-12-31": 29
    },
    "name": "",
    "phone": "",
@@ -28,7 +28,7 @@
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
    "ref": "مباشر",
-   "last": "2026-12-31T09:05:20.887Z",
+   "last": "2026-12-31T09:05:31.162Z",
    "lastPage": "/shop-track.html"
   },
   "vm1p7zqk2m": {
@@ -204,13 +204,13 @@
    }
   },
   "2026-12-31": {
-   "hits": 54,
+   "hits": 55,
    "vids": {
-    "v0e6nc6cm0": 28,
+    "v0e6nc6cm0": 29,
     "vm1p7zqk2m": 24,
     "vchqxfct09": 2
    }
   }
  },
- "updated": "2026-12-31T09:05:20.887Z"
+ "updated": "2026-12-31T09:05:31.162Z"
 }
