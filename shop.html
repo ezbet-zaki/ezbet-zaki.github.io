@@ -348,21 +348,26 @@
 
   var tl = document.getElementById('trkLink'); if (tl) tl.href = 'shop-track.html?shop=' + encodeURIComponent(slug);
 
-  function showStopped() {
-    document.title = 'صفحة العرض متوقفة | عزبة زكي';
+  function showStopped(shop) {
+    shop = shop || {};
+    document.title = 'الموقع موقوف حاليًا | عزبة زكي';
     Array.prototype.slice.call(document.body.children).forEach(function (n) {
       if (n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE') n.style.display = 'none';
     });
+    var logos = '<img src="logo.png" alt="موقع عزبة زكي" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block">';
+    if (shop.logo) {
+      logos += '<img src="' + String(shop.logo).replace(/"/g, '') + '" alt="' + String(shop.name || 'المحل').replace(/[<>"&]/g, '') + '" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block;margin-inline-start:-14px">';
+    }
     var box = document.createElement('div');
     box.id = 'pzBox';
     box.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(160deg,#001a3f 0%,#0d2a4a 55%,#123a63 100%);overflow:auto;z-index:9999';
     box.innerHTML =
-      '<div style="width:100%;max-width:520px;background:#fff;border-radius:20px;padding:26px 22px 24px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35);border-top:6px solid #d19a12">' +
-        '<img src="logo.png" alt="عزبة زكي" style="width:74px;height:74px;border-radius:50%;border:2px solid #d19a12;background:#fff;margin:0 auto 12px;display:block">' +
-        '<div style="display:inline-block;background:#fdf3e0;border:1px solid #f0d9a8;color:#8a6100;border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:900;margin-bottom:12px">صفحة العرض متوقفة</div>' +
-        '<h1 style="margin:0 0 10px;font-size:21px;font-weight:900;color:#0d2a4a;line-height:1.6">تم إيقاف صفحة العرض الخاصة بالمحل</h1>' +
-        '<p style="margin:0 0 18px;font-size:14.5px;font-weight:700;color:#5b7189;line-height:1.95">الصفحة مش متاحة للعرض دلوقتي. لو إنت صاحب المحل، تواصل مع إدارة الموقع لتشغيلها تاني، وإدارة المحل شغالة عادي وأي تعديلات هتظهر أول ما الصفحة ترجع.</p>' +
-        '<a href="https://ezbet-zaki.github.io/" style="display:inline-block;background:linear-gradient(180deg,#f9cd4f,#d19a12);color:#241a00;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:900;text-decoration:none">رجوع لموقع عزبة زكي</a>' +
+      '<div style="width:100%;max-width:480px;background:#fff;border-radius:20px;padding:28px 22px 26px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35);border-top:6px solid #d19a12">' +
+        '<div style="display:flex;justify-content:center;align-items:center;margin:0 0 18px">' + logos + '</div>' +
+        '<h1 style="margin:0 0 10px;font-size:22px;font-weight:900;color:#0d2a4a;line-height:1.7">الموقع موقوف حاليًا بسبب تحديثات</h1>' +
+        '<p style="margin:0 0 6px;font-size:16px;font-weight:800;color:#8a6100;line-height:1.8">سيتم العودة قريبًا</p>' +
+        '<p style="margin:0 0 20px;font-size:14px;font-weight:700;color:#5b7189;line-height:1.9">شكرًا لاختيارك موقعنا</p>' +
+        '<a href="https://ezbet-zaki.github.io/" style="display:inline-block;background:linear-gradient(180deg,#f9cd4f,#d19a12);color:#241a00;border-radius:999px;padding:10px 20px;font-size:13.5px;font-weight:900;text-decoration:none">موقع عزبة زكي</a>' +
       '</div>';
     document.body.appendChild(box);
   }
@@ -371,7 +376,7 @@
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.ok || !d.shop) throw new Error((d && d.error) || 'مفيش بيانات');
-      if (d.shop && d.shop.paused) { showStopped(); return; }
+      if (d.shop && d.shop.paused) { showStopped(d.shop); return; }
       state.shop = d.shop;
       $('shopName').textContent = (d.shop.name || 'محل تجريبي') + (d.shop.kind ? ' — ' + d.shop.kind : '');
       $('shopTag').textContent = d.shop.tagline || '';
