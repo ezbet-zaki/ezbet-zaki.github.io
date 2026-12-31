@@ -186,6 +186,52 @@
   'use strict';
   var WORKER = 'https://ezbet-push.yf41439.workers.dev';
   var slug = (new URLSearchParams(location.search)).get('shop') || 'demo';
+
+
+  /* نفس ملف الصورة من raw.githubusercontent — متاح في ثواني بعد الرفع، قبل ما GitHub Pages يخلص بناء */
+  function rawOf(u) {
+    var m = String(u || '').match(/^(?:https?:\/\/ezbet-zaki\.github\.io\/)?(data\/[^?\s"']+)/);
+    return m ? 'https://raw.githubusercontent.com/ezbet-zaki/ezbet-zaki.github.io/main/' + m[1] : '';
+  }
+  window.__ezRaw = function (el) {
+    var r = rawOf(el.getAttribute('src') || '');
+    if (r && el.getAttribute('data-raw') !== '1') { el.setAttribute('data-raw', '1'); el.src = r; return; }
+    el.style.visibility = 'hidden';
+  };
+
+  /* الشعار على صفحة العرض: ممنوع أيقونة مكسورة.
+     بنعرض آخر شعار شغال كان محفوظ على جهاز الزائر، وبنحاول نبدّل للجديد في الخلفية لحد ما يبقى متاح. */
+  function setShopLogo(url) {
+    var img = document.getElementById('shopLogo');
+    var ph = document.getElementById('shopLogoPh');
+    if (!img) return;
+    var key = 'ezshop_logo_' + slug;
+    var prev = '';
+    try { prev = localStorage.getItem(key) || ''; } catch (e) {}
+    function show(src) { img.src = src; img.hidden = false; if (ph) ph.style.display = 'none'; }
+    function placeholder() { img.removeAttribute('src'); img.hidden = true; if (ph) ph.style.display = 'flex'; }
+    function probe(u, tries, cb) {
+      if (!u) { cb(false); return; }
+      var p = new Image();
+      p.onload = function () { cb(true); };
+      p.onerror = function () {
+        if (tries > 0) setTimeout(function () { probe(String(u).split('?')[0] + '?t=' + Date.now(), tries - 1, cb); }, 3500);
+        else cb(false);
+      };
+      p.src = u;
+    }
+    if (!url) { if (prev) show(prev); else placeholder(); return; }
+    if (prev && prev !== url) show(prev);
+    probe(url, 6, function (ok) {
+      if (ok) { show(url); try { localStorage.setItem(key, url); } catch (e) {} return; }
+      var r = rawOf(url);
+      if (!r) { if (!prev) placeholder(); return; }
+      probe(r, 15, function (ok2) {
+        if (ok2) { show(r); try { localStorage.setItem(key, url); } catch (e) {} }
+        else if (!prev) placeholder();
+      });
+    });
+  }
   var AR = '٠١٢٣٤٥٦٧٨٩';
   var STATUSES = ['جديد', 'تمت الموافقة', 'تم التجهيز', 'في انتظار التسليم', 'تم الاستلام', 'ملغي'];
   function ar(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR.charAt(+d); }); }
@@ -221,7 +267,11 @@
     list.forEach(function (p) {
       var c = el('div', 'card');
       var ph = el('div', 'ph');
-      if (p.img) { var im = el('img'); im.src = p.img; im.alt = p.name; im.loading = 'lazy'; ph.appendChild(im); }
+      if (p.img) {
+        var im = el('img'); im.src = p.img; im.alt = p.name; im.loading = 'lazy';
+        im.onerror = function () { try { window.__ezRaw(im); } catch (e) { im.style.visibility = 'hidden'; } };
+        ph.appendChild(im);
+      }
       else ph.textContent = 'صورة قريبًا';
       c.appendChild(ph);
       var b = el('div', 'body');
@@ -356,7 +406,7 @@
     });
     var logos = '<img src="logo.png" alt="موقع عزبة زكي" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block">';
     if (shop.logo) {
-      logos += '<img src="' + String(shop.logo).replace(/"/g, '') + '" alt="" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block;margin-inline-start:12px">';
+      logos += '<img onerror="var r=(function(u){var m=String(u||'').match(/^(?:https?:\/\/ezbet-zaki\.github\.io\/)?(data\/[^?]+)/);return m?'https://raw.githubusercontent.com/ezbet-zaki/ezbet-zaki.github.io/main/'+m[1]:''})(this.src);if(r&&this.getAttribute('data-raw')!=='1'){this.setAttribute('data-raw','1');this.src=r}else{this.style.display='none'}" src="' + String(shop.logo).replace(/"/g, '') + '" alt="" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block;margin-inline-start:12px">';
     }
     var box = document.createElement('div');
     box.id = 'pzBox';
@@ -379,7 +429,7 @@
     });
     var logos = '<img src="logo.png" alt="موقع عزبة زكي" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block">';
     if (shop.logo) {
-      logos += '<img src="' + String(shop.logo).replace(/"/g, '') + '" alt="' + String(shop.name || 'المحل').replace(/[<>"&]/g, '') + '" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block;margin-inline-start:12px">';
+      logos += '<img onerror="var r=(function(u){var m=String(u||'').match(/^(?:https?:\/\/ezbet-zaki\.github\.io\/)?(data\/[^?]+)/);return m?'https://raw.githubusercontent.com/ezbet-zaki/ezbet-zaki.github.io/main/'+m[1]:''})(this.src);if(r&&this.getAttribute('data-raw')!=='1'){this.setAttribute('data-raw','1');this.src=r}else{this.style.display='none'}" src="' + String(shop.logo).replace(/"/g, '') + '" alt="' + String(shop.name || 'المحل').replace(/[<>"&]/g, '') + '" style="width:78px;height:78px;border-radius:50%;border:2px solid #d19a12;background:#fff;object-fit:cover;display:block;margin-inline-start:12px">';
     }
     var box = document.createElement('div');
     box.id = 'pzBox';
@@ -412,7 +462,7 @@
         box.className = 'shoprate';
         box.innerHTML = '<span class="st">★</span><span>' + ar(r.avg) + ' من ٥ — ' + (r.count === 1 ? 'تقييم واحد' : ar(r.count) + ' تقييم') + '</span>';
       })();
-      if (d.shop.logo) { $('shopLogo').src = d.shop.logo; $('shopLogo').hidden = false; $('shopLogoPh').style.display = 'none'; }
+      setShopLogo(d.shop.logo);
       var up = d.shop.updated ? new Date(d.shop.updated) : null;
       if (up && !isNaN(up)) {
         var s = up.toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'long' });
