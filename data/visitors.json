@@ -2,7 +2,7 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 54,
+   "hits": 55,
    "pages": {
     "/shop.html": 36,
     "/news-damietta-port-30dec.html": 1,
@@ -15,20 +15,21 @@
     "/weather.html": 1,
     "/news-sports-bulletin-3112.html": 2,
     "/news-weather-3112.html": 2,
-    "/sports.html": 1
+    "/sports.html": 1,
+    "/news-nursery-kafr-eltera-amar.html": 1
    },
    "days": {
     "2026-12-30": 36,
-    "2026-12-31": 18
+    "2026-12-31": 19
    },
    "name": "",
    "phone": "",
    "country": "US",
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
-   "ref": "مباشر",
-   "last": "2026-12-31T08:29:11.333Z",
-   "lastPage": "/shop.html"
+   "ref": "جوجل",
+   "last": "2026-12-31T08:39:12.103Z",
+   "lastPage": "/news-nursery-kafr-eltera-amar.html"
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
@@ -203,13 +204,13 @@
    }
   },
   "2026-12-31": {
-   "hits": 44,
+   "hits": 45,
    "vids": {
-    "v0e6nc6cm0": 18,
+    "v0e6nc6cm0": 19,
     "vm1p7zqk2m": 24,
     "vchqxfct09": 2
    }
   }
  },
- "updated": "2026-12-31T08:29:11.333Z"
+ "updated": "2026-12-31T08:39:12.103Z"
 }
