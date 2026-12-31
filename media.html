@@ -35,6 +35,7 @@ body{font-family:Cairo,system-ui,Arial,sans-serif;background:var(--bg);color:var
 .card .ph span{font-size:11px;color:#93a0b1;font-weight:700}
 .card .in{padding:8px 9px 10px}
 .card .nm{font-size:11px;font-weight:800;color:var(--txt);direction:ltr;text-align:left;word-break:break-all;line-height:1.45;max-height:2.9em;overflow:hidden}
+.card .nm.lb{direction:rtl;text-align:right;font-size:12.5px;word-break:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .mt{font-size:10.5px;color:var(--mut);font-weight:700;margin-top:3px}
 .card .btns{display:flex;gap:6px;margin-top:8px}
 .card button{flex:1;font:inherit;font-size:11.5px;font-weight:900;padding:7px 6px;border-radius:9px;border:1px solid #dbe6f2;background:#f2f6fb;color:#12233a;cursor:pointer}
@@ -84,7 +85,7 @@ body{font-family:Cairo,system-ui,Arial,sans-serif;background:var(--bg);color:var
   }
   function render(){
     var q=($('q').value||'').trim().toLowerCase();
-    var list=ITEMS.filter(function(it){return !q||it.f.toLowerCase().indexOf(q)>-1||(it.dir||'').toLowerCase().indexOf(q)>-1;});
+    var list=ITEMS.filter(function(it){return !q||it.f.toLowerCase().indexOf(q)>-1||String(it.lb||'').toLowerCase().indexOf(q)>-1;});
     var g=$('grid');g.innerHTML='';
     list.forEach(function(it){
       var c=document.createElement('div');c.className='card';
@@ -93,7 +94,8 @@ body{font-family:Cairo,system-ui,Arial,sans-serif;background:var(--bg);color:var
       im.onerror=function(){ph.innerHTML='<span>مش ظاهرة</span>';};
       ph.appendChild(im);
       var inn=document.createElement('div');inn.className='in';
-      var nm=document.createElement('div');nm.className='nm';nm.textContent=it.f;
+      var nm=document.createElement('div');nm.className='nm'+(it.lb?' lb':'');
+      nm.textContent=it.lb||it.f;nm.title=it.f;
       var mt=document.createElement('div');mt.className='mt';mt.textContent=kb(it.size)+(it.at?' • '+it.at:'');
       var bs=document.createElement('div');bs.className='btns';
       var b1=document.createElement('button');b1.className='gold';b1.textContent='انسخ الرابط';
@@ -114,7 +116,7 @@ body{font-family:Cairo,system-ui,Arial,sans-serif;background:var(--bg);color:var
       .then(function(j){
         var items=(j&&j.items)||[];
         if(!items.length)throw new Error('empty');
-        return items.map(function(x){return {f:x.f,url:x.url,size:x.size,at:x.at||''};});
+        return items.map(function(x){return {f:x.f,url:x.url,size:x.size,at:x.at||'',lb:x.label||''};});
       });
   }
   function loadApi(){

@@ -2225,6 +2225,29 @@ def media_index():
             _rel = '%s/%s' % (_d, _n)
             _at = dates.get(_rel) or datetime.datetime.fromtimestamp(os.stat(_p).st_mtime).strftime('%Y-%m-%d')
             items.append({'f': _n, 'dir': _d, 'url': _rel, 'size': os.stat(_p).st_size, 'at': _at})
+    labels = {}
+    try:
+        for _sf in _gm.glob(os.path.join(ROOT, 'data', 'shop-*.json')):
+            try:
+                _sd = json.load(open(_sf, encoding='utf-8'))
+            except Exception:
+                continue
+            _sh = _sd.get('shop', _sd) if isinstance(_sd, dict) else {}
+            if not isinstance(_sh, dict):
+                continue
+            _lg = (_sh.get('logo') or '').split('?')[0]
+            if _lg:
+                labels[_lg] = 'شعار ' + (_sh.get('name') or 'المحل')
+            for _pr in (_sh.get('products') or []):
+                if not isinstance(_pr, dict):
+                    continue
+                _im = (_pr.get('img') or '').split('?')[0]
+                if _im and _pr.get('name'):
+                    labels.setdefault(_im, _pr['name'])
+    except Exception:
+        labels = {}
+    for _it in items:
+        _it['label'] = labels.get(_it['url'], '')
     items.sort(key=lambda x: (x['at'], x['f']), reverse=True)
     _out = {'generated': datetime.datetime.now().strftime('%Y-%m-%dT%H:%M'),
             'count': len(items), 'items': items}
