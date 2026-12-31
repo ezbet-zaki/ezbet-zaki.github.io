@@ -519,6 +519,24 @@
    "ref": "مباشر",
    "last": "2026-12-31T22:28:52.947Z",
    "lastPage": "/"
+  },
+  "vpsjy6eq6g": {
+   "first": "2026-12-31T23:09:31.562Z",
+   "hits": 1,
+   "pages": {
+    "/news-sharbin-clinic-31dec.html": 1
+   },
+   "days": {
+    "2026-12-31": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2026-12-31T23:09:31.562Z",
+   "lastPage": "/news-sharbin-clinic-31dec.html"
   }
  },
  "days": {
@@ -536,7 +554,7 @@
    }
   },
   "2026-12-31": {
-   "hits": 123,
+   "hits": 124,
    "vids": {
     "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 44,
@@ -558,9 +576,10 @@
     "vbhqak0w3l": 1,
     "v7hxt0s24f": 1,
     "vihn70s5hw": 1,
-    "vbbnfvy86u": 2
+    "vbbnfvy86u": 2,
+    "vpsjy6eq6g": 1
    }
   }
  },
- "updated": "2026-12-31T22:28:52.947Z"
+ "updated": "2026-12-31T23:09:31.562Z"
 }
