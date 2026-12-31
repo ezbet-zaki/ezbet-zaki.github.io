@@ -244,6 +244,24 @@
    "ref": "مباشر",
    "last": "2026-12-31T11:04:02.197Z",
    "lastPage": "/sports.html"
+  },
+  "ve4hije7ek": {
+   "first": "2026-12-31T12:53:14.225Z",
+   "hits": 1,
+   "pages": {
+    "/": 1
+   },
+   "days": {
+    "2026-12-31": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2026-12-31T12:53:14.225Z",
+   "lastPage": "/"
   }
  },
  "days": {
@@ -261,16 +279,17 @@
    }
   },
   "2026-12-31": {
-   "hits": 75,
+   "hits": 76,
    "vids": {
     "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 24,
     "vchqxfct09": 2,
     "vdfamkhi74": 1,
     "v1cqq9hnwe": 1,
-    "vy623mhsta": 1
+    "vy623mhsta": 1,
+    "ve4hije7ek": 1
    }
   }
  },
- "updated": "2026-12-31T12:24:17.165Z"
+ "updated": "2026-12-31T12:53:14.225Z"
 }
