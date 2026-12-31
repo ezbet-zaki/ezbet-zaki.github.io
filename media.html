@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#001a3f">
+<title>مكتبة الصور — عزبة زكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<style>
+:root{--navy:#001a3f;--navy2:#0d2a4a;--gold:#d19a12;--gold2:#f9cd4f;--bg:#eef2f8;--line:#d7e0ec;--txt:#12233b;--mut:#5b7189;--ok:#1f7a4d;--bad:#c8102e;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Cairo,system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 14px 90px}
+.top{background:linear-gradient(180deg,#001a3f,#0b2444);color:#fff;padding:10px 0;position:sticky;top:0;z-index:40;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.top__in{display:flex;align-items:center;gap:10px;max-width:1120px;margin:0 auto;padding:0 14px}
+.top img{width:38px;height:38px;border-radius:50%;background:#fff;object-fit:cover}
+.top__t{font-weight:900;font-size:17px;line-height:1.2}
+.top__t small{display:block;font-weight:600;font-size:11.5px;color:#a9c1e0}
+.top__st{margin-inline-start:auto;font-size:12px;font-weight:700;padding:5px 11px;border-radius:20px;background:#2b4a72;color:#cfe0f5;white-space:nowrap}
+.hide{background:#fff4d6;border:1px solid #e8c96a;border-radius:12px;padding:10px 13px;margin:14px 0;font-size:13px;font-weight:700;color:#7a5600}
+.bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.bar input{flex:1 1 240px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:14px}
+.bar input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(209,154,18,.16)}
+.bar .cnt{font-size:12.5px;font-weight:800;color:var(--mut);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.card .ph{aspect-ratio:1/1;background:#f3f6fb;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #eef2f7}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .ph span{font-size:11px;color:#93a0b1;font-weight:700}
+.card .in{padding:8px 9px 10px}
+.card .nm{font-size:11px;font-weight:800;color:var(--txt);direction:ltr;text-align:left;word-break:break-all;line-height:1.45;max-height:2.9em;overflow:hidden}
+.card .mt{font-size:10.5px;color:var(--mut);font-weight:700;margin-top:3px}
+.card .btns{display:flex;gap:6px;margin-top:8px}
+.card button{flex:1;font:inherit;font-size:11.5px;font-weight:900;padding:7px 6px;border-radius:9px;border:1px solid #dbe6f2;background:#f2f6fb;color:#12233a;cursor:pointer}
+.card button.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:transparent;color:#241a00}
+.card button:active{transform:translateY(1px)}
+.empty{background:#fff;border:1px dashed #c9d8e8;border-radius:14px;padding:26px;text-align:center;color:var(--mut);font-weight:700;font-size:13.5px}
+.toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:90vw;background:#0d2a4a;color:#fff;font-weight:800;font-size:13px;padding:10px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.28);opacity:0;transform:translateY(12px);transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="top"><div class="top__in">
+  <img src="logo-2027.png" alt="" onerror="this.style.display='none'">
+  <div class="top__t">مكتبة الصور<small>عزبة زكي — كل الصور المرفوعة</small></div>
+  <span class="top__st" id="st">بنجهّز…</span>
+</div></div>
+<div class="wrap">
+  <div class="hide">الصفحة دي مخفية عن الزوار: مش موجودة في القوائم ولا في خريطة الموقع، وممنوعة من الفهرسة في جوجل. بتستخدمها إدارة الموقع بس.</div>
+  <div class="bar">
+    <input id="q" placeholder="دوّر باسم الصورة…" autocomplete="off">
+    <span class="cnt" id="cnt"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>مفيش صور مطابقة.</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(v){return String(v==null?'':v).replace(/[0-9]/g,function(d){return AR.charAt(+d);});}
+  var $=function(id){return document.getElementById(id);};
+  var ITEMS=[];
+  function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on');},1900);}
+  function full(u){return location.origin+'/'+String(u).replace(/^\.?\//,'');}
+  function kb(n){return ar(Math.max(1,Math.round((n||0)/1024)))+' ك.ب';}
+  function copy(txt){
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('اتنسخ الرابط ✓');},function(){fallback(txt);});return;}
+    }catch(e){}
+    fallback(txt);
+  }
+  function fallback(txt){
+    var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('اتنسخ الرابط ✓');}catch(e){toast('انسخه يدوي: '+txt);}
+    ta.remove();
+  }
+  function render(){
+    var q=($('q').value||'').trim().toLowerCase();
+    var list=ITEMS.filter(function(it){return !q||it.f.toLowerCase().indexOf(q)>-1||(it.dir||'').toLowerCase().indexOf(q)>-1;});
+    var g=$('grid');g.innerHTML='';
+    list.forEach(function(it){
+      var c=document.createElement('div');c.className='card';
+      var ph=document.createElement('div');ph.className='ph';
+      var im=document.createElement('img');im.loading='lazy';im.alt='';im.src=it.url;
+      im.onerror=function(){ph.innerHTML='<span>مش ظاهرة</span>';};
+      ph.appendChild(im);
+      var inn=document.createElement('div');inn.className='in';
+      var nm=document.createElement('div');nm.className='nm';nm.textContent=it.f;
+      var mt=document.createElement('div');mt.className='mt';mt.textContent=kb(it.size)+(it.at?' • '+it.at:'');
+      var bs=document.createElement('div');bs.className='btns';
+      var b1=document.createElement('button');b1.className='gold';b1.textContent='انسخ الرابط';
+      b1.onclick=function(){copy(full(it.url));};
+      var b2=document.createElement('button');b2.textContent='فتح';
+      b2.onclick=function(){window.open(full(it.url),'_blank','noopener');};
+      bs.appendChild(b1);bs.appendChild(b2);
+      inn.appendChild(nm);inn.appendChild(mt);inn.appendChild(bs);
+      c.appendChild(ph);c.appendChild(inn);
+      g.appendChild(c);
+    });
+    $('cnt').textContent=ar(list.length)+' صورة';
+    $('empty').hidden=list.length>0;
+  }
+  function loadIndex(){
+    return fetch('data/media-index.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('no');return r.json();})
+      .then(function(j){
+        var items=(j&&j.items)||[];
+        if(!items.length)throw new Error('empty');
+        return items.map(function(x){return {f:x.f,url:x.url,size:x.size,at:x.at||''};});
+      });
+  }
+  function loadApi(){
+    return fetch('https://api.github.com/repos/ezbet-zaki/ezbet-zaki.github.io/contents/data',{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('no');return r.json();})
+      .then(function(arr){
+        return (arr||[]).filter(function(x){return x.type==='file'&&/\.(jpg|jpeg|png|webp|gif)$/i.test(x.name);})
+          .map(function(x){return {f:x.name,url:'data/'+x.name,size:x.size,at:''};});
+      });
+  }
+  loadIndex().catch(function(){return loadApi();}).then(function(items){
+    ITEMS=items.slice().sort(function(a,b){return String(b.at).localeCompare(String(a.at))||a.f.localeCompare(b.f);});
+    $('st').textContent=ar(ITEMS.length)+' صورة';
+    render();
+  }).catch(function(){
+    $('st').textContent='مش لاقي الصور';
+    $('empty').hidden=false;$('empty').textContent='مش قادر أحمّل فهرس الصور. حدّث الصفحة بعد شوية.';
+  });
+  $('q').addEventListener('input',render);
+})();
+</script>
+</body>
+</html>

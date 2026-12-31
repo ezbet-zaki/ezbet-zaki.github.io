@@ -73,6 +73,23 @@
   .imgrow .file{flex:0 0 auto;font-size:12.5px}
   input[type=file]{display:none}
   .filebtn{display:inline-block;background:linear-gradient(180deg,var(--gold-a),var(--gold-b));color:#0b1c33;padding:9px 13px;border-radius:10px;font-weight:900;font-size:12.5px;cursor:pointer;border:0}
+  .libbtn{background:#f2f6fb;color:#12233a;border:1px dashed #c9d8e8;cursor:pointer;font-family:inherit}
+  .libov{position:fixed;inset:0;background:rgba(6,20,38,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0}
+  @media(min-width:700px){.libov{align-items:center;padding:18px}}
+  .libbox{background:#fff;width:100%;max-width:760px;max-height:88vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 30px rgba(0,0,0,.3)}
+  @media(min-width:700px){.libbox{border-radius:16px}}
+  .libh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #e6ecf4}
+  .libh b{font-size:15px;font-weight:900;color:#0d2a4a}
+  .libx{margin-inline-start:auto;background:#f2f6fb;border:1px solid #dbe6f2;color:#12233a;border-radius:10px;width:34px;height:34px;font-size:15px;font-weight:900;cursor:pointer;line-height:1}
+  .libs{padding:10px 14px 0}
+  .libs input{width:100%;background:#fff;border:1px solid #dbe6f2;border-radius:11px;padding:10px 12px;font:inherit;font-size:13.5px}
+  .libg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;padding:12px 14px;overflow:auto}
+  .libit{border:2px solid #e6ecf4;border-radius:11px;overflow:hidden;background:#f7f9fc;cursor:pointer;padding:0;display:block;aspect-ratio:1/1}
+  .libit img{width:100%;height:100%;object-fit:cover;display:block}
+  .libit:hover{border-color:var(--gold)}
+  .libf{padding:9px 14px 13px;border-top:1px solid #eef2f7;font-size:12px;font-weight:800}
+  .libf a{color:#0d2a4a;text-decoration:underline}
+  .libmsg{grid-column:1/-1;text-align:center;color:#5b7189;font-weight:800;font-size:12.5px;padding:18px 6px}
   @media print{
     @page{size:A4;margin:10mm}
     html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;min-height:0!important}
@@ -233,6 +250,7 @@
           <input id="slogo" placeholder="https://…" dir="ltr">
         </div>
         <label class="filebtn" for="slogofile">شعار من الجهاز</label>
+        <button class="filebtn libbtn" type="button" id="slogoLib">من مكتبة الصور</button>
         <input id="slogofile" type="file" accept="image/*">
         <img id="slogothumb" class="thumb" alt="" hidden>
         <span id="slogothumbPh" class="thumbph" hidden>مفيش شعار</span>
@@ -264,6 +282,7 @@
         <div class="imgrow">
           <input id="pimg" placeholder="https://…" dir="ltr" style="flex:1 1 220px">
           <label class="filebtn" for="pfile">صورة من الجهاز</label>
+          <button class="filebtn libbtn" type="button" id="pimgLib">من مكتبة الصور</button>
           <input id="pfile" type="file" accept="image/*">
           <img id="pthumb" class="thumb" alt="" hidden>
           <span id="pthumbPh" class="thumbph" hidden>مفيش صورة</span>
@@ -496,6 +515,15 @@
       var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*';
       fl.setAttribute('for', 'pf-' + p.id); fi.id = 'pf-' + p.id;
       row.appendChild(fl); row.appendChild(fi);
+      var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'filebtn libbtn'; lb.textContent = 'من المكتبة';
+      lb.onclick = function () {
+        openLib(function (u) {
+          p.img = u; ii.value = u; markDirty('img');
+          try { th.src = u; th.hidden = false; thPh.hidden = true; } catch (e) {}
+          setStatus($('status'), 'اتاختارت صورة من المكتبة ✓ — دوس «حفظ تعديلات المنتجات الحالية».', true);
+        });
+      };
+      row.appendChild(lb);
       var th = document.createElement('img'); th.className = 'thumb'; th.alt = '';
       var thPh = document.createElement('span'); thPh.className = 'thumbph'; thPh.textContent = 'مفيش صورة'; thPh.hidden = true;
       th.onerror = function () { th.hidden = true; thPh.hidden = false; };
@@ -1173,6 +1201,70 @@
       .catch(function () { setStatus($('status'), 'مش قادر أوصل للسيرفر.', false); });
     });
   }
+
+  /* ===== مكتبة الصور: اختار صورة مرفوعة قبل كده بدل رفع جديد ===== */
+  var LIB = null;
+  function libLoad() {
+    if (LIB) return Promise.resolve(LIB);
+    return fetch('data/media-index.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('no'); return r.json(); })
+      .then(function (j) { LIB = (j && j.items) || []; return LIB; });
+  }
+  function openLib(cb) {
+    var ov = document.createElement('div'); ov.className = 'libov';
+    var box = document.createElement('div'); box.className = 'libbox';
+    var hd = document.createElement('div'); hd.className = 'libh';
+    var tt = document.createElement('b'); tt.textContent = 'مكتبة الصور';
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'libx'; x.textContent = '✕'; x.setAttribute('aria-label', 'إغلاق');
+    hd.appendChild(tt); hd.appendChild(x);
+    var sb = document.createElement('div'); sb.className = 'libs';
+    var q = document.createElement('input'); q.placeholder = 'دوّر باسم الصورة…'; q.autocomplete = 'off';
+    sb.appendChild(q);
+    var g = document.createElement('div'); g.className = 'libg';
+    var ft = document.createElement('div'); ft.className = 'libf';
+    var a = document.createElement('a'); a.href = 'media.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'افتح صفحة مكتبة الصور';
+    ft.appendChild(a);
+    box.appendChild(hd); box.appendChild(sb); box.appendChild(g); box.appendChild(ft); ov.appendChild(box);
+    document.body.appendChild(ov);
+    function close() { try { ov.remove(); } catch (e) {} }
+    x.onclick = close;
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+    function draw(items) {
+      var s = (q.value || '').trim().toLowerCase();
+      var list = items.filter(function (it) { return !s || it.f.toLowerCase().indexOf(s) > -1; });
+      g.innerHTML = '';
+      if (!list.length) { var m = document.createElement('div'); m.className = 'libmsg'; m.textContent = 'مفيش صور مطابقة.'; g.appendChild(m); return; }
+      list.forEach(function (it) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'libit'; b.title = it.f;
+        var im = document.createElement('img'); im.loading = 'lazy'; im.alt = it.f; im.src = it.url;
+        b.appendChild(im);
+        b.onclick = function () { close(); try { cb(it.url); } catch (e) {} };
+        g.appendChild(b);
+      });
+    }
+    var m0 = document.createElement('div'); m0.className = 'libmsg'; m0.textContent = 'بنجهّز الصور…'; g.appendChild(m0);
+    libLoad().then(function (items) { draw(items); q.oninput = function () { draw(items); }; })
+      .catch(function () { g.innerHTML = ''; var m = document.createElement('div'); m.className = 'libmsg'; m.textContent = 'مش قادر أحمّل مكتبة الصور. جرّب تحديث الصفحة.'; g.appendChild(m); });
+    setTimeout(function () { try { q.focus(); } catch (e) {} }, 120);
+  }
+
+  $('slogoLib').onclick = function () {
+    openLib(function (u) {
+      $('slogo').value = u; LOGO_DIRTY = true; KEEP_LOGO_PREVIEW = '';
+      var th = $('slogothumb'); th.src = u; th.hidden = false;
+      var ph = $('slogothumbPh'); if (ph) ph.hidden = true;
+      setStatus($('status'), 'الشعار اتاختار من المكتبة ✓ — بنحفظه…', true);
+      try { saveShopInfo(); } catch (e) {}
+    });
+  };
+  $('pimgLib').onclick = function () {
+    openLib(function (u) {
+      $('pimg').value = u;
+      var th = $('pthumb'); th.src = u; th.hidden = false;
+      var ph = $('pthumbPh'); if (ph) ph.hidden = true;
+      setStatus($('status'), 'الصورة اتاختارت من المكتبة ✓ — كمّل «إضافة للقائمة».', true);
+    });
+  };
 
   $('slogofile').addEventListener('change', function () {
     var f = $('slogofile').files && $('slogofile').files[0];

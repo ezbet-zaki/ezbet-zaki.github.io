@@ -2192,3 +2192,45 @@ bust_assets()
 no_cache_meta()
 ny_home_only()
 recap_banner()
+
+
+def media_index():
+    """فهرس مكتبة الصور — كل الصور المرفوعة في data/ و logos/ (بيتولّد مع كل بناء)"""
+    import glob as _gm
+    exts = ('.jpg', '.jpeg', '.png', '.webp', '.gif')
+    dates = {}
+    try:
+        _g = _sp.run(['git', 'log', '--name-only', '--format=@%ad', '--date=short', '-n', '400',
+                      '--', 'data', 'logos'], cwd=ROOT, capture_output=True, text=True).stdout or ''
+        _cur = ''
+        for _ln in _g.splitlines():
+            _ln = _ln.strip()
+            if not _ln:
+                continue
+            if _ln.startswith('@'):
+                _cur = _ln[1:]
+            elif _ln not in dates:
+                dates[_ln] = _cur
+    except Exception:
+        dates = {}
+    items = []
+    for _d in ('data', 'logos'):
+        _base = os.path.join(ROOT, _d)
+        if not os.path.isdir(_base):
+            continue
+        for _p in _gm.glob(os.path.join(_base, '*')):
+            if not os.path.isfile(_p) or not _p.lower().endswith(exts):
+                continue
+            _n = os.path.basename(_p)
+            _rel = '%s/%s' % (_d, _n)
+            _at = dates.get(_rel) or datetime.datetime.fromtimestamp(os.stat(_p).st_mtime).strftime('%Y-%m-%d')
+            items.append({'f': _n, 'dir': _d, 'url': _rel, 'size': os.stat(_p).st_size, 'at': _at})
+    items.sort(key=lambda x: (x['at'], x['f']), reverse=True)
+    _out = {'generated': datetime.datetime.now().strftime('%Y-%m-%dT%H:%M'),
+            'count': len(items), 'items': items}
+    open(os.path.join(ROOT, 'data', 'media-index.json'), 'w', encoding='utf-8').write(
+        json.dumps(_out, ensure_ascii=False, indent=1))
+    print('media index: %d images' % len(items))
+
+
+media_index()
