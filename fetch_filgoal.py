@@ -180,6 +180,8 @@ def main():
             if order is None:
                 if 'الدوري المصري' in champ and 'القسم' not in champ:
                     order = 5   # الدوري المصري الممتاز — قسم لوحده في الصفحة
+                elif 'كأس مصر' in champ:
+                    order = 73  # كأس مصر — قسم منفصل عن الدوري (سيدات/ناشئين مستبعدين فوق)
                 else:
                     continue
             key = (m.get('HomeTeamName'), m.get('AwayTeamName'), (m.get('Date') or '')[:10])
