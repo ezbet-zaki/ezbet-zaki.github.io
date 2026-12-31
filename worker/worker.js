@@ -1599,7 +1599,7 @@ async function ownerAct(env, body) {
   if (act === 'shop-pause') {
     const on = !!body.paused;
     await shopStateWrite(env, slug, { paused: on, at: new Date().toISOString() });
-    await shopLogAppend(env, slug, 'owner', on ? 'إيقاف المحل' : 'تشغيل المحل', (shop && shop.name) || slug);
+    await shopLogAppend(env, slug, 'owner', on ? 'إيقاف صفحة العرض' : 'تشغيل صفحة العرض', (shop && shop.name) || slug);
     return { paused: on };
   }
   if (act === 'complaint-reply') {
@@ -2205,7 +2205,7 @@ async function shopHandle(req, env, u) {
   }
   if (part === 'order') {
     const preOrd = await shopRead(env, String(body.slug || 'demo')).catch(function () { return null; });
-    if (preOrd && preOrd.paused) return shopJson({ ok: false, error: 'هذا المحل متوقف مؤقتًا — مش بنستقبل طلبات دلوقتي.' }, 403);
+    if (preOrd && preOrd.paused) return shopJson({ ok: false, error: 'صفحة عرض المحل متوقفة دلوقتي — مش بنستقبل طلبات.' }, 403);
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
     try {
@@ -2319,7 +2319,7 @@ async function shopHandle(req, env, u) {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
     const preShop = await shopRead(env, slug).catch(function () { return null; });
-    if (preShop && preShop.paused) return shopJson({ ok: false, error: 'المحل بتاعك موقوف من الإدارة — الرجاء التواصل مع فريق الدعم.' }, 403);
+    // صفحة العرض الموقوفة مش بتمنع صاحب المحل من الإضافة والتعديل — بس بتمنع العرض للزوار.
     const products = shopCleanList(body.products);
     if (!products.length) return shopJson({ ok: false, error: 'مفيش منتجات سليمة.' }, 400);
     const cur = await shopRead(env, slug);
