@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="shopbuild" content="8913f9afa0">
+<meta name="shopbuild" content="2f6aafde0c">
 <script>
 /* تحديث ذاتي: لو المتصفح شايل نسخة قديمة من الصفحة، بنشوف نسخة السيرفر وبنعيد التحميل لو مختلفة */
 (function () {
@@ -402,6 +402,8 @@
   function renderPauseCtl(sh) {
     var old1 = document.getElementById('pausedBanner'); if (old1) old1.remove();
     var old2 = document.getElementById('pauseCtl'); if (old2) old2.remove();
+    /* الزرار بيظهر بس لما السيرفر يبقى بيبلّغ مصدر الإيقاف (pausedBy) — يعني النسخة الجديدة اتنشرت */
+    if (!('pausedBy' in sh)) return;
     var paused = !!sh.paused;
     var byAdmin = String(sh.pausedBy || '') === 'admin';
     var wrap = document.querySelector('.wrap');
