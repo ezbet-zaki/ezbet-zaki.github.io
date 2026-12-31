@@ -4,8 +4,19 @@
  "logo": "data/shop-demo-logo-e42215b9.jpg?v=1798668457547",
  "phone": "",
  "currency": "ج.م",
- "updated": "2026-12-30T22:29:19.159Z",
+ "updated": "2026-12-31T07:11:38.968Z",
  "products": [
+  {
+   "id": "pb86n3h16",
+   "name": "منتج تجربة الإيقاف",
+   "price": 25,
+   "was": 0,
+   "qty": 10,
+   "unit": "كيس",
+   "cat": "بقالة",
+   "img": "",
+   "avail": true
+  },
   {
    "id": "pagjw95",
    "name": "شيبسي بالجبنة",
@@ -325,6 +336,5 @@
    "img": "data/shop-demo-img2-p28.jpg",
    "avail": false
   }
- ],
- "paused": false
+ ]
 }
