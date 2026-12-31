@@ -224,6 +224,24 @@
    "ref": "مباشر",
    "last": "2026-12-31T11:03:55.753Z",
    "lastPage": "/weather.html"
+  },
+  "vy623mhsta": {
+   "first": "2026-12-31T11:04:02.197Z",
+   "hits": 1,
+   "pages": {
+    "/sports.html": 1
+   },
+   "days": {
+    "2026-12-31": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "US",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "مباشر",
+   "last": "2026-12-31T11:04:02.197Z",
+   "lastPage": "/sports.html"
   }
  },
  "days": {
@@ -241,15 +259,16 @@
    }
   },
   "2026-12-31": {
-   "hits": 65,
+   "hits": 66,
    "vids": {
     "v0e6nc6cm0": 37,
     "vm1p7zqk2m": 24,
     "vchqxfct09": 2,
     "vdfamkhi74": 1,
-    "v1cqq9hnwe": 1
+    "v1cqq9hnwe": 1,
+    "vy623mhsta": 1
    }
   }
  },
- "updated": "2026-12-31T11:03:55.753Z"
+ "updated": "2026-12-31T11:04:02.197Z"
 }
