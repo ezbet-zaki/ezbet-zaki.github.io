@@ -196,6 +196,13 @@
     <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
     <div style="margin-top:12px"><button class="btn-gold" id="loginBtn" type="button">دخول</button></div>
     <div class="status" id="loginStatus"></div>
+    <div style="margin-top:10px;text-align:center"><button type="button" id="forgotBtn" style="background:none;border:0;color:#0d2a4a;font:inherit;font-weight:800;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px">نسيت كلمة السر؟</button></div>
+    <div id="forgotBox" style="display:none;margin-top:10px;border-top:1px dashed #d8dee7;padding-top:10px">
+      <label for="forgotTxt">رسالتك للإدارة</label>
+      <textarea id="forgotTxt" rows="3" style="width:100%;box-sizing:border-box"></textarea>
+      <div style="margin-top:8px"><button class="btn-gold" id="forgotSend" type="button">ابعت للإدارة</button></div>
+      <div class="status" id="forgotStatus"></div>
+    </div>
   </section>
 
   <section id="panel" class="hide">
@@ -1239,6 +1246,43 @@
 
   fillCats();
   $('loginBtn').onclick = login;
+  /* نسيت كلمة السر: رسالة جاهزة تروح للإدارة من غير باسورد */
+  (function () {
+    var fb = document.getElementById('forgotBtn');
+    var box = document.getElementById('forgotBox');
+    var txt = document.getElementById('forgotTxt');
+    var send = document.getElementById('forgotSend');
+    var st = document.getElementById('forgotStatus');
+    if (!fb || !box || !txt || !send) return;
+    var SHOP_TITLE = '';
+    try {
+      fetch(WORKER + '/shop/data?slug=' + encodeURIComponent(slug) + '&t=' + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.ok && j.shop && j.shop.name) SHOP_TITLE = j.shop.name; })
+        .catch(function () {});
+    } catch (e) {}
+    fb.onclick = function () {
+      box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+      if (box.style.display === 'block' && !txt.value.trim()) {
+        txt.value = 'نسيت كلمة سر إدارة محل ' + (SHOP_TITLE || slug) + ' — محتاج إعادة تعيين.';
+      }
+    };
+    send.onclick = function () {
+      var v = String(txt.value || '').trim();
+      if (v.length < 5) { st.className = 'status bad'; st.textContent = 'اكتب رسالتك الأول.'; return; }
+      send.disabled = true;
+      st.className = 'status';
+      st.textContent = 'بنبعت…';
+      fetch(WORKER + '/shop/help', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, text: v }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          send.disabled = false;
+          if (j && j.ok) { st.className = 'status ok'; st.textContent = 'وصلت للإدارة ✓ — هيتواصلوا معاك في أقرب وقت.'; txt.value = ''; }
+          else { st.className = 'status bad'; st.textContent = (j && j.error) || 'الرسالة مبعتتش — جرّب تاني.'; }
+        })
+        .catch(function () { send.disabled = false; st.className = 'status bad'; st.textContent = 'مش قادر أوصل للسيرفر — جرّب تاني.'; });
+    };
+  })();
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
   /* فتح تلقائي لو نفس المتصفح — من غير ما يطلب الباسورد تاني */
   /* القفل: الجلسة بس — أول ما المتصفح يتقفل، الباسورد يتطلب تاني.

@@ -2270,6 +2270,25 @@ async function shopHandle(req, env, u) {
       return shopJson({ ok: false, error: String(e.message || e) }, 400);
     }
   }
+  if (part === 'help') {
+    /* صاحب المحل نسي كلمة السر: بيبعت طلب للإدارة من غير باسورد (بحد أقصى رسالة كل ١٠ دقايق). */
+    const slug = String(body.slug || '');
+    if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
+    const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+    if (text.length < 5) return shopJson({ ok: false, error: 'اكتب رسالتك الأول.' }, 400);
+    const ip = String(req.headers.get('cf-connecting-ip') || '');
+    if (ip && env && env.EZ_STATE) {
+      const k = 'help:' + slug + ':' + ip;
+      try { const seen = await env.EZ_STATE.get(k); if (seen) return shopJson({ ok: false, error: 'وصلتنا رسالتك بالفعل — استنى شوية قبل ما تبعت تاني.' }, 429); } catch (e) {}
+      try { await env.EZ_STATE.put(k, '1', { expirationTtl: 600 }); } catch (e) {}
+    }
+    const doc = await shopChatRead(env, slug);
+    doc.msgs = doc.msgs || [];
+    doc.msgs.push({ id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), who: 'shop', text: text, help: true });
+    await shopChatWrite(env, slug, doc);
+    await shopLogAppend(env, slug, 'shop', 'طلب استعادة كلمة السر', text.slice(0, 60));
+    return shopJson({ ok: true });
+  }
   if (part === 'chat' || part === 'chat-list') {
     const slug = String(body.slug || 'demo');
     if (!SHOP_SLUG_OK.test(slug)) return shopJson({ ok: false, error: 'معرّف المحل غلط.' }, 400);
