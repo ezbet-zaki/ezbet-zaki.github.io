@@ -447,6 +447,24 @@
    "ref": "جوجل",
    "last": "2026-12-31T19:14:15.420Z",
    "lastPage": "/news-ahly-abdel-nasser-31dec.html"
+  },
+  "vbhqak0w3l": {
+   "first": "2026-12-31T19:42:47.185Z",
+   "hits": 1,
+   "pages": {
+    "/news-ahly-squad-petrojet-31dec.html": 1
+   },
+   "days": {
+    "2026-12-31": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2026-12-31T19:42:47.185Z",
+   "lastPage": "/news-ahly-squad-petrojet-31dec.html"
   }
  },
  "days": {
@@ -464,7 +482,7 @@
    }
   },
   "2026-12-31": {
-   "hits": 118,
+   "hits": 119,
    "vids": {
     "v0e6nc6cm0": 46,
     "vm1p7zqk2m": 44,
@@ -482,9 +500,10 @@
     "v1g1wgvbt1": 1,
     "vcxeekv7tc": 2,
     "vj5f531fda": 1,
-    "vgv3qf075t": 1
+    "vgv3qf075t": 1,
+    "vbhqak0w3l": 1
    }
   }
  },
- "updated": "2026-12-31T19:14:15.420Z"
+ "updated": "2026-12-31T19:42:47.185Z"
 }
