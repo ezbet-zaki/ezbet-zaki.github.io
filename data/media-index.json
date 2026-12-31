@@ -1,12 +1,33 @@
 {
- "generated": "2026-12-31T09:50",
- "count": 61,
+ "generated": "2026-12-31T09:53",
+ "count": 65,
  "items": [
+  {
+   "f": "shop-demo-pagjw95-e5b01780.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-pagjw95-e5b01780.jpg",
+   "size": 49630,
+   "at": "2026-12-31"
+  },
+  {
+   "f": "shop-demo-pagjw95-e42215b9.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-pagjw95-e42215b9.jpg",
+   "size": 112406,
+   "at": "2026-12-31"
+  },
   {
    "f": "shop-demo-pagjw95-54c7edcd.jpg",
    "dir": "data",
    "url": "data/shop-demo-pagjw95-54c7edcd.jpg",
    "size": 58292,
+   "at": "2026-12-31"
+  },
+  {
+   "f": "shop-demo-pagjw95-4d324a93.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-pagjw95-4d324a93.jpg",
+   "size": 33116,
    "at": "2026-12-31"
   },
   {
@@ -42,6 +63,13 @@
    "dir": "data",
    "url": "data/shop-demo-logo-3f4cf390.jpg",
    "size": 112222,
+   "at": "2026-12-31"
+  },
+  {
+   "f": "shop-demo-logo-2747d532.jpg",
+   "dir": "data",
+   "url": "data/shop-demo-logo-2747d532.jpg",
+   "size": 58163,
    "at": "2026-12-31"
   },
   {

@@ -2234,3 +2234,19 @@ def media_index():
 
 
 media_index()
+
+
+def shop_build_stamp():
+    """بصمة نسخة لوحة المحل — الصفحة بتقارنها بنسخة السيرفر وتحدّث نفسها لو المتصفح شايل نسخة قديمة"""
+    p = os.path.join(OUT, 'shop-admin.html')
+    if not os.path.exists(p):
+        return
+    h = open(p, encoding='utf-8').read()
+    h = re.sub(r'<meta name="shopbuild" content="[0-9a-f]*">', '<meta name="shopbuild" content="">', h)
+    b = hashlib.md5(h.encode('utf-8')).hexdigest()[:10]
+    h = h.replace('<meta name="shopbuild" content="">', '<meta name="shopbuild" content="%s">' % b, 1)
+    open(p, 'w', encoding='utf-8').write(h)
+    print('shop build stamp: %s' % b)
+
+
+shop_build_stamp()

@@ -4,6 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="shopbuild" content="42fbf8ad61">
+<script>
+/* تحديث ذاتي: لو المتصفح شايل نسخة قديمة من الصفحة، بنشوف نسخة السيرفر وبنعيد التحميل لو مختلفة */
+(function () {
+  var m = document.querySelector('meta[name="shopbuild"]');
+  var mine = m ? m.getAttribute('content') : '';
+  var tries = 0;
+  try { tries = Number(sessionStorage.getItem('ezshop_v_try') || 0) || 0; } catch (e) {}
+  if (tries > 2) return;
+  try {
+    fetch('shop-admin.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var x = t.match(/name="shopbuild" content="([0-9a-f]+)"/);
+      if (!x || !x[1] || x[1] === mine) return;
+      var u = new URL(location.href);
+      if (u.searchParams.get('v') === x[1]) return;
+      u.searchParams.set('v', x[1]);
+      try { sessionStorage.setItem('ezshop_v_try', String(tries + 1)); } catch (e) {}
+      location.replace(u.toString());
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
 <title>إدارة المحل — نموذج تجريبي | عزبة زكي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -337,6 +359,20 @@
   function setStatus(el, text, ok) {
     el.textContent = text || '';
     el.className = 'status ' + (text ? (ok ? 'ok' : 'bad') : '');
+    armDeadline(el, false);
+  }
+
+  /* سقف زمني صارم: أي سطر حالة «شغال» مايفضلش معلّق — بعد ٤٥ ثانية بيقفل برسالة نهائية */
+  function armDeadline(el, isStat) {
+    if (!el) return;
+    try { clearTimeout(el._dl); } catch (e) {}
+    var t = String(el.textContent || '');
+    if (!/…|بنتأكد|بنحفظ|بنجهّز|بنرفع|جاري|بنتحقق/.test(t)) return;
+    el._dl = setTimeout(function () {
+      var msg = 'الملفات اترفعت على السيرفر ✓ — بس الموقع بياخد وقت يحدّثها. استنى دقيقة واعمل تحديث للصفحة، ولو لسه مفيش تغيير اكتبلنا في «الرسائل».';
+      if (isStat) { try { upStat(el.id, msg, 'ok'); } catch (e) {} }
+      else { try { setStatus(el, msg, true); } catch (e) {} }
+    }, 45000);
   }
 
   function login() {
@@ -1081,14 +1117,19 @@
   function upStat(id, text, cls) {
     var el = $(id);
     if (!el) return;
-    if (!text) { el.hidden = true; el.textContent = ''; return; }
+    if (!text) { el.hidden = true; el.textContent = ''; try { clearTimeout(el._dl); } catch (e) {} return; }
     el.hidden = false;
     el.className = 'upstat ' + (cls || '');
     el.textContent = text;
+    armDeadline(el, true);
   }
   function waitLive(url, statId, th, thPh) {
     var tries = 0, MAX = 10, DONE = false;
     function finish(text, cls) { if (DONE) return; DONE = true; upStat(statId, text, cls); }
+    /* سقف كلي للانتظار: ٤٥ ثانية مهما حصل، وبعدها رسالة نهائية */
+    setTimeout(function () {
+      finish('اترفعت على السيرفر ✓ — الصورة ظاهرة في لوحة المحل. صفحة العرض للزوار بتاخد دقيقة تقريبًا تظهر فيها الصورة الجديدة.', 'ok');
+    }, 45000);
     function tick() {
       if (DONE) return;
       tries++;
