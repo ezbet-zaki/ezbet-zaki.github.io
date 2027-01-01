@@ -609,6 +609,24 @@
    "ref": "جوجل",
    "last": "2027-01-01T12:53:04.405Z",
    "lastPage": "/news-dakahlia-bread-card-1jan.html"
+  },
+  "vyhje2iznh": {
+   "first": "2027-01-01T13:40:37.032Z",
+   "hits": 1,
+   "pages": {
+    "/news-dakahlia-post-pensions-jan-1jan.html": 1
+   },
+   "days": {
+    "2027-01-01": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2027-01-01T13:40:37.032Z",
+   "lastPage": "/news-dakahlia-post-pensions-jan-1jan.html"
   }
  },
  "days": {
@@ -653,14 +671,15 @@
    }
   },
   "2027-01-01": {
-   "hits": 4,
+   "hits": 5,
    "vids": {
     "vnxporqmms": 1,
     "vp5scfv0ax": 1,
     "vuxp796wvd": 1,
-    "vpb4ctttv7": 1
+    "vpb4ctttv7": 1,
+    "vyhje2iznh": 1
    }
   }
  },
- "updated": "2027-01-01T12:53:04.405Z"
+ "updated": "2027-01-01T13:40:37.032Z"
 }
