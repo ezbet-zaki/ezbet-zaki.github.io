@@ -537,6 +537,24 @@
    "ref": "مباشر",
    "last": "2026-12-31T23:10:54.487Z",
    "lastPage": "/news-sharbin-clinic-31dec.html"
+  },
+  "vnxporqmms": {
+   "first": "2027-01-01T09:06:37.231Z",
+   "hits": 1,
+   "pages": {
+    "/news-labour-jobs-bulletin-42-1jan.html": 1
+   },
+   "days": {
+    "2027-01-01": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2027-01-01T09:06:37.231Z",
+   "lastPage": "/news-labour-jobs-bulletin-42-1jan.html"
   }
  },
  "days": {
@@ -579,7 +597,13 @@
     "vbbnfvy86u": 2,
     "vpsjy6eq6g": 2
    }
+  },
+  "2027-01-01": {
+   "hits": 1,
+   "vids": {
+    "vnxporqmms": 1
+   }
   }
  },
- "updated": "2026-12-31T23:10:54.487Z"
+ "updated": "2027-01-01T09:06:37.231Z"
 }
