@@ -756,6 +756,24 @@
    "ref": "جوجل",
    "last": "2027-01-01T18:41:50.478Z",
    "lastPage": "/news-refs-committee-r12-13-1jan.html"
+  },
+  "vjtlkgq4sf": {
+   "first": "2027-01-01T19:22:05.213Z",
+   "hits": 1,
+   "pages": {
+    "/": 1
+   },
+   "days": {
+    "2027-01-01": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "موبايل / تابلت — آيف",
+   "browser": "سفاري",
+   "ref": "فيسبوك",
+   "last": "2027-01-01T19:22:05.213Z",
+   "lastPage": "/"
   }
  },
  "days": {
@@ -800,7 +818,7 @@
    }
   },
   "2027-01-01": {
-   "hits": 15,
+   "hits": 16,
    "vids": {
     "vnxporqmms": 1,
     "vp5scfv0ax": 1,
@@ -814,9 +832,10 @@
     "vztnjtf09g": 1,
     "vef22ee5xr": 1,
     "vjxewnad08": 1,
-    "v0e6nc6cm0": 1
+    "v0e6nc6cm0": 1,
+    "vjtlkgq4sf": 1
    }
   }
  },
- "updated": "2027-01-01T19:21:54.743Z"
+ "updated": "2027-01-01T19:22:05.213Z"
 }
