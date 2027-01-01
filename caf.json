@@ -1,5 +1,5 @@
 {
- "updated_iso": "2027-01-01T18:34:33+02:00",
+ "updated_iso": "2027-01-01T18:39:48+02:00",
  "source": "FilGoal",
  "source_url": "https://www.filgoal.com/matches",
  "matches": [
@@ -207,7 +207,7 @@
    "status": "in",
    "hs": 0,
    "as": 0,
-   "minute": 71,
+   "minute": 76,
    "venue": "استاد السلام",
    "round": "دور الــ 16"
   },
