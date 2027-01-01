@@ -666,22 +666,22 @@
   },
   "vw7s2v9yuj": {
    "first": "2027-01-01T16:49:34.529Z",
-   "hits": 2,
+   "hits": 3,
    "pages": {
-    "/": 1,
+    "/": 2,
     "/news-labour-jobs-bulletin-42-1jan.html": 1
    },
    "days": {
-    "2027-01-01": 2
+    "2027-01-01": 3
    },
    "name": "",
    "phone": "",
    "country": "EG",
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
-   "ref": "داخل الموقع",
-   "last": "2027-01-01T16:49:42.999Z",
-   "lastPage": "/news-labour-jobs-bulletin-42-1jan.html"
+   "ref": "فيسبوك",
+   "last": "2027-01-01T16:49:54.334Z",
+   "lastPage": "/"
   }
  },
  "days": {
@@ -726,7 +726,7 @@
    }
   },
   "2027-01-01": {
-   "hits": 9,
+   "hits": 10,
    "vids": {
     "vnxporqmms": 1,
     "vp5scfv0ax": 1,
@@ -735,9 +735,9 @@
     "vyhje2iznh": 1,
     "vji1aul5jn": 1,
     "v1g8l1dcy4": 1,
-    "vw7s2v9yuj": 2
+    "vw7s2v9yuj": 3
    }
   }
  },
- "updated": "2027-01-01T16:49:42.999Z"
+ "updated": "2027-01-01T16:49:54.334Z"
 }
