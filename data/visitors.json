@@ -591,6 +591,24 @@
    "ref": "جوجل",
    "last": "2027-01-01T09:19:17.107Z",
    "lastPage": "/"
+  },
+  "vpb4ctttv7": {
+   "first": "2027-01-01T12:53:04.405Z",
+   "hits": 1,
+   "pages": {
+    "/news-dakahlia-bread-card-1jan.html": 1
+   },
+   "days": {
+    "2027-01-01": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2027-01-01T12:53:04.405Z",
+   "lastPage": "/news-dakahlia-bread-card-1jan.html"
   }
  },
  "days": {
@@ -635,13 +653,14 @@
    }
   },
   "2027-01-01": {
-   "hits": 3,
+   "hits": 4,
    "vids": {
     "vnxporqmms": 1,
     "vp5scfv0ax": 1,
-    "vuxp796wvd": 1
+    "vuxp796wvd": 1,
+    "vpb4ctttv7": 1
    }
   }
  },
- "updated": "2027-01-01T09:19:17.107Z"
+ "updated": "2027-01-01T12:53:04.405Z"
 }
