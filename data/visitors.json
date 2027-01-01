@@ -555,6 +555,24 @@
    "ref": "جوجل",
    "last": "2027-01-01T09:06:37.231Z",
    "lastPage": "/news-labour-jobs-bulletin-42-1jan.html"
+  },
+  "vp5scfv0ax": {
+   "first": "2027-01-01T09:10:02.187Z",
+   "hits": 1,
+   "pages": {
+    "/news-labour-jobs-bulletin-42-1jan.html": 1
+   },
+   "days": {
+    "2027-01-01": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2027-01-01T09:10:02.187Z",
+   "lastPage": "/news-labour-jobs-bulletin-42-1jan.html"
   }
  },
  "days": {
@@ -599,11 +617,12 @@
    }
   },
   "2027-01-01": {
-   "hits": 1,
+   "hits": 2,
    "vids": {
-    "vnxporqmms": 1
+    "vnxporqmms": 1,
+    "vp5scfv0ax": 1
    }
   }
  },
- "updated": "2027-01-01T09:06:37.231Z"
+ "updated": "2027-01-01T09:10:02.187Z"
 }
