@@ -2,7 +2,7 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 82,
+   "hits": 83,
    "pages": {
     "/shop.html": 44,
     "/news-damietta-port-30dec.html": 1,
@@ -19,20 +19,22 @@
     "/news-nursery-kafr-eltera-amar.html": 1,
     "/news-childuni-31dec.html": 7,
     "/news-uni-site-31dec.html": 7,
-    "/news-raselbar-ban-31dec.html": 2
+    "/news-raselbar-ban-31dec.html": 2,
+    "/news-mosques-openings-1jan.html": 1
    },
    "days": {
     "2026-12-30": 36,
-    "2026-12-31": 46
+    "2026-12-31": 46,
+    "2027-01-01": 1
    },
    "name": "",
    "phone": "",
    "country": "US",
-   "device": "موبايل / تابلت — آيف",
-   "browser": "سفاري",
-   "ref": "مباشر",
-   "last": "2026-12-31T12:24:17.165Z",
-   "lastPage": "/news-raselbar-ban-31dec.html"
+   "device": "كمبيوتر — ويندوز",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2027-01-01T19:21:54.743Z",
+   "lastPage": "/news-mosques-openings-1jan.html"
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
@@ -798,7 +800,7 @@
    }
   },
   "2027-01-01": {
-   "hits": 14,
+   "hits": 15,
    "vids": {
     "vnxporqmms": 1,
     "vp5scfv0ax": 1,
@@ -811,9 +813,10 @@
     "vtt1l5f7lz": 1,
     "vztnjtf09g": 1,
     "vef22ee5xr": 1,
-    "vjxewnad08": 1
+    "vjxewnad08": 1,
+    "v0e6nc6cm0": 1
    }
   }
  },
- "updated": "2027-01-01T18:41:50.478Z"
+ "updated": "2027-01-01T19:21:54.743Z"
 }
