@@ -645,6 +645,24 @@
    "ref": "فيسبوك",
    "last": "2027-01-01T14:10:18.044Z",
    "lastPage": "/"
+  },
+  "v1g8l1dcy4": {
+   "first": "2027-01-01T16:24:11.336Z",
+   "hits": 1,
+   "pages": {
+    "/": 1
+   },
+   "days": {
+    "2027-01-01": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "SA",
+   "device": "موبايل / تابلت — أند",
+   "browser": "كروم",
+   "ref": "فيسبوك",
+   "last": "2027-01-01T16:24:11.336Z",
+   "lastPage": "/"
   }
  },
  "days": {
@@ -689,16 +707,17 @@
    }
   },
   "2027-01-01": {
-   "hits": 6,
+   "hits": 7,
    "vids": {
     "vnxporqmms": 1,
     "vp5scfv0ax": 1,
     "vuxp796wvd": 1,
     "vpb4ctttv7": 1,
     "vyhje2iznh": 1,
-    "vji1aul5jn": 1
+    "vji1aul5jn": 1,
+    "v1g8l1dcy4": 1
    }
   }
  },
- "updated": "2027-01-01T14:10:18.044Z"
+ "updated": "2027-01-01T16:24:11.336Z"
 }
