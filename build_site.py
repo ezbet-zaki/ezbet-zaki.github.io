@@ -651,7 +651,7 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 </div>
 <header class="header">
   <h1 class="sr">عزبة زكي — أخبار كفر الترعة الجديد ومركز شربين ومحافظة الدقهلية</h1>
-  <img class="header__img" src="header-29dec-1600.jpg?v=2" alt="عزبة زكي — الموقع الإخباري الرسمي — كفر الترعة الجديد، مركز شربين، دقهلية">
+  <img class="header__img" src="header-1jan-1600.jpg?v=3" alt="عزبة زكي — الموقع الإخباري الرسمي — كفر الترعة الجديد، مركز شربين، دقهلية">
   <img class="header__logo" src="logo.png" alt="شعار موقع عزبة زكي">
 </header>
 <nav class="nav" aria-label="أقسام الموقع">
