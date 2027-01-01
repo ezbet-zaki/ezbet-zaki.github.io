@@ -700,6 +700,24 @@
    "ref": "جوجل",
    "last": "2027-01-01T16:53:38.079Z",
    "lastPage": "/news-senbellaween-medic-cpr-1jan.html"
+  },
+  "vztnjtf09g": {
+   "first": "2027-01-01T17:49:30.979Z",
+   "hits": 1,
+   "pages": {
+    "/news-ahly-petrojet-cup-1jan.html": 1
+   },
+   "days": {
+    "2027-01-01": 1
+   },
+   "name": "",
+   "phone": "",
+   "country": "EG",
+   "device": "كمبيوتر — لينكس",
+   "browser": "كروم",
+   "ref": "جوجل",
+   "last": "2027-01-01T17:49:30.979Z",
+   "lastPage": "/news-ahly-petrojet-cup-1jan.html"
   }
  },
  "days": {
@@ -744,7 +762,7 @@
    }
   },
   "2027-01-01": {
-   "hits": 11,
+   "hits": 12,
    "vids": {
     "vnxporqmms": 1,
     "vp5scfv0ax": 1,
@@ -754,9 +772,10 @@
     "vji1aul5jn": 1,
     "v1g8l1dcy4": 1,
     "vw7s2v9yuj": 3,
-    "vtt1l5f7lz": 1
+    "vtt1l5f7lz": 1,
+    "vztnjtf09g": 1
    }
   }
  },
- "updated": "2027-01-01T16:53:38.079Z"
+ "updated": "2027-01-01T17:49:30.979Z"
 }
