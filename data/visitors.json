@@ -2,7 +2,7 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 93,
+   "hits": 94,
    "pages": {
     "/shop.html": 44,
     "/news-damietta-port-30dec.html": 1,
@@ -27,22 +27,23 @@
     "/news-weather-0201.html": 1,
     "/news-sharbin-crash-2jan.html": 1,
     "/news-zarqa-farskour-closure-2jan.html": 1,
-    "/news-vodafone-roaming-2jan.html": 1
+    "/news-vodafone-roaming-2jan.html": 1,
+    "/news-baccalaureate-form-2jan.html": 1
    },
    "days": {
     "2026-12-30": 36,
     "2026-12-31": 46,
     "2027-01-01": 1,
-    "2027-01-02": 10
+    "2027-01-02": 11
    },
    "name": "",
    "phone": "",
    "country": "US",
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
-   "ref": "جوجل",
-   "last": "2027-01-02T15:56:30.426Z",
-   "lastPage": "/news-iran-strikes-2jan.html"
+   "ref": "مباشر",
+   "last": "2027-01-02T15:56:59.483Z",
+   "lastPage": "/news-baccalaureate-form-2jan.html"
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
@@ -1379,14 +1380,14 @@
    }
   },
   "2027-01-02": {
-   "hits": 41,
+   "hits": 42,
    "vids": {
     "v97x56hymc": 1,
     "vs5me77b55": 3,
     "vuh5bxnmgd": 3,
     "v2n6lk4459": 1,
     "vb0y6kcblk": 1,
-    "v0e6nc6cm0": 10,
+    "v0e6nc6cm0": 11,
     "v93z2agohl": 1,
     "v9th2tm918": 1,
     "va456e58uc": 1,
@@ -1408,5 +1409,5 @@
    }
   }
  },
- "updated": "2027-01-02T15:56:30.426Z"
+ "updated": "2027-01-02T15:56:59.483Z"
 }
