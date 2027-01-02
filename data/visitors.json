@@ -2,7 +2,7 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 87,
+   "hits": 88,
    "pages": {
     "/shop.html": 44,
     "/news-damietta-port-30dec.html": 1,
@@ -22,13 +22,14 @@
     "/news-raselbar-ban-31dec.html": 2,
     "/news-mosques-openings-1jan.html": 1,
     "/news-iran-strikes-2jan.html": 2,
-    "/section-world.html": 1
+    "/section-world.html": 1,
+    "/news-sports-bulletin-0201.html": 1
    },
    "days": {
     "2026-12-30": 36,
     "2026-12-31": 46,
     "2027-01-01": 1,
-    "2027-01-02": 4
+    "2027-01-02": 5
    },
    "name": "",
    "phone": "",
@@ -36,8 +37,8 @@
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
    "ref": "جوجل",
-   "last": "2027-01-02T05:18:46.081Z",
-   "lastPage": "/weather.html"
+   "last": "2027-01-02T06:56:59.732Z",
+   "lastPage": "/news-sports-bulletin-0201.html"
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
@@ -1230,14 +1231,14 @@
    }
   },
   "2027-01-02": {
-   "hits": 27,
+   "hits": 28,
    "vids": {
     "v97x56hymc": 1,
     "vs5me77b55": 3,
     "vuh5bxnmgd": 3,
     "v2n6lk4459": 1,
     "vb0y6kcblk": 1,
-    "v0e6nc6cm0": 4,
+    "v0e6nc6cm0": 5,
     "v93z2agohl": 1,
     "v9th2tm918": 1,
     "va456e58uc": 1,
@@ -1251,5 +1252,5 @@
    }
   }
  },
- "updated": "2027-01-02T06:39:52.276Z"
+ "updated": "2027-01-02T06:56:59.732Z"
 }
