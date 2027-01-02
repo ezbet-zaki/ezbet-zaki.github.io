@@ -190,7 +190,8 @@ def _full_dt(s):
 
 SECS = [('ezba', 'أخبار العزبة', 'h-navy'), ('sherbin', 'أخبار شربين', 'h-navy'),
         ('dakahlia', 'أخبار الدقهلية', 'h-navy'), ('accidents', 'الحوادث', 'h-red'),
-        ('sports', 'الرياضة', 'h-red'), ('variety', 'المنوعات', 'h-gold'),
+        ('sports', 'الرياضة', 'h-red'), ('world', 'العالم', 'h-navy'),
+        ('variety', 'المنوعات', 'h-gold'),
         ('damietta', 'أخبار دمياط', 'h-navy'), ('education', 'تعليم', 'h-gold')]
 SEC_LABEL = {k: v for k, v, _ in SECS}
 SEC_COLOR = {k: c for k, _, c in SECS}
@@ -199,10 +200,10 @@ SEC_COLOR = {k: c for k, _, c in SECS}
 # أوتوماتيك من صورة الخبر أو من صور القرية الحقيقية.
 CARD_COLOR = {'ezba': '#0d2a4a', 'sherbin': '#0d2a4a', 'dakahlia': '#0d2a4a',
               'damietta': '#0d2a4a', 'governorates': '#2b6cb0', 'education': '#0f766e',
-              'accidents': '#c8102e', 'sports': '#1f7a4d', 'variety': '#d19a12'}
+              'accidents': '#c8102e', 'sports': '#1f7a4d', 'world': '#1b3a5c', 'variety': '#d19a12'}
 CARD_LABEL = {'ezba': 'العزبة', 'sherbin': 'شربين', 'dakahlia': 'الدقهلية',
               'damietta': 'دمياط', 'governorates': 'أخبار المحافظات', 'education': 'تعليم',
-              'accidents': 'الحوادث', 'sports': 'الرياضة', 'variety': 'المنوعات'}
+              'accidents': 'الحوادث', 'sports': 'الرياضة', 'world': 'العالم', 'variety': 'المنوعات'}
 
 
 def ensure_card(s):
@@ -230,7 +231,7 @@ def ensure_card(s):
     h = int(hashlib.md5(s['id'].encode()).hexdigest()[:6], 16)
     make_card(os.path.join(ROOT, fn), s['title'], s.get('excerpt', ''), s.get('date', ''),
               list(dict.fromkeys(['عزبة_زكي',
-                                  ('دمياط' if s['section'] == 'damietta' else 'الدقهلية'),
+                                  ('دمياط' if s['section'] == 'damietta' else ('العالم' if s['section'] == 'world' else 'الدقهلية')),
                                   CARD_LABEL.get(s['section'], 'عزبة زكي')])),
               CARD_LABEL.get(s['section'], 'عزبة زكي'), CARD_COLOR.get(s['section'], '#0d2a4a'),
               photo=photo, region=(0.5 if photo else 0.42 + (h % 17) / 100.0),
@@ -249,6 +250,7 @@ PHOTO_FILES = sorted({s['cover'] for s in STORIES} | {g for s in STORIES for g i
 
 I = {
     'speaker': '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/>',
+ 'globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3.2 3.4 3.2 14.6 0 18-3.2-3.4-3.2-14.6 0-18Z"/>',
  'home': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
  'pin': '<path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
  'city': '<path d="M3 21h18"/><path d="M5 21V8l5-3v16"/><path d="M10 21V11h9v10"/><path d="M13 14h3M13 17h3"/>',
@@ -727,10 +729,10 @@ def shell(title, desc, active, body, og=None, og_w=1200, og_h=630):
 ''')
 
 TILE_COLOR = {'ezba': '#0d2a4a', 'sherbin': '#c8102e', 'dakahlia': '#1f5fa8',
-              'accidents': '#d00000', 'sports': '#1f7a4d', 'variety': '#d19a12',
+              'accidents': '#d00000', 'sports': '#1f7a4d', 'world': '#1b3a5c', 'variety': '#d19a12',
               'governorates': '#2b6cb0', 'education': '#0f766e', 'damietta': '#0b6e99'}
 TILE_ICON = {'ezba': 'news', 'sherbin': 'pin', 'dakahlia': 'map',
-             'accidents': 'alert', 'sports': 'ball', 'variety': 'star',
+             'accidents': 'alert', 'sports': 'ball', 'world': 'globe', 'variety': 'star',
              'governorates': 'city', 'education': 'cal', 'damietta': 'pin'}
 
 def by_sec(slug):
