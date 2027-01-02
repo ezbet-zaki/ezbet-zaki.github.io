@@ -2,7 +2,7 @@
  "vids": {
   "v0e6nc6cm0": {
    "first": "2026-12-30T19:03:21.100Z",
-   "hits": 89,
+   "hits": 90,
    "pages": {
     "/shop.html": 44,
     "/news-damietta-port-30dec.html": 1,
@@ -24,22 +24,23 @@
     "/news-iran-strikes-2jan.html": 2,
     "/section-world.html": 1,
     "/news-sports-bulletin-0201.html": 1,
-    "/news-weather-0201.html": 1
+    "/news-weather-0201.html": 1,
+    "/news-sharbin-crash-2jan.html": 1
    },
    "days": {
     "2026-12-30": 36,
     "2026-12-31": 46,
     "2027-01-01": 1,
-    "2027-01-02": 6
+    "2027-01-02": 7
    },
    "name": "",
    "phone": "",
    "country": "US",
    "device": "كمبيوتر — ويندوز",
    "browser": "كروم",
-   "ref": "مباشر",
-   "last": "2027-01-02T06:57:07.544Z",
-   "lastPage": "/news-weather-0201.html"
+   "ref": "جوجل",
+   "last": "2027-01-02T08:53:35.062Z",
+   "lastPage": "/news-sharbin-crash-2jan.html"
   },
   "vm1p7zqk2m": {
    "first": "2026-12-30T19:19:04.566Z",
@@ -1268,14 +1269,14 @@
    }
   },
   "2027-01-02": {
-   "hits": 31,
+   "hits": 32,
    "vids": {
     "v97x56hymc": 1,
     "vs5me77b55": 3,
     "vuh5bxnmgd": 3,
     "v2n6lk4459": 1,
     "vb0y6kcblk": 1,
-    "v0e6nc6cm0": 6,
+    "v0e6nc6cm0": 7,
     "v93z2agohl": 1,
     "v9th2tm918": 1,
     "va456e58uc": 1,
@@ -1291,5 +1292,5 @@
    }
   }
  },
- "updated": "2027-01-02T07:55:17.124Z"
+ "updated": "2027-01-02T08:53:35.062Z"
 }
