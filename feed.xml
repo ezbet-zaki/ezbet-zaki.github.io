@@ -7,6 +7,13 @@
   <language>ar</language>
   <atom:link href="https://ezbet-zaki.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>غلق طريق الزرقا وفارسكور بسبب هدم كباس كفر العرب</title>
+    <link>https://ezbet-zaki.github.io/news-zarqa-farskour-closure-2jan.html</link>
+    <guid isPermaLink="true">https://ezbet-zaki.github.io/news-zarqa-farskour-closure-2jan.html</guid>
+    <pubDate>Sat, 02 Jan 2027 15:40:00 +0200</pubDate>
+    <description>طريق الزرقا-فارسكور مغلق أمام حركة المرور السبت ٢ يناير، بسبب أعمال هدم كباس كفر العرب ضمن تطوير وازدواج طريق المنصورة-دمياط الشرقي، مع تحويلات مرورية بمحيط الأعمال.</description>
+  </item>
+  <item>
     <title>مصرع شخصين وإصابة ٥ في تصادم بين دراجة نارية وتوك توك بمركز شربين</title>
     <link>https://ezbet-zaki.github.io/news-sharbin-crash-2jan.html</link>
     <guid isPermaLink="true">https://ezbet-zaki.github.io/news-sharbin-crash-2jan.html</guid>
@@ -208,13 +215,6 @@
     <guid isPermaLink="true">https://ezbet-zaki.github.io/news-mansoura-dakhleya-30dec.html</guid>
     <pubDate>Wed, 30 Dec 2026 20:30:00 +0200</pubDate>
     <description>المنصورة خسر ١-٢ من الداخلية في الجولة التاسعة عشرة من دوري المحترفين، ورصيده توقف عند ٢٨ نقطة في المركز الثامن.</description>
-  </item>
-  <item>
-    <title>بيان رسمي: إجراءات لتيسير نفاذ المصريين بالخارج إلى الخدمات المصرفية الرقمية</title>
-    <link>https://ezbet-zaki.github.io/news-ntra-esim-30dec.html</link>
-    <guid isPermaLink="true">https://ezbet-zaki.github.io/news-ntra-esim-30dec.html</guid>
-    <pubDate>Wed, 30 Dec 2026 19:55:00 +0200</pubDate>
-    <description>الجهاز القومي لتنظيم الاتصالات يعلن إتاحة شرائح إي سيم للمصريين بالخارج من غير التواجد في مصر، ودراسة باقات إنترنت مخصصة لهم للنفاذ للخدمات المصرفية الرقمية.</description>
   </item>
 </channel>
 </rss>
