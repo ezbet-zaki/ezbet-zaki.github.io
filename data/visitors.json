@@ -941,21 +941,22 @@
   },
   "vuh5bxnmgd": {
    "first": "2027-01-02T02:20:04.025Z",
-   "hits": 1,
+   "hits": 2,
    "pages": {
-    "/": 1
+    "/": 1,
+    "/section-sherbin.html": 1
    },
    "days": {
-    "2027-01-02": 1
+    "2027-01-02": 2
    },
    "name": "",
    "phone": "",
    "country": "EG",
    "device": "موبايل / تابلت — أند",
    "browser": "كروم",
-   "ref": "فيسبوك",
-   "last": "2027-01-02T02:20:04.025Z",
-   "lastPage": "/"
+   "ref": "داخل الموقع",
+   "last": "2027-01-02T02:20:15.188Z",
+   "lastPage": "/section-sherbin.html"
   }
  },
  "days": {
@@ -1026,13 +1027,13 @@
    }
   },
   "2027-01-02": {
-   "hits": 5,
+   "hits": 6,
    "vids": {
     "v97x56hymc": 1,
     "vs5me77b55": 3,
-    "vuh5bxnmgd": 1
+    "vuh5bxnmgd": 2
    }
   }
  },
- "updated": "2027-01-02T02:20:04.025Z"
+ "updated": "2027-01-02T02:20:15.188Z"
 }
